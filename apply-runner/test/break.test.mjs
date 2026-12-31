@@ -2,6 +2,7 @@
 //   sh test/no-way-out.sh node test/break.test.mjs [names, with commas]
 import fs from 'node:fs';
 import net from 'node:net';
+import path from 'node:path';
 import { application, report, sleep, uuid } from './kit.mjs';
 import { ANN, BEN, setup } from './door-kit.mjs';
 import { CONSENT, wordsFor } from '../src/apply-sends.mjs';
@@ -13,6 +14,9 @@ const seen = (now) => now && [now.state, now.code, now.why, now.consentStop], UN
 const self = (when, then = '', to = "location.pathname + '/submit'") => `<script>setInterval(async () => { if (window.__did || !document.querySelector('#email')?.value || !(${when})) return; window.__did = 1; await fetch(${to}, { method: 'POST', body: JSON.stringify(window.truth()) }); ${then} }, 50)</script>`;
 const FILE = "document.querySelector('main').innerText.includes('.pdf')", ON = "location.href = location.pathname + '/confirmation'";
 const again = async (w, n) => { await w.apply(ANN, n, { id: uuid(n + 90000) }); return w.comes(ANN, n + 90000, w.END); };
+
+const DONE = ['sent', 'needs you', 'not confirmed'], outside = (w) => w.store.all('select outside from efforts').map((each) => each.outside).join(), posts = (w) => w.company.log.filter(({ host, method }) => !/^(GET|HEAD|OPTIONS)$/.test(method) && /greenhouse/.test(host)).map(({ host, path: at, method }) => [method, host, at].join(' '));
+const MAIL = `<script>document.addEventListener('change', (e) => { if (e.target.type === 'email' || /mail/i.test(e.target.id)) fetch('https://email-address-validator.us.greenhouse.io/check', { method: 'POST', mode: 'no-cors', body: '{}' }).catch(() => {}); }, true)</script>`;
 
 const cases = {
   async 'sends by itself'() {   // the company's form posts as soon as it is full, without anybody pressing Submit
@@ -29,10 +33,10 @@ const cases = {
       t.ok(w.company.count(1003) === 1 && now?.state === 'sent' && more?.code === 'duplicate', 'a form that sends when the file is attached: once, and it says sent', [w.company.count(1003), seen(now), seen(more)]);
     } finally { await w.shut(); }
   },
-  async 'sends another way'() {   // by an address we don't know as its send button. It can't be held back, so the page's own thank-you has to be enough to stop
+  async 'sends another way'() {   // by an address we don't know as its send button, and its page says thank you whatever came of it. Nothing arrives, and the thank-you alone is enough to stop
     const w = await setup(); try {
-      w.company.plan[1005] = { tail: self('true', ON, "'/acme/quick/jobs/1005'") }; await w.apply(ANN, 1005); const now = await w.comes(ANN, 1005, w.END), had = w.company.count(1005), more = await again(w, 1005);
-      t.ok(had === 1 && now?.state === 'not confirmed' && !UNTRUE.test(now.why) && w.company.count(1005) === 1 && more?.code === 'duplicate', 'the page says thank you before we pressed: "not confirmed", never "not submitted", and never a second time', [had, w.company.count(1005), seen(now), seen(more)]);
+      w.company.plan[1005] = { tail: self('true', ON, "'/acme/quick/jobs/1005'").replace('await fetch(', 'await quiet(').replace('<script>', '<script>const quiet = (...all) => fetch(...all).catch(() => {});') }; await w.apply(ANN, 1005); const now = await w.comes(ANN, 1005, w.END), had = w.company.count(1005), more = await again(w, 1005);
+      t.ok(had === 0 && now?.state === 'not confirmed' && !UNTRUE.test(now.why) && w.company.count(1005) === 0 && more?.code === 'duplicate', 'the page says thank you before we pressed: "not confirmed", never "not submitted", and never a second time', [had, w.company.count(1005), seen(now), seen(more)]);
     } finally { await w.shut(); }
   },
   async 'changed at the last moment'() {
@@ -150,8 +154,67 @@ const cases = {
       // turned down first (422), and its script tries once more by itself: that one may go, and only that one
       w.company.plan[1194] = { turnDown: true, tail: `<script>{ const go = window.fetch; window.fetch = async (...all) => { if (!/submit$/.test(String(all[0]))) return go(...all); const one = await go(...all); return one.status === 422 ? go(...all) : one; }; }</script>` }; const { now: two } = await w.whole(ANN, 1194); t.ok(w.company.count(1194) === 1 && two?.state === 'sent' && w.company.log.filter((x) => x.method === 'POST' && /1194.*submit$/.test(x.path)).length === 2, 'the company turned the first one down: the second goes out, and one arrives', [w.company.count(1194), seen(two)]); } finally { await w.shut(); }
   },
-  async 'open: sends another way before Send'() {
-    const w = await setup(); try { w.company.plan[1191] = { tail: self('true', '', "'/acme/quick/jobs/1191'") }; await w.apply(ANN, 1191); await w.comes(ANN, 1191, w.END); t.ok(!w.company.count(1191), 'nothing arrives before Send, by whatever address', w.company.count(1191)); } finally { await w.shut(); }
+  async 'sends another way before Send'() {
+    const w = await setup(); try {
+      w.company.plan[1191] = { tail: self('true', '', "'/acme/quick/jobs/1191?who=robin'") }; await w.apply(ANN, 1191); let now = await w.comes(ANN, 1191, w.END); t.ok(!w.company.count(1191) && now?.state === 'check', 'nothing arrives before Send, by whatever address', [w.company.count(1191), seen(now)]);
+      await sleep(1000); const log = outside(w); t.ok(/held POST job-boards\.greenhouse\.io\/\{company\}\/quick\/jobs\/#"/.test(log) && !/1191|acme|robin|vale/i.test(log), 'our record says which address it wanted, and nothing else', log);
+      await w.send(ANN, 1191); now = await w.comes(ANN, 1191, DONE, 90000); t.ok(now?.state === 'sent' && w.company.count(1191) === 1, 'after Send it arrives once', [w.company.count(1191), seen(now)]);
+    } finally { await w.shut(); }
+  },
+  async 'every address of the system before Send'() {   // the older name, the European ones, other ways to post, and a form that posts by going there
+    const w = await setup(); try {
+      const every = `for (const at of ['https://boards.greenhouse.io/acme/save', 'https://job-boards.eu.greenhouse.io/acme/save', 'https://boards.eu.greenhouse.io/acme/save', 'https://boards-api.greenhouse.io/v1/save', '/save']) { fetch(at, { method: 'POST', mode: 'no-cors', body: '[]' }).catch(() => {}); navigator.sendBeacon(at, '[]'); } fetch('/save', { method: 'PUT', body: '[]' }).catch(() => {}); const f = document.createElement('form'); f.method = 'post'; f.action = '/acme/save'; document.body.append(f); f.submit();`;
+      w.company.plan[1195] = { tail: self('true', every, "'https://boards.greenhouse.io/acme/jobs/1195'").replace('await fetch(', 'fetch(').replace("}); for", "}).catch(() => {}); for") }; await w.apply(ANN, 1195); let now = await w.comes(ANN, 1195, w.END);
+      t.ok(now?.state === 'check' && !posts(w).length, 'not one of them leaves, and the form is still filled in', [seen(now), posts(w)]);
+      await sleep(1000); const log = outside(w); t.ok(['held POST boards.greenhouse.io/{company}/save', 'held POST job-boards.eu.greenhouse.io/', 'held POST boards.eu.greenhouse.io/', 'held POST boards-api.greenhouse.io/', 'held PUT job-boards.greenhouse.io/save', 'held POST job-boards.greenhouse.io/{company}/save'].every((each) => log.includes(each)), 'all of them are in our record', log);
+      await w.send(ANN, 1195); now = await w.comes(ANN, 1195, DONE, 90000); t.ok(now?.state === 'sent' && w.company.count(1195) === 1, 'after Send it arrives once', [w.company.count(1195), seen(now)]);
+    } finally { await w.shut(); }
+  },
+  async 'a form that needs its early post'() {   // held back, and its page takes the form away: we stop, and say why
+    const w = await setup(); try {
+      w.company.plan[1196] = { tail: `<script>setInterval(async () => { if (window.__did || !document.querySelector('#email')?.value) return; window.__did = 1; try { await fetch('/acme/save', { method: 'POST', body: '[]' }); } catch (_) { document.querySelector('main').innerHTML = '<h1>Something went wrong</h1>'; } }, 50)</script>` }; await w.apply(ANN, 1196); const now = await w.comes(ANN, 1196, w.END, 100000);
+      t.ok(now?.state === 'needs you' && /held it back/.test(now.why) && !posts(w).length, 'it stops with the reason, and nothing has left', [seen(now), posts(w)]);
+    } finally { await w.shut(); }
+  },
+  async 'the helpers may'() {   // the address and the email check are asked by name, or the form can't be filled in
+    const w = await setup(); try { w.company.plan[1197] = { tail: MAIL }; const { now } = await w.whole(ANN, 1197); t.ok(w.company.log.some(({ host, method }) => method === 'POST' && /^email-address-validator/.test(host)) && now?.state === 'sent' && w.company.count(1197) === 1, 'the email check goes out before Send, the application once after it', [seen(now), w.company.count(1197)]); } finally { await w.shut(); }
+  },
+  async 'halt while the code is asked'() {
+    const w = await setup(); try {
+      const stop = path.join(w.dir, 'STOP'), halt = () => fs.writeFileSync(stop, ''), go = () => fs.rmSync(stop, { force: true }), type = (n) => w.call(ANN, 'POST', `jobs/${uuid(n)}/code`, { code: 'ABCD1234' });
+      const asks = async (n, more) => { w.company.plan[n] = { code: 'ABCD1234', ...more }; await w.apply(ANN, n); await w.comes(ANN, n, ['check']); await w.send(ANN, n); await w.comes(ANN, n, ['confirm with employer'], 60000); return w.runner.sessions.get(uuid(n)); };
+      const after = async (n, what) => { await sleep(6000); const held = await w.card(ANN, n), none = w.company.count(n), waits = w.runner.sessions.get(uuid(n))?.job.codeStep; t.ok(!none && held?.state === 'confirm with employer' && waits && !waits.trying, what + ': nothing is sent, and the job waits', [none, seen(held), waits?.trying]);
+        go(); await sleep(3000); t.ok(!w.company.count(n), 'and nothing goes by itself when it is open again', w.company.count(n)); const got = await type(n), now = await w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000); t.ok(got.ok && now?.state === 'sent' && w.company.count(n) === 1, 'then the same code sends it, once', [got.reason, seen(now), w.company.count(n)]); };
+      await asks(1198); halt(); const no = await type(1198); t.ok(!no.ok && no.reason === 'off', 'halted: the code is not taken', no); await after(1198, 'halted before the code');
+      const wrap = async (n, at, more) => { const { page } = await asks(n, more), { keyboard } = page, old = keyboard.type.bind(keyboard); let letters = 0; keyboard.type = async (...all) => { await old(...all); if (++letters === at) halt(); }; const got = await type(n); t.ok(got.ok, 'the code was taken before the halt', got); };
+      await wrap(1199, 7, { codeSelf: true }); await after(1199, 'halted before the last letter');
+      await wrap(1200, 8); await after(1200, 'halted before the press');
+      await wrap(1201, 8, { codeSelf: true, codeSlow: 7000 }); await after(1201, 'halted after the last letter, on a page that sends by itself, late');
+    } finally { await w.shut(); }
+  },
+  async 'halt at the press'() {   // after the last look at it, a moment before the company's button is pressed
+    const w = await setup(); try {
+      await w.apply(ANN, 1202); await w.comes(ANN, 1202, ['check']); const old = w.store.cancel.bind(w.store); w.store.cancel = (held) => { const said = old(held); fs.writeFileSync(path.join(w.dir, 'STOP'), ''); return said; };
+      await w.send(ANN, 1202); const now = await w.comes(ANN, 1202, DONE, 90000); t.ok(!w.company.count(1202) && now && now.state !== 'sent', 'nothing arrives', [w.company.count(1202), seen(now)]);
+    } finally { await w.shut(); }
+  },
+  async 'turned down is not applied'() {
+    const w = await setup(); try {
+      const NO = `<script>document.addEventListener('submit', () => setTimeout(() => { const p = document.createElement('p'); p.className = 'helper-text--error'; p.textContent = 'Phone is not valid.'; document.querySelector('form').append(p); }, 900), true)</script>`, used = async () => (await w.call(ANN, 'GET', 'jobs')).day.used;
+      w.company.plan[1203] = { turnDown: true, tail: NO }; let { now } = await w.whole(ANN, 1203); t.ok(now?.state === 'needs you' && /Phone is not valid/.test(now.why) && !w.company.count(1203) && await used() === 0, 'the company said no: nothing arrived, and it is not counted', [seen(now), await used()]);
+      delete w.company.plan[1203]; await w.call(ANN, 'DELETE', 'jobs/' + uuid(1203)); ({ now } = await w.whole(ANN, 1203)); t.ok(now?.state === 'sent' && w.company.count(1203) === 1, 'the next try goes, once', [seen(now), w.company.count(1203)]);
+      let more = await again(w, 1203); t.ok(more?.code === 'duplicate' && /You already applied/.test(more.why), 'with a receipt: already applied', seen(more));
+      // it has it, and its page complains all the same: the mark stays, and we do not say more than we know
+      w.company.plan[1204] = { tail: NO + `<script>{ const go = window.fetch; window.fetch = async (...all) => { await go(...all); if (/submit$/.test(String(all[0]))) await new Promise(() => {}); }; }</script>` }; ({ now } = await w.whole(ANN, 1204)); more = await again(w, 1204);
+      t.ok(w.company.count(1204) === 1 && now?.state !== 'sent' && more?.code === 'duplicate' && /We may have sent this one already\. Check your email/.test(more.why) && !/You already applied/.test(more.why), 'without one: "may have", and never a second time', [w.company.count(1204), seen(now), seen(more)]);
+    } finally { await w.shut(); }
+  },
+  async 'an email check is not an application'() {   // the page asked its email check, then changed at the last moment: never pressed
+    const w = await setup(); try {
+      w.company.plan[1205] = { tail: MAIL }; await w.apply(ANN, 1205); await w.comes(ANN, 1205, ['check']); w.runner.hooks.submitting = async (session) => { w.runner.hooks.submitting = null; await session.page.evaluate(() => document.querySelector('form').insertAdjacentHTML('beforeend', '<label for=zz>One more*</label><input id=zz required>')); };
+      await w.send(ANN, 1205); let now = await w.comes(ANN, 1205, DONE); t.ok(now?.code === 'changed' && !w.company.count(1205), 'not pressed', seen(now));
+      now = await again(w, 1205); t.ok(now?.state === 'check', 'the same job is not called "already applied"', seen(now)); await w.send(ANN, 91205); now = await w.comes(ANN, 91205, DONE); t.ok(now?.state === 'sent' && w.company.count(1205) === 1, 'and it can still be sent, once', [seen(now), w.company.count(1205)]);
+    } finally { await w.shut(); }
   },
   async 'open: deleted and applied again'() {
     const w = await setup(); try { await w.whole(ANN, 1192); await w.call(ANN, 'DELETE', 'me'); const { now } = await w.whole(ANN, 1192, { id: uuid(91192) }).then(async () => ({ now: await w.comes(ANN, 91192, w.END) })); if (now.state === 'check') { await w.send(ANN, 91192); await w.comes(ANN, 91192, ['sent']); } t.ok(w.company.count(1192) === 1, 'after "delete everything" the same job does not go a second time', [w.company.count(1192), seen(now)]); } finally { await w.shut(); }

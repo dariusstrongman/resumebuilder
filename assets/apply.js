@@ -616,7 +616,7 @@
         add(el('div', 'jf-acts'), x.codeAgain && button('jf-second', 'Send me a new code', function (b) { newCode(b, x); }), x.live && button('jf-second', 'Use the company\u2019s page', function (b) { live(b, x); }, 'live'), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       add(c, h, facts, el('p', '', x.codeNew ? 'A new email is on its way. Only the newest code works.' : 'One step left. Type the code here and we finish your application.'), left, box, help);
     }
-    var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', closed: 'The company\u2019s page is closed.' };
+    var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', off: 'Sending is stopped right now. Your code was not used. Try again later.', closed: 'The company\u2019s page is closed.' };
     async function sendCode(x, i, bad) {
       var k = codes[x.id], v = i.value.trim(), why = ''; if (busy[x.id]) return;
       if (bare(v).length < 3) { bad.textContent = 'Type the code from the email first.'; bad.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
