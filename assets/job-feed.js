@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   var PRO = 'Go Pro, $15 a month', PHONE = '(max-width:900px)', WRONG = {
-    title: 'Type the job title you want, like "store manager".', nowhere: 'Type your city and state, or a ZIP code. For jobs from home, pick "Only remote jobs" below.', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.' };
+    title: 'Type the job title you want, like "store manager".', titles: 'We look for up to 6 kinds of work. Take one out first.', long: 'Keep each job title under 60 letters.', nowhere: 'Type your city and state, or a ZIP code. For jobs from home, pick "Only remote jobs" below.', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
   function button(cls, words, f) { var b = el('button', cls, words); b.type = 'button'; if (f) b.addEventListener('click', f); return b; }
@@ -37,10 +37,16 @@
     var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, body, live);
     var phone = function () { return wide.matches; };
     var KEEP = 'atsJobSide:' + (o.me || ''), side = 'all'; try { var kept = root.localStorage.getItem(KEEP); if (kept === 'near' || kept === 'remote') side = kept; } catch (e) {}      // All, Near you or Remote, as this person left it
-    function query(page) { var q = { action: 'list', sort: sort }; if (side !== 'all') q.where = side; if (page) q.page = page; var busy_ = underWay(); if (busy_.length) q.not = busy_; return q; }
+    function query(page) { var q = { action: 'list', sort: sort }; if (side !== 'all') q.where = side; if (type !== null) q.type = type; if (page) q.page = page; var busy_ = underWay(); if (busy_.length) q.not = busy_; return q; }
     // jobs they are applying to right now: the server leaves them out of the list and every number, like applied ones, for as long as it goes on
     function underWay() { var ap = o.apply && o.apply(); return ap && ap.feeds ? ap.feeds().sort(function (a, b) { return a - b; }) : []; }
     var wayWas = '';
+    var type = null;      // several kinds of work: which one is looked at, null for all of them
+    function kinds(l) { return Array.isArray(l.types) && l.types.length > 1 ? l.types : null; }
+    function kindOf(l) { var t = kinds(l); return t && t.some(function (x) { return x.key === l.type; }) ? l.type : null; }
+    function sumOf(l) { var t = kinds(l); return t ? t.reduce(function (a, x) { return a + (x.counts && x.counts.all || 0); }, 0) : sides(l) ? l.counts.all : l.total; }
+    function asIt() { sort = list.sorted; side = list.asked; type = list.kind; remember(); }      // the buttons as the list on the page was asked
+    function titles(p) { return Array.isArray(p.titles) && p.titles.length ? p.titles.slice() : String(p.title || '').split(/\s*[,;]\s*/).filter(Boolean); }
     function sideOf(l) { return sides(l) && (l.where === 'near' || l.where === 'remote') ? l.where : 'all'; }
 
     async function ask(body) {
@@ -74,18 +80,18 @@
           if (!calm) head.lastChild.textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
         }
         if (r.need === 'search') { list = null; o.on(true, 0); form(r.start || {}); return; }
-        r.sorted = sort; r.asked = side;
-        if (calm && list.asked !== side && !phone() && r.jobs.length && !r.jobs.some(function (j) { return j.id === open; })) { await Promise.race([fetchJob(r.jobs[0].id), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }      // the first job of this side comes with its list, not after it
-        var turned = calm && list.asked !== side; list = r; editing = false; if (!calm) jobs = {}; o.on(true, sides(r) ? r.counts.all : r.total); draw(calm, turned);
+        r.sorted = sort; r.asked = side; r.kind = type = kindOf(r);
+        if (calm && (list.asked !== side || list.kind !== type) && !phone() && r.jobs.length && !r.jobs.some(function (j) { return j.id === open; })) { await Promise.race([fetchJob(r.jobs[0].id), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }      // the first job of this side comes with its list, not after it
+        var turned = calm && (list.asked !== side || list.kind !== type); list = r; editing = false; if (!calm) jobs = {}; o.on(true, sumOf(r)); draw(calm, turned);
       } catch (e) {
         if (mine !== turn) return; if (!calm || e.why === 'off' || e.why === 'sign-in') return broken(e);
-        sort = list.sorted; side = list.asked; remember(); draw(true); o.say(e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : 'The list did not change. Try again in a minute.');
+        asIt(); draw(true); o.say(e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : 'The list did not change. Try again in a minute.');
       }
       finally { clearTimeout(late); if (mine === turn) { body.removeAttribute('aria-busy'); if (behind) renew(); } }
     }
 
     // ================================================================ a job they applied to leaves this list, and comes back when that is undone
-    var out_ = {}, behind = false, instead = {}, left = [];      // out_: rows of My jobs that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
+    var out_ = {}, behind = false, instead = {}, left = [], wish = null;      // out_: rows of My jobs that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
     function past() { var now = {}, open_ = {}; if (!o.store) return now; o.store.unsaved().forEach(function (id) { open_[id] = 1; }); o.store.jobs().forEach(function (x) { if (open_[x.id] ? out_[x.id] : x.stage !== 'saved') now[x.id] = x; }); Object.keys(out_).forEach(function (id) { if (o.store.isLeaving(id)) now[id] = out_[id]; }); return now; }
     function moved() { var now = past(), a = Object.keys(now).sort().join(), same = a === Object.keys(out_).sort().join(), way = underWay().join(); out_ = now; if (way !== wayWas) { wayWas = way; same = false; } if (!same && list) { behind = true; renew(); } else if (list && !editing) marks(); }
     function has(l, id) { return l.jobs.some(function (j) { return j.id === id; }); }
@@ -98,11 +104,12 @@
           var r = await ask(query(p || undefined)); if (mine !== turn) return; if (r.need) throw new Error('need'); if (r.checking) { if (++go > 30) throw new Error('slow'); continue; }
           if (!next) next = r; else { r.jobs.forEach(function (j) { if (!has(next, j.id)) next.jobs.push(j); }); next.page = r.page; next.more = r.more; } p++; if (!(r.more > 0)) break;
         }
-        next.sorted = sort; next.asked = side; var gone = old.jobs.filter(function (j) { return !has(next, j.id); }), went = Object.keys(out_).map(function (id) { return out_[id]; });
+        next.sorted = sort; next.asked = side; next.kind = type = kindOf(next); var gone = old.jobs.filter(function (j) { return !has(next, j.id); }), went = Object.keys(out_).map(function (id) { return out_[id]; });
         gone.forEach(function (j, i) { var row = rowFor(j, went); if (row) left.push(row); else if (underWay().indexOf(j.id) < 0) return; for (var k = old.jobs.indexOf(j) + 1; k < old.jobs.length && !has(next, old.jobs[k].id); k++); instead[j.id] = k < old.jobs.length ? old.jobs[k].id : next.jobs.length ? next.jobs[next.jobs.length - 1].id : 0; });
-        var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (to && to !== open) { await Promise.race([fetchJob(to), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
-        var held = document.activeElement, at = held && host.contains(held) ? (held.closest('.jf-job') || { dataset: {} }).dataset.id || 'one' : '', moved_ = to !== open; list = next; o.on(true, sides(next) ? next.counts.all : next.total);
-        if (moved_) { open = to; if (/^#feed\/\d/.test(root.location.hash)) root.history.replaceState(root.history.state, '', to ? '#feed/' + to : '#feed'); }
+        var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (wish) { if (wish.at !== open) wish = null; else if (has(next, wish.id)) { to = wish.id; delete instead[to]; wish = null; } else wish.at = to; }      // taken back: the job they were on opens again
+        if (to && to !== open) { await Promise.race([fetchJob(to), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
+        var held = document.activeElement, at = held && host.contains(held) ? (held.closest('.jf-job') || { dataset: {} }).dataset.id || 'one' : '', moved_ = to !== open; list = next; o.on(true, sumOf(next));
+        if (moved_) { var none = !open; open = to; if (/^#feed\/\d/.test(root.location.hash) || none && phone() && /^(#feed)?$/.test(root.location.hash)) root.history.replaceState(root.history.state, '', to ? '#feed/' + to : '#feed'); }
         draw(!moved_ && !phone()); if (at) { var f = host.querySelector(at === 'one' || moved_ ? '.jf-one h2' : '.jf-job[data-id="' + at + '"]'); if (f && (moved_ || at !== 'one')) f.focus({ preventScroll: true }); } tell();
       } catch (e) { behind = failed = true; if (e.why === 'off' || e.why === 'sign-in') broken(e); }      // not reached: the next look at this tab asks again
       finally { if (mine === turn) { body.removeAttribute('aria-busy'); if (behind && !failed) renew(); } }      // another job was marked meanwhile
@@ -120,14 +127,14 @@
       if (adding || body.hasAttribute('aria-busy')) return; adding = true; btn.disabled = true; btn.textContent = 'Loading'; var had = list.jobs.length, mine = turn;
       try {
         for (var go = 0, r; go < 30; go++) { r = await ask(query((list.page || 0) + 1)); if (!r.checking) break; }
-        if (mine !== turn || r.checking) return; if (sideOf(r) !== sideOf(list)) return load(true); var here = {}; list.jobs.forEach(function (j) { here[j.id] = 1; });
+        if (mine !== turn || r.checking) return; if (sideOf(r) !== sideOf(list) || kindOf(r) !== kindOf(list)) return load(true); var here = {}; list.jobs.forEach(function (j) { here[j.id] = 1; });
         list.page = r.page; list.more = r.more; list.jobs = list.jobs.concat(r.jobs.filter(function (j) { return !here[j.id]; })); draw(); var next = host.querySelectorAll('.jf-job')[had]; if (next) next.focus({ preventScroll: true });
       } catch (e) { btn.disabled = false; btn.textContent = 'Not loaded. Try again'; } finally { adding = false; if (behind) renew(); }
     }
 
     // ================================================================ what they look for
     function form(p) {
-      var had = !!list; editing = true; if (had && body.hasAttribute('aria-busy')) { turn++; body.removeAttribute('aria-busy'); sort = list.sorted; side = list.asked; remember(); }      // a list still on its way may not close this form
+      var had = !!list; editing = true; if (had && body.hasAttribute('aria-busy')) { turn++; body.removeAttribute('aria-busy'); asIt(); }      // a list still on its way may not close this form
       host.classList.remove('is-job');
       head.replaceChildren(el('h1', '', had ? 'What are you looking for?' : 'Find jobs that fit you'), el('p', '', had ? 'Your jobs change as soon as you save.' : 'Tell us once. We find open jobs and check each one against your resume.'));
       var f = el('form', 'jf-card jf-form'), get = {}, no = ++form.n; f.noValidate = true;
@@ -139,7 +146,25 @@
       function pick(items, v) { var s = el('select'); items.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; s.append(q); }); s.value = String(v); if (s.selectedIndex < 0) s.selectedIndex = 0; return s; }
       var place = text(p.place, 'Dallas, TX or 75201', 80), towns = el('datalist'); towns.id = 'jf' + no + 'towns'; place.setAttribute('list', towns.id);
       var amount = text(p.pay ? String(+p.pay) : '', 'Any', 12); amount.inputMode = 'decimal';
-      add(f, field('title', 'Job title', text(p.title, 'store manager', 120), 'More than one? Put a comma between them.'),
+      var tags = titles(p), wanted = text('', 'store manager', 400); if (tags.length < 2) { wanted.value = tags[0] || p.title || ''; tags = []; }
+      var titleField = field('title', 'Job title', wanted, 'Up to 6 kinds of work. Press Enter after each one.'), tagRow = el('ul', 'jf-picks'); tagRow.setAttribute('aria-label', 'Your job titles'); wanted.before(tagRow);
+      function drawTags() { tagRow.hidden = !tags.length; tagRow.replaceChildren(); tags.forEach(function (t, i) { var b = button('jf-pick', t, function () { tags.splice(i, 1); drawTags(); wrong(''); live.textContent = t + ' taken out.'; var next = tagRow.querySelectorAll('button')[Math.min(i, tags.length - 1)] || wanted; next.focus(); }); b.setAttribute('aria-label', 'Take out ' + t); tagRow.append(add(el('li'), b)); }); wanted.placeholder = tags.length ? 'Add another title' : 'store manager'; }
+      // what is typed becomes tags; false: one of them can't be taken, and it is said
+      function take(quiet) {
+        var fresh = wanted.value.split(/[,;\r\n]+/).map(function (t) { return t.replace(/\s+/g, ' ').trim(); }).filter(Boolean), now = tags.slice();
+        fresh.forEach(function (t) { if (!now.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) now.push(t); });
+        if (now.length > 6) { wrong('title', 'titles'); return false; } if (now.some(function (t) { return t.length > 60; })) { wrong('title', 'long'); return false; }
+        if (!quiet) { tags = now; wanted.value = ''; drawTags(); wrong(''); if (fresh.length) live.textContent = fresh.join(', ') + ' added.'; } return now;
+      }
+      wanted.addEventListener('keydown', function (e) { if (e.isComposing) return; if ((e.key === 'Enter' || e.key === ',') && wanted.value.trim()) { e.preventDefault(); take(); } else if (e.key === 'Backspace' && !wanted.value && tags.length) { e.preventDefault(); wanted.value = tags.pop(); drawTags(); } });
+      // only what stands before a separator becomes a tag, so the next title can be typed right on
+      wanted.addEventListener('input', function () { var v = wanted.value, i = Math.max(v.lastIndexOf(','), v.lastIndexOf(';')), rest = v.slice(i + 1).replace(/^\s+/, ''); if (i < 0) return; if (/^[\s,;]*$/.test(v.slice(0, i))) { wanted.value = rest; return; } wanted.value = v.slice(0, i); wanted.value = take() ? rest : v; });
+      // a pasted list, one title a line or with bullets: a one-line field would run them together. What can't be taken stays in the field, whole
+      wanted.addEventListener('paste', function (e) {
+        var got = e.clipboardData && e.clipboardData.getData('text') || '', parts = got.split(/[\r\n\t,;\u2022\u25CF\u25AA\u00B7]+/).map(function (t) { return t.replace(/^\s*(?:[-*\u2013\u2014]|\d{1,2}[.)])\s+/, '').trim(); }).filter(Boolean); if (parts.length < 2) return;
+        e.preventDefault(); wanted.value = [wanted.value.slice(0, wanted.selectionStart).trim(), parts.join(', '), wanted.value.slice(wanted.selectionEnd).trim()].filter(Boolean).join(', '); take();
+      }); drawTags();
+      add(f, titleField,
         add(el('div', 'jf-two'), field('place', 'City or ZIP code', place), field('miles', 'How far', pick([[10, '10 miles'], [25, '25 miles'], [50, '50 miles'], [100, '100 miles']], p.miles || 25))),
         add(el('div', 'jf-two'), field('pay', 'Lowest pay (optional)', amount, 'Most jobs do not list their pay. Those still show.'), field('pay_unit', 'Paid by the', pick([['year', 'Year'], ['hour', 'Hour']], p.pay_unit || 'year'))),
         field('remote', 'Remote jobs', pick([['also', 'Show them too'], ['no', 'No remote jobs'], ['only', 'Only remote jobs']], p.remote || 'no')), towns);
@@ -155,12 +180,12 @@
       f.addEventListener('submit', async function (e) {
         e.preventDefault(); if (go.disabled) return; oops.hidden = true;
         var raw = amount.value.replace(/[$,\s]/g, ''), m = /^(\d+(?:\.\d+)?)(k?)$/i.exec(raw);
-        if (get.title.value.trim().length < 2) return wrong('title'); if (!place.disabled && !place.value.trim()) return wrong('place', 'nowhere'); if (raw && !(m && +m[1] > 0)) return wrong('pay'); wrong('');
+        var want = take(true); if (!want) return; if (!want.length || want.length === 1 && want[0].length < 2) return wrong('title'); if (!place.disabled && !place.value.trim()) return wrong('place', 'nowhere'); if (raw && !(m && +m[1] > 0)) return wrong('pay'); wrong('');
         go.disabled = true; go.textContent = 'Saving';
         try {
-          await ask({ action: 'save', prefs: { title: get.title.value, place: place.value, miles: +get.miles.value, pay: m ? m[1] * (m[2] ? 1000 : 1) : null, pay_unit: get.pay_unit.value, remote: get.remote.value } });
-          open = 0; editing = false; live.textContent = 'Saved.'; load();
-        } catch (x) { go.disabled = false; go.textContent = had ? 'Save and show jobs' : 'Show my jobs'; if (WRONG[x.why]) wrong(x.why); else { oops.textContent = x.why === 'sign-in' ? 'Not saved: you were signed out. Sign in again in another tab, then press the button again.' : 'Not saved. Try again in a minute.'; oops.hidden = false; } }
+          await ask({ action: 'save', prefs: { title: want.join(', '), titles: want, place: place.value, miles: +get.miles.value, pay: m ? m[1] * (m[2] ? 1000 : 1) : null, pay_unit: get.pay_unit.value, remote: get.remote.value } });
+          open = 0; editing = false; type = null; live.textContent = 'Saved.'; load();
+        } catch (x) { go.disabled = false; go.textContent = had ? 'Save and show jobs' : 'Show my jobs'; if (x.why === 'titles') wrong('title', 'titles'); else if (WRONG[x.why]) wrong(x.why); else { oops.textContent = x.why === 'sign-in' ? 'Not saved: you were signed out. Sign in again in another tab, then press the button again.' : 'Not saved. Try again in a minute.'; oops.hidden = false; } }
       });
       body.replaceChildren(f); if (had) get.title.focus();
     }
@@ -168,23 +193,23 @@
     async function clear() {            // the server forgets the search; a press on Undo gives it back
       var b = this, was = list.prefs; b.disabled = true; b.textContent = 'Clearing';
       try { await ask({ action: 'forget' }); } catch (e) { b.disabled = false; b.textContent = 'Clear my search'; return o.say('Your search was not cleared. Try again in a minute.'); }
-      open = 0; editing = false; list = null; await load(); var first = host.querySelector('.jf-form input'); if (first) first.focus();
+      open = 0; editing = false; list = null; type = null; await load(); var first = host.querySelector('.jf-form input'); if (first) first.focus();
       o.say('Your search is cleared.', [['Undo', async function () { try { await ask({ action: 'save', prefs: was }); editing = false; load(); } catch (e) { o.say('Your search did not come back. Type it again.'); } }]]);
     }
     async function widen(change) {      // one press on "50 miles" or "remote too"
       body.setAttribute('aria-busy', 'true');
-      try { await ask({ action: 'save', prefs: Object.assign({}, list.prefs, change) }); open = 0; load(); } catch (e) { body.removeAttribute('aria-busy'); o.say('Your search was not changed. Try again in a minute.'); }
+      try { await ask({ action: 'save', prefs: Object.assign({}, list.prefs, change) }); open = 0; type = null; load(); } catch (e) { body.removeAttribute('aria-busy'); o.say('Your search was not changed. Try again in a minute.'); }
     }
     function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
 
     // ================================================================ the list
     function chips(p) {
-      var c = el('div', 'jf-chips'), t = p.title.split(/\s*[,;/]\s*/).filter(Boolean);
+      var c = el('div', 'jf-chips'), t = titles(p);
       return add(c, add(el('div', 'jf-dots'), el('span', '', t.length > 1 ? t[0] + ' + ' + (t.length - 1) + ' more' : t[0]), p.remote === 'only' ? el('span', '', 'Remote only') : el('span', '', p.place + ', ' + p.miles + ' miles'),
         p.pay ? el('span', '', money(+p.pay, p.pay_unit) + (p.pay_unit === 'hour' ? ' an hour' : '') + ' or more') : null), button('jf-change', 'Change or clear', function () { form(list.prefs); }));
     }
     // other titles, when we did not understand the words or found nothing: one tap looks for that one instead
-    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); list_.slice(0, 5).forEach(function (t) { d.append(button('jf-second', String(t), function () { widen({ title: String(t) }); })); }); return d; }
+    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); list_.slice(0, 5).forEach(function (t) { d.append(button('jf-second', String(t), function () { var had = kinds(list) ? titles(list.prefs).slice(0, 5) : []; had.push(String(t)); widen({ title: had.join(', '), titles: had }); })); }); return d; }
     function away(j) { if (j.remote) return ''; if (typeof j.miles === 'number' && j.miles >= 0) return j.miles < 1 ? 'less than a mile away' : many(Math.round(j.miles), 'mile') + ' away'; return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
     // the match number, when the server gives one: words, number and a thin bar, so it reads without the colour too. Without it the count stands there as before
     function pctOf(x) { return x && typeof x.pct === 'number' && x.pct >= 0 && x.pct <= 100 ? Math.round(x.pct) : null; }
@@ -216,14 +241,14 @@
     }
     function draw(calm, turned) {
       if (!list || editing) return; host.classList.remove('is-job');
-      var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l);
+      var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
       add(wrap, el('h1', '', l.total ? (at === 'remote' ? many(l.total, 'remote job') + ' for you' : many(l.total, 'job') + (at === 'near' ? ' near you' : ' for you')) : 'No jobs fit yet'), l.total && el('p', '', l.resumes.length ? 'Each one checked against your resume' : 'Add a resume to see how you match'));
       head.replaceChildren(wrap, chips(p)); if (l.note && at === 'all') head.append(el('p', 'jf-note', l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);
       if (!shown.length && !l.loaded_at) { head.replaceChildren(el('h1', '', 'Jobs for you'), chips(p)); body.replaceChildren(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button('submit-btn submit-btn--inline', 'Look again', function () { load(); })])); return; }
-      if (!shown.length && !l.pro && l.total > 0 && (!two || at === 'all')) {      // free: today's jobs are used up, by applying to them
+      if (!shown.length && !l.pro && l.total > 0 && (!two || at === 'all') && !mine) {      // free: today's jobs are used up, by applying to them
         body.replaceChildren(box('That was your last free job today', 'New ones come tomorrow. ' + many(l.total, 'more job') + (l.total === 1 ? ' fits' : ' fit') + ' your search, and Pro shows them all.', [button('submit-btn submit-btn--inline', PRO, o.plan)])); return;
       }
-      if (!shown.length && !two) {
+      if (!shown.length && !two && !mine) {
         body.replaceChildren(box('Nothing fits this search right now', l.note ? '' : 'A wider area finds more.', [wider(p, 'submit-btn submit-btn--inline'), p.remote === 'no' && button('jf-second', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('jf-second', 'Change my search', function () { form(p); })])); if (offer) body.querySelector('.jf-say p').after(offer); return;
       }
       var was = open, has = shown.some(function (j) { return j.id === open; }), stay = calm === true && !turned && !phone() && !!open; if (!stay && !has) open = phone() || !shown.length ? 0 : shown[0].id;
@@ -232,14 +257,16 @@
       if (l.pro && l.resumes.length) {
         card.append(choice('jf-sort', 'Sort the jobs', [['best', 'Best match'], ['new', 'Newest']], sort, function (v) { sort = v; }));
       }
+      if (some) card.append(choice('jf-types', 'Kind of work', [[null, 'All kinds', sumOf(l)]].concat(some.map(function (x) { return [x.key, x.title, x.counts && x.counts[at]]; })), kind, function (v) { type = v; }));
       if (two) card.append(choice('jf-where', 'Where the jobs are', [['all', 'All', two.all], ['near', 'Near you', two.near], ['remote', 'Remote', two.remote]], at, function (v) { side = v; remember(); }));
+      if (mine && mine.noResume) card.append(add(el('div', 'jf-few jf-none'), el('b', '', 'No saved resume shows this work yet'), el('p', '', 'Your matches here are low because of that. Tailor your resume to one of these jobs first.')));
       if (!shown.length) card.append(el('p', 'jf-end', (l.pro ? 'No job here right now' : 'None of your free jobs today is ' + (at === 'remote' ? 'remote' : 'near you')) + '.'));
       shown.forEach(function (j) { card.append(rowOf(j)); });
       if (l.pro && l.more > 0) card.append(button('jf-more', 'Show more (' + n(l.more) + ' left)', function () { more(this); }));
       if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', shown.length < l.free && at === 'all' ? 'New free jobs come tomorrow. Pro shows them all.' : 'Free shows ' + l.free + ' a day. Pro shows them all.'), button('submit-btn', PRO, o.plan)));
       else if ((!l.note || at === 'near') && at !== 'remote' && l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (at === 'near' ? ' near you' : l.total === 1 ? ' fits' : ' fit') + ' right now'), wider(p, 'jf-second')));
       col.append(card); var old = calm === true && was === open && host.querySelector('.jf-side'); if (old) { old.replaceWith(col); return; }      // the job being read is not drawn again
-      add(g, col, one); if (!shown.length) one.append(el('p', 'jf-count', l.pro ? 'Press All to see your jobs.' : 'Press All to see your free jobs of today.')); body.replaceChildren(g); if (open) detail(one, open);
+      add(g, col, one); if (!shown.length) one.append(el('p', 'jf-count', l.pro ? (mine ? 'Press All kinds to see your jobs.' : 'Press All to see your jobs.') : (mine ? 'Press All kinds to see your free jobs of today.' : 'Press All to see your free jobs of today.'))); body.replaceChildren(g); if (open) detail(one, open);
     }
 
     // ================================================================ one job
@@ -337,7 +364,7 @@
     }
     // after "Apply for me": the job stays in the list with how it stands, and the next one opens
     function onto(id) {
-      if (open !== id || !list || editing || !host.getClientRects().length) return; var i = list.jobs.findIndex(function (x) { return x.id === id; }), to = list.jobs.slice(i + 1).filter(function (x) { return !markOf(x); })[0]; if (!to) return;
+      if (open !== id || !list || editing || !host.getClientRects().length) return; var i = list.jobs.findIndex(function (x) { return x.id === id; }), to = list.jobs.slice(i + 1).filter(function (x) { return !markOf(x); })[0]; if (!to) return; instead[id] = to.id;      // Undo may come before the list was asked without this job, or the server keeps it in the list: the way back is known from here on
       if (phone()) { root.history.replaceState(root.history.state, '', '#feed/' + to.id); open = to.id; draw(); root.scrollTo(0, 0); } else choose(to.id);
       var h = host.querySelector('.jf-one h2'); if (h) h.focus({ preventScroll: true });
     }
@@ -355,6 +382,7 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       moved: moved,
+      back: function (id) { id = +id; var at = id; for (var hop = 0; at && at !== open && instead[at] !== undefined && hop < 50; hop++) at = instead[at]; if (id && at === open) { wish = { id: id, at: open }; if (id !== open && list && has(list, id)) { behind = true; renew(); } } },      // Undo: that job is about to come back
       paint: function () { if (!list || editing) return; if (underWay().join() !== wayWas) moved(); marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = nowOf(ap, how, have); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
       stale: function () { seen = false; }
     };

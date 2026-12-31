@@ -58,7 +58,7 @@
   }
 
   function mount(o) {
-    var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mines = {}, day = null, allow = null, busy = {}, drafts = {}, codes = {}, toldCode = {}, gone = {}, notes = {}, tries = {}, dropped = {};
+    var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mines = {}, day = null, allow = null, busy = {}, drafts = {}, codes = {}, toldCode = {}, gone = {}, notes = {}, tries = {}, wantOut = {};
     var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', slots = [], quiet = 0, chain = Promise.resolve(), waits = 0, skipped = false, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
     document.addEventListener('pointerdown', function () { touch(1); }, true); document.addEventListener('keydown', function () { touch(1); }, true); document.addEventListener('scroll', function () { touch(0); }, { passive: true, capture: true });
 
@@ -88,22 +88,23 @@
       var list = jobs.filter(function (x) { return x.state !== 'sent' && !(x.state === 'not confirmed' && (o.store.get(x.id) || {}).stage === 'applied') && busy[x.id] !== 'out'; }).concat(locals()), of = function (x) { return wants(x) ? 0 : { you: 1, ask: 2, bad: 3, wait: 4, run: 5, later: 6 }[wordOf(x)[1]]; };
       return list.map(function (x, i) { return [x, of(x), wants(x) ? x.codeTill || 0 : x.line || 0, i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }).map(function (a) { return a[0]; });
     }
-    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.unsure ? ['Not sure yet', 'ask'] : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : WORDS.queued; }
+    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : x.unsure ? ['Checking', 'run'] : WORDS.queued; }
     // the next one the person can finish without waiting: a code, open questions, or ready to send
     function nextUp(not) { return openOnes().filter(function (x) { return x.id !== not && wordOf(x)[1] === 'you'; }); }
 
     // ================================================================ asking the server
+    // something may be going out right now, or goes out by itself: then nobody can say that nothing is sent
+    function onItsWay() { return !loaded || jobs.some(function (x) { return busy[x.id] === 'send' || /^(sending|checking)$/.test(x.state) || x.consent && /^(queued|working)$/.test(x.state); }) || locals().some(function (p) { return p.consent && p.posted; }); }
     function look() { if (asking) return asking; asking = ask().then(function () { asking = null; }); return asking; }
     async function ask() {
       clearTimeout(timer); var a_ = Date.now();
       try {
         var a = await o.calls.jobs(); if (!a || !Array.isArray(a.jobs)) throw new Error('server');
-        jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state] && !dropped[x.id]; }); if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; 
+        jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; 
         allow = a.consent && a.consent.on === true && a.consent.version && /<company>/.test(a.consent.words || '') ? a.consent : null;      // sending without asking again: only while our server allows it
         trouble = ''; signedOut = false; missed = 0; loaded = true;
-        jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); delete mines[x.id]; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); letGo();
-        locals().forEach(function (p) { if (p.unsure && a_ > p.unsure) { p.unsure = 0; p.why = 'It did not reach our server. Nothing was sent.'; } });      // asked after the call was over, and our server does not have it
-      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? moving() ? 'No connection right now. What you started goes on without this page.' : 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
+        jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); delete mines[x.id]; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); locals().forEach(function (p) { if (p.unsure && !--p.unsure) { p.posted = false; p.why = 'It did not start. Nothing was sent.'; } }); letGo();
+      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. ' + (onItsWay() ? 'This page shows how it stands when you are online again.' : 'Nothing is sent without you.') : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
       paint(); var going = moving() || locals().some(function (p) { return p.unsure; }) || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
       if (!signedOut && (missed ? missed < 20 && !document.hidden : going)) timer = setTimeout(look, document.hidden ? 20000 : missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
@@ -114,7 +115,7 @@
     function reopen(x, all) { var d = draft(x); (x.asks || []).forEach(function (q) { var v = d.answers[q.ask], list = q.options || [], fits = v && v.length && (!list.length || [].concat(v).every(function (z) { return list.indexOf(z) >= 0; })); if (all || !fits) delete d.done[q.ask]; if (!fits) delete d.answers[q.ask]; }); if (all) (x.agrees || []).forEach(function (a) { delete d.done[a.id + a.text]; }); }
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
-      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length]; }), trouble, day, allow]); if (s === shown) return; shown = s;
+      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure]; }), trouble, day, allow]); tellSteps(); if (s === shown) return; shown = s;
       line(); slots = slots.filter(function (z) { return z.node.isConnected; }); slots.forEach(function (z) { fillSlot(z); }); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
     }
     function hint() { var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
@@ -149,9 +150,10 @@
       if (!allow) return null; var w = el('div', 'ap-allow');
       if (allow.all) return add(w, add(el('p'), document.createTextNode('We send this one without asking you again. '), button('jf-plain', 'Change that', function () { go('#answers'); })));
       var l = el('label', 'ap__keep'), i = el('input'), all = el('label', 'ap__keep'), j = el('input'); i.type = j.type = 'checkbox'; add(l, i, el('span', '', wordsFor(job.company))); add(all, j, el('span', '', 'Do this for all my jobs. You can change it in My answers.')); all.hidden = true;
-      i.addEventListener('change', function () { all.hidden = !i.checked; if (!i.checked) j.checked = false; w.kind = !i.checked ? '' : j.checked ? 'all' : 'job'; }); j.addEventListener('change', function () { w.kind = j.checked ? 'all' : 'job'; }); return add(w, l, all);
+      i.addEventListener('change', function () { all.hidden = !i.checked; if (!i.checked) j.checked = false; w.kind = !i.checked ? '' : j.checked ? 'all' : 'job'; }); w.version = allow.version; w.words = wordsFor(job.company); w.all = allow.words; j.addEventListener('change', function () { w.kind = j.checked ? 'all' : 'job'; }); return add(w, l, all);
     }
-    function consentOf(job) { var kind = allow && (allow.all ? 'all' : job.agree && job.agree.kind); return kind ? { version: allow.version, words: wordsFor(job.company), kind: kind } : undefined; }
+    function consentOf(job) { var kind = allow && (allow.all ? 'all' : job.agree && job.agree.kind), seen = job.agree; if (kind && seen && seen.words) return { version: seen.version, words: seen.words, kind: kind };      // the words that stood on the screen
+      return kind ? { version: allow.version, words: wordsFor(job.company), kind: kind } : undefined; }
     async function askFirst(b, x) { b.disabled = true; try { var a = await o.calls.unconsent(x.id); o.say(a.ok ? 'We ask you before we send it.' : 'It is being sent already.'); } catch (e) { b.disabled = false; return o.say('That did not reach our server. Press Stop if it should not go out.', null, true); } if (asking) await asking; look(); }
     // It is added and runs by itself: the person stays where they are. Undo takes it out again
     function added(p) {
@@ -163,24 +165,40 @@
     var undoing = null;      // the same job pressed again right after Undo waits until it is really out
     function undo(p) { var u = undoing = takeOut(p).then(function () { if (undoing === u) undoing = null; }); return u; }
     async function takeOut(p) {
-      var x = card(p.id), r = {}; delete mines[p.id]; if (!x) atOnce(p); busy[p.id] = 'out'; paint();
-      try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); r = await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); if (p.job.fresh && !r.sent) await Promise.resolve(o.store.drop(p.id)).catch(function () {}); delete busy[p.id]; paint(); o.say(p.handed && p.consent && !x ? 'Taken out.' : outSay(r, x)); }
-      catch (e) { delete busy[p.id]; paint(); look(); o.say('Undo did not reach our server. Stop it in the list.', [['Open the list', function () { go('#jobs'); }]], true); }
+      busy[p.id] = 'out'; atOnce(p); if (o.back && p.job.feed) o.back(p.job.feed); paint();
+      try {
+        var end = await ended(p.id); if (end.kept) { delete busy[p.id]; paint(); return o.say(end.say); }
+        if (p.job.fresh && end.none) await Promise.resolve(o.store.drop(p.id)).catch(function () {}); delete busy[p.id]; paint(); o.say(end.say);
+      } catch (e) { delete busy[p.id]; held(p); if (!/^closing$/.test(e.message)) wantOut[p.id] = p; paint(); look(); o.say(/^closing$/.test(e.message) ? 'We are still closing this one. Try again in a minute, from the list.' : 'We could not reach our server. Check this job in the list.', [['Open the list', function () { go('#jobs'); }]], true); }
     }
+    // one application, stopped and off our server, and how it really ended. Its hand-over is waited for first: before that nobody can say that nothing was sent.
+    //   -> { say, none: nothing at all went out, kept: it stays in the list }      throws when our server does not tell
+    var OUT = ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'];
+    async function ended(id) {
+      var p = mines[id]; if (p) { p.out = true; await Promise.resolve(p.going).catch(function () {}); }
+      if (p && !p.posted && !card(id)) { if (mines[id] === p) delete mines[id]; return { say: 'Taken out. Nothing was sent.', none: true }; }
+      var a = await o.calls.stopOne(id), x; if (a.ok !== true && a.reason && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); if (trouble) throw new Error('server'); x = card(id);
+      var early = p && p.early ? await p.early.catch(function () { return null; }) : null;
+      if (x && OUT.indexOf(x.state) >= 0 && !inLine(x)) { if (mines[id] === p) delete mines[id]; return { kept: true, say: x.state === 'sent' ? 'It had already gone out. It is under Applied in My jobs.' : 'It was already on its way. The list shows how it ends.' }; }
+      var r = await o.calls.remove(id); if (r.gone && early && !early.gone) r = early; if (mines[id] === p) delete mines[id]; if (r.sent === 'yes' || r.sent === 'maybe') { await wentOut(id, r); return { say: r.sent === 'yes' ? 'It had already gone out. It is under Applied in My jobs.' : 'We can\u2019t be sure it was stopped. Check your email.' }; }
+      jobs = jobs.filter(function (z) { return z.id !== id; }); if (r.gone && x) return { say: 'It was already taken out.' }; return r.file || x && x.fileOut ? { say: 'Taken out. ' + stopWords({ fileOut: 1, why: x && x.why }) } : { say: 'Taken out. Nothing was sent.', none: true };
+    }
+    function held(p) { p.out = false; if (p.posted && !card(p.id)) p.unsure = 3; else if (!card(p.id) && !p.why) p.why = 'Stopped before it started. Nothing was sent.'; }      // our server did not tell: the row stays and is looked up
+    async function wentOut(id, r) { jobs = jobs.filter(function (z) { return z.id !== id; }); var j = o.store.get(id); if (r.sent === 'yes' && j && j.stage === 'saved') await Promise.resolve(o.store.save(id, { stage: 'applied' })).catch(function () {}); }
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
       var id; if (undoing) await undoing; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
       if (openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) return true;      // pressed twice: it already runs
-      delete dropped[id];
+      delete wantOut[id];
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {} }; job.id = id; delete drafts[id];
-      if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: allow.version, words: allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
-      paint(); if (!(view === 'apply' && now === id)) added(p); run(p); return true;
+      if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: p.consent.version, words: job.agree && job.agree.all || allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
+      paint(); if (!(view === 'apply' && now === id)) added(p); p.going = run(p); return true;
     }
     async function run(p) {
       var id = p.id, job = p.job;
       try {
-        if (card(id)) { await o.calls.remove(id); jobs = jobs.filter(function (x) { return x.id !== id; }); }
-        var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p) return;
+        if (card(id)) { p.posted = true; var was = await o.calls.remove(id); p.posted = false; if (was.sent === 'yes' || was.sent === 'maybe') { await wentOut(id, was); if (mines[id] === p) delete mines[id]; paint(); return o.say(was.sent === 'yes' ? 'It had already gone out. It is under Applied in My jobs.' : 'It may have gone out already, so we did not start it again. Check your email.', null, true); } jobs = jobs.filter(function (x) { return x.id !== id; }); }
+        var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p || p.out) return;
         p.file = got[0]; p.text = String(got[1]).slice(0, 50000);      // of a very long resume the first pages are enough to read from. The file goes whole
         p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
         p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
@@ -199,37 +217,37 @@
       f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value.trim(); if (!v || v === r[1]) { f.hidden = true; open_.hidden = false; return; } ok.disabled = true; var d = draft(x); if (d.answers[r[0]] !== undefined) d.answers[r[0]] = v; answered(x, { ask: r[0], answer: v, remember: false, thin: true }, r[0]); });
       return add(w, add(el('p'), el('b', '', r[0] + ' '), document.createTextNode('You wrote \u201c' + r[1] + '\u201d. ' + thin(r))), open_, add(f, i, ok));
     }
-    function fell(p, e) { if (mines[p.id] !== p) return; if (p.handed && allow && !/signed-out/.test(e.message)) { p.unsure = Date.now(); p.why = 'We could not tell if it started. We look again as soon as our server answers.' + (p.consent ? ' If it did, it goes out as you agreed.' : ''); return paint(); }      // our server may have it, and may send it without another press
-      p.why = /signed-out/.test(e.message) ? NO.link : e.message === 'resume' ? NO.resume : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint(); }
+    // an answer that got lost says nothing about the application: it is looked up before a word is said
+    async function fell(p, e) {
+      if (mines[p.id] !== p) return; if (/^closing$/.test(e.message)) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; return paint(); }
+      if (p.posted && !/signed-out/.test(e.message)) { p.unsure = 3; paint(); if (p.out) return; if (asking) await asking; return look(); } p.why = /signed-out/.test(e.message) ? NO.link : e.message === 'resume' ? NO.resume : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint();
+    }
     async function handOver(p) {
       try {
-        var job = p.job, no, r; for (var i = 0; ; i++) {
-        p.handed = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: allow && allow.all ? p.consent.kind : 'job' }), show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
-        if (mines[p.id] !== p) { if (r.ok) { if (mines[p.id]) o.calls.remove(p.id).catch(function () {}); else sweepOut(p.id); } return; } p.handed = false; no = (r.refused || [])[0] || (r.ok ? null : r);
-        if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mines[p.id] !== p) return;         // it has this one already, or is still closing the last try
-        if (i >= 6) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mines[p.id] !== p) return; }
-        if (!p.why) { if (no && no.reason === 'daily') { p.full = true; p.why = full(r.next); if (!(view === 'apply' && now === p.id)) o.say(p.why + ' ' + name(p) + ' is not sent.', [['Keep it for tomorrow', function () { keepIt(p); }]], true); } else if (no) p.why = NO[no.reason] || 'Our server could not take this one. Nothing was sent.'; else { jobs = jobs.filter(function (z) { return z.id !== p.id; }).concat(r.jobs || []); delete mines[p.id]; } }
-      } catch (e) { if (!mines[p.id]) sweepOut(p.id); fell(p, e); } paint(); soon();
+        var job = p.job, no, r; if (p.out) return; if (root.navigator.onLine === false) throw new TypeError('offline'); for (var i = 0; ; i++) {
+        p.posted = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: allow && allow.all ? p.consent.kind : 'job' }), show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
+        if (mines[p.id] !== p || p.out) return; no = (r.refused || [])[0] || (r.ok ? null : r);
+        if (no) p.posted = no.reason === 'busy' || no.reason === 'closing'; if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mines[p.id] !== p || p.out) return;         // it has this one already, or is still closing the last try
+        if (i >= 6) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mines[p.id] !== p || p.out) return; }
+        if (!p.why) { if (no && no.reason === 'daily') { p.full = true; p.why = full(r.next); if (!(view === 'apply' && now === p.id)) o.say(p.why + ' ' + name(p) + ' is not sent.', [['Keep it for tomorrow', function () { keepIt(p); }]], true); } else if (no && p.consent && /^(fields|off)$/.test(no.reason) && await other(p)) { p.box = true; p.why = allow ? 'The words next to the box have changed. Nothing was sent. Read them again, or leave the box empty and we ask you first.' : 'Sending without asking you is switched off right now. Nothing was sent. Press Try again and we ask you before it goes out.'; }
+        else if (no) p.why = NO[no.reason] || 'Our server could not take this one. Nothing was sent.'; else { jobs = jobs.filter(function (z) { return z.id !== p.id; }).concat(r.jobs || []); delete mines[p.id]; } }
+      } catch (e) { fell(p, e); } paint(); soon();
     }
-    // Taken out while it was on its way to our server, and nobody knows if it got there: it is taken out there too, for as long as it takes. It may hold a consent, and then it would go out by itself
-    function atOnce(p) { if (p && p.handed) o.calls.remove(p.id).catch(function () {}); }      // our server may have it already, and this page may be closed before it says so
-    async function sweepOut(id) {
-      if (dropped[id]) return; dropped[id] = 1; jobs = jobs.filter(function (x) { return x.id !== id; });
-      for (var i = 0; i < 60 && dropped[id] && !mines[id]; i++) { try { var r = await o.calls.remove(id); delete dropped[id]; if (r.sent) o.say(outSay(r), null, true); return look(); } catch (e) {} await new Promise(function (ok) { setTimeout(ok, Math.min(20000, 1000 * (i + 1))); }); }
-    }
-    // what our server says about one that was taken out. It may have gone out before, from another device or by itself
-    function outSay(r, x) { return r.sent === 'yes' ? 'It was already sent. Taking it out here does not take it back at the company.' : r.sent ? 'Taken out. It may have been sent already. Look in your email.' : r.gone ? 'It was already taken out.' : r.file || x && x.fileOut ? 'Taken out. Your application was not submitted. The company may already have your resume file.' : 'Taken out. Nothing was sent.'; }
-    function keepIt(p) { if (mines[p.id] !== p || !p.why) return; p.why = ''; p.full = false; p.tomorrow = true; paint(); run(p).then(function () { var x = card(p.id); if (x && later(x)) o.say('Kept. We start it ' + dayOf(x.from) + '.'); }); }
-    function facts() { return Object.assign({}, me && me.facts); }      // nothing is chosen for them: a private question without a choice stays empty
+    // Taken out while it was on its way to our server: said there at once, also when this page is closed right after it. What our server says about it is kept for ended()
+    function atOnce(p) { if (p && p.posted && !card(p.id) && !p.early) { p.early = o.calls.remove(p.id); p.early.catch(function () {}); } }
+    async function other(p) { if (asking) await asking; await look(); return !trouble && (!allow || allow.version !== p.consent.version || wordsFor(p.job.company) !== p.consent.words); }      // our server has other words now than the ones they ticked
+    function keepIt(p) { if (mines[p.id] !== p || !p.why) return; p.why = ''; p.full = false; p.tomorrow = true; p.posted = false; paint(); p.going = run(p); p.going.then(function () { var x = card(p.id); if (x && later(x)) o.say('Kept. We start it ' + dayOf(x.from) + '.'); }); }
+    function facts() { var f = Object.assign({}, me && me.facts); if (!(me && me.picked === true)) PRIVATE.forEach(function (k) { if (f[k] === 'decline') delete f[k]; }); return f; }      // nothing is chosen for them: a private question without a choice stays empty
     function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } parts = named(parts.join(' ')); if (parts && !g.lastName) { g.firstName = parts[0]; g.lastName = parts[1]; } g.email = g.email || w.email || ''; return g; }
     async function stop(b, one) {
-      var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_, p_ = mines[id]; delete mines[id]; if (!was) atOnce(p_);
-      try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say(!was && !y_ && allow ? 'Stopped.' : 'Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
+      var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_, p = mines[id];
+      if (p && !was) { atOnce(p); try { var end = await ended(id); shown = ''; paint(); o.say(end.say.replace(/^Taken out\./, 'Stopped.')); if (home && !end.kept) leave(); else if (!home) b.disabled = false; } catch (e) { held(p); b.disabled = false; b.textContent = 'Stop'; shown = ''; paint(); o.say(/^closing$/.test(e.message) ? 'We are still closing this one. Try again in a minute, from the list.' : 'We could not reach our server. Check this job in the list.', null, true); } return; }
+      try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say('Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     async function settle(x, yes) {       // the person says how it ended
       busy[x.id] = 'out'; paint();
-      try { var j = o.store.get(x.id), r = {}; if (yes && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); if (x.state !== 'not confirmed') { r = await o.calls.remove(x.id); jobs = jobs.filter(function (z) { return z.id !== x.id; }); if (!yes && r.sent === 'yes' && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); } delete busy[x.id]; paint(); leave(); o.say(yes ? 'Marked as applied.' : r.sent || r.gone ? outSay(r, x) : x.live || x.fileOut || r.file ? 'Taken out. The job stays in My jobs.' : 'Taken out. Nothing was sent. The job stays in My jobs.'); }
+      try { var j = o.store.get(x.id); if (yes && j && j.stage === 'saved') await o.store.save(x.id, { stage: 'applied' }); var got = {}; if (x.state !== 'not confirmed') { got = await o.calls.remove(x.id); if (got.sent === 'yes' || got.sent === 'maybe') await wentOut(x.id, got); jobs = jobs.filter(function (z) { return z.id !== x.id; }); } delete busy[x.id]; paint(); leave(); o.say(yes ? 'Marked as applied.' : got.sent === 'yes' ? 'It had already gone out. It is under Applied in My jobs.' : got.sent === 'maybe' ? 'We can\u2019t be sure it was stopped. Check your email.' : got.gone ? 'It was already taken out.' : got.file ? 'Taken out. ' + stopWords({ fileOut: 1 }) : x.live || x.fileOut ? 'Taken out. The job stays in My jobs.' : 'Taken out. Nothing was sent. The job stays in My jobs.'); }
       catch (e) { delete busy[x.id]; paint(); o.say('That was not saved. Check your connection and try again.', null, true); }
     }
     function again(x) { var j = o.store.get(x.id); start(Object.assign({}, mines[x.id] ? mines[x.id].job : { title: x.title, company: x.company, place: x.place, pay: x.pay, url: x.link || (j && j.url), feed: x.feed, resume: (j && j.resumeId) || o.best() }, { id: x.id })); }
@@ -249,7 +267,7 @@
 
     // ================================================================ #applying: every application that is not over, in one list
     function waitsFor(x) {
-      if (x.state !== 'queued' && !inLine(x) || !card(x.id)) return ''; if (later(x)) return (x.state === 'sending' ? 'It goes out ' : 'We start it ') + dayOf(x.from); var t = x.waitTo > 0 ? x.waitFrom > 0 && x.waitFrom < x.waitTo ? 'about ' + x.waitFrom + ' to ' + n(x.waitTo, 'minute') : 'about ' + n(x.waitTo, 'minute') : '';
+      if (x.unsure) return 'We don\u2019t know yet if it started. We keep checking.'; if (x.state !== 'queued' && !inLine(x) || !card(x.id)) return ''; if (later(x)) return (x.state === 'sending' ? 'It goes out ' : 'We start it ') + dayOf(x.from); var t = x.waitTo > 0 ? x.waitFrom > 0 && x.waitFrom < x.waitTo ? 'about ' + x.waitFrom + ' to ' + n(x.waitTo, 'minute') : 'about ' + n(x.waitTo, 'minute') : '';
       return [x.waits === 'company' ? 'After your other one at this company' : x.line === 1 ? 'Next in line' : x.line > 1 ? 'Number ' + x.line + ' in line' : '', t].filter(Boolean).join(', ');
     }
     function untilDay(x) { if (state(x) !== 'check' || !(x.until > Date.now())) return ''; return 'We keep it ready until ' + new Date(x.until).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }); }
@@ -289,7 +307,8 @@
       set(topDay, !day ? '' : day.used >= day.limit ? full() : (day.limit - day.used) + ' of ' + n(day.limit, 'application') + ' left today.', !!day); if (!topStop.disabled) set(topStop, 'Stop all ' + run_.length, run_.length > 1); set(topNote, 'You can close this page, we go on. ' + (openOnes().some(function (x) { return x.consent; }) ? 'Only jobs you agreed to are sent without you.' : 'Nothing is sent before you press Send.'), moving()); set(topTrouble, trouble, !!trouble);
     }
     async function stopAll(b) {
-      b.disabled = true; b.textContent = 'Stopping'; locals().forEach(atOnce); mines = {}; try { var a = await o.calls.stop(); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { b.disabled = false; top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
+      b.disabled = true; b.textContent = 'Stopping'; var own = locals(); own.forEach(function (p) { p.out = true; }); if (own.some(function (p) { return p.posted; })) o.calls.stop().catch(function () {});      // at once, and once more when they are really there
+      await Promise.all(own.map(function (p) { return Promise.resolve(p.going).catch(function () {}); })); try { var a = await o.calls.stop(); own.forEach(function (p) { if (mines[p.id] === p) delete mines[p.id]; }); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { own.forEach(held); b.disabled = false; shown = ''; paint(); top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     function slot(node, j) { if (!takes(j.url)) return; var z = { node: node, j: j, use: '' }; slots.push(z); fillSlot(z); }
     function fillSlot(z) {
@@ -324,7 +343,7 @@
       f.setAttribute('aria-label', String(q.ask)); return f;
     }
     // one question, with big buttons. A tap on an answer is enough: it is kept with the application right away and the next one comes up
-    function big(options, value, take) { var r = el('div', 'ap-big'); r.setAttribute('role', 'group'); options.forEach(function (v) { var b = button('ap-big__b' + (v === value ? ' is-on' : ''), v, function () { [].forEach.call(r.children, function (z) { z.classList.toggle('is-on', z === b); }); take(v); }); r.append(b); }); r.setAttribute('aria-labelledby', 'apAsk'); return r; }
+    function big(options, value, take, label) { var r = el('div', 'ap-big'); r.setAttribute('role', 'group'); options.forEach(function (v) { var b = button('ap-big__b' + (v === value ? ' is-on' : ''), v, function () { [].forEach.call(r.children, function (z) { z.classList.toggle('is-on', z === b); }); take(v); }); r.append(b); }); r.setAttribute('aria-labelledby', label || 'apAsk'); return r; }
     function tickBox(words, on) { var l = el('label', 'ap__keep'), c = el('input'); c.type = 'checkbox'; c.checked = on; add(l, c, el('span', '', words)); l.box = c; return l; }
     // free text about their days and hours: kept as their own words (facts.avail), never as an answer to something else
     function ownWords(q) { return !(q.options || []).length && /^(text|long)?$/.test(q.kind || '') && /\b(availability|(which|what) (days|hours|shifts?)|days and (hours|times)|available to work)\b/i.test(q.ask) && !/\b(interview|call|notice)\b/i.test(q.ask); }
@@ -334,7 +353,7 @@
       if (!many && options.length && options.length <= 8) c.append(big(options, value, go_));
       else {
         if (many) c.append(el('p', 'ck__empty', 'Choose all that fit.')); f = el('form', 'ap-type'); var now_ = value, box = field('ckq', q, value, function (v) { now_ = hold[q.ask] = v; next.disabled = !(v || '').length; }); next = el('button', 'submit-btn', 'Next'); next.type = 'submit'; next.disabled = !(value || '').length; if (q.type) { box.type = q.type; box.autocomplete = q.auto; }
-        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); c.append(add(f, box, next));
+        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); c.append(add(f, box, next)); if (q.of && !many && !options.length) { var under = el('div'); box.after(under); wording(box, q, q.of, under, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); }
       }
       if (keep) c.append(keep);
     }
@@ -347,9 +366,9 @@
       ok = button('submit-btn ap-agree', a.kind === 'sign' ? 'Sign' : 'I agree', function () { go_(a.kind === 'sign' ? said : true); }); ok.disabled = a.kind === 'sign' && !said; c.append(ok);
     }
     // the answer stays with the application on our server. Without the server it stays here and goes along with Send
-    function answered(x, what, key) {
+    function answered(x, what, key, stays) {
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
-      if (!todo(x).length && state(x) !== 'check') onward(x.id);
+      if (!stays && !todo(x).length && state(x) !== 'check') onward(x.id);
       if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, f_); } } waits++; chain = chain.then(function () { return o.calls.answer(x.id, what); }).then(function (r) { if (!r.ok) throw new Error('server'); if (r.job) { d.seen = r.job.seen; if (now === x.id) o.view.dataset.seen = r.job.seen; } if (r.job && r.job.id === x.id) { jobs = jobs.map(function (z) { return z.id === x.id ? r.job : z; }); } if (what.remember) meState = ''; }).catch(function (e) { if (lost(e)) o.say('No connection. Your answer is kept on this page and goes along when you press Send.'); else if (what.thin) o.say('This answer comes from My answers. Change it there, then fill the form in again.', [['My answers', function () { go('#answers'); }]]); }).then(function () { waits--; paint(); soon(); });
     }
     // two answers every form asks for in its own words: kept as what they mean, so the next form does not ask again. Only when the words leave no doubt
@@ -364,15 +383,82 @@
     function onward(id) { var l = nextUp(id); if (view !== 'apply' || now !== id || !l.length) return; root.history.replaceState(root.history.state, '', '#apply/' + l[0].id); route(); }
     function askNow(x, c, h) {
       var t = todo(x)[0], d = draft(x);
-      if (t.q) question(c, h, Object.assign({}, t.q, { value: d.answers[t.q.ask], hold: d.typing }), function (v, remember) { d.answers[t.q.ask] = v; answered(x, { ask: t.q.ask, answer: v, remember: remember, kind: t.q.kind, options: t.q.options }, t.q.ask); });
-      else promise(c, h, x, t.a, function (v, all) { d.agreed[t.a.id] = v; answered(x, { agree: t.a.id, value: v }, t.a.id + t.a.text); if (all) { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); } });
+      if (t.q) question(c, h, Object.assign({}, t.q, { value: d.answers[t.q.ask], hold: d.typing, of: x }), function (v, remember) { d.answers[t.q.ask] = v; answered(x, { ask: t.q.ask, answer: v, remember: remember, kind: t.q.kind, options: t.q.options }, t.q.ask); });
+      else promise(c, h, x, t.a, function (v, all) { d.agreed[t.a.id] = v; answered(x, { agree: t.a.id, value: v }, t.a.id + t.a.text); if (all) forAll(); });
     }
+    // a plainer way to say what they typed (assets/better-wording.js, in this browser only). An offer: their words stay until they press "Use this"
+    function wording(f, q, x, node, put) {
+      var B = root.ATSBetterWording, d = draft(x), said = d.worded = d.worded || {}, box = el('div', 'ap-better'), wait, j = o.store.get(x.id); if (!B || said[q.ask]) return; box.hidden = true; box.setAttribute('aria-live', 'polite'); node.append(box);
+      f.addEventListener('input', function () { clearTimeout(wait); box.hidden = true; if (!said[q.ask]) wait = setTimeout(look_, 1000); }); f.addEventListener('blur', function () { if (!box.hidden) said[q.ask] = 1; });
+      function look_() {
+        if (!f.isConnected || said[q.ask]) return; var was = f.value, r = null; try { r = B.offer(was, { ask: String(q.ask), kind: q.kind === 'long' ? 'long' : 'text', form: (x.asks || []).map(function (z) { return z.ask; }).concat((x.agrees || []).map(function (z) { return z.text; })).join('\n'), post: j && j.posting || '' }); } catch (e) {} if (!r || !r.after) return;
+        box.replaceChildren(el('p', 'ck__empty', 'Another way to say it:'), el('p', 'ap-better__w', r.after), button('jf-second', 'Use this', function () { if (f.value !== was) { box.hidden = true; return; } said[q.ask] = 1; f.value = r.after; put(r.after); box.replaceChildren(button('jf-plain', 'Undo', function () { f.value = r.before; put(r.before); box.hidden = true; f.focus(); })); box.firstChild.focus({ preventScroll: true }); })); box.hidden = false;
+      }
+    }
+    // everything that is still open for one job, once, on one screen, in groups. A tap is kept with the application right away; what they agree to only counts when they press the button at the end
+    var sheets = {}, GROUPS = ['company', 'facts', 'words', 'agree'];
+    function keyOf(it) { return it.q ? it.q.ask : it.a.id + it.a.text; }
+    function sheetFor(x, left) {      // null: nothing open, or one thing alone (that has its own screen)
+      var sh = sheets[x.id]; if (['queued', 'working', 'check'].indexOf(state(x)) < 0) { delete sheets[x.id]; return null; }
+      if (sh && sh.over) { if (!left.length) return null; delete sheets[x.id]; sh = null; }
+      if (!sh) { if (left.length < 2) return null; sh = sheets[x.id] = { items: [], over: false, keep: true, all: false }; }
+      var d = draft(x), now_ = (x.asks || []).map(function (q) { return q.ask; }).concat((x.agrees || []).map(function (a) { return a.id + a.text; })), has = {};
+      sh.items = sh.items.filter(function (it) { return now_.indexOf(keyOf(it)) >= 0 || d.done[keyOf(it)]; }); sh.items.forEach(function (it) { has[keyOf(it)] = 1; }); left.forEach(function (it) { if (!has[keyOf(it)]) sh.items.push(it); }); return sh;
+    }
+    function sheet(x, sh, c, h) {
+      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', ready ? 'Send' : 'Next', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [];
+      h.textContent = 'What ' + co + ' still asks'; count.setAttribute('role', 'status');
+      function kept(q) { return keeps(q) || ownWords(q) || q.remember === true; }
+      function val(it) { var v = it.q ? d.typing[it.q.ask] : it.v; return it.q && v === undefined ? d.answers[it.q.ask] : v; }
+      function wrong(it) { var v = val(it), r = it.q && it.q.input === 'number' && it.q.number, m; if (it.a) return it.a.kind === 'tick' || !it.a.kind ? v !== true : !v; if (!v || !v.length) return true; if (it.q.input !== 'number') return false; m = /^\d+(\.\d+)?$/.test(String(v)); return !m || r && (r.min !== undefined && +v < r.min || r.max !== undefined && +v > r.max); }
+      function save(it) {      // one answer, kept on our server; the same one is not sent twice
+        var q = it.q, v = val(it), said = JSON.stringify(v) + (kept(q) && sh.keep); if (wrong(it) || it.sent === said) return; var first = it.sent === undefined; it.sent = said; spent.of = x.id; spent.step = 'ask'; d.answers[q.ask] = v; answered(x, { ask: q.ask, answer: v, remember: kept(q) && sh.keep, kind: q.kind, options: q.options }, q.ask, true);
+        if (first) report((q.picks || []).indexOf(v) >= 0 ? 'tap' : q.input || ((q.options || []).length || q.kind === 'yesno' ? 'tap' : q.kind === 'long' ? 'long' : 'text'));
+      }
+      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : ready ? (x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.') : 'That is everything'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
+      function ask_(it, node, id) {
+        var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), f;
+        if (v === undefined) { v = q.now || (ownWords(q) && me && me.facts && me.facts.avail) || (many ? [] : ''); if (v.length) d.typing[q.ask] = v; }
+        if (q.now) node.append(el('p', 'ck__empty', 'The company\u2019s page filled this in. Is it right?')); if (many) node.append(el('p', 'ck__empty', 'Choose all that fit.'));
+        function set(w) { d.typing[q.ask] = w; tell(); } function tap(w) { set(w); save(it); }
+        function typed(k) { f = field(id + 'f', k, typeof v === 'string' ? v : '', set); f.dataset.key = id + 'f'; f.addEventListener('change', function () { save(it); tell(); }); if (q.input !== 'number') setTimeout(function () { wording(f, q, x, node, tap); }); return f; }
+        if (!many && options.length && options.length <= 8) node.append(big(options, v, tap, id));
+        else if (many || options.length) { f = field(id + 'f', q, v, tap); node.append(f); }
+        else if (q.input === 'number') { typed({ ask: q.ask, type: 'text', max: 6 }); f.inputMode = 'decimal'; node.append(add(el('div', 'ap-num'), f, q.number && q.number.unit && el('span', '', q.number.unit))); }
+        else if ((q.picks || []).length) { var own = add(el('div', 'ap-own'), typed(q)), b = big(q.picks, v, function (w) { f.value = ''; tap(w); }, id), show = button('jf-plain', 'Type an answer instead', function () { own.hidden = false; show.hidden = true; f.focus(); }); own.hidden = !v || q.picks.indexOf(v) >= 0; show.hidden = !own.hidden; f.addEventListener('input', function () { [].forEach.call(b.children, function (z) { z.classList.remove('is-on'); }); }); node.append(b, show, own); }
+        else node.append(typed(q));
+        if (q.remember === true) node.append(el('small', 'ap-mind', 'We remember this for the next company.'));
+      }
+      function agree_(it, node, id) {
+        var a = it.a, words = node.firstChild; words.className = 'ck__text'; (a.links || []).forEach(function (l) { var url = safe(l.url); if (url) node.append(add(el('p', 'ck__link'), out('', l.text || 'Read it', url))); });
+        if (a.kind === 'choice') node.append(big(a.options || [], it.v || '', function (w) { it.v = w; tell(); }, id));
+        else if (a.kind === 'sign') { var l = el('label', 'ck__sign', 'Type your full name to sign'), i = el('input'); i.type = 'text'; i.autocomplete = 'off'; i.value = it.v || ''; i.dataset.key = id + 'f'; i.setAttribute('aria-describedby', id); i.addEventListener('input', function () { it.v = i.value.trim(); tell(); }); node.append(add(l, i)); }
+        else { var t = el('label', 'ck__tick'), b = el('input'); b.type = 'checkbox'; b.checked = it.v === true; b.dataset.key = id + 'f'; b.setAttribute('aria-describedby', id); b.addEventListener('change', function () { it.v = b.checked; tell(); }); node.append(add(t, b, el('span', '', 'I agree'))); }
+        if (a.standing && yesWords) { var all = tickBox('Use this for all my applications', sh.all); all.box.addEventListener('change', function () { sh.all = all.box.checked; }); node.append(all, el('p', 'ap-all', yesWords)); }
+      }
+      function done() {
+        var open_ = nodes.filter(function (z) { return wrong(z.it); }); nodes.forEach(function (z) { var on = open_.indexOf(z) >= 0; z.node.classList.toggle('is-open', on); z.bad.hidden = !on; });
+        if (open_.length) { open_[0].node.scrollIntoView({ block: 'center', behavior: gently() }); var f = open_[0].node.querySelector('input,textarea,select,button'); if (f) f.focus({ preventScroll: true }); return; }
+        sh.over = true; sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); if (sh.all) forAll(); if (ready) return sendNow(card(x.id) || x); report();
+        shown = ''; paint(); var y = card(x.id); if (view === 'apply' && now === x.id && y && !todo(y).length && state(y) !== 'check') onward(x.id);
+      }
+      add(c, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), h);
+      [''].concat(GROUPS).forEach(function (g) {
+        var list = sh.items.filter(function (it) { return (it.a ? 'agree' : GROUPS.indexOf(it.q.group) >= 0 ? it.q.group : '') === g; }); if (!list.length) return;
+        var part = add(el('section', 'ap-sheet'), heads[g] && el('h2', '', heads[g]));
+        list.forEach(function (it) { var id = 'apq' + no++, node = el('div', 'ap-q'), words = el('p', 'ap-q__w', String(it.q ? it.q.ask : it.a.text)), r = it.q && it.q.number || {}, bad = el('p', 'jf-bad', it.a ? 'This one is still open.' : it.q.input === 'number' ? 'Type a number' + (r.min !== undefined && r.max !== undefined ? ' from ' + r.min + ' to ' + r.max : '') + '.' : 'This one needs an answer.'); words.id = id; bad.hidden = true; node.append(words); if (it.q) ask_(it, node, id); else agree_(it, node, id); node.append(bad); var little = it.q && !(it.q.options || []).length && it.q.kind !== 'yesno' && it.q.input !== 'number' ? el('p', 'ap-thin') : null; if (little) { little.hidden = true; node.append(little); } nodes.push({ it: it, node: node, bad: bad, thin: little }); part.append(node); }); c.append(part);
+      });
+      if (sh.items.some(function (it) { return it.q && kept(it.q); })) { var keep = tickBox('Remember my answers for the next company', sh.keep); keep.box.addEventListener('change', function () { sh.keep = keep.box.checked; sh.items.forEach(function (it) { if (!it.q || !kept(it.q) || it.sent === undefined) return; if (sh.keep) save(it); else { it.sent = JSON.stringify(val(it)) + false; chain = chain.then(function () { return o.calls.forget(it.q.ask); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); }); } }); }); add(c, keep, el('p', 'ck__empty', 'Answers about ' + co + ' itself are never kept.')); }
+      if (ready) { var rest = add(el('section', 'ap-sheet'), el('h2', '', 'Everything else we send')); allOf(x, rest, (x.rows || []).filter(function (r) { return !sh.items.some(function (it) { return keyOf(it) === r[0] || it.a && it.a.text === r[0]; }); }).map(rowOf)); c.append(rest); }
+      tell(); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, button('jf-second', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
+    }
+    function forAll() { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); }
     var STEPS = [['open', 'Opening the job'], ['fill', 'Filling in your details'], ['attach', 'Attaching your resume'], ['submit', 'Sending it']];
     function steps(at, from) { var l = el('ol', 'ap-steps'), i = STEPS.findIndex(function (s) { return s[0] === at; }); STEPS.forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', s[1]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
-      var x = card(now), p = !x && mines[now] || null, left = x ? todo(x) : [], s = left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var x = card(now), p = !x && mines[now] || null, left = x ? todo(x) : [], sh = x ? sheetFor(x, left) : null, s = sh ? 'ask' : left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(sh ? ['sheet', !!yesWords, state(x) === 'check'].concat(sh.items.map(keyOf)) : s === 'ask' ? left[0].q ? left[0].q.ask : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why] : p ? ['', p.why, !!p.unsure] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
       var y_ = root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
       var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
@@ -383,14 +469,15 @@
           if (k[0] === 'email' && !/^\S+@\S+\.\S{2,}$/.test(v) || k[0] === 'phone' && v.replace(/\D/g, '').length < 10) return o.say(k[0] === 'email' ? 'That email looks incomplete.' : 'That phone number looks incomplete.');
           tell_(k[0], v); });
         if (k[0] === 'state') c.append(button('jf-plain', 'I live outside the US', function () { tell_('abroad', true); }));      // no state is made up for them, and no "United States"
-        function tell_(key, v) { p.profile[key] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[key] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) handOver(p); }
+        function tell_(key, v) { p.profile[key] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[key] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) p.going = handOver(p); }
+      } else if (sh) { if (x.consentStop) note = note || 'We did not send it by itself, because the company asks for something only you can decide: ' + x.consentStop; if (note) c.append(el('p', 'ln__why', note)); foot = sheet(x, sh, c, h);
       } else if (s === 'ask') {
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); add(c, more(x.id), el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending', held = going && x && inLine(x), put_ = !!x && later(x); words(put_ ? 'Kept for ' + (dayOf(x.from) === 'tomorrow' ? 'tomorrow' : 'later') : held ? 'In line to send to ' + co : going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
-        add(c, h, facts, put_ ? null : steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', put_ ? waitsFor(x) + '. You can close this page. ' + (going ? 'Stop works until it is sent.' : x.consent ? 'We send it when it is ready, as you agreed.' : 'Nothing is sent before you press Send.') : held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
+        add(c, h, facts, put_ ? null : steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', put_ ? waitsFor(x) + '. You can close this page. ' + (going ? 'Stop works until it is sent.' : x.consent ? 'We send it when it is ready, as you agreed.' : 'Nothing is sent before you press Send.') : held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : p && p.unsure ? waitsFor(p) + ' ' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
       } else if (s === 'refused') {
-        words(p.full ? 'That is all for today' : p.unsure ? 'We are not sure it started' : 'It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { var sure = !p.unsure; delete mines[p.id]; if (sure) atOnce(p); if (!sure) sweepOut(p.id); paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
+        words(p.full ? 'That is all for today' : 'It did not start'); add(c, h, facts, el('p', '', p.why), p.box ? p.job.agree = agreeBox(p.job) : null, add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { leave(); undo(p); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
       else if (s === 'sent') {
         words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
@@ -410,14 +497,19 @@
       } else {
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
-      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); } add(ck, c, foot); o.view.replaceChildren(bar('Your application'), ck); if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { root.scrollTo(0, 0); h.focus({ preventScroll: true }); } else if (note) root.scrollTo(0, 0); else root.scrollTo(0, y_);
+      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.replaceChildren(bar('Your application'), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { root.scrollTo(0, 0); h.focus({ preventScroll: true }); } else if (note) root.scrollTo(0, 0); else root.scrollTo(0, y_);
+    }
+    function rowOf(r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; }
+    // the resume, then every line of the form
+    function allOf(x, c, rows) {
+      if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (b) { showResume(b, x); }))); differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); c.append(table(rows));
+      (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
     }
     function check(x, c, h, note) {
-      var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(function (r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; });
+      var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(rowOf);
       if (x.consentStop) note = note || 'We did not send it by itself, because the company asks for something only you can decide: ' + x.consentStop; h.textContent = 'Ready to send'; send.setAttribute('aria-describedby', 'ckGoes');
       add(c, note || x.fileOut && x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
-      if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (b) { showResume(b, x); }))); differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); c.append(table(rows)); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
-      (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
+      allOf(x, c, rows); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
       c.append(add(el('p', 'ck__empty'), document.createTextNode('Something not right? '), button('jf-plain', 'Change it in My answers', function () { go('#answers'); }), document.createTextNode(', then '), button('jf-plain', 'fill it in again', function () { again(x); }), document.createTextNode('.')));
       var goes = el('p', 'ap-goes', x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.'); goes.id = 'ckGoes';
       return add(foot, more(x.id), goes, add(el('div', 'jf-acts'), send, button('jf-second', 'Later', leave), button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
@@ -502,7 +594,7 @@
     function counting() { var x = view === 'apply' && card(now); return !!x && (state(x) === 'check' || !!todo(x).length) && !document.hidden && Date.now() - seenAt < 60000; }
     function stepOf(x) { var t = todo(x)[0]; return t ? t.q ? 'ask' : 'agree' : wants(x) ? 'code' : 'check'; }
     function touch(taps) { seenAt = Date.now(); if (taps && counting()) spent.taps += taps; }
-    function report() { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check' }).catch(function () {}); }
+    function report(input) { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps || input)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check', input: input || undefined }).catch(function () {}); }
     setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: what we remember, to see and to change
@@ -550,11 +642,39 @@
     // only: the server takes just this one job for now (GET status), so the button stands on no other
     function place(url) { var m = /^https:\/\/(?:job-boards|boards)\.greenhouse\.io\/([\w-]+)\/jobs\/(\d+)\/?(?:[?#]|$)/.exec(String(url)); return m ? m[1] + '/' + m[2] : ''; }
     function takes(url) { return greenhouse(url) && (!o.only || place(url) === place(o.only)) && (!sites || sites.indexOf('greenhouse') >= 0); }
+    // Where one application really stands, in one place, for anything that shows it (the Apply button, a card, a picture of the steps). It says what our server said last: no clock in here,
+    // no guess. progress(id) or progress(0, feed number) -> null when there is no application, or
+    //   { id, feed, step, done, of, order, words, ask, stale }
+    //   step   line (waits for its turn, or is being handed over), later (kept for the next day), opening, answers, resume, sending, needs-you, confirmed, stopped, failed, unknown
+    //   done   how many of the four real steps in `order` are behind it. The order is the one our server really takes for this job. -1 when it is not going on
+    //   words  one short line for the person; ask: how many answers are open; stale: our server did not answer the last time, this is what we knew before
+    // Every change is told once: document 'atshack:apply', detail = all of them. confirmed only when the company's page confirmed it
+    var toldSteps = '';
+    function progress(id, feed) {
+      var x = card(id) || mines[id] || !id && feed && jobs.concat(locals()).filter(function (z) { return +(z.feed || z.job && z.job.feed) === +feed; })[0]; if (!x || busy[x.id] === 'out') return null;
+      var real = card(x.id), s = real ? state(x) : '', step, words, ask = real ? todo(x).length : 0, first = !!x.consent, order = first ? ['opening', 'resume', 'answers', 'sending'] : ['opening', 'answers', 'resume', 'sending'];      // with the box ticked the resume goes in first; without it, only after they pressed Send
+      if (!real) { if (x.why) { step = 'failed'; words = x.why; } else if (x.unsure) { step = 'unknown'; words = waitsFor(x); } else if (x.need.length) { step = 'needs-you'; ask = x.need.length; words = 'Answer ' + n(ask, 'question'); } else { step = 'line'; words = 'Handing it over'; } }
+      else if (s === 'sent') { step = 'confirmed'; words = 'Sent'; }
+      else if (s === 'not confirmed') { step = 'unknown'; words = 'We could not confirm it. Check your email.'; }
+      else if (stopped(x)) { step = 'stopped'; words = 'Stopped. ' + stopWords(x); }
+      else if (later(x)) { step = 'later'; words = 'Kept for ' + dayOf(x.from); }
+      else if (s === 'sending' && x.state === 'check') { step = 'line'; words = 'Handing it over'; }      // Send was pressed, our server has not said yes yet
+      else if (inLine(x) || s === 'queued' && (x.line > 0 || x.waits)) { step = 'line'; words = waitsFor(x) || 'Waiting for its turn'; }
+      else if (s === 'queued' || s === 'working') { step = { fill: first ? 'resume' : 'answers', attach: first ? 'answers' : 'resume' }[x.step] || 'opening'; words = { opening: 'Opening their form', answers: 'Filling in your answers', resume: 'Adding your resume' }[step]; }
+      else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? first ? 'answers' : 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = { opening: 'Opening their form', answers: 'Filling in your answers', resume: 'Adding your resume', sending: 'Sending it' }[step]; }
+      else if (s === 'checking') { step = 'sending'; words = 'Checking the code'; }
+      else if (wants(x)) { step = 'needs-you'; words = 'Type the code they emailed you'; }
+      else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : 'Look it over and send it'; }
+      else if (s === 'failed') { step = 'failed'; words = x.why || 'It did not go through.'; }
+      else { step = 'needs-you'; words = x.why || 'It needs you'; }
+      return { id: x.id, feed: +(x.feed || x.job && x.job.feed) || 0, step: step, done: step === 'line' || step === 'later' ? 0 : step === 'confirmed' ? 4 : order.indexOf(step), of: 4, order: order, words: words, ask: ask, stale: !!trouble };
+    }
+    function tellSteps() { var all = jobs.concat(locals()).map(function (x) { return progress(x.id); }).filter(Boolean), s = JSON.stringify(all); if (s === toldSteps) return; toldSteps = s; document.dispatchEvent(new CustomEvent('atshack:apply', { detail: all })); }
     function stand(id) { if (!id) return null; if (mines[id] && !card(id)) { var q = wordOf(mines[id]); return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
     new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, rows: rows, agree: agreeBox, allowed: function () { return allow ? allow.all ? 2 : 1 : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+    return { look: look, press: press, stand: stand, progress: progress, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, rows: rows, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
