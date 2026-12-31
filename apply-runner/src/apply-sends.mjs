@@ -78,7 +78,7 @@ export function doubt({ job, looks, still, told = [] }) {
       const about = aboutThem(words);
       const settled = job.consent && (value ? about !== 'background' && (source === 'answer' && (about !== 'health' || told.includes(ask)) || !!source && VOLUNTARY.test(ask) && !BEYOND.test(ask)) : !required);
       if (about && !settled) return `The form asks about your ${about}.`;
-      if (source && value && pledges(ask) && YES.test(value.trim())) return 'The form asks you to agree to something.';
+      if (source && value && pledges(ask) && YES.test(value.trim()) && !ours(ask)) return 'The form asks you to agree to something.';   // ours: the plain "my information is true", under words that allow it
       if (required && !value) return `One answer is missing: ${ask}`;
       if (value && !source) return `One answer is not from you or your resume: ${ask}`;
     }
