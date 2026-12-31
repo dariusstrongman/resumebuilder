@@ -62,7 +62,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 | Field | Values |
 |---|---|
 | `titles` | 1 to 5 of `{ title, level }`. `level`: `any`, `intern`, `entry`, `lead`, `manager`, `director`. A plain text counts as level `any` |
-| `place`, `miles`, `remote` | `miles` 10, 25, 50 or 100. `remote`: `no`, `also`, `only`. `place` may be empty only with `only` |
+| `place`, `miles`, `remote` | `miles` any whole number from 1 to 250. `remote`: `no`, `also`, `only`. `place` may be empty only with `only` |
 | `pay`, `pay_unit` | lowest pay, `hour` or `year`; null = any pay. A range fits when its top reaches it |
 | `shifts` | any of `day`, `evening`, `night`, `weekend`; empty = any |
 | `hours` | any of `full`, `part`; empty = any |
