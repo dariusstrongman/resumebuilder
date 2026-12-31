@@ -10,7 +10,7 @@ import { Box } from '../src/box.mjs';
 // add, stop, list, and mayGo asked in the same moment as the claim. Every application a company gets is one row in "arrived"
 export function line(file, { crash = () => {} } = {}) {
   const db = new DatabaseSync(file), run = (sql, ...v) => db.prepare(sql).run(...v), all = (sql, ...v) => db.prepare(sql).all(...v);
-  db.exec(`pragma busy_timeout = 5000; create table if not exists jobs (id text primary key, person text, url text, state text, code text default '', asks text default '[]', agrees text default '[]', proof text default '', step text default '', raw text, go integer default 0);
+  db.exec(`pragma busy_timeout = 5000; create table if not exists jobs (id text primary key, person text, url text, state text, code text default '', asks text default '[]', agrees text default '[]', proof text default '', step text default '', raw text, go integer default 0, hand integer default 0);
     create table if not exists claims (person text, url text, primary key (person, url)); create table if not exists arrived (n integer primary key, person text, url text, id text); create table if not exists kept (person text primary key, what text); create table if not exists hand (person text, title text, company text);`);
   const q = {
     halted: false, mayGo: null, marks: true, does: {}, refuse: null, adds: 0, db,
@@ -19,12 +19,13 @@ export function line(file, { crash = () => {} } = {}) {
       if (q.refuse) return { ok: false, reason: q.refuse };
       if (raw.consent?.kind !== 'rules' || !raw.consent.words || !raw.consent.version || !raw.consent.rules) return { ok: false, reason: 'consent' };
       if (all('select 1 from jobs where id = ?', raw.id).length) return { ok: false, reason: 'busy' };
-      if (all("select 1 from jobs where person = ? and url = ? and code != 'stopped'", person, raw.url).length) return { ok: false, reason: 'duplicate' };
+      if (all("select 1 from jobs where person = ? and url = ? and (state != 'needs you' or code in ('twin', 'gone', 'something new'))", person, raw.url).length) return { ok: false, reason: 'duplicate' };
       if (q.marks && all('select 1 from claims where person = ? and url = ?', person, raw.url).length) return { ok: false, reason: 'duplicate' };
       run("insert into jobs (id, person, url, state, raw) values (?, ?, ?, 'queued', ?)", raw.id, person, raw.url, JSON.stringify(raw)); crash('added');
       return { ok: true, id: raw.id };
     },
-    async stop(person, id) { return { ok: run("update jobs set state = 'needs you', code = 'stopped' where id = ? and person = ? and (state in ('queued','filling') and step != 'submit' or code = 'emailed')", id, person).changes === 1 }; },
+    async stop(person, id) { return { ok: run("update jobs set state = 'needs you', hand = 1, code = 'stopped' where id = ? and person = ? and (state in ('queued','filling') and step != 'submit' or code = 'emailed')", id, person).changes === 1 }; },
+    how: (person, id) => { const [row] = all('select hand, url from jobs where person = ? and id = ?', person, id); return { byHand: !!row?.hand, unsent: !row || !q.marks || !all('select 1 from claims where person = ? and url = ?', person, row.url).length }; },
     async list(person) { return all('select * from jobs where person = ?', person).map(({ raw, asks, agrees, ...row }) => ({ ...row, asks: JSON.parse(asks), agrees: JSON.parse(agrees), canAgain: ['nocode', 'late'].includes(row.code), copy: row.state === 'sent', picture: false })); },
     kept: (person) => { const row = all('select what from kept where person = ?', person)[0]; return { me: null, facts: {}, answers: [], standing: false, ...(row ? JSON.parse(row.what) : {}) }; },
     applied: (person) => all('select title, company from hand where person = ?', person),

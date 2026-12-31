@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SAY, VERSION, WORDS, endOf, wipe } from '../src/autopilot.mjs';
 import { autopilotCall } from '../src/autopilot-web.mjs';
+import { chosen } from '../src/autopilot-queue.mjs';
 import { accountsOf } from '../src/autopilot-accounts.mjs';
 import { check, firm, levelOf, misses, readRules, silent, silentWords } from '../src/autopilot-rules.mjs';
 import { KIT, PEOPLE, RULES, job, world } from './autopilot-stand.mjs';
@@ -11,7 +12,7 @@ import { KIT, PEOPLE, RULES, job, world } from './autopilot-stand.mjs';
 let good = 0, bad = 0; const [A, B, C] = PEOPLE;
 const ok = (test, what, more) => { if (test) { good++; console.log('  ok   ' + what); } else { bad++; console.log('  FAIL ' + what + (more === undefined ? '' : ' ' + JSON.stringify(more).slice(0, 900))); } };
 const parts = {}, part = (name, work) => { parts[name] = work; }, rules = (more = {}) => readRules({ ...RULES, ...more }, 25).rules, no = (more, one) => misses(rules(more), job(1, one));
-const steps = async (w, person) => { const { sent, yours, skipped, going } = await w.p.log(person); return { sent: sent.length, unsure: sent.filter((each) => each.state !== 'sent').length, yours: yours.map(({ reason }) => reason), skipped: skipped.map(({ reason }) => reason), going: going.length }; };
+const steps = async (w, person) => { const { sent, yours: all, skipped, going } = await w.p.log(person), yours = all.filter(({ reason }) => reason !== 'unsure'); return { sent: sent.length, unsure: all.length - yours.length, yours: yours.map(({ reason }) => reason), skipped: skipped.map(({ reason }) => reason), going: going.length }; };
 
 part('rules', async () => {
   ok(no() === '', 'a job that fits, fits', check(rules(), job(1)));
@@ -69,8 +70,8 @@ part('same', async () => {
 });
 
 part('reasons', async () => {
-  const cases = [['question', { state: 'check', code: 'question', asks: ['How many racks have you built?'] }], ['about-you', { state: 'check', code: 'question', asks: ['Have you ever been convicted of a felony?'] }], ['sign', { state: 'check', code: 'question', agrees: [{ text: 'I release the company from any claim' }] }], ['sign', { code: 'sign' }], ['code', { code: 'nocode' }], ['code', { code: 'code' }], ['check', { code: 'captcha' }], ['account', { code: 'signin' }], ['by-hand', { code: 'chrome-only' }], ['look', { state: 'check', code: 'review' }], ['look', { code: 'honest' }], ['again', { code: 'late' }]];
-  const skips = [['before', { code: 'twin' }], ['closed', { code: 'gone' }], ['system', { code: 'held' }], ['system', { code: 'off' }], ['trouble', { code: 'stuck' }], ['trouble', { code: 'something new' }]];
+  const cases = [['question', { state: 'check', code: 'question', asks: ['How many racks have you built?'] }], ['about-you', { state: 'check', code: 'question', asks: ['Have you ever been convicted of a felony?'] }], ['sign', { state: 'check', code: 'question', agrees: [{ text: 'I release the company from any claim' }] }], ['sign', { code: 'sign' }], ['code', { code: 'nocode' }], ['code', { code: 'code' }], ['check', { code: 'captcha' }], ['account', { code: 'signin' }], ['by-hand', { code: 'chrome-only' }], ['look', { state: 'check', code: 'review' }], ['look', { code: 'honest' }], ['look', { code: 'no-form' }], ['look', { code: 'once' }], ['again', { code: 'late' }]];
+  const skips = [['before', { code: 'twin' }], ['closed', { code: 'closed-job' }], ['closed', { code: 'gone' }], ['trouble', { code: 'something new' }]];
   for (const [reason, end] of [...cases, ...skips]) {
     const w = world({ jobs: [job(1), job(2)] }); w.q.does[job(1).url] = end; await w.ready(A); await w.rounds(3); const got = await steps(w, A), yours = cases.some(([, each]) => each === end);
     ok((yours ? got.yours : got.skipped).join() === reason && w.q.arrived(A).length === 1 && w.q.arrived(A)[0].url === job(2).url, `${end.code}${end.asks ? ' (' + end.asks + ')' : ''}: ${yours ? 'theirs' : 'skipped'}, "${reason}", and the next one goes out`, got);
@@ -81,6 +82,17 @@ part('reasons', async () => {
   for (const code of ['late', 'nocode']) { const w = world({ jobs: [job(1)] }); w.q.does[job(1).url] = { code }; await w.ready(A); await w.rounds(1); const { yours: [one] } = await w.p.log(A); w.q.send(A, one.id); await w.q.work(); const got = await steps(w, A); ok(one.can === 'answer' && got.sent === 1 && w.p.used(A) === 1 && w.q.arrived(A).length === 1, `${code}: theirs, one press goes on, and then it counts as sent`, [one, got]); w.end(); }
   { const w = world({ jobs: [job(1)] }); w.q.does[job(1).url] = { state: 'confirm with employer', code: 'emailed', step: 'submit' }; await w.ready(A); await w.p.tick(); await w.q.work(); ok((await steps(w, A)).going === 1, 'at the emailed code it is not over yet'); const { sending } = await w.p.pause(A); ok(sending === null && (await steps(w, A)).skipped.join() === 'stopped' && w.q.arrived(A).length === 0, 'and a pause stops it there'); w.end(); }
   ok(endOf({ state: 'needs you', code: 'nocode', canAgain: true })[2] === 'answer' && endOf({ state: 'queued', code: '' }).length === 0, 'one press goes on after a missing code; on its way is no end');
+  // the line itself ended it before Submit, for a reason of its own (a restart, a switch, a jam): one new try, then it is shown to them and never sent again by itself
+  for (const code of ['stopped', 'stuck', 'lost', 'held', 'off', 'server-off', 'slow', 'broken']) {
+    const one = world({ jobs: [job(1)] }); one.q.does[job(1).url] = { code }; await one.ready(A); await one.p.tick(); await one.q.work(); ok(one.q.adds === 1 && (await one.p.log(A)).skipped.length === 1 && one.p.state(A).today.skipped === 1, `${code}, nothing was sent: it stands in the record`, await one.p.log(A));
+    delete one.q.does[job(1).url]; one.p.found.clear(); one.later(3 * 3600000); await one.rounds(3); ok(one.q.arrived(A).length === 1 && one.q.adds === 2 && one.q.rows('select distinct id from jobs').length === 2, `${code}: back in line as a new try, sent once`, one.q.adds); one.end();
+    const two = world({ jobs: [job(1)] }); two.q.does[job(1).url] = { code }; await two.ready(A); for (let i = 0; i < 4; i++) { two.p.found.clear(); two.later(3 * 3600000); await two.rounds(2); } const { yours: [left], skipped } = await two.p.log(A);
+    ok(two.q.adds === 2 && left?.reason === 'cut' && left.say === 'We stopped before sending.' && left.can === 'open' && left.url === job(1).url && !skipped.length && !two.q.arrived(A).length, `${code} again: "We stopped before sending", theirs to finish, never by itself`, { adds: two.q.adds, left }); two.end();
+    const three = world({ jobs: [job(1)] }); three.q.does[job(1).url] = { code }; await three.ready(A); await three.p.tick(); await three.q.work(async () => three.q.run('insert into claims values (?, ?)', A, job(1).url)); for (let i = 0; i < 3; i++) { three.p.found.clear(); three.later(3 * 3600000); await three.rounds(2); } const { yours: [maybe] } = await three.p.log(A);
+    ok(three.q.adds === 1 && maybe?.reason === 'unsure' && /^Not sure it arrived/.test(maybe.say) && !three.q.arrived(A).length, `${code}, and the record does not prove it: "Not sure it arrived", never again`, { adds: three.q.adds, maybe }); three.end();
+  }
+  ok(WORDS.includes(' You may tick a box that says my information is true. ') && VERSION === '2026-12-30.2', 'the permission names the box, under a new version');
+  ok(JSON.stringify(chosen({ gender: 'decline', hispanic: 'decline', race: 'White', site: 'x' })) === '{"race":"White","site":"x"}' && chosen({ gender: 'decline', setup: 2 }).gender === 'decline' && !('disability' in chosen({ setup: 2 })), 'private questions: only what they chose, never a "decline" of ours');
   const w = world({ jobs: [job(1), job(2)] }); w.q.does[job(1).url] = { state: 'not confirmed' }; await w.ready(A); await w.rounds(3); w.later(24 * 3600000); await w.rounds(3);
   ok((await steps(w, A)).unsure === 1 && w.p.state(A).today.sent === 0 && w.q.adds === 2, 'not confirmed: never counted as sent, never tried again', await steps(w, A)); w.end();
 });
@@ -126,7 +138,7 @@ part('people', async () => {
 part('system', async () => {
   const jobs = [1, 2, 3, 4, 5].map((n) => job(n)).concat([6, 7].map((n) => job(n, { system: 'lever', url: `https://jobs.lever.co/example/${n}` }))), w = world({ jobs }); for (const n of [1, 2, 3]) w.q.does[job(n).url] = { code: n === 2 ? 'chrome-only' : 'captcha' };
   await w.ready(A, { most: 25 }); await w.rounds(9); const sent = w.q.arrived(A).map(({ url }) => url);
-  ok(sent.length === 2 && sent.every((url) => url.includes('lever')), 'three refusals or checks: that system rests by itself, the other one goes on', sent); ok(/Greenhouse/.test(w.p.state(A).note), 'the person is told', w.p.state(A).note);
+  ok(sent.length === 2 && sent.every((url) => url.includes('lever')), 'three refusals or checks: that system rests by itself, the other one goes on', sent); ok(/We take a break with some companies today/.test(w.p.state(A).note), 'the person is told', w.p.state(A).note);
   w.later(24 * 3600000); await w.rounds(3); ok(w.q.arrived(A).length === 2, 'it does not start again by itself'); w.p.wake('greenhouse'); w.later(2 * 3600000); await w.rounds(3); ok(w.q.arrived(A).length === 4, 'only we wake it');
   w.end(); const v = world({ jobs: [job(1), job(2, { system: 'workday' })] }); v.switch({ on: true, systems: { greenhouse: true }, people: PEOPLE }); await v.ready(A); await v.rounds(3); ok(v.q.arrived(A).length === 1, 'a system without a switch of its own is off'); const fits = await v.p.fits(A, RULES); ok(fits.fits === 2 && fits.sendable === 0, 'the live count: two fit, none can go any more', fits);
   const less = await v.p.fits(A, { ...RULES, pay: 35 }); ok(less.fits === 0 && less.out[0].rule === 'pay' && less.out[0].count === 2 && v.p.state(A).rules.pay === 22, 'which rule leaves out how many, and nothing is saved', less); ok((await v.p.fits(A, { ...RULES, miles: 1 })).field === 'miles', 'a wrong rule is named'); v.end();
@@ -200,7 +212,7 @@ part('killed', async () => {
     const w = world({ jobs: [job(1)] }); await w.ready(A); w.p.db.close(); w.q.db.close();
     const child = spawn(process.execPath, ['--no-warnings', import.meta.filename, 'child', moment, w.dir], { stdio: ['ignore', 'inherit', 'inherit'] }), code = await new Promise((done) => child.on('exit', (number, signal) => done(signal || number)));
     const v = world({ dir: w.dir, jobs: [job(1)], start: w.at + 60000 }); v.fresh(); v.q.recover(); await v.rounds(4); v.later(24 * 3600000); await v.rounds(3); const got = await steps(v, A), arrived = v.q.arrived(A).length;
-    ok(code !== 0 && got.sent - got.unsure === sent && got.unsure === unsure && arrived === (moment === 'submitted' ? 1 : sent), `killed when it was ${moment}: ${sent ? 'sent once' : unsure ? 'not confirmed, never again' : 'nothing goes out'}`, { code, got, arrived }); v.end();
+    ok(code !== 0 && got.sent === sent && got.unsure === unsure && arrived === (moment === 'submitted' ? 1 : sent), `killed when it was ${moment}: ${sent ? 'sent once' : unsure ? 'not confirmed, never again' : 'nothing goes out'}`, { code, got, arrived }); v.end();
   }
 });
 if (process.argv[2] === 'child') {

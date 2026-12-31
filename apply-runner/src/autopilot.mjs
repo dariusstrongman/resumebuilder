@@ -10,22 +10,22 @@ import { MODES, barOf, firm, flat, goes, misses, readRules, silent, silentWords 
 // Its own file on disk, locked per person like everything else. In the clear: whose it is (a number), the system, the step, times.
 
 // A changed word is a new version, and nobody's old yes counts for it
-export const WORDS = 'I authorize ATSHack to find and submit applications that meet my saved requirements, using my approved profile, documents and answers. I understand that matching applications can be sent without another tap. ATSHack will skip applications that require information I have not supplied or actions I must take myself. I can pause future submissions at any time and review what was sent.';
-export const VERSION = '2026-12-30';
+export const WORDS = 'I authorize ATSHack to find and submit applications that meet my saved requirements, using my approved profile, documents and answers. I understand that matching applications can be sent without another tap. ATSHack will skip applications that require information I have not supplied or actions I must take myself. You may tick a box that says my information is true. I can pause future submissions at any time and review what was sent.';
+export const VERSION = '2026-12-30.2';
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, KEEP = 365 * DAY;
 const PACE = 3 * MINUTE;              // the shortest time between two of one person's
 const AGAIN = 2 * HOUR;               // nothing fits: look again then
 const TRIES = (most) => most * 4 + 4; // so many are begun a day at most, also when each of them stops at the person
 const REFUSED = ['check', 'by-hand', 'code'], LAST = 10, TOO_MANY = 3;   // 3 of a system's last 10 in a day refused us or checked who we are: we leave it alone
+const CUT = ['stuck', 'lost', 'held', 'off', 'server-off', 'slow', 'late', 'broken'];   // the line ended it for a reason of its own, before Submit
 const PAGES = 3, ASKS = 10;         // so many wait for a tap at once, each for a week
 export const SAY = {
   question: 'It asks something only you can answer.', sign: 'It wants your signature or your yes to something.', 'about-you': 'It asks about you: a criminal record, your health or who you are.',
   code: 'The company emails you a code first.', check: 'It checks if a person is there.', account: 'The company wants you to sign in or open an account.', 'by-hand': 'This company takes no applications from our server.', look: 'We could not be sure about everything on the form.',
-  again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', taken: 'You took it out of the list.', full: 'Your day was full.', trouble: 'Our own problem. Nothing was sent.' };
+  cut: 'We stopped before sending.', unsure: 'Not sure it arrived. Look in your email before you apply there again.', again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', taken: 'You took it out of the list.', full: 'Your day was full.', trouble: 'Our own problem. Nothing was sent.' };
 const PAUSED = { plan: 'Your plan has ended. Autopilot goes on after you renew it and press Resume.', locked: 'Your account is locked, so nothing is sent.', mark: 'Applying is not on for your account any more, so nothing is sent.', unchecked: 'We could not check your plan for more than a day, so we stopped. Press Resume to try again.', words: 'The text you agreed to has changed. Read it again and tick it to go on.' };
-const YOURS = ['question', 'sign', 'about-you', 'code', 'check', 'account', 'by-hand', 'look', 'again'];
-const NAMES = { greenhouse: 'Greenhouse', lever: 'Lever' };
+const YOURS = ['question', 'sign', 'about-you', 'code', 'check', 'account', 'by-hand', 'look', 'again', 'cut'];
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex'), text = (value, most) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 const HOME = 'America/Chicago', isZone = (tz) => { try { new Intl.DateTimeFormat('en-CA', { timeZone: tz }); return typeof tz === 'string' && tz.length < 60; } catch (_) { return false; } };
@@ -92,13 +92,16 @@ export class Autopilot {
   agreed(person) { const yes = this.consent(person); return yes && yes.words === WORDS && yes.version === VERSION ? yes : null; }
   pick(row) { return { ...row, ...this.read(row.person, 'pick|' + row.id, row.what) }; }
   file(pick, step, reason = '', more = {}) {   // how it ended, or that it moved on
-    const { job, rules, version, proof, stop, can, tap, free = 0 } = { ...pick, ...more }, over = !['new', 'line', 'ask'].includes(step);
-    this.run('update picks set step = ?, reason = ?, free = ?, ended_at = ?, what = ? where id = ? and person = ?', step, reason, +free, over ? pick.ended_at && pick.step !== 'new' && pick.step !== 'line' && step === pick.step ? pick.ended_at : this.now() : null, this.seal(pick.person, 'pick|' + pick.id, { job, rules, version, proof, stop, can, tap }), pick.id, pick.person);
+    const { job, rules, version, proof, stop, can, tap, cut, free = 0 } = { ...pick, ...more }, over = !['new', 'line', 'ask'].includes(step);
+    this.run('update picks set step = ?, reason = ?, free = ?, ended_at = ?, what = ? where id = ? and person = ?', step, reason, +free, over ? pick.ended_at && pick.step !== 'new' && pick.step !== 'line' && step === pick.step ? pick.ended_at : this.now() : null, this.seal(pick.person, 'pick|' + pick.id, { job, rules, version, proof, stop, can, tap, cut }), pick.id, pick.person);
     if (over && REFUSED.includes(reason)) this.tired(pick.system);
   }
   // The line itself says that it was stopped before anything went out. By us (a pause, a switch, the plan): the job is free again for later. By the person's own hand on this one job: they do not want it
   halt(pick, reason) {
     const ours = pick.stop || this.mayGo(pick.person, pick.id);
+    const { byHand, unsent } = this.queue.how(pick.person, pick.id);
+    if (!unsent) return this.file(pick, 'unsure');   // the record does not prove that Submit was never pressed
+    if (!ours && !byHand) return this.cut(pick);
     if (!ours) this.leaveOut(pick.person, [pick.job.feed]);
     if (ours !== 'tap') return this.file(pick, 'skipped', ours || reason, { free: !!ours && ours !== 'rules' });
     this.step(() => {   // back among the questions, under a new number: the line has used up the old one
@@ -107,6 +110,8 @@ export class Autopilot {
       this.run('insert into picks (id, person, job, same, system, step, at, what) values (?, ?, ?, ?, ?, ?, ?, ?)', id, person, this.box.mark(person, 'job ' + job.feed), this.same(person, job), job.system, 'ask', this.now(), this.seal(person, 'pick|' + id, { job, rules, version }));
     });
   }
+  // Neither the person nor Autopilot stopped it (a restart, a switch of the line), and the record proves that nothing went out: one new try by itself, under a new number. Then it is theirs to finish. Never lost without a word
+  cut(pick, reason = 'stopped') { if (pick.cut) this.file(pick, 'yours', 'cut', { can: 'open' }); else this.file(pick, 'skipped', reason, { free: true, cut: 1 }); }
   picks(person, ...steps) { return this.all(`select * from picks where person = ? and step in (${steps.map(() => '?').join()}) order by n`, person, ...steps).map((row) => this.pick(row)); }
   // the person's own day, which turns at midnight where they live. The page says where (kit.tz)
   dayOf(person) { const clock = new Intl.DateTimeFormat('en-CA', { timeZone: this.zone(person) }); return (at) => clock.format(at); }
@@ -164,8 +169,8 @@ export class Autopilot {
     const rider = this.rider(person) || {}, kit = this.kit(person), yes = this.consent(person), day = this.dayOf(person), today = day(this.now()), ended = this.all("select step, ended_at from picks where person = ? and ended_at > ?", person, this.now() - 2 * DAY).filter(({ ended_at }) => day(ended_at) === today);
     const all = this.switches(), resting = Object.keys(all?.systems || {}).filter((name) => this.get('select 1 from rests where system = ?', name));
     return { ok: true, state: rider.state || 'new', rules: rider.rules || null, start: this.begin(person), maxDay: this.maxDay, kit: kit ? { resume: kit.resume.name, at: kit.at } : null, words: WORDS, version: VERSION, modes: MODES, agreed: yes ? { version: yes.version, at: yes.at, mode: yes.rules.mode, alone: yes.rules.alone, unsaid: yes.rules.unsaid } : null, agree: !!yes && !!rider.rules && (!this.agreed(person) || barOf(rider.rules) < barOf(yes.rules) || this.rulesNow(person, rider.rules) !== rider.rules),
-      today: { asking: this.asks(person).filter(({ reason }) => !reason).length, sent: ended.filter(({ step }) => step === 'sent').length, waiting: this.get("select count(*) n from picks where person = ? and step in ('new','line')", person).n, skipped: ended.filter(({ step }) => step === 'skipped' || step === 'yours').length },
-      note: rider.note || (resting.length ? `We rest ${resting.map((name) => NAMES[name] || name).join(' and ')} for now, because it asked too often who we are.` : '') };
+      today: { asking: this.asks(person).filter(({ reason }) => !reason).length, sent: ended.filter(({ step }) => step === 'sent').length, waiting: this.get("select count(*) n from picks where person = ? and step in ('new','line')", person).n, skipped: ended.filter(({ step }) => step === 'skipped').length, yours: ended.filter(({ step }) => step === 'yours' || step === 'unsure').length },
+      note: rider.note || (resting.length ? 'We take a break with some companies today. Their pages asked too often if we are a person, or took nothing from our server.' : '') };
   }
   begin(person) {
     const { profile = {} } = this.queue.kept(person).me || {}, city = text(profile.city, 60), state = text(profile.state, 40);
@@ -249,8 +254,8 @@ export class Autopilot {
     await this.line(person, () => this.settle(person));
     const rows = this.all("select * from picks where person = ? and n < ? and step != 'ask' order by n desc limit 51", person, before > 0 ? before : Number.MAX_SAFE_INTEGER), page = rows.slice(0, 50).map((row) => this.pick(row)), cards = new Map((await this.queue.list(person)).map((each) => [each.id, each]));
     const of = ({ id, job, ended_at, at }) => ({ id, title: job.title, company: job.company, place: job.place, at: ended_at || at }), take = (steps, more) => page.filter(({ step }) => steps.includes(step)).map((each) => ({ ...of(each), ...more(each, cards.get(each.id)) }));
-    return { ok: true, sent: take(['sent', 'unsure'], ({ step, proof }, card) => ({ state: step === 'sent' ? 'sent' : 'not confirmed', proof: proof || '', copy: !!card?.copy, picture: !!card?.picture })),
-      yours: take(['yours'], ({ reason, job, can }, card) => ({ reason, say: SAY[reason], url: job.url, can: can === 'answer' && card ? 'answer' : 'open' })), skipped: take(['skipped'], ({ reason }) => ({ reason, say: SAY[reason] })),
+    return { ok: true, sent: take(['sent'], ({ proof }, card) => ({ state: 'sent', proof: proof || '', copy: !!card?.copy, picture: !!card?.picture })),
+      yours: take(['yours', 'unsure'], ({ step, reason, job, can }, card) => ({ reason: step === 'unsure' ? 'unsure' : reason, say: SAY[step === 'unsure' ? 'unsure' : reason], url: job.url, can: can === 'answer' && card ? 'answer' : 'open' })), skipped: take(['skipped'], ({ reason }) => ({ reason, say: SAY[reason] })),
       asks: before > 0 ? [] : this.asks(person).map(({ id, job, reason, at, rules }) => ({ unsaid: silent({ ...rules, unsaid: 'ask' }, job, job.want), why: this.whyAsk(rules, job, silent({ ...rules, unsaid: 'ask' }, job, job.want)), id, title: job.title, company: job.company, place: job.place, miles: job.miles, remote: job.remote, pay_min: job.pay_min, pay_max: job.pay_max, pay_unit: job.pay_unit, shift: job.shift, hours: job.kind, pct: job.pct, url: job.url, at, till: at + 7 * DAY, yes: reason === 'yes' })),
       going: take(['new', 'line'], (_, card) => ({ state: card?.state || 'queued' })), more: rows.length > 50 ? page.at(-1).n : null };
   }
@@ -338,9 +343,10 @@ export class Autopilot {
   }
   note(person, job, rules, step) {
     const id = randomUUID(), { version } = this.agreed(person), feed = this.box.mark(person, 'job ' + job.feed), same = this.same(person, job);
+    const cut = this.all('select * from picks where person = ? and free = 1 and (job = ? or same = ?)', person, feed, same).some((row) => this.pick(row).cut) ? 1 : undefined;
     this.step(() => {
       this.run('delete from picks where person = ? and free = 1 and (job = ? or same = ?)', person, feed, same);
-      this.run('insert into picks (id, person, job, same, system, step, at, what) values (?, ?, ?, ?, ?, ?, ?, ?)', id, person, feed, same, job.system, step, this.now(), this.seal(person, 'pick|' + id, { job, rules, version }));
+      this.run('insert into picks (id, person, job, same, system, step, at, what) values (?, ?, ?, ?, ?, ?, ?, ?)', id, person, feed, same, job.system, step, this.now(), this.seal(person, 'pick|' + id, { job, rules, version, cut }));
       if (step === 'new') this.run('update riders set next_at = ? where person = ?', this.now() + this.pace, person);
     });
     return this.pick(this.get('select * from picks where id = ?', id));
@@ -375,13 +381,17 @@ export class Autopilot {
         const [step, reason, can] = endOf(row);
         if (pick.step === 'yours') { if (step === 'sent' || step === 'unsure') this.file(pick, step, '', { proof: text(row.proof, 500) }); else if (step === 'yours' && (reason !== pick.reason || can !== pick.can)) this.file(pick, step, reason, { can }); continue; }   // they went on with it themselves. Their own Send is their own yes: mayGo is not asked for it
         if (reason === 'stopped') { this.halt(pick, reason); continue; }
+        if (step === 'skipped' && CUT.includes(row.code)) { if (this.queue.how(person, pick.id).unsent) this.cut(pick, reason); else this.file(pick, 'unsure'); continue; }
         if (reason === 'full') { this.file(pick, 'skipped', reason, { free: true }); this.run('update riders set next_at = ? where person = ?', this.now() + HOUR, person); continue; }   // their own presses used up the day. The job stays for another one
         if (step) { this.file(pick, step, reason, { can, proof: step === 'sent' ? text(row.proof, 500) : '' }); continue; }
         if (pick.step === 'new') this.file(pick, 'line');
         const no = this.mayGo(person, pick.id);
         const code = row.code === 'emailed';   // turned down until a code comes: nothing is with the company, so it can still be stopped
         if (no && (row.step !== 'submit' || code)) { this.file(pick, 'line', '', { stop: no }); await this.queue.stop(person, pick.id); stopped = true; }
-        else if (row.step === 'submit') sending = { id: pick.id, title: pick.job.title, company: pick.job.company };
+        else if (row.step === 'submit') {   // between its yes and the click the line can still take it back. After the click this changes nothing
+          if (no && !pick.stop) { this.file(pick, 'line', '', { stop: no }); await this.queue.stop(person, pick.id); }
+          sending = { id: pick.id, title: pick.job.title, company: pick.job.company };
+        }
       }
       if (!stopped) break;
     }
@@ -419,9 +429,9 @@ export function endOf(row) {
     case 'code': case 'nocode': case 'emailed': case 'employer': return yours('code');
     case 'captcha': return yours('check');
     case 'chrome-only': case 'refused': return yours('by-hand');
-    case 'honest': case 'review': case 'look': return yours('look');
+    case 'honest': case 'review': case 'look': case 'once': case 'no-form': return yours('look');
     case 'duplicate': case 'twin': case 'company-limit': return ['skipped', 'before'];
-    case 'closed': case 'gone': case 'no-form': return ['skipped', 'closed'];
+    case 'closed-job': case 'gone': return ['skipped', 'closed'];
     case 'daily': return ['skipped', 'full'];
     case 'stopped': return ['skipped', 'stopped'];
     case 'off': case 'server-off': case 'held': case 'consent': return ['skipped', 'system'];

@@ -28,10 +28,10 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
              "pay": null, "pay_unit": "hour", "shifts": [],              "hours": [], "unsaid": "ask", "skip": [], "match": 60, "mode": "hybrid", "alone": 85, "most": 3 },
   "maxDay": 3,
   "kit": { "resume": "Sam Sample Resume.pdf", "at": 1798672000000 },
-  "words": "I authorize ATSHack to find and submit ...", "version": "2026-12-30",
+  "words": "I authorize ATSHack to find and submit ...", "version": "2026-12-30.2",
   "modes": { "auto": "...", "hybrid": "...", "review": "..." },
   "agreed": null, "agree": false,
-  "today": { "asking": 0, "sent": 0, "waiting": 0, "skipped": 0 },
+  "today": { "asking": 0, "sent": 0, "waiting": 0, "skipped": 0, "yours": 0 },
   "note": "" }
 ```
 
@@ -119,7 +119,7 @@ Reasons for `start`: `words` (not ours: load again), `rules`, `kit`, `first` (th
   "more": null }
 ```
 
-Newest first, 50 at a time. `more`: the value for `before`, or null. `sent[].state`: `sent` or `not confirmed`; not confirmed is never counted as sent and never tried again. `id` is the application's number for `jobs/:id/copy` and `jobs/:id/picture`.
+Newest first, 50 at a time. `more`: the value for `before`, or null. `sent` holds only what went out. What may have gone out stands in `yours` with the reason `unsure`: never counted as sent, never tried again. `id` is the application's number for `jobs/:id/copy` and `jobs/:id/picture`.
 
 `can: "answer"`: the card is still on our server, open it with the calls you have (`GET jobs`, `answer`, `send`). `can: "open"`: only on the company's page, `url`. A card turns from `answer` to `open` after 7 days.
 
@@ -137,6 +137,8 @@ Always show `say`; use the code only for icons and groups.
 | `account` | the company wants an account or a sign-in |
 | `by-hand` | this company takes no applications from a server |
 | `again` | our time ran out, one press goes on (`POST jobs/:id/again`) |
+| `cut` | "We stopped before sending." A restart or our own trouble ended it twice, and the record proves that nothing went out. After the first time it goes back in line by itself (until then in `skipped`) |
+| `unsure` | "Not sure it arrived." Never sent again by itself |
 | `look` | we could not read the whole form, or a rule of ours stopped it |
 
 | `skipped` | Means |
