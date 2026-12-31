@@ -73,7 +73,7 @@
         var under = deep && !open_ ? list.slice(few_, few_ + 3) : [], sign = under.map(function (z) { return z.company || z.title; }).join('|'); if (c.sign !== sign) { c.sign = sign; c.fan.replaceChildren.apply(c.fan, under.map(function (z) { var t = el('i', 'bc__logo'); tile(t, z.company || z.title); return t; })); } c.fan.hidden = !under.length;
         var foot = o.foot && o.foot[k] || null; if (c.foot.firstChild !== foot) { if (foot) c.foot.replaceChildren(foot); else c.foot.replaceChildren(); } c.foot.hidden = !foot;
       });
-      var tall = root.innerHeight; if (move && !o.all) Object.keys(was).forEach(function (id) { var c = cards[id], w = was[id]; if (c.li.isConnected && live[id] || w[1] > tall || w[1] + w[4] < 0) return; ghost(c.li, w, live[id] ? cols[c.col].more.getClientRects()[0] : null); });
+      var tall = root.innerHeight; if (move && !o.all) Object.keys(was).forEach(function (id) { var c = cards[id], w = was[id]; if (c.li.isConnected && c.li.getClientRects().length && live[id] || w[1] > tall || w[1] + w[4] < 0) return; ghost(c.li, w, live[id] && !c.li.isConnected ? cols[c.col].more.getClientRects()[0] : null); });
       Object.keys(cards).forEach(function (id) { if (!live[id]) { cards[id].li.remove(); delete cards[id]; } }); place(); drawn = true;
       if (held && (document.activeElement !== f || !f.isConnected || !f.getClientRects().length)) near(held, fromCol, at);
       if (!move || !grid.animate) return;
