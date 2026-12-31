@@ -6,6 +6,5 @@
 | # | Fault | Where | Repeat | Fix |
 |---|---|---|---|---|
 | 1 | Small. The styles only work when `glide.css` loads before `glide-account.css`: `.g-big{margin:0}` and `.have__big{margin-top:14px}` have equal weight, so the later file wins. Fine alone, broken after joining | `assets/glide-account.css` (`.have__big`), `account.html:28` | Load `/assets/glide.css` once more after the page is up: "Pay as you go" touches the big "$1" | Write `.have .have__big{margin-top:14px}` |
-| 2 | Small. The Pro list says "50 a month" as fixed text, while the card above takes the number from the plan | `account.html`, `#inclCard` | Change the plan's number: the card follows, the list does not | Fill it from the same value |
 
 **Look, 1440 and 390:** the navy card, big number, bar and single amber button match the picked look. It says more than the look (a next step, what Pro includes); that is useful and still calm.
