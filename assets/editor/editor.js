@@ -1,19 +1,19 @@
 /* ATSHack resume editor (/dashboard/edit). Preview, PDF and Word all come from resume-core.js (one template).
-   Wired: load saved resume, inline edit, bullets/jobs reorder + delete, 1/2 page fit, ATS re-check (existing grader), save, PDF + Word through the export webhook.
-   Test hooks: ?demo=1 loads a made-up resume; window.EDITOR_CFG can override exportUrl / gradeUrl. */
+   Wired: load saved resume, inline edit, bullets/jobs reorder + delete, 1/2 page fit, the resume check (resume-check.js, plain code), save, PDF + Word through the export webhook.
+   Test hooks: ?demo=1 loads a made-up resume; window.EDITOR_CFG can override exportUrl. */
 (function () {
   'use strict';
   // The dashboard also loads this editor as a standalone classic script.
   var friendlyReady = import('../friendly-error.js').then(function () { return window.ATSFriendlyError; }, function () {
     return function () { return 'Something went wrong. Reload the page and try again.'; };
   });
-  var RC = window.ResumeCore;
-  var CFG = Object.assign({ exportUrl: 'https://n8n.stromation.com/webhook/resume-editor-export-v2', gradeUrl: 'https://n8n.stromation.com/webhook/resume-tailor', gradeDebounceMs: 3500, gradeMinGapMs: 8000, gradeMaxPerVisit: 12 }, window.EDITOR_CFG || {});
+  var RC = window.ResumeCore, RK = window.ResumeCheck;
+  var CFG = Object.assign({ exportUrl: 'https://n8n.stromation.com/webhook/resume-editor-export-v2' }, window.EDITOR_CFG || {});
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
   var GAP = 24, PAGE = 1056, PITCH = PAGE + GAP, PT = 96 / 72;
   function size() { return RC.sizeAt(S.idx); }
-  var S = { d: null, id: qs.get('id') || '', title: 'Resume', pref: 1, idx: 4, air: 0, pages: 1, fill: 0, fitState: 'ok', fitNotes: [], dirty: false, saving: false, hist: [], redo: [], sel: null, sb: null, session: null, score: null, firstScore: null, gradedText: '', gradeN: 0, lastGradeAt: 0, gradeTimer: null, exporting: false, exp: null, fixes: [], demo: qs.get('demo') === '1', lastSnap: '', scale: 1 };
+  var S = { d: null, id: qs.get('id') || '', title: 'Resume', pref: 1, idx: 4, air: 0, pages: 1, fill: 0, fitState: 'ok', fitNotes: [], dirty: false, saving: false, hist: [], redo: [], sel: null, sb: null, session: null, field: { added: [], ask: [] }, exporting: false, exp: null, fixes: [], demo: qs.get('demo') === '1', lastSnap: '', scale: 1 };
   var frame = $('edFrame'), doc = null,
     // pages are tried out here, out of sight, so the page in view never jumps while a size is chosen
     probe = (function () { var f = document.createElement('iframe'); f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:816px;height:1080px;border:0;visibility:hidden;pointer-events:none'; document.body.appendChild(f); return f; })(), editing = null, sheetRef = null;
@@ -23,7 +23,6 @@
   function toast(msg, tone) { var t = $('edToast'); t.textContent = msg; t.dataset.tone = tone || ''; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 4200); }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function setState(s, text) { var el = $('edState'); el.dataset.s = s; el.textContent = text; $('btnSave').dataset.s = s; }
-  function plain(d) { return RC.plainText(d); }
   function esc(s) { return RC.esc(s); }
   function clean(d) { return RC.cleanData(d).data; }
   var DEMO = { name: 'Jordan Alvarez', headline: 'CUSTOMER SUCCESS MANAGER | ONBOARDING | RETENTION', contact: ['Denver, CO', '303-555-0142', 'jordan.alvarez@example.com', 'linkedin.com/in/jordan-alvarez-demo'], summary: 'Customer success manager who runs onboarding for mid-size software accounts and keeps renewals on track.', certifications: [{ name: 'Certified Customer Success Manager, Success Academy (2022)' }], competencies: ['Customer Success: Account Onboarding, Renewal Forecasting, Churn Analysis, Customer Training', 'Tools: Zendesk, Salesforce'], experience: [{ title: 'Customer Success Manager', company: 'Brightline Software', location: 'Denver, CO', dates: 'Mar 2021 - Present', bullets: ['Onboard about 30 new accounts a quarter, from kickoff call to first report', 'Raised renewals on a 60 account book from 84% to 91% by adding a 90 day check-in call', 'Wrote the help-center guides used by the whole support team', 'Run weekly calls with account owners to review usage and open tickets'] }, { title: 'Support Specialist', company: 'Northpeak Telecom', location: 'Aurora, CO', dates: 'Jun 2018 - Feb 2021', bullets: ['Resolved about 40 chat and phone tickets a day with a 96% satisfaction score', 'Trained 6 new hires on the ticket system and escalation steps', 'Tracked repeat issues in a shared sheet that led to 3 fixes in the billing flow'] }], education: [{ degree: 'B.A. Communication', school: 'Colorado State University', dates: '2018', details: '' }], additional: [], notes: [], achievements: [] };
@@ -31,7 +30,7 @@
   /* ---------- load ---------- */
   function setGate(html) { document.body.classList.add('ed-gated'); var g = $('edGate'); g.innerHTML = html; g.hidden = false; $('edPaper').style.display = 'none'; $('edBar').style.display = 'none'; ['btnSave', 'btnWord', 'btnPdf', 'pg1', 'pg2'].forEach(function (i) { $(i).disabled = true; $(i).setAttribute('data-off-at-rest', ''); }); }
   async function boot() {
-    if (!RC) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
+    if (!RC || !RK) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     // sizes and gaps of the finished resume: one file for the PDF, the Word file, the resume builder and this page
     try { var spec = await fetch('/assets/editor/look-spec.json'); if (!spec.ok) throw new Error('look'); RC.setLook(await spec.json()); } catch (e) { setGate('<h1 class="is-err">Editor could not start</h1><p>Reload the page and try again.</p>'); return; }
     await Promise.all([frame, probe].map(function (f) { return new Promise(function (res) { f.addEventListener('load', res, { once: true }); f.srcdoc = baseDoc(); }); }));
@@ -53,17 +52,21 @@
     S.pref = RC.pageWant(S.saved, RC.yearsOf(S.d)); if (qs.get('pages') === '2' || qs.get('pages') === '1') S.pref = +qs.get('pages');
     S.lastSnap = JSON.stringify(S.d);
     render(); updatePrefUi(); setState(S.dirty ? 'dirty' : 'saved', S.dirty ? 'Unsaved' : 'Saved');
-    if (S.demo) $('scoreSub').textContent = 'Sample mode: made-up resume, nothing is saved.';
   }
   // the name the dashboard shows for it: a label of ours ("Resume cleanup") is never one (assets/saved-resumes.js)
   function nameIt(row) {
     var R = window.ATSSavedResumes, up = ''; try { up = /[?&]in=dash/.test(location.search) && window.parent.ATSDashName ? window.parent.ATSDashName(row.id) : ''; } catch (e) {} if (up) return up;
     if (R.toRead([row]).length && 'tailored_resume_text' in row) R.learn([row]); return R.nameOf(row).main;
   }
+  // the numbers added for this person (the column `check`): asked for on its own, so a table without it, a slow or an odd answer never keeps the resume from opening
+  function readCheck() {
+    return S.sb.from('resumes').select('check').eq('id', S.id).maybeSingle().then(function (q) { S.field = RK.readField(q && !q.error && q.data && q.data.check, RC); if (S.d && doc) showCheck(); }).catch(function () {});
+  }
   async function openRow(draft) {
-    var row = null;
+    var row = null, extra = null; try { extra = readCheck(); } catch (e) {}
     try { var q = await S.sb.from('resumes').select('id, title, target_role, target_company, tailored_resume_text, job_description, page_pref').eq('id', S.id).maybeSingle(); row = q && q.data; } catch (e) {}
     if (!row || !row.tailored_resume_text) { setGate('<h1 class="is-err">We could not open that resume</h1><p>It may have been deleted, or it belongs to another account.</p><a class="btn" href="/account.html">Back to dashboard</a>'); return false; }
+    await Promise.race([extra, new Promise(function (ok) { setTimeout(ok, 700); })]);      // both answers come together: then the panel is drawn once, whole
     S.title = nameIt(row);
     S.base = row.tailored_resume_text; S.saved = row.page_pref; S.d = clean(RC.textToResume(row.tailored_resume_text));
     if (draft && draft.text && draft.text !== RC.resumeToText(S.d)) { S.d = clean(RC.textToResume(draft.text)); S.dirty = true; if (draft.base) S.base = draft.base; toast('Restored your unsaved edits from this browser.'); }
@@ -82,13 +85,14 @@
   /* ---------- the preview document (same CSS as the PDF) ---------- */
   function baseDoc() {
     var extra = 'html{background:repeating-linear-gradient(to bottom,#fff 0,#fff ' + PAGE + 'px,#dfe4ee ' + PAGE + 'px,#dfe4ee ' + PITCH + 'px)}body{background:transparent!important}'
-      + '[data-ref]{cursor:text;border-radius:2px}@media (hover:hover){[data-ref]:hover{background:rgba(0,0,0,.055)}}[data-ref]:focus,[data-ref].sel{outline:2px solid #2B4C86;outline-offset:2px;background:rgba(43,76,134,.1)}body{text-rendering:geometricPrecision}.over{opacity:.5}.over.sel,.over:focus{opacity:1}#pgmark{position:absolute;left:0;right:0;border-top:2px dashed #d64545;height:0;z-index:5;pointer-events:none}#pgmark b{position:absolute;right:72px;top:6px;font:600 10px Arial,sans-serif;color:#d64545;background:#fff;padding:0 4px;text-transform:uppercase;letter-spacing:.06em}';
+      + '[data-ref]{cursor:text;border-radius:2px}@media (hover:hover){[data-ref]:hover{background:rgba(0,0,0,.055)}}[data-ref][data-added]{background:#E4F4EA;box-shadow:0 0 0 3px #E4F4EA}[data-ref][data-look]{background:#EAF1FD;box-shadow:0 0 0 3px #EAF1FD}[data-ref]:focus,[data-ref].sel{outline:2px solid #2B4C86;outline-offset:2px;background:rgba(43,76,134,.1)}body{text-rendering:geometricPrecision}.over{opacity:.5}.over.sel,.over:focus{opacity:1}#pgmark{position:absolute;left:0;right:0;border-top:2px dashed #d64545;height:0;z-index:5;pointer-events:none}#pgmark b{position:absolute;right:72px;top:6px;font:600 10px Arial,sans-serif;color:#d64545;background:#fff;padding:0 4px;text-transform:uppercase;letter-spacing:.06em}';
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><style id="lay"></style><style id="ed">' + extra + '</style></head><body class="layout"></body></html>';
   }
   function renderDoc() {
     doc.getElementById('lay').textContent = RC.layoutCss(S.idx, S.air);
     doc.body.innerHTML = RC.resumeHtml(S.d, S.idx); S.shape = shapeOf(doc.body);
     doc.querySelectorAll('[data-ref]').forEach(function (el) { el.setAttribute('contenteditable', 'plaintext-only'); if (el.contentEditable !== 'plaintext-only') el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true'); });
+    markAdded();
   }
   // which lines there are and how they stand, without their words: only a change here needs the page drawn again
   function shapeOf(body) { return [].map.call(body.querySelectorAll('.ln,[data-ref]'), function (e) { return e.className + '|' + (e.dataset.ref || ''); }).join(); }
@@ -123,7 +127,7 @@
   }
   function finish(removedRef) {
     var a = doc.activeElement, keepEl = a && a.closest ? a.closest('[data-ref]') : null, keep = keepEl ? keepEl.dataset.ref : null, before = JSON.stringify(S.d);
-    var r = RC.cleanData(S.d); r.fixes.forEach(addFix); S.d = r.data;
+    dropHeld(); var r = RC.cleanData(S.d); r.fixes.forEach(addFix); S.d = r.data;
     var changed = removedRef || JSON.stringify(S.d) !== before || r.fixes.length;
     if (keep && removedRef) { var rp = parts(removedRef), kp = parts(keep); if (kp[0] === rp[0] && kp[1] === rp[1] && kp[2] === 'b' && +kp[3] > +rp[3]) { kp[3] = String(+kp[3] - 1); keep = kp.join(':'); } }
     pushHist();
@@ -195,12 +199,12 @@
     doc.body.style.height = (m.h - (size().top * PT)) + 'px';
     S.pages = m.pages; S.fill = m.fill; S.fitState = state; S.fitNotes = notes; S.snap = (S.pref === 2 && m.pages === 1 && state !== 'bad'); updatePrefUi();
     var line, tone, sub, lim = S.pref === 2 ? 2 : 1, pct = Math.min(100, Math.round(m.fill * 100));
-    if (state === 'bad') { var lines = Math.max(1, Math.round(((m.pages - lim - 1) * PAGE + m.fill * PAGE - size().top * PT) / (size().line * PT))); line = 'Over ' + lim + (lim === 1 ? ' page' : ' pages') + ' by about ' + lines + ' line' + (lines === 1 ? '' : 's'); tone = 'bad'; sub = 'Cut a bullet or a line' + (S.pref === 1 ? ', or choose 2 pages' : '') + '. We never trim your words for you.'; pct = 100; }
+    var lines = 0; if (state === 'bad') { lines = Math.max(1, Math.round(((m.pages - lim - 1) * PAGE + m.fill * PAGE - size().top * PT) / (size().line * PT))); line = 'Over ' + lim + (lim === 1 ? ' page' : ' pages') + ' by about ' + lines + ' line' + (lines === 1 ? '' : 's'); tone = 'bad'; sub = 'Cut a bullet or a line' + (S.pref === 1 ? ', or choose 2 pages' : '') + '. We never trim your words for you.'; pct = 100; }
     else if (state === 'thin') { line = '1 page, ' + pct + '% full'; tone = 'warn'; sub = 'Room for more real detail: tools, certifications, duties.'; }
     else { line = m.pages + (m.pages === 1 ? ' page' : ' pages') + ', ' + (m.pages === 2 ? 'page 2 is ' : '') + pct + '% full'; tone = 'ok'; sub = notes.join(' ') || (m.pages === 2 ? 'Balanced across both pages.' : 'Fits on one page.'); if (m.pages === 2) pct = Math.round(m.fill * 100); }
     $('fitLine').textContent = line; $('fitLine').dataset.tone = tone; $('fitSub').textContent = sub; $('fitFill').style.width = pct + '%'; $('cardFit').title = 'Preview estimate. The file is checked on the real page when you download.';
     $('chipFit').textContent = line; markOver(state === 'bad' ? lim : 0);
-    sizeFrame(m.h);
+    sizeFrame(m.h); S.over = lines; showCheck();
   }
   function probeAt(m) { var d = probe.contentDocument; d.body.innerHTML = RC.resumeHtml(S.d, m.index); return d; }
   function caretIn(el) { try { var sel = doc.defaultView.getSelection(), g = sel.getRangeAt(0).cloneRange(); g.selectNodeContents(el); g.setEnd(sel.focusNode, sel.focusOffset); return g.toString().length; } catch (e) { return -1; } }
@@ -248,7 +252,6 @@
     S.dirty = true; S.exp = null; setState('dirty', 'Unsaved');
     clearTimeout(saveTimer); saveTimer = setTimeout(keepDraft, 800);
     if (typing && doc) { clearTimeout(touch._f); touch._f = setTimeout(fit, 300); }
-    scheduleGrade();
   }
   window.addEventListener('beforeunload', function (e) { if (S.dirty && !S.demo) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -313,42 +316,65 @@
   function updatePrefUi() { var snap = !!S.snap; $('pg1').setAttribute('aria-pressed', String(S.pref === 1 || snap)); $('pg2').setAttribute('aria-pressed', String(S.pref === 2 && !snap)); $('pg2').classList.toggle('ed-seg__btn--snap', snap); $('pg2').title = snap ? 'Not enough content to fill 2 balanced pages yet' : ''; }
   [$('pg1'), $('pg2')].forEach(function (b) { b.onclick = function () { S.pref = +b.dataset.pref; updatePrefUi(); S.exp = null; render(); if (S.pref === 2 && S.snap) { var msg = 'Not enough content for 2 balanced pages yet, so this stays one full page.'; if (mobile()) { S.hintMsg = msg; sizeFrame(S.frameH); clearTimeout(S._hm); S._hm = setTimeout(function () { S.hintMsg = ''; sizeFrame(S.frameH); }, 6000); } else toast(msg + ' Add more detail and it becomes two.'); } }; });
 
-  /* ---------- ATS score (the existing grader, debounced; never per keystroke) ---------- */
-  function scheduleGrade() {
-    if (!S.d) return; clearTimeout(S.gradeTimer);
-    if (S.score == null && !S.everEdited) { S.everEdited = true; }
-    if (S.gradedText === plain(S.d)) { $('scoreSub').textContent = 'Up to date with your latest edits.'; return; }
-    if (S.score != null) $('scoreSub').textContent = 'Edited since the last check. Re-checking when you pause.';
-    S.gradeTimer = setTimeout(function () { grade(false); }, CFG.gradeDebounceMs);
+  /* ---------- the resume check: six checks, lines with a number, the numbers added (resume-check.js). Drawn again at the end of every fit(). ---------- */
+  var held = null;      // words put in to type over ("Your phone"): gone again when nobody typed over them
+  function dropHeld() {
+    if (!held) return; var h = held, d = S.d, i; held = null; if (h.ref === 'contact') { i = d.contact.indexOf(h.text); if (i >= 0) d.contact.splice(i, 1); } else if (h.ref !== 'name' && RC.getRef(d, h.ref) === h.text) RC.setRef(d, h.ref, '');
   }
-  async function grade(manual) {
-    var text = plain(S.d);
-    if (!text || text.length < 50) { toast('Add a little more to your resume to get a score.'); return; }
-    if (text === S.gradedText && !manual) return;
-    var gap = Date.now() - S.lastGradeAt; if (gap < CFG.gradeMinGapMs && !manual) { clearTimeout(S.gradeTimer); S.gradeTimer = setTimeout(function () { grade(false); }, CFG.gradeMinGapMs - gap + 50); return; }
-    if (S.gradeN >= CFG.gradeMaxPerVisit) { $('scoreSub').textContent = 'Check limit for this visit reached. Reload to check again.'; return; }
-    S.gradeN++; S.lastGradeAt = Date.now(); $('btnGrade').disabled = true; $('scoreLine').textContent = 'Checking...'; $('chipScore').textContent = 'ATS score: checking...';
-    try {
-      var r = await fetch(CFG.gradeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ mode: 'grade', resume: text.slice(0, 20000) }, await import('/assets/grade-who.js?v=20261230w').then(function (m) { return m.gradeWho(); }).catch(function () { return {}; }))) });
-      var j = await r.json(), sc = Number(j && j.score);
-      if (!j || j.error || !isFinite(sc) || j.score === null || j.score === '') throw j?.error || new Error('no score');
-      S.gradedText = text; S.score = Math.round(Math.min(100, Math.max(0, sc))); if (S.firstScore == null) S.firstScore = S.score;
-      var issues = (Array.isArray(j.issues) ? j.issues : []).map(function (it) { return typeof it === 'string' ? { title: it } : it; }).filter(function (it) { return it && (it.title || it.description); }).slice(0, 2);
-      showScore(issues);
-    } catch (e) {
-      var friendlyError = await friendlyReady;
-      $('scoreLine').textContent = S.score != null ? 'Last score ' + S.score : 'Could not check right now';
-      $('scoreSub').textContent = friendlyError(e, 'grade');
-    }
-    $('btnGrade').disabled = false;
+  // the way to one line: the cursor on a computer, the sheet on a phone. all: its words are marked, so typing replaces them
+  function goTo(fix) {
+    var ref = fix.ref, over = !ref && doc.querySelector('.over [data-ref], .over[data-ref]'); if (over) ref = over.dataset.ref; if (!ref) return;
+    if (fix.hold) { held = { ref: ref, text: fix.hold }; RC.setRef(S.d, ref, ref === 'contact' ? S.d.contact.concat(fix.hold).join(' | ') : fix.hold); render(); }
+    var el = doc.querySelector('[data-ref="' + ref + '"]'); if (!el) return;
+    if (mobile()) { openSheet(ref); var ta = $('sheetText'); ta.focus({ preventScroll: true }); if (fix.hold) ta.setSelectionRange(ta.value.length - fix.hold.length, ta.value.length); else if (fix.all) ta.select(); return; }
+    var box = el.getBoundingClientRect(), y = frame.getBoundingClientRect().top + box.top * S.scale; if (y < 160 || y > window.innerHeight - 80) window.scrollBy({ top: y - window.innerHeight / 2, behavior: 'auto' });
+    frame.focus({ preventScroll: true }); focusRef(ref, !!(fix.all || fix.hold));
+    if (fix.hold && ref === 'contact' && el.firstChild) { var g = doc.createRange(), sel = doc.defaultView.getSelection(), n = el.firstChild.length; g.setStart(el.firstChild, n - fix.hold.length); g.setEnd(el.firstChild, n); sel.removeAllRanges(); sel.addRange(g); }
   }
-  function showScore(issues) {
-    var n = S.score; $('scoreNum').classList.remove('ed-score__num--none'); $('scoreNum').textContent = n; $('scoreBox').dataset.tone = n >= 80 ? 'good' : n >= 60 ? 'mid' : 'low';
-    var delta = n - S.firstScore; $('scoreLine').textContent = n >= 80 ? 'Strong for most ATS filters' : n >= 60 ? 'Decent, with room to improve' : 'Likely to be filtered out';
-    $('scoreSub').textContent = delta ? (delta > 0 ? '+' : '') + delta + ' since your first check (' + S.firstScore + ').' : 'Checked just now.'; $('chipScore').textContent = 'ATS score: ' + n;
-    $('scoreIssues').innerHTML = issues.map(function (it) { return '<li>' + (it.title ? '<b>' + esc(it.title) + '</b> ' : '') + esc(it.description || '') + '</li>'; }).join('');
+  function doFix(fix) {
+    if (fix.kind === 'pages') { $('pg2').click(); touch(false); }
+    else if (fix.kind === 'edit') structural(function () { fix.edits.forEach(function (e) { RC.setRef(S.d, e.ref, e.to); }); }, null);
+    else goTo(fix);
   }
-  $('btnGrade').onclick = function () { grade(true); };
+  function setLine(ref, text) { structural(function () { RC.setRef(S.d, ref, text); }, null); }
+  // the green lines are a mark on this page only: never in S.d, which is what is saved and what the PDF and the Word file are made from
+  function markAdded() { var on = S.d && RK ? RK.numbers(S.d, S.field).marks : []; doc.querySelectorAll('[data-ref]').forEach(function (e) { if (on.indexOf(e.dataset.ref) >= 0) e.setAttribute('data-added', ''); else if (e.hasAttribute('data-added')) e.removeAttribute('data-added'); }); }
+  function put(el, words) { if (el.textContent !== words) el.textContent = words; }
+  function showCheck() {
+    if (!S.d || !doc) return;
+    var r = RK.review(S.d, RC, { pages: S.pages, limit: S.pref, over: S.over, busy: S.sel }), n = RK.numbers(S.d, S.field), one = r.first; S.review = r; markAdded(); $('cardCheck').parentNode.setAttribute('data-on', '');
+    var top = $('ckTop'), fix = $('ckFix'); top.dataset.ok = String(r.ready); put($('ckTitle'), one ? one.label : 'Ready to send'); $('ckTitle').title = one ? one.label : '';
+    put($('ckSub'), one ? (one.fix ? '' : one.say) : 'Nothing here needs you.'); $('ckSub').hidden = !!(one && one.fix); fix.hidden = !(one && one.fix); if (one && one.fix) { put(fix, one.fix.say); fix.onclick = function () { doFix(one.fix); }; }
+    put($('ckCount'), r.passed + ' of ' + r.total); $('ckCount').dataset.ok = String(r.ready);
+    r.items.forEach(function (it, i) { var li = $('ckList').children[i]; put(li, it.label); li.dataset.ok = String(it.ok); });
+    var has = n.own + n.green, html = ''; $('ckResults').hidden = !n.lines; put($('ckLines'), has + ' of ' + n.lines + (n.lines === 1 ? ' line' : ' lines'));
+    for (var i = 0; i < n.lines; i++) html += '<i' + (i < n.own ? ' class="h"' : i < has ? ' class="n"' : '') + '></i>'; var track = $('ckTrack'); track.classList.toggle('is-many', n.lines > 30);
+    if (track.children.length !== n.lines) track.innerHTML = html; else [].forEach.call(track.children, function (e, k) { e.className = k < n.own ? 'h' : k < has ? 'n' : ''; });
+    var on = n.added.filter(function (a) { return a.on; }), use = on.length ? on : n.added, k = use.length; $('ckAdded').hidden = !k;
+    if (k) { put($('ckAddedT'), on.length ? 'We added ' + k + (k === 1 ? ' number' : ' numbers') + ' for you' : k + (k === 1 ? ' number' : ' numbers') + ' left out'); put($('ckAddedB'), (on.length ? 'Take ' : 'Put ') + (k === 1 ? 'it ' : 'them ') + (on.length ? 'out' : 'back')); put($('ckFrom'), RK.source(use)); $('ckAddedB').onclick = function () { structural(function () { use.forEach(function (a) { RC.setRef(S.d, a.ref, on.length ? a.was : a.line); }); }, null); }; }
+    $('ckAsk').hidden = !n.ask.length; asks(n.ask);
+  }
+  // one row for each number somebody may know. A row is only drawn again when it changed, so what is being typed stays.
+  function asks(list) {
+    var host = $('ckItems'), keep = {}; list.forEach(function (a) { keep[a.key] = 1; });
+    [].slice.call(host.children).forEach(function (e) { if (!keep[e.dataset.key]) { light(''); e.remove(); } });
+    list.forEach(function (a, at) {
+      var box = host.querySelector('[data-key="' + a.key + '"]'); if (!box) { box = document.createElement('div'); box.className = 'ck-it'; box.dataset.key = a.key; host.insertBefore(box, host.children[at] || null); }
+      box._a = a; if (box.dataset.n === a.n) return;
+      var focus = box.contains(document.activeElement), id = 'ckN' + a.key; box.dataset.n = a.n;
+      box.innerHTML = '<p>' + esc(a.short) + '</p>' + (a.n ? '<div class="ck-in"><span class="ck-ok">Added: about ' + esc(a.n + ' ' + a.unit) + '</span><button type="button" class="ck-btn" aria-label="Undo: ' + esc(a.short) + '">Undo</button></div>'
+        : '<form class="ck-in" novalidate><label for="' + id + '">About</label><input id="' + id + '" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="' + id + 'u"><span id="' + id + 'u" role="status">' + esc(a.unit) + '</span><button class="ck-btn" aria-label="Add: ' + esc(a.short) + '">Add</button></form>');
+      var form = box.querySelector('form'), input = box.querySelector('input');
+      if (!form) box.querySelector('button').onclick = function () { setLine(box._a.ref, box._a.line); };
+      else {
+        var say = box.querySelector('[role=status]'), wrong = function (on) { put(say, on ? 'Whole number' : a.unit); input.setAttribute('aria-invalid', String(on)); };
+        form.onsubmit = function (e) { e.preventDefault(); if (!input.value.trim()) { input.focus(); return; } var v = RK.number(input.value); if (!v) { wrong(true); input.focus(); return; } light(''); setLine(box._a.ref, box._a.with.replace('{n}', v)); };
+        input.oninput = function () { wrong(false); }; input.onfocus = function () { light(box._a.ref); }; input.onblur = function () { light(''); };
+      }
+      if (focus) (input || box.querySelector('button')).focus({ preventScroll: true });
+    });
+  }
+  function light(ref) { if (!doc) return; doc.querySelectorAll('[data-look]').forEach(function (e) { e.removeAttribute('data-look'); }); var el = ref && doc.querySelector('[data-ref="' + ref + '"]'); if (el) el.setAttribute('data-look', ''); }
 
   /* ---------- save ---------- */
   var going = null, CHANGED = 'This resume was also changed in another tab. Your words are still here. Save again to keep yours.';
@@ -412,6 +438,6 @@
   }
   $('btnPdf').onclick = function () { download('pdf'); }; $('btnWord').onclick = function () { download('word'); };
 
-  window.__editor = { S: S, RC: RC, get doc() { return doc; }, grade: grade, fit: fit, render: render };
+  window.__editor = { S: S, RC: RC, get doc() { return doc; }, fit: fit, render: render };
   boot();
 })();
