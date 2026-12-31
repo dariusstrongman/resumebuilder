@@ -57,6 +57,8 @@ export function standard({ kind, text, ask }) {
   if (kind !== 'tick' || box.length > 400 || name.length > 400 || !ONLY.test(box)) return false;
   return !name || name === box || ONLY.test(name) || NAME.test(name);
 }
+// The words are right, and the page has nothing else with them: no link, nothing folded away, no words behind the box (page-more.js says what it found as "more"). Only then somebody else may tick it
+export const plainTruth = (each) => standard(each) && !each.links?.length && !each.more;
 // only under our own words, letter for letter. Anything else is no yes
 export const standingOf = (raw, now = Date.now()) => raw && raw.words === STANDING_WORDS ? { on: true, words: STANDING_WORDS, at: now } : { on: false, at: now };
 export const SAID = 'Yes, as you told us in My answers';

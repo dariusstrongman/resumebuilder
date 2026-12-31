@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { doubt } from './apply-sends.mjs';
 import { Live } from './live.mjs';
 import { codeOpen, ours } from './store.mjs';
-import { standard } from './standing.mjs';
+import { plainTruth } from './standing.mjs';
 import { mayGo } from './way.mjs';
 import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, UNSENT, untrue, WHY } from './rules-server.mjs';
 
@@ -269,7 +269,7 @@ class Session {
     const files = (said?.files || []).flatMap(([key, label]) => key === 'resumeFile' ? [[label, packet.resume.name]] : key === 'letterFile' && packet.letter ? [[label, packet.letter.name]] : []);
     if (!said || !files.some(([, name]) => name === packet.resume.name)) return this.end('needs', 'resume');
     const names = new Set(files.map(([label]) => label)), card = this.card || { asks: [], agreements: [], stops: [] };
-    for (const each of card.agreements) if (standard(each)) each.standing = true;   // a box their standing yes covers, if they gave one (standing.mjs, dashboard.mjs)
+    for (const each of card.agreements) if (plainTruth(each)) each.standing = true;   // a box their standing yes covers, if they gave one (standing.mjs, dashboard.mjs)
     this.card = { ...card, plan: [...said.plan, ...files], stops: card.stops.filter((each) => !names.has(each)) };
     await this.shoot();
     this.end('needs', this.card.asks.length || this.card.agreements.length ? 'question' : 'review');
@@ -280,7 +280,7 @@ class Session {
   // Nothing is open but boxes that say "my information is true", and the consent says we may tick those: the page is filled in once more, with them. Only once
   onlyTruth() {
     const { job, card } = this, boxes = card?.agreements || [];
-    if (!job.consent?.truth || job.trueBoxes || !this.store.lane(job.site.id) || !boxes.length || card.asks.length || card.stops.length || !boxes.every((each) => standard(each) && !each.links?.length) || !this.store.mayRestart(job)) return false;
+    if (!job.consent?.truth || job.trueBoxes || !this.store.lane(job.site.id) || !boxes.length || card.asks.length || card.stops.length || !boxes.every(plainTruth) || !this.store.mayRestart(job)) return false;
     job.trueBoxes = boxes.map(({ ask, text, kind, links = [], options }) => ({ ask, text, kind, links, options })); this.again = true; this.leave('ticked');
     return true;
   }
