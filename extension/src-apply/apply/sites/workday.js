@@ -255,13 +255,16 @@ function voluntary(field, ctx, options) {
   return mine.length === 1 ? pick(mine) : field.kind === 'boxes' ? { all: mine, ok: (now) => now.length === mine.length && mine.every((each) => now.some((one) => canon(one) === canon(each))) } : null;
 }
 // what a list offers, read once per question: a saved answer goes in only when exactly one of the page's own choices says it
+const offered = new Map();   // step|question -> its choices. Kept: gone over a second time, a list that holds our own answer is not opened again, and it is still known as ours
 async function readChoices(ctx) {
   const step = kindOf(ctx.step);
   if (!onServer() || !/^(info|questions|private)$/.test(step)) return;
   for (const { id } of collect()) {
     const field = find(id);
-    if (!field || ctx.options.has(id) || isTheirs(field) || !/^(list|prompt|radio|boxes)$/.test(field.kind) || !isEmpty(read(field)) || step === 'info' && (meaning(field) || !field.required) || stop()) continue;
-    ctx.options.set(id, /^(radio|boxes)$/.test(field.kind) ? $$('input', field.box).map(optionLabel) : (await choices({ workday: id }, ctx.tools)) || []);
+    if (!field || ctx.options.has(id) || isTheirs(field) || !/^(list|prompt|radio|boxes)$/.test(field.kind) || /^(list|prompt)$/.test(field.kind) && !isEmpty(read(field)) || step === 'info' && (meaning(field) || !field.required) || stop()) continue;
+    const now = /^(radio|boxes)$/.test(field.kind) ? $$('input', field.box).map(optionLabel) : (await choices({ workday: id }, ctx.tools)) || [];
+    ctx.options.set(id, now);
+    if (now.length) offered.set(ctx.step + '|' + id, now);
   }
 }
 // one question by the engine's own list of questions, then by what they answered once in our settings
@@ -300,7 +303,7 @@ function wanted(field, ctx) {
     return field.list === 'web' && key === 'url' ? link(mine.url) : null;
   }
   const saved = savedFor(field, ctx);
-  const options = ctx.options.get(field.id) || [];
+  const options = ctx.options.get(field.id) || offered.get(ctx.step + '|' + field.id) || [];
   if (step === 'private') return saved || (onServer() ? voluntary(field, ctx, options) : null);
   if (step === 'questions') {
     if (saved) return saved;
@@ -741,6 +744,8 @@ const formOf = () => { if (stop() || !footer()) return null; const page = $(auto
   isSend: (el) => kindOf(stepName()) === 'review' && !!footer()?.contains(el),
   extra: () => globalThis.applyFill?.told ? questions() : [],
   isDay: (item) => item.type === 'date',
+  // a promise with its words above it, in a part of its own ("Terms and Conditions"): that part, when it holds no other question
+  edge: (item) => { const field = item.workday && find(item.workday), part = field?.notice && groupsOf(field.box)[0]?.el; return part && boxes(formOf() || part).filter((box) => part.contains(box)).length === 1 ? part : null; },
   choices,
   options: 'input[type="radio"],input[type="checkbox"]',
   question: (el) => { const box = el.closest('[data-automation-id^="formField-"]'); return box ? (/^upload a file/i.test(tidy(labelOf(box)?.textContent)) ? groupsOf(box)[0]?.title : labelOf(box)?.textContent) || '' : ''; },

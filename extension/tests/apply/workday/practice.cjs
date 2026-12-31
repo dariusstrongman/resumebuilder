@@ -36,6 +36,7 @@ const FORMS = {
   hostile: { quirks: { slow: true, slowDefinition: 2, wipe: { 'address--countryRegion': 1, 'phoneNumber--phoneNumber': 2 }, wipeAfter: 600, virtual: true, jumpyNumbers: true, deaf: true, phoneFormat: true, blurCommits: true, dates: 'arrow' } }
 };
 FORMS.hostile = { ...FORMS.whole, ...FORMS.hostile };
+FORMS.stubborn = { ...FORMS.whole, quirks: { ...FORMS.hostile.quirks, slow: false, slowDefinition: 0 } };   // the same without the waiting, for the server runner
 // for the server runner only: every way the site can say no before Review
 Object.assign(FORMS, {
   refuses: { ...FORMS.short, quirks: { refuses: [{ step: I, id: 'phoneNumber--phoneNumber', text: 'Enter a phone number in the right format for the country.' }] } },

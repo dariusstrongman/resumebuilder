@@ -73,12 +73,13 @@
     const around = item.kind === 'own' && clean(item.el.innerText).includes(clean(item.label).slice(0, 40));   // the whole question, and not only its list
     const list = item.kind !== 'choice' && item.kind !== 'text' && item.type !== 'tick' && (item.el.closest('.select-shell') || (around ? item.el.querySelector('[role="combobox"],[aria-haspopup],button') : item.el)), own = new Set(boxes(item));
     const mine = (el) => own.has(el) || !!list && holds(list, el) || (item.kind === 'own' || item.type === 'tick') && holds(item.el, el), strange = (el) => el.matches(CONTROL) && !mine(el) || within(el, CONTROL).some((each) => !mine(each));
-    let at = item.el;
-    for (let up = above(at); up && !/^(FORM|BODY|MAIN)$/.test(up.tagName) && !strange(up); up = above(up)) at = up;
+    const edge = applyFill.site?.edge?.(item), closed = !!edge && holds(edge, item.el) && !strange(edge);   // the system's own file knows the part of the page that holds the words and the box, and nothing else
+    let at = closed ? edge : item.el;
+    for (let up = above(at); !closed && up && !/^(FORM|BODY|MAIN)$/.test(up.tagName) && !strange(up); up = above(up)) at = up;
     const parts = [at];
     if (at !== item.el && at.labels) parts.push(...at.labels);
     for (const label of item.el.labels || []) if (!holds(at, label)) parts.push(label);
-    for (let up = at.previousElementSibling; up && !strange(up) && !/^(SCRIPT|STYLE)$/.test(up.tagName); up = up.previousElementSibling) if (!parts.some((each) => up.contains(each))) parts.unshift(up);
+    for (let up = closed ? null : at.previousElementSibling; up && !strange(up) && !/^(SCRIPT|STYLE)$/.test(up.tagName); up = up.previousElementSibling) if (!parts.some((each) => up.contains(each))) parts.unshift(up);
     if (parts.some((part) => part.matches('iframe,object,embed') || within(part, 'iframe,object,embed').length)) return { no: 'words in a frame' };   // words we can't read
     const shown = (part) => { let words = deep || drawn(part) ? through(part, false) : part.innerText; for (const each of list ? [list, ...part.querySelectorAll(LIST)] : []) if (each.innerText?.trim()) words = words.replace(each.innerText.trim(), ''); for (const each of [part, ...within(part, 'button,[role="button"]')]) if (sends(each)) { const its = (each.innerText || '').trim(), i = its ? words.lastIndexOf(its) : -1; if (i >= 0) words = words.slice(0, i) + ' ' + words.slice(i + its.length); } return words; };
     const every = (part) => { if (sends(part)) return ''; if (deep || drawn(part)) return through(part, true); let words = ''; const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); for (let at = walk.nextNode(); at; at = walk.nextNode()) if (!at.parentElement.closest('script,style,noscript,option') && !(list && (list.contains(at) || at.parentElement.closest(LIST)))) words += at.data; return words; };

@@ -31,11 +31,13 @@ const clock = `(() => { const s = ${SPEED}, t = setTimeout, i = setInterval, d =
         applyFill.told = true;
         const answers = applyAnswers.maker(saved), report = await applyFill.run({ form: applyFill.formOf(), me: applyPerson.read(text), facts: saved.facts, resume, letter, answers, saved: {} });
         await new Promise((done) => setTimeout(done, 900));
+        const again = await applyFill.run({ form: applyFill.formOf(), me: applyPerson.read(text), facts: saved.facts, resume, letter, answers, saved: {} }), key = (each) => each.label + (each.byPage ? ' (written by the page)' : ''), before = report.left.map(key), more = again.left.map(key).filter((each) => !before.includes(each));   // gone over once more, as after the person's answers
         const lost = await applyFill.look();
-        return { filled: report.filled.map(({ label, item }) => [label, item?.workday]), left: report.left.map(({ label, byPage, required, item }) => ({ label, byPage, required, id: item?.workday })), lost, fields: wd.fields(), state: applySites.workday.leave(), sent: wd.S.sent, presses: wd.S.presses.length };
+        return { more, filled: report.filled.map(({ label, item }) => [label, item?.workday]), left: report.left.map(({ label, byPage, required, item }) => ({ label, byPage, required, id: item?.workday })), lost, fields: wd.fields(), state: applySites.workday.leave(), sent: wd.S.sent, presses: wd.S.presses.length };
       }, person);
       if (args.includes('--list')) console.log(tag, step, JSON.stringify(out, null, 1));
       if (out.presses !== turn || out.sent) fail(`pressed a button by itself on ${step}`);
+      if (out.more.length) fail(`the second time over ${step} it asks for more: ${out.more}`);
       if (out.state.changed.length || out.lost.length) fail(`did not hold on ${step}: ${[...out.state.changed, ...out.lost]}`);
       for (const field of out.fields) {
         let what = judge(field, person, out.fields); const listed = out.left.find((each) => each.id === field.id);
