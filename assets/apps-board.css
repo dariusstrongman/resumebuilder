@@ -61,7 +61,7 @@
   html[data-tab=jobs]:is([data-view=apply],[data-do]) :is(#applyHost,#autopilotHost) .ck{width:auto;margin:0;padding:0 28px 28px}
   html[data-tab=jobs]:is([data-view=apply],[data-do]) :is(#applyHost,#autopilotHost) .ck__card{padding:6px 0 18px;border:0;border-radius:0;box-shadow:none}
   html[data-tab=jobs]:is([data-view=apply],[data-do]) :is(#applyHost,#autopilotHost) .ck__foot{padding:14px 0 16px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
-  html[data-tab=jobs]:is([data-view=apply],[data-view=panel],[data-do]) .toast{top:auto;bottom:max(20px,env(safe-area-inset-bottom))}
+  html[data-tab=jobs]:is([data-view=apply],[data-view=panel],[data-do]) .toast{top:auto;bottom:max(20px,env(safe-area-inset-bottom));left:calc((100vw - min(560px,100vw - 80px))/2);max-width:min(560px,100vw - min(560px,100vw - 80px) - 32px)}      /* beside the panel, never over its buttons */
 }
 .side-dim[hidden]{display:none}@media (max-width:860px){.side-dim{display:none}}
 @keyframes side-in{from{transform:translateX(104%)}}@keyframes side-dim{from{opacity:0}}
