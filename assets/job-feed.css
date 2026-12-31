@@ -107,7 +107,7 @@
 .jf-wait{display:grid;gap:18px}.jf-b--up+.jf-wait{margin-top:28px}
 /* from 901px the page stands still: the list and the job fill the screen and scroll on their own (.is-split is set while they are there). No :has() in here: it makes the browser look at the whole page again at every press */
 @media (min-width:901px){
-  .dash--account #feedView.is-split{height:calc(100vh - var(--bar) - 50px - var(--jf-low,0px));height:calc(100dvh - var(--bar) - 50px - var(--jf-low,0px));min-height:440px}.jf.is-split>:not(.jf-body){flex:none}
+  .dash--account #feedView.is-split{height:calc(100vh - var(--bar) - var(--au-top,28px) - 22px - var(--jf-low,0px));height:calc(100dvh - var(--bar) - var(--au-top,28px) - 22px - var(--jf-low,0px));min-height:440px}.jf.is-split>:not(.jf-body){flex:none}
   .jf.is-split>.jf-body{flex:1;min-height:0}.jf.is-split .jf-grid{height:100%;grid-template-rows:minmax(0,1fr);align-items:stretch}
   .jf-side{min-height:0}.jf-list{flex:0 1 auto;min-height:0}.jf-roll{flex:1;min-height:0}.jf-roll,.jf-grid>.jf-one{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#AEB7C6 transparent}
   html[data-applying]{--jf-low:65px}      /* the line about running applications lies over the foot of the screen */
@@ -116,10 +116,10 @@
 @media (min-width:901px) and (max-width:1180px){.jf-grid{grid-template-columns:320px minmax(0,1fr)}.jf-up{min-height:169px}.jf-up.is-fit{min-height:120px}.jf-one>.jf-b--up{height:169px}.jf-one>.jf-b--up.is-fit{height:120px}}
 @media (max-width:900px){
   .jf-grid{grid-template-columns:minmax(0,1fr)}.jf-grid:not(.is-one) .jf-one,.jf-grid.is-one .jf-side,.is-job>.jf-head{display:none}
-  .jf-head{display:grid;grid-template-columns:minmax(0,1fr) auto}.jf-title{display:contents}.jf-head>*{grid-column:1/-1}.jf-title>h1{grid-column:1}.jf-title>:not(h1){grid-column:1/-1;margin:0}.jf-head .jf-change{grid-row:1;grid-column:2;margin-block:-7px;padding:0 14px}
+  .jf-head{display:grid;grid-template-columns:minmax(0,1fr) auto}.jf-title{display:contents}.jf-head>*{grid-column:1/-1}.jf-title>h1{grid-column:1}.jf-title>:not(h1){grid-column:1/-1;margin:7px 0 0}.jf-head .jf-change{grid-row:1;grid-column:2;margin-block:-7px;padding:0 14px}
   .jf-one{padding:22px 18px}.jf-t{position:static;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;min-height:74px;margin:0 0 18px;padding:0}.jf-score .jf-ring,.jf-t>i.jf-ring.jf-b{width:46px;height:46px}.jf-t>.jf-b--main{display:none}.jf-bar{margin-top:0}
-  .is-job{padding-bottom:calc(var(--jf-dock,96px) + var(--jf-under,0px))}.jf-grid.is-one{gap:0}.jf-top{position:sticky;top:var(--bar);z-index:5;margin:-8px -4px 0;padding:0 4px;background:var(--paper)}
-  .jf-up{grid-template-columns:minmax(0,1fr);align-content:start;min-height:256px;padding:14px}.jf-up.is-fit{min-height:180px}.jf-up.is-go{min-height:0}.jf-up__s{padding:12px 0 0;border:0;border-top:1px solid #D5E0F3}.jf-up.is-go .g-btn{width:100%}.jf-one>.jf-b--up{height:256px}.jf-one>.jf-b--up.is-fit{height:180px}
+  .is-job{padding-bottom:calc(var(--jf-dock,96px) + var(--jf-under,0px))}.jf-grid.is-one{gap:14px}.jf-top{position:sticky;top:var(--bar);z-index:5;margin:-8px -4px 0;padding:0 4px;background:var(--paper)}
+  .jf-up{grid-template-columns:minmax(0,1fr);align-content:start;min-height:256px;padding:14px}.jf-up.is-fit{min-height:180px}.jf-up.is-go{align-content:center;min-height:0}.jf-up__s{padding:12px 0 0;border:0;border-top:1px solid #D5E0F3}.jf-up.is-go .g-btn{width:100%}.jf-one>.jf-b--up{height:256px}.jf-one>.jf-b--up.is-fit{height:180px}
   .jf-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.jf-facts>div{padding-left:26px}
   .jf-about__l{display:grid;justify-items:start;gap:12px}.dash .jf a.jf-src{min-height:44px}
   .jf-grid.is-one .jf-main{position:fixed;left:0;right:0;bottom:var(--jf-under,0px);z-index:44;box-sizing:border-box;width:auto;margin:0;padding:11px 16px calc(11px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 0 var(--g-line),0 -10px 26px #0b1f3a14}.jf .jf-grid.is-one .jf-main:not(.is-run) .jf-go,.jf-main.is-wait .jf-b--main{width:100%;max-width:520px}
