@@ -534,7 +534,7 @@
       quit: function () { quit = true; went = []; try { localStorage.removeItem(WENT); localStorage.removeItem(CHEERED); } catch (e) {} store.quit(); }
     };
 
-    need(['app-panel.css']).catch(function () {});      // the panel of assets/apply.js needs its look too
+    need(['app-panel.css']).catch(function () {}); (o.later || function (t, f) { f(); })(['jobs', 'job', 'feed'], function () { need(PANEL).catch(function () {}); });      // the panel of assets/apply.js needs its look too, and the first card pressed finds the panel there
     store.onChange(function () { draw(); refreshJob(); if (!matchOn && store.jobs().some(function (j) { return j.posting.trim().length >= 100; })) need(MATCH).then(function () { matchOn = true; drawPanel(); }, function () {}); });
     draw();
     return { draw: draw, second: second, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
