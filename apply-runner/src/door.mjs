@@ -35,12 +35,12 @@ export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }
 // what may be asked at all: [method, path, most bytes]
 const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
   ['GET', '/replies', 0], ['POST', '/replies', 3000], ['POST', '/replies/([0-9a-f-]{36})', 500], ['DELETE', '/replies/([0-9a-f-]{36})', 100],
-  ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live|again)', 100], ['POST', ONE + '/(code)', 300], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
+  ['PUT', '/consent', 5000], ['DELETE', '/consent', 100], ['DELETE', ONE + '/(consent)', 100], ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live|again|stop)', 100], ['POST', ONE + '/(code)', 300], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
 
 // real: false = no way to a real job is ever opened. stand: the socket of the fake company; then every way is opened as for a real job, but ends there, whatever name was asked for
 // only: the one job (jobOf) that a way may be opened to. null: any job of these systems
-export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 4, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
+export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 6, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
   const answers = real ? dial : stand ? async () => net.connect(stand) : null;   // who picks up at the end of a way. The only thing in here that differs
   const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
@@ -49,10 +49,10 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
 
   // the way to this one job. A second press gives the same way more time, never another address
   // file: they pressed Send. Then the place for files opens too, through a new gate
+  const allowed = (job) => (real || !!answers) && systems.includes(job.system) && !(only && (job.system !== only.system || job.path !== only.path));
   async function open(id, person, link, file = false) {
-    if (!real && !answers) return null;
     const job = jobOf(link);
-    if (!job || !systems.includes(job.system) || only && (job.system !== only.system || job.path !== only.path)) return null;
+    if (!job || !allowed(job)) return null;
     const until = now() + minutes * 60000, was = ways.get(id);
     if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; if (was.file || !file) { was.since = now(); was.gate.extend(until); return was; } was.gate.close(); ways.delete(id); }
     if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
@@ -65,13 +65,20 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
   const used = (id, seen) => { const kb = Object.values(seen).reduce((sum, { up, down }) => sum + up + down, 0) / 1024; if (kb) inside('POST', '/used', { body: Buffer.from(JSON.stringify({ id, kb })) }).then((reply) => reply.resume(), () => {}); };
   const told = (one) => one ? { 'x-way': JSON.stringify({ ...(one.gate.port ? { port: one.gate.port } : { socket: one.socket }), until: one.gate.until, system: one.job.system, path: one.job.path, file: one.file }) } : {};
   // nobody works on that job any more: its way closes at once, not after its minutes
-  const watch = setInterval(async () => {
+  let asking = false; const watch = setInterval(async () => {
+    if (asking) return; asking = true; try {
     for (const [id, one] of ways) if (!one.gate.open) ways.delete(id);
-    if (!ways.size) return;
     let going, need = []; try { ({ ids: going, need = [] } = JSON.parse(await text(await inside('GET', '/going')))); } catch (_) { return; }
-    for (const id of need) { const one = ways.get(id); if (one?.gate.open) await inside('POST', '/way', { headers: told(one), body: Buffer.from(JSON.stringify({ id })) }).then((reply) => reply.resume(), () => {}); }   // the runner started anew and has forgotten it
+    // The runner took these out of its line. Each gets the way to its own job, and only if it is a job a way may be opened to: that is decided here, not there
+    for (const { id, person, link, file } of need) {
+      if (pending.has(id)) continue;
+      pending.add(id); let one = null, full = false;
+      try { full = !ways.has(id) && [...ways.values()].filter(({ gate }) => gate.open).length >= most; one = full ? null : await open(id, person, link, file === true); } catch (_) { /* it asks again */ full = true; } finally { pending.delete(id); }
+      if (one || !full) await inside('POST', '/way', { headers: told(one), body: Buffer.from(JSON.stringify({ id, ...(one ? {} : { none: true }) })) }).then((reply) => reply.resume(), () => {});
+    }
     for (const [id, one] of ways) if (now() - one.since > 15000 && !going.includes(id)) { one.gate.close(); if (ways.get(id) === one) ways.delete(id); }
-  }, 3000); watch.unref();
+    } finally { asking = false; }
+  }, 1000); watch.unref();
 
   const server = http.createServer({ requestTimeout: 60000, headersTimeout: 10000, maxHeaderSize: 16384 }, async (request, response) => {
     const from = request.headers.origin, head = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
@@ -113,26 +120,18 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
         const refuse = (reason) => say(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] }), job = jobOf(raw?.url);
         if (!UUID.test(raw?.id || '')) return no(400, 'fields');
         if (!job || !systems.includes(job.system)) return refuse('site');
-        if (ways.has(raw.id) || pending.has(raw.id)) return refuse('busy');   // the same press from a second device, or somebody else's number
-        pending.add(raw.id);   // two presses in the same moment: the second one waits for nothing and opens nothing
-        let one = null, taken = false;
-        try {
-          one = await open(raw.id, me.id, raw.url);
-          if (!one) return refuse('server-off');
-          const reply = await inside(method, where, { headers: { ...headers, ...told(one) }, body }), value = JSON.parse(await text(reply));
-          taken = value.ok === true;
-          return say(reply.statusCode, value);
-        } finally { pending.delete(raw.id); if (one && !taken) { one.gate.close(); if (ways.get(raw.id) === one) ways.delete(raw.id); } }
+        if (!allowed(job)) return refuse('server-off');
+        return await pass(await inside(method, where, { headers, body }));   // into the line. Its way is opened when its turn comes
       }
-      if (part === 'send' || part === 'live' || part === 'again') {
+      if (part === 'live' && ways.get(id)?.gate.open) {   // more time on the page that is open for them
         const reply = await inside('GET', `/jobs/${id}`, { headers }), value = JSON.parse(await text(reply));
         if (reply.statusCode !== 200) return no(404, 'closed');
         if (pending.has(id)) return no(200, 'busy');
-        pending.add(id); let one; try { one = await open(id, me.id, value.link, part === 'send' || value.card?.fileOut > 0); } finally { pending.delete(id); }
+        pending.add(id); let one; try { one = await open(id, me.id, value.link, value.card?.fileOut > 0); } finally { pending.delete(id); }
         if (!one) return no(200, 'server-off');
         return await pass(await inside(method, where, { headers: { ...headers, ...told(one) }, body }), (answer) => answer.key ? { ok: true, url: `${self}${base}/live#${answer.key}` } : answer);
       }
-      if (method === 'DELETE' && id) {   // taken out: its way closes now, so that "start again" finds nothing in its place
+      if (method === 'DELETE' && id && !part) {   // taken out: its way closes now, so that "start again" finds nothing in its place
         const reply = await inside(method, where, { headers, body }), value = JSON.parse(await text(reply)), one = ways.get(id);
         if (value.ok === true && one?.person === me.id) { one.gate.close(); ways.delete(id); }
         return say(reply.statusCode, value);

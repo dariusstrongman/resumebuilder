@@ -3,6 +3,18 @@ import fs from 'node:fs';
 // "Apply" as the go-ahead for one application. This file decides when that is enough; store.claim asks it inside the step that records a send.
 // Off (apply-sends.json) or any doubt: the person gets the card and presses Send, as before.
 export const APPLY_WORDS = 'Pressing Apply sends this application';
+// The consent: one box, once, and the application goes to its end without Check and Send. Another way to say yes than the press above, with the same doubts (below) and the same gate.
+// The words stand here and nowhere else, so what is recorded is what was shown. lane.json says for which systems it counts; no file, or not named: off
+export const CONSENT = { version: '2026-12-30', words: 'Apply for me without asking again. I agree that ATSHack fills in this application with my saved answers and resume and sends it to <company> for me. I confirm my answers are true, and that I accept the company\'s privacy notice linked with the job.' };
+export const wordsFor = (company) => CONSENT.words.replace('<company>', () => company);
+export const laneOf = (file) => { try { const { systems } = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(systems) ? systems : []; } catch (_) { return []; } };
+// kind: job (this one), all (a setting of the person, copied when the job is added), rules (Autopilot: it brings its own words, and only our own code may say it)
+export function consentOf(consent, { company, own = false }) {
+  if (!consent || typeof consent !== 'object') return null;
+  const { kind, version, words, rules } = consent;
+  if (kind === 'rules') return own && typeof words === 'string' && words.length > 20 && words.length < 4000 && version ? { kind, version: String(version).slice(0, 40), words, rules: rules ?? null } : null;
+  return ['job', 'all'].includes(kind) && version === CONSENT.version && typeof words === 'string' && words.replace(/\s+/g, ' ').trim() === wordsFor(company).replace(/\s+/g, ' ').trim() ? { kind, version, words } : null;
+}
 const DAY = 86400000;
 // read fresh every time, so switching off counts at once. Anything but a clear "on" is off
 export const isOn = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')).on === true; } catch (_) { return false; } };

@@ -1,5 +1,6 @@
 // The first real try, against the fake company at Greenhouse's own names: the door, the way to one job, and what the dashboard gets.
 //   node first-try.test.mjs [parts of names, with commas]
+import { CONSENT, wordsFor } from '../src/apply-sends.mjs';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import net from 'node:net';
@@ -23,12 +24,13 @@ const token = (id, ends = Date.now() / 1000 + 3600) => ['e30', Buffer.from(JSON.
 const users = { [token(ANN)]: { id: ANN, app_metadata: { apply: true } }, [token(BEN)]: { id: BEN, app_metadata: { apply: true } }, [token(EVE)]: { id: EVE, app_metadata: { apply: 'true' }, user_metadata: { apply: true }, apply: true } }, TOKEN = Object.fromEntries(Object.entries(users).map(([key, { id }]) => [id, key]));
 const temp = (name) => path.join(os.tmpdir(), `${name}-${randomBytes(4).toString('hex')}`);
 
-async function setup({ minutes = 20, only = null, lease } = {}) {
+async function setup({ minutes = 20, only = null, lease, slots = 1, gaps, limit = 3, lane = false } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dash-')), secret = randomBytes(32).toString('hex'), notes = [], asked = [];
-  const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP'), ...(lease ? { lease } : {}) });
+  const store = new Store(path.join(dir, 'queue.db'), new Box(randomBytes(32).toString('hex')), engine, { switches: { greenhouse: { server: 'on', why: 'test' } }, modes: { review: { open: true } }, stopFile: path.join(dir, 'STOP'), ...(lease ? { lease } : {}), ...(gaps ? { gaps } : {}), ...(lane ? { laneFile: path.join(dir, 'lane.json') } : {}) });
+  if (lane) fs.writeFileSync(path.join(dir, 'lane.json'), '{"systems":["greenhouse"]}');
   let ways, runner, web; const inner = temp('in') + '.sock';
   const other = new Store(path.join(dir, 'other.db'), store.box, engine);
-  const boot = async () => { ways = new Map(); const mine = ways; runner = new Runner({ store, engine, chromium, ways: (id) => mine.get(id) || null, trust: 'fake', name: 'dash', slots: 1, perHost: 1, mostWaiting: 2, holdMs: 45000, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, hooks: { error: (error) => errors.push(String(error.stack || error)) } }); web = dashboard({ store, beside: other, runner, secret, ways }); fs.rmSync(inner, { force: true }); await web.listen(inner); runner.start(); };
+  const boot = async () => { ways = new Map(); const mine = ways; runner = new Runner({ store, engine, chromium, ways: (id) => mine.get(id) || null, trust: 'fake', name: 'dash', slots, perHost: slots, mostWaiting: 2, holdMs: 45000, temp: path.join(dir, 'temp'), sandbox: process.getuid() !== 0, hooks: { error: (error) => errors.push(String(error.stack || error)) } }); web = dashboard({ store, beside: other, runner, secret, ways, limit }); fs.rmSync(inner, { force: true }); await web.listen(inner); runner.start(); };
   await boot();
   // the server is killed: nobody says goodbye to the database, the browsers are gone, and a new one starts on the same files
   const kill = async () => { runner.going = false; clearInterval(runner.beat); const open = [...runner.sessions.values()]; for (const each of open) { each.gone = 'killed'; clearInterval(each.clock); } web.stop(); await Promise.all(open.map((each) => each.browser?.close().catch(() => {}))); await boot(); };
@@ -39,7 +41,7 @@ async function setup({ minutes = 20, only = null, lease } = {}) {
   const apply = (who, n, more = {}) => { const { match, place, ...raw } = application('greenhouse', n); return call(who, 'POST', 'jobs', { facts: FACTS, applications: [{ ...raw, show: { place: 'Dallas, TX', pay: '$22', feed: 'f' + n }, mode: 'review', ...more }] }); };
   const card = async (who, n) => (await call(who, 'GET', 'jobs')).jobs?.find((each) => each.id === uuid(n)), comes = (who, n, states, ms = 45000) => until(async () => { await sleep(700); const now = await card(who, n); return now && states.includes(now.state) && (now.state !== 'needs you' || now.live || now.why) && now; }, ms);
   const send = async (who, n, more = {}) => { const now = await card(who, n); return call(who, 'POST', `jobs/${uuid(n)}/send`, { seen: now.seen, answers: Object.fromEntries(now.asks.map(({ ask, options, kind }) => [ask, kind === 'many' ? [options[0]] : options[0] || 'Yes'])), agreed: Object.fromEntries(now.agrees.map(({ id, kind, options }) => [id, kind === 'tick' ? true : kind === 'sign' ? 'Robin Vale' : options[0]])), ...more }); };
-  return { at: `http://127.0.0.1:${port}`, company, store, other, kill, get runner() { return runner; }, get ways() { return ways; }, front, notes, asked, dir, inner, secret, call, apply, card, comes, send, async shut() { await runner.stop(); web.stop(); front.stop(); company.stop(); store.db.close(); other.db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
+  return { at: `http://127.0.0.1:${port}`, company, store, other, dir, kill, get runner() { return runner; }, get ways() { return ways; }, front, notes, asked, dir, inner, secret, call, apply, card, comes, send, async shut() { await runner.stop(); web.stop(); front.stop(); company.stop(); store.db.close(); other.db.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 const WITHOUT = { answers: application('greenhouse', 5000).answers.filter(({ ask }) => !/sponsorship/.test(ask)) };   // one question stays open
 
@@ -84,7 +86,7 @@ const cases = {
     const w = await setup(); try {
       w.company.plan[5201] = { tail: '<script>addEventListener("load", () => { const a = document.createElement("iframe"); a.src = "https://evil.example/x"; document.body.append(a); });</script>' };
       const taken = await w.apply(ANN, 5201, WITHOUT);
-      t.ok(taken.ok && taken.jobs[0].feed === 'f5201' && w.front.ways.size === 1, 'Apply takes the job and opens one way', taken);
+      t.ok(taken.ok && taken.jobs[0].feed === 'f5201' && !w.front.ways.size && await until(() => w.front.ways.size === 1, 5000), 'Apply takes the job at once, and its way opens when its turn comes', taken);
       let now = await w.comes(ANN, 5201, ['check']);
       t.ok(now && now.asks.length === 1 && /sponsorship/.test(now.asks[0].ask) && now.fileOut === 0 && !w.company.uploads.length && now.rows.some(([, value]) => value === now.resume) && now.rows.some(([, value]) => /@/.test(value)), 'the card comes: everything that goes out, one open question, and the resume is still here', now && [now.asks, now.rows, now.fileOut, w.company.uploads]);
       const picture = await w.call(ANN, 'GET', `jobs/${uuid(5201)}/picture`);
@@ -223,6 +225,50 @@ const cases = {
       w.company.plan[720002].codeSlow = 9000; await w.call(ANN, 'POST', `jobs/${uuid(720002)}/again`, {}); await code(720002, 1); await w.call(ANN, 'POST', `jobs/${uuid(720002)}/code`, { code: CODE }); await sleep(1500); await w.kill(); now = await over(720002); const again = await w.call(ANN, 'POST', `jobs/${uuid(720002)}/again`, {}), once = await w.apply(ANN, 720002, { id: uuid(92002) }), twin = await w.comes(ANN, 92002, ['needs you', 'check', 'sent']);
       t.ok(now?.state === 'not confirmed' && !again.ok && twin?.code === 'duplicate' && w.company.count(720002) <= 1, 'a code went in and the end is not known: not sure, and never again', [now?.state, now?.code, again.reason, twin?.code, once.refused]); await clean();
       await w.apply(ANN, 720003); await w.comes(ANN, 720003, ['check']); w.company.onPost = async () => { w.company.onPost = null; void w.kill(); await sleep(1500); }; await w.send(ANN, 720003); await sleep(4000); now = await over(720003); t.ok(['not confirmed', 'sent'].includes(now?.state) && w.company.count(720003) === 1, 'after Submit: sent or not sure, once', [now?.state, w.company.count(720003)]);
+    } finally { await w.shut(); }
+  },
+  async 'consent'() {   // one box, and it goes to its end without Check and Send. Every doubt still stops at the person
+    const w = await setup({ slots: 2, lane: true, limit: 50 }); try {
+      const consent = (company, more = {}) => ({ version: CONSENT.version, words: wordsFor(company), kind: 'job', ...more }), firm = (n) => application('greenhouse', n).company, end = (n) => w.comes(ANN, n, ['sent', 'check', 'needs you', 'not confirmed', 'confirm with employer'], 60000), clean = () => w.store.run('delete from claims');
+      const says = (await w.call(ANN, 'GET', 'jobs')).consent; t.ok(says.on && says.words.includes('<company>') && says.version === CONSENT.version, 'the words come from the server', says);
+      const bad = [await w.apply(ANN, 740001, { consent: consent(firm(740001), { words: 'I agree to nothing' }) }), await w.apply(ANN, 740001, { consent: consent('Another Co') }), await w.apply(ANN, 740001, { consent: consent(firm(740001), { kind: 'rules' }) })]; t.ok(bad.every(({ refused }) => refused?.[0]?.reason === 'fields'), 'other words, another company, or a kind only our own code may say: refused', bad.map((each) => each.refused));
+      await w.apply(ANN, 740001, { consent: consent(firm(740001)) }); let now = await end(740001); const note = w.store.pressed(uuid(740001), w.store.one(uuid(740001)).row.person);
+      t.ok(now?.state === 'sent' && w.company.count(740001) === 1 && now.consent?.kind === 'job' && note?.words === wordsFor(firm(740001)) && note.sent && note.consent.version === CONSENT.version && (await w.call(ANN, 'GET', `jobs/${uuid(740001)}/copy`)).status === 200, 'everything known: sent once without another press, with the words, the time and the full copy kept', [now?.state, now?.code, now?.why, now?.consentStop, note]); clean();
+      await w.apply(ANN, 740002, { ...WITHOUT, consent: consent(firm(740002)) }); now = await end(740002); t.ok(now?.state === 'check' && now.asks.length === 1 && !w.company.count(740002), 'one answer unknown: it stops at the person', [now?.state, now?.code, now?.asks]);
+      w.company.plan[740003] = { tail: '<script>addEventListener("load", () => { const f = document.querySelector("form"), b = f.querySelector("button[type=submit]"); b.insertAdjacentHTML("beforebegin", "<label for=sg>Signature*</label><input id=sg required>"); });</script>' };
+      await w.apply(ANN, 740003, { consent: consent(firm(740003)) }); now = await end(740003); t.ok(['check', 'needs you'].includes(now?.state) && !w.company.count(740003), 'a signature: it stops at the person', [now?.state, now?.code, now?.why, now?.consentStop]);
+      w.company.plan[740004] = { code: '12AB34CD' }; await w.apply(ANN, 740004, { consent: consent(firm(740004)) }); now = await end(740004); t.ok(now?.state === 'confirm with employer' && !w.company.count(740004), 'a code: the person types it', [now?.state, now?.code]); await w.call(ANN, 'POST', `jobs/${uuid(740004)}/code`, { code: '12AB34CD' }); now = await w.comes(ANN, 740004, ['sent', 'needs you'], 60000); t.ok(now?.state === 'sent' && w.company.count(740004) === 1, 'and then it is sent', now?.state); clean();
+      // taken back while it stands in the line
+      w.runner.restUntil = Date.now() + 6000; await w.apply(ANN, 740005, { consent: consent(firm(740005)) }); const back = await w.call(ANN, 'DELETE', `jobs/${uuid(740005)}/consent`); now = await end(740005); t.ok(back.ok && now?.state === 'check' && !now.consent && !w.company.count(740005), 'taken back in the line: it waits at Check', [back, now?.state, now?.consent]);
+      const foreign = await w.call(BEN, 'DELETE', `jobs/${uuid(740005)}/consent`), late = await w.call(ANN, 'DELETE', `jobs/${uuid(740004)}/consent`); t.ok(foreign.status === 404 && late.reason === 'closed', 'not by somebody else, and not after it is sent', [foreign.status, late]);
+      // for all jobs, and off again
+      const all = await w.call(ANN, 'PUT', 'consent', { all: true, version: CONSENT.version, words: CONSENT.words }); await w.apply(ANN, 740006); now = await end(740006); t.ok(all.ok && now?.state === 'sent' && now.consent?.kind === 'all', 'kept for all jobs: the next one goes out too', [all, now?.state, now?.code]); clean();
+      w.runner.restUntil = Date.now() + 6000; await w.apply(ANN, 740007); await w.call(ANN, 'DELETE', 'consent'); now = await end(740007); t.ok(now?.state === 'check' && !w.company.count(740007) && (await w.call(ANN, 'GET', 'jobs')).consent.all === null, 'switched off: also what stood in the line waits at Check', now?.state);
+      // Autopilot's own kind: nobody there to ask is a no; asked at the last moment
+      const person = w.store.one(uuid(740007)).row.person, rules = (n) => w.store.add(person, { ...(({ match, place, ...raw }) => raw)(application('greenhouse', n)), id: uuid(n), approvedAt: Date.now(), consent: { kind: 'rules', version: '1', words: 'Autopilot applies for me by these rules.', rules: { most: 5 } } }, { facts: FACTS, own: true });
+      const r1 = await rules(740008); now = await end(740008); t.ok(r1.ok && now?.state === 'needs you' && now.code === 'stopped' && !w.company.count(740008), 'Autopilot is not there to ask: nothing goes out', [r1, now?.state, now?.code]);
+      let asked = 0; w.store.mayGo = () => { asked++; return ''; }; const r2 = await rules(740009); now = await end(740009); t.ok(r2.ok && asked === 1 && now?.state === 'sent' && w.company.count(740009) === 1, 'it says yes: sent once', [r2, asked, now?.state, now?.code]); clean();
+      w.company.plan[740010] = { code: '12AB34CD' }; await rules(740010); now = await end(740010); t.ok(now?.state === 'needs you' && now.code === 'nocode' && now.canAgain && !now.live && !w.company.count(740010), 'a code comes while nobody is there: not sent, no page kept open', [now?.state, now?.code]);
+      fs.writeFileSync(path.join(w.dir, 'lane.json'), '{}'); const off = await w.apply(ANN, 740011, { consent: consent(firm(740011)) }); await w.apply(ANN, 740012); now = await end(740012); t.ok(off.refused?.[0]?.reason === 'off' && now?.state === 'check' && (await w.call(ANN, 'GET', 'jobs')).consent.on === false, 'our switch is off: no consent is taken, Check and Send as before', [off.refused, now?.state]);
+    } finally { await w.shut(); }
+  },
+  async 'the line'() {   // many jobs of several people: in order, fair, a few at once, never two at one company, and nothing twice
+    const w = await setup({ slots: 3, gaps: { company: 1500, system: 200 }, lease: 4000, limit: 50 }); try {
+      const at = (n, board) => ({ url: `https://job-boards.greenhouse.io/${board}/jobs/${n}`, company: board }), state = async (who) => { await sleep(700); return (await w.call(who, 'GET', 'jobs')).jobs || []; }, rows = () => w.store.all("select id, person, board, step, began from jobs where step in ('opening','filling','SUBMITTING') and wait = ''");
+      let most = 0, clash = 0; const watch = setInterval(() => { try { const now = rows(); most = Math.max(most, now.length); if (new Set(now.map((each) => each.board)).size !== now.length) clash++; } catch (_) { /* restarting */ } }, 60);
+      // Ann presses eight times, two of them at one company. Ben presses once, last
+      const ann = [0, 1, 2, 3, 4, 5, 6].map((i) => 730001 + i), took = []; for (const [i, n] of ann.entries()) took.push((await w.apply(ANN, n, at(n, 'firm' + (i === 1 ? 0 : i)))).ok); const last = await w.apply(BEN, 730101, at(730101, 'firm9'));
+      const seen = await state(ANN), inLine = seen.filter((each) => each.state === 'queued').sort((a, b) => a.line - b.line);
+      t.ok(took.every(Boolean) && last.ok && inLine.length >= 3 && inLine.every((each) => each.line >= 1 && each.waitTo >= each.waitFrom && /^(turn|company)$/.test(each.waits)), 'all are taken at once, and each says its place and about how long', inLine.map(({ line, waitFrom, waitTo, waits }) => [line, waitFrom, waitTo, waits]));
+      const stopped = inLine.at(-1), stop = await w.call(ANN, 'POST', `jobs/${stopped.id}/stop`, {}); t.ok(stop.ok && w.store.one(stopped.id).row.step === 'needs' && !w.store.one(stopped.id).job.fileOut, 'one is stopped in the line: the others go on', stop);
+      const ben = await until(async () => (await state(BEN)).find((each) => each.state === 'check'), 60000), open = w.store.all("select count(*) n from jobs where person = (select person from jobs where id = ?) and step = 'queued'", ann.map(uuid)[6])[0].n; t.ok(!!ben, 'the one press of the other person does not wait for all of the first', open);
+      await w.kill();   // the server is killed in the middle of it
+      const all = await until(async () => { const now = await state(ANN); return now.filter((each) => each.state === 'check').length === ann.length - 1 && now; }, 150000);
+      t.ok(all && most > 1 && most <= 3 && !clash, 'after a restart in the middle every one of them comes to the check, up to three at once, never two at one company', [most, clash, (await state(ANN)).map((each) => [each.state, each.code])]);
+      const sends = ann.filter((n) => uuid(n) !== stopped.id); await Promise.all(sends.map(async (n) => { const now = await w.card(ANN, n); return w.call(ANN, 'POST', `jobs/${uuid(n)}/send`, w.press ? w.press(now) : { seen: now.seen, answers: Object.fromEntries(now.asks.map((q) => [q.ask, q.options?.length ? (q.options.includes('No') ? 'No' : q.options[0]) : 'Robin Vale'])), agreed: Object.fromEntries(now.agrees.map((g) => [g.id, g.kind === 'sign' ? 'Robin Vale' : g.kind === 'tick' ? true : g.options[0]])) }); }));
+      const sent = await until(async () => { const now = await state(ANN); return now.filter((each) => each.state === 'sent').length === sends.length && now; }, 150000); t.ok(sent && sends.every((n) => w.company.count(n) === 1) && !w.company.count(+stopped.link.split('/').at(-1)) && !clash && most <= 3, 'Send on all of them at once: each goes out once, the stopped one never', [sends.map((n) => w.company.count(n)), (await state(ANN)).map((each) => [each.state, each.code, each.why])]);
+      w.runner.going = false; await sleep(400); const more = []; for (let i = 0; i < 12; i++) { const got = await w.apply(BEN, 730201 + i, at(730201 + i, 'more' + i)); more.push(got.ok ? 'ok' : got.refused?.[0]?.reason); } t.ok(more.slice(0, 10).every((each) => each === 'ok') && more[10] === 'line-full', 'ten in the line for one person, not eleven', more);
+      clearInterval(watch);
     } finally { await w.shut(); }
   },
   async 'two presses and a long answer'() {

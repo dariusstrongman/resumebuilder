@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { CONSENT, wordsFor } from './apply-sends.mjs';
 import { randomBytes, createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -17,7 +18,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, stopMs = 12000, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 3, line = 10, stopMs = 12000, site = 'https://www.atshack.com' }) {
   // taken out by the person: it stops, we see that it has stopped, and only then it goes. all: also the line in "Did they get back to you?"
   async function takeOut(person, id, all = true) {
     const idle = store.takeOut(person, id), busy = () => runner?.sessions.get(id);
@@ -36,6 +37,9 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
     const said = { id: row.id, ...(job.feed === undefined ? {} : { feed: job.feed }), title: job.title, company: job.company, place: job.place || '', pay: job.pay || '', link: job.site.form, resume: '', tailored: null, state: STATE[state] || state, code: row.code, why: job.why || '', proof: row.step === 'sent' ? job.proof || '' : '',
       at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: (ready || store.engine.DONE.has(row.step)) && !!store.get('select 1 from shots where job = ?', row.id), live, step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
     if (step) Object.assign(said, { code: 'emailed', why: `${job.company || 'The company'} emailed you a code. Type it here, then your application goes out.`, codeTill: step.till, codeTries: step.tries, codeSentTo: step.to, codeKind: step.kind, codeFrom: step.from || '', codeSays: step.says || '', codeNew: job.codes || 0, codeAgain: (job.codes || 0) < 3 });
+    if (job.consent) { if (row.consent === 1) said.consent = { kind: job.consent.kind }; if (job.consentStop && row.step === 'needs') said.consentStop = job.consentStop; }
+    if (row.step === 'queued' && !row.stop) Object.assign(said, store.place(row.person, row.id, runner.slots));
+    if (ready && !live && row.purge_at) said.until = row.purge_at;   // it waits for them without a browser, until then
     if (row.wait === 'again') Object.assign(said, { canAgain: store.canAgain({ row, job }), ...(job.codeStep ? { codeTill: job.codeStep.till, codeSentTo: job.codeStep.to } : {}) });
     const packet = store.read(row).packet(); said.resume = packet?.resume?.name || '';
     if (ready) {
@@ -49,9 +53,9 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
     const { tz } = store.get('select tz from people where id = ?', person), day = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(at), now = day(store.now());
     return store.all("select at from claims where person = ? and at > ?", person, store.now() - 2 * 86400000).filter(({ at }) => day(at) === now).length;
   };
-  // on the way or waiting for them. These count for the day too, so that nobody ends with ten cards and a limit of three
-  const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait not in ('', 'again'))", person).length;
-  const way = (id, raw) => { let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, at); };
+  const way = (id, raw) => { let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, { ...at, at: Date.now() }); };
+  const kept_ = (person) => store.kept(person).consentAll;
+  const LOOK = "step in ('opening','filling','SUBMITTING') or live != ''";   // somebody works on it, or its page is open for the person
 
   const server = http.createServer(async (request, response) => {
     const reply = (status, value) => response.writeHead(status, { ...HEAD, 'Content-Type': 'application/json' }).end(JSON.stringify(value));
@@ -85,8 +89,14 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       // only from inside this machine, the door lets neither of them through: what a job's way carried, and the day counts
       if (what === 'used' && method === 'POST') { const { id: job, kb } = await body(request, 500), one = store.get('select person from jobs where id = ?', String(job)); if (one) store.effort(one.person, String(job), { kb: Math.min(1e6, +kb || 0) }); return reply(200, { ok: true }); }
       if (what === 'numbers' && method === 'GET') return reply(200, { real, ...numbers(store) });
-      if (what === 'going' && method === 'GET') return reply(200, { ids: [...new Set([...runner.sessions.keys(), ...store.all("select id from jobs where step in ('queued','opening','filling','SUBMITTING')").map((each) => each.id)])], need: ways ? store.all("select id from jobs where step in ('queued','opening')").map((each) => each.id).filter((each) => !ways.has(each)) : [] });
-      if (what === 'way' && method === 'POST') { const { id: job } = await body(request, 500); if (store.get('select 1 from jobs where id = ?', String(job))) way(String(job), request.headers['x-way']); return reply(200, { ok: true }); }   // after a restart of ours the door says it again
+      if (what === 'going' && method === 'GET') {
+        const ids = [...new Set([...runner.sessions.keys(), ...store.all('select id from jobs where ' + LOOK).map((each) => each.id)])];
+        for (const [old, each] of ways || []) if (Date.now() - each.at > 20000 && !ids.includes(old)) ways.delete(old);
+        return reply(200, { ids,
+        // the runner took these out of the line and waits for their way. file: they pressed Send, or gave their consent, so the place for files may open too
+        need: ways ? store.all("select * from jobs where step = 'opening'").filter((row) => runner.sessions.has(row.id) && !runner.sessions.get(row.id).way).map((row) => { const { job } = store.read(row); return { id: row.id, person: row.person, link: job.site.form, file: row.go !== null || !!job.fileOut || !!job.consent }; }) : [] });
+      }
+      if (what === 'way' && method === 'POST') { const { id: job, none } = await body(request, 500); if (store.get('select 1 from jobs where id = ?', String(job))) { if (none === true) ways?.set(String(job), { none: true, at: Date.now() }); else way(String(job), request.headers['x-way']); } return reply(200, { ok: true }); }   // after a restart of ours the door says it again
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
       store.person(person, { limit, mode: 'review' });
@@ -118,23 +128,32 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         if (method === 'POST' && UUID.test(id)) return ok(said.undo === true ? replies.undo(person, id) : replies.set(person, id, said.status));
         return reply(404, {});
       }
-      if (what === 'stop' && method === 'POST') { store.stopAll(person); return reply(200, { ok: true }); }
+      if (what === 'consent') {   // "keep it for all jobs". Off also takes it back for what still stands in the line
+        const kept = store.kept(person);
+        if (method === 'DELETE') { const { consentAll, ...rest } = kept; store.keep(person, rest); return reply(200, store.consentOff(person)); }
+        const said = await body(request, 5000);
+        if (method !== 'PUT' || said.all !== true || said.version !== CONSENT.version || said.words !== CONSENT.words) return reply(400, { ok: false, reason: 'fields' });
+        if (!systems.some((each) => store.lane(each))) return reply(200, { ok: false, reason: 'off' });
+        store.keep(person, { ...kept, consentAll: { at: store.now(), version: said.version, words: said.words } }); return reply(200, { ok: true });
+      }
+      if (what === 'stop' && method === 'POST') return reply(200, store.stopAll(person));
       if (what !== 'jobs') return reply(404, {});
-      if (method === 'GET' && !id) return reply(200, { jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, tailors: false, modes: ['review'] });
+      if (method === 'GET' && !id) return reply(200, { jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, day: { used: today(person), limit }, room: { running: [...runner.sessions.values()].filter((each) => !each.holding).length, most: runner.slots }, tailors: false, modes: ['review'], consent: store.lane(systems[0]) ? { on: true, version: CONSENT.version, words: CONSENT.words, all: kept_(person)?.at || null } : { on: false } });
       if (method === 'POST' && !id) {
         const said = await body(request, 8e6), [raw] = Array.isArray(said.applications) ? said.applications : [], kept = store.kept(person), refuse = (reason) => reply(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] });
         if (!raw || said.applications.length !== 1) return reply(400, { ok: false, reason: 'fields' });
-        if (today(person) + moving(person) >= limit) return refuse('limit');
+        if (today(person) >= limit) return refuse('daily');
+        if (store.waiting(person) >= line) return refuse('line-full');
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
-        const before = ways?.get(raw.id);
-        way(raw.id, request.headers['x-way']);
         const { press, ...application } = raw;   // "Apply means send" is not for this door
-        const got = await store.add(person, { ...application, approvedAt: store.now(), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true });
-        if (!got.ok) { if (before) ways.set(raw.id, before); else ways?.delete(raw.id); return refuse(got.reason); }
+        if (application.consent?.kind === 'rules') return refuse('fields');
+        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true });
+        if (!got.ok) return refuse(got.reason);
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }
       const held = store.one(id, person);
       if (!held) return reply(404, {});
+      if (method === 'DELETE' && part === 'consent') return reply(200, store.consentOff(person, id));
       if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
       if (method === 'GET' && !part) return reply(200, { ok: true, link: held.job.site.form, card: card(held) });
       if (method === 'POST' && part === 'later') return reply(200, { ok: true });
@@ -147,10 +166,11 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const session = runner.sessions.get(id); return reply(200, session?.code?.(await body(request, 300)) || { ok: false, reason: 'closed' });
       }
       if (method === 'POST' && part === 'again') {   // a new code, or once more after an end where nothing was sent. Same job, same answers
-        way(id, request.headers['x-way']); const session = runner.sessions.get(id);
+        const session = runner.sessions.get(id);
         if (session) { const got = await session.newCode(); if (!got.ok) return reply(200, got); for (const end = Date.now() + 10000; Date.now() < end && runner.sessions.get(id); ) await new Promise((done) => setTimeout(done, 100)); }
         return reply(200, runner.sessions.get(id) ? { ok: false, reason: 'busy' } : await store.restart(person, id));
       }
+      if (method === 'POST' && part === 'stop') return reply(200, store.stop(person, id));
       if (method === 'POST' && part === 'live') {
         if (!held.row.live || !runner.sessions.get(id)?.holding) return reply(200, { ok: false, reason: 'closed' });
         way(id, request.headers['x-way']);
@@ -170,7 +190,6 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       if (method === 'POST' && part === 'send') {
         const said = await body(request, 300000), { agreements, said: given = [], vows = [] } = store.cardOf(held), before = new Map(vows);
         if (today(person) >= limit) return reply(200, { ok: false, reason: 'daily', job: card(held) });
-        way(id, request.headers['x-way']);
         const yes = store.kept(person).standing?.on === true, agreed = agreements.map((each, i) => said.agreed?.[i] ?? before.get(i) ?? (each.standing && yes ? true : undefined));
         const sent = await store.send(person, id, { seal: said.seen, answers: { ...Object.fromEntries(given), ...said.answers }, agreed });
         return reply(200, sent.ok ? { ok: true } : { ok: false, reason: sent.reason, job: card(store.one(id, person)) });

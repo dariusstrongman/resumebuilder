@@ -92,8 +92,12 @@ class Session {
       if (this.store.known(this.held)) return this.end('needs', 'duplicate');
       if (this.store.twin(this.held)) return this.end('needs', 'twin');
       if (runner.ways) {
-        for (const end = Date.now() + 9000; !(this.way = runner.ways(job.id)) && Date.now() < end && !this.gone; ) await sleep(300);   // after a restart of ours the door brings the way again
-        if (!this.way || this.way.until < Date.now() + 5000) return this.end('needs', 'late');
+        // the door brings the way when it sees that this job is being worked on. It also says when there is none for it
+        const start = Date.now(), bring = () => { const got = runner.ways(job.id); return got && !(got.at < start) && (got.none || got.until > Date.now() + 5000) ? got : null; };   // one from before belongs to a page that is closed
+        for (let way; !(way = bring()) && Date.now() < start + 15000 && !this.gone || (this.way = way, false); ) await sleep(150);
+        if (this.gone) return;
+        if (this.way?.none) { this.way = null; return this.end('needs', 'server-off'); }
+        if (!this.way) { runner.rest(); return this.store.back('', this.held); }   // the door is away. Nothing was opened: it goes back to its place in the line
         this.withheld = !this.packet.give;   // the file stays here until they have seen everything else and pressed Send
       }
       for (;;) {
@@ -229,11 +233,12 @@ class Session {
   look() { return this.ask('applyFill.look2()').catch(() => null); }
   async applies() {
     const { job, engine } = this;
-    if (!job.press || !this.store.applySends) return false;
+    if (!(job.press && this.store.applySends) && !(job.consent && this.store.lane(job.site.id))) return false;
     await this.runner.hooks.looking?.(this);
     const still = await Promise.race([this.ask(`applyFill.still(${JSON.stringify(job.site.form)})`).catch(() => null), sleep(8000)]);
     if (still) still.same = engine.sameJob(still.url, job.site);
     this.no = doubt({ job, looks: [...this.looks, await this.look()], still });   // the form itself last: nothing slow comes between this look and the gate
+    if (job.consent) job.consentStop = this.no;
     return !this.no;
   }
   copy(plan) {
@@ -335,6 +340,7 @@ class Session {
   hold(code) {
     const { runner } = this, waiting = [...runner.sessions.values()].filter((each) => each !== this && each.holding).length;
     this.holding = Date.now();
+    if (this.job.consent?.kind === 'rules' && !this.held.row.go && !this.job.by) { this.job.code = code; return this.park(); }   // Autopilot: nobody sits there. No page is kept open for them, it opens again when they come
     if (waiting >= runner.mostWaiting && !this.live && this.job.step !== 'held' && this.job.step !== 'SUBMITTING') { this.job.code = code; return this.park(); }   // no memory for one more. It opens again when they come
     this.live = this.live || new Live(this.page, this.cdp);
     this.job.code = code;
