@@ -232,10 +232,19 @@
         eye.addEventListener('click', function() { var on = field.type === 'password'; field.type = on ? 'text' : 'password'; eye.textContent = on ? 'Hide' : 'Show'; eye.setAttribute('aria-pressed', String(on)); });
         form.addEventListener('submit', async function(e) {
             e.preventDefault(); if (field.value.length < 8) { say('That is too short. Use at least 8 characters.', true); return field.focus(); }
-            go.disabled = true; go.textContent = 'Saving'; var res; try { res = await sb.auth.updateUser({ password: field.value }); } catch (x) { res = { error: x }; } go.disabled = false; go.textContent = 'Save password';
-            if (res.error) return say(ATSFriendlyError(res.error, 'password'), true);
-            set(false); var done = document.getElementById('pwDone'); done.hidden = false; done.textContent = 'Changed. Use the new one next time you sign in.';
+            go.disabled = true; go.textContent = 'Saving'; var res; try { res = await sb.auth.updateUser({ password: field.value }); } catch (x) { res = { error: x }; }
+            if (res.error) { go.disabled = false; go.textContent = 'Save password'; return say(ATSFriendlyError(res.error, 'password'), true); }
+            var out = await ATSOtherDevices.signOut(sb); go.disabled = false; go.textContent = 'Save password';
+            set(false); others(out);
         });
+        // The password is changed. What about the other devices? When they could not be signed out, the button tries that part again.
+        function others(out) {
+            var done = document.getElementById('pwDone'); done.hidden = false; done.textContent = out ? ATSOtherDevices.DONE : ATSOtherDevices.NOT + ' ';
+            if (out) return;
+            var again = document.createElement('button'); again.type = 'button'; again.id = 'pwOthers'; again.className = 'linky'; again.textContent = 'Try again';
+            again.addEventListener('click', async function() { again.disabled = true; again.textContent = 'Signing them out...'; var ok = await ATSOtherDevices.signOut(sb); others(ok); (ok ? open : document.getElementById('pwOthers')).focus({ preventScroll: true }); });
+            done.append(again);
+        }
     })();
   }
   root.ATSSettingsPage = { mount: mount };

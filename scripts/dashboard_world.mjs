@@ -34,7 +34,7 @@ function client() {
   window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
     getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
     getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: window.__who || 'invented', user: a.user } : null } }; },
-    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => { localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
+    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
   window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
@@ -81,6 +81,7 @@ export async function world(seed = {}) {
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
+      if (body.auth === 'others') return send('application/json', JSON.stringify({ error: null }));
       if (body.auth === 'update') { w.user.user_metadata = { ...w.user.user_metadata, ...body.v.data }; return send('application/json', JSON.stringify({ data: { user: w.user }, error: null })); }
       if (w.refuse && w.refuse(body)) return send('application/json', JSON.stringify({ data: null, count: null, error: { message: w.refuse(body) } }));      // e.g. 'Error: signed-out', what assets/member-fetch.js makes of a sign-in that ran out
       if (w.expired && w.expired(body)) return send('application/json', JSON.stringify(body.act === 'insert' ? { data: null, error: { code: '42501', message: 'row-level security' } } : { data: body.one ? null : [], count: null, error: null }));   // the sign-in ran out: the row rule matches nothing, and that is no error
