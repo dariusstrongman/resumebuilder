@@ -7,6 +7,7 @@
 /* the panel: what it is, the files, the facts. Heights are kept from the first frame, so an answer moves nothing above it. */
 .order__panel { min-width: 0; padding: 26px 26px 22px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-card); }
 .order__panel h1 { margin: 0; color: var(--field); font: 600 clamp(28px, 2.3vw, 34px)/1.12 var(--f-disp); letter-spacing: -.015em; }
+.order__ready { min-height: 24px; margin: 6px 0 0; }
 .order__status { min-height: 48px; margin: 8px 0 0; color: var(--ink-2); font-size: 16px; line-height: 24px; overflow-wrap: anywhere; text-wrap: pretty; }
 .order__files { margin-top: 18px; }
 .order__files h2, .order__letter h2 { margin: 0 0 8px; color: var(--field); font: 700 15px/1.3 var(--f-text); }
