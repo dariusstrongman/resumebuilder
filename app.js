@@ -1548,7 +1548,7 @@ function showResult(data) {
 
     if (data.resume_text) {
         if (data.gap || data.ats_report) html += '<section class="gap" id="gapReport"></section>';
-        html += '<p id="readyLine" role="status" style="margin:0 0 10px;min-height:24px"></p><div id="resultPaper"></div>';
+        html += '<p id="readyLine" role="status" style="margin:0 0 10px;min-height:24px;line-height:24px"></p><div id="resultPaper"></div>';
         html += '<button onclick="copyResume()" class="btn btn-sm" style="margin-top:.75rem;background:var(--bg-card);color:var(--text-mid);border:1px solid var(--border);" id="copyBtn">Copy Resume Text</button>';
     }
     if (data.cover_letter_text) {

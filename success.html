@@ -515,7 +515,7 @@
         // GAP_REPORT: files first; the report has its own box above the preview and is asked for after the page is drawn
         var gapBox = !isPack && resumeTool !== 'cleanup' ? '<section class="gap" id="gapReport"></section>' : '';
         // the finished page takes the place of the sheet they were looking at; the report and the letter follow below it
-        preview.innerHTML = '<p id="readyLine" role="status" style="margin:0 0 10px;min-height:24px;text-align:center"></p><div id="resultPaper" class="success-paper"></div>' + gapBox;
+        preview.innerHTML = '<p id="readyLine" role="status" style="margin:16px 0 10px;min-height:24px;line-height:24px;text-align:center"></p><div id="resultPaper" class="success-paper"></div>' + gapBox;
         var toCheck = Array.isArray(data.check_before_send) && data.check_before_send.length;
         extra(function() { ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }).then(function(shown) {
             if (shown && shown.ok && !toCheck) return import('/assets/ready-line.js?v=1231check').then(function(m) { return m.readyLine(document.getElementById('readyLine'), { text: data.resume_text, pages: shown.pages, want: typed && typed.pages }); });

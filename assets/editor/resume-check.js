@@ -68,6 +68,7 @@ function hasNumber(line) {
 const USUAL = /(?<!\p{L})(?:SUMMARY|PROFILE|OBJECTIVE|ABOUT|EXPERIENCE|EMPLOYMENT|HISTORY|WORK|CAREER|EDUCATION|ACADEMICS?|TRAINING|DEVELOPMENT|COURSES?|COURSEWORK|SKILLS?|COMPETENC(?:Y|IES)|EXPERTISE|STRENGTHS|TOOLS|SOFTWARE|TECHNOLOG(?:Y|IES)|CERTIFICATIONS?|CERTIFICATES?|LICEN[SC](?:ES?|URE)|CREDENTIALS|QUALIFICATIONS|PROJECTS?|PORTFOLIO|ACHIEVEMENTS?|ACCOMPLISHMENTS?|AWARDS?|HONOU?RS?|SCHOLARSHIPS?|PUBLICATIONS?|PRESENTATIONS?|PATENTS?|CONFERENCES?|RESEARCH|TEACHING|LEADERSHIP|VOLUNTEER(?:ING)?|COMMUNITY|SERVICE|MILITARY|ACTIVITIES|AFFILIATIONS?|MEMBERSHIPS?|ASSOCIATIONS?|LANGUAGES?|INTERESTS|HOBBIES|REFERENCES|ADDITIONAL|INFORMATION|HIGHLIGHTS|DUTIES|CLEARANCES?|INTERNSHIPS?|EXHIBITIONS?|PERFORMANCES?)(?!\p{L})/u;
 const EMAIL = /[^\s@|,;<>]+@[^\s@|,;<>]+\.[a-z]{2,}/i;
 const BROKEN = /\ufffd|\u00c3[\u0080-\u00bf]|\u00e2\u20ac|\u00c2[\u00a0-\u00bf]|\u00ef\u00bf\u00bd|\p{Co}/u, SYMBOL = /[\p{Cc}\ufb00-\ufb06\uff01-\uff5e\u2190-\u2bff\u3000]|\p{So}|[\u{1d400}-\u{1d7ff}]|\p{Extended_Pictographic}/u, FINE = /[\u00a9\u00ae\u2122\u00b0\u00a6]/g;
+const OTHER = /(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Common}])\p{L}/u;      // the file's typeface has Latin, Greek and Cyrillic letters: Chinese or Arabic come out as question marks
 const EMPTY = /^(?:new bullet point|your name|your phone|your email|start - end|new skill|new row)$|\[(?:your|insert|add|company|employer|name|number|date|title|city|phone|email|x+)\b[^\]]*\]|\bX{2,}%|\blorem ipsum\b|\{n\}/i, SPACED = /(?:^|\s)(?:\p{L} ){4,}\p{L}(?=\s|$)/u;
 function fields(d) {
   const L = ['name', 'headline', 'contact', 'summary']; (d.experience || []).forEach((j, i) => { L.push('job:' + i + ':title', 'job:' + i + ':org', 'job:' + i + ':dates'); (j.bullets || []).forEach((_, n) => L.push('job:' + i + ':b:' + n)); });
@@ -87,6 +88,7 @@ const yes = (key, label) => ({ key, ok: true, label }), no = (key, label, fix, s
 function readable(d, RC, o) {
   const label = 'Every word can be read by hiring software', all = fields(d).map(ref => [ref, String(RC.getRef(d, ref) || '')]);
   const broken = all.find(([, t]) => BROKEN.test(t) || SPACED.test(t)); if (broken) return no('read', 'Some letters are broken', { kind: 'go', ref: broken[0], say: 'Show me' });
+  const other = all.find(([, t]) => OTHER.test(t)); if (other) return no('read', 'Some letters may not print', { kind: 'go', ref: other[0], say: 'Show me' });
   const odd = all.filter(([, t]) => SYMBOL.test(t.replace(FINE, '')));
   if (odd.length) { const clean = odd.map(([ref, t]) => ({ ref, to: plainer(t) })); return no('read', odd.length > 1 ? 'Some symbols may not be read' : 'A symbol may not be read', clean.every(c => c.to) ? { kind: 'edit', edits: clean, say: odd.length > 1 ? 'Take them out' : 'Take it out' } : { kind: 'go', ref: clean.find(c => !c.to).ref, say: 'Show me' }); }
   const open = all.find(([ref, t]) => EMPTY.test(t) && ref !== (o.busy || '') && !/^(?:name|contact)$/.test(ref) && !/:dates$/.test(ref)); if (open) return no('read', 'One line is not finished', { kind: 'go', ref: open[0], all: true, say: 'Show me' });
