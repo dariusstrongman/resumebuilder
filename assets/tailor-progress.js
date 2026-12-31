@@ -79,6 +79,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
   dialog.innerHTML = `
     <header class="tp-head">
       <h2 id="tp-title">${tailoring ? 'Tailoring your resume' : 'Cleaning up your resume'}</h2>
+      <span class="tp-ready" role="status"></span>
       <p class="tp-status" role="status"></p>
     </header>
     <div class="tp-stage" tabindex="0" role="region" aria-label="Your resume"><div class="tp-paper"></div></div>
@@ -147,6 +148,9 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
     dismiss.hidden = false;
     const drawn = extra(() => window.ATSPaper.pages(paper, { pdf: result.resume_pdf_base64, text: result.resume_text, label: 'Your finished resume' }));
     Promise.resolve(drawn).catch(() => null).then((shown) => {
+      // "Check before you send" names something: then the line stays away
+      const open = Array.isArray(result.check_before_send) && result.check_before_send.some((item) => typeof item === 'string' && item.trim());
+      if (!open && shown?.ok) import('./ready-line.js?v=1231check').then((m) => m.readyLine(select('.tp-ready'), { text: result.resume_text, pages: shown.pages, want: body.page_pref })).catch(() => {});
       say(where + (shown?.pages > 1 ? ' ' + shown.pages + ' pages.' : ''));
       select('.tp-stage').scrollTop = 0;
       const more = select('.tp-more');
@@ -204,7 +208,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261230pdf');
+        const { checkOrder } = await import('./tailor-flow.js?v=1231check');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };

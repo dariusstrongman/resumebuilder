@@ -116,6 +116,7 @@
     var pdf = file(part, 'pdf') ? part.pdf_base64 : null;
     if (!pdf) { host.__paperTurn = (host.__paperTurn || 0) + 1; return plain(host, textOf(part), 'These are the words of your ' + (resume ? 'resume' : 'cover letter') + '.'); }
     root.ATSPaper.pages(host, { pdf: pdf, text: textOf(part), label: resume ? 'Your resume' : 'Your cover letter' }).then(function (shown) {
+      if (resume && mine === turn && shown.ok) import('/assets/ready-line.js?v=1231check').then(function (m) { if (mine === turn) m.readyLine($('orderReady'), { text: textOf(part), pages: shown.pages }); }).catch(function () {});
       if (mine === turn && !shown.ok && host.dataset.paper === 'none') plain(host, textOf(part), 'The preview did not load, so here are the words. The PDF itself is complete.');
     });
   }
@@ -174,7 +175,7 @@
     add('Link works until', until);
     list.hidden = !list.childElementCount;
     var line = 'Tailored for ' + (job || company) + (job && company ? ' at ' + company : '');
-    say(o.kind === 'cleanup' ? 'Cleaned up and ready to send.' : job || company ? line + (/[.…!?]$/.test(line) ? '' : '.') : 'Tailored to your job posting.');
+    say(o.kind === 'cleanup' ? 'Your resume is cleaned up.' : job || company ? line + (/[.…!?]$/.test(line) ? '' : '.') : 'Tailored to your job posting.');
   }
   function fresh(id) { var copy = $(id).cloneNode(true); copy.classList.add('is-new'); $(id).replaceWith(copy); }
   function show(answer) {
@@ -250,7 +251,7 @@
   function clear() {
     turn++; data = null; timers.forEach(clearTimeout); timers = []; calls.forEach(function (c) { c.abort(); }); calls = []; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
     failed.hidden = true; root.ATSFail.show($('orderFailBox'), null); grid.hidden = false; grid.setAttribute('aria-busy', 'true');
-    title.textContent = 'Your order';
+    title.textContent = 'Your order'; $('orderReady').__readyTurn = ($('orderReady').__readyTurn || 0) + 1; $('orderReady').replaceChildren();
     var row = $('orderResume').querySelector('.order__row'); row.replaceChildren(soon('Download PDF'), soon('Download Word'));
     $('orderResume').querySelector('.order__note').hidden = true;
     $('orderDeal').hidden = true; $('orderDeal').replaceChildren();

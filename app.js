@@ -1392,10 +1392,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230pdf');
+        var flow = await import('/assets/tailor-flow.js?v=1231check');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230pdf');
+            var view = await import('/assets/tailor-progress.js?v=1231check');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
@@ -1548,7 +1548,7 @@ function showResult(data) {
 
     if (data.resume_text) {
         if (data.gap || data.ats_report) html += '<section class="gap" id="gapReport"></section>';
-        html += '<div id="resultPaper"></div>';
+        html += '<p id="readyLine" role="status" style="margin:0 0 10px;min-height:24px;line-height:24px"></p><div id="resultPaper"></div>';
         html += '<button onclick="copyResume()" class="btn btn-sm" style="margin-top:.75rem;background:var(--bg-card);color:var(--text-mid);border:1px solid var(--border);" id="copyBtn">Copy Resume Text</button>';
     }
     if (data.cover_letter_text) {
@@ -1564,7 +1564,10 @@ function showResult(data) {
     }
 
     content.innerHTML = html;
-    ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' });
+    ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }).then(function(shown) {
+        var line = document.getElementById('readyLine');
+        if (line && shown && shown.ok && !(data.check_before_send || []).length) return import('/assets/ready-line.js?v=1231check').then(function(m) { return m.readyLine(line, { text: data.resume_text, pages: shown.pages }); });
+    }).catch(function() {});
     var letterPaper = document.getElementById('letterPaper');
     if (letterPaper) ATSPaper.pages(letterPaper, { pdf: data.cover_pdf_base64, text: data.cover_letter_text, label: 'Your cover letter' });
     var gapBox = document.getElementById('gapReport');

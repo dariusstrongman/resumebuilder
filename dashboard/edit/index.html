@@ -12,7 +12,7 @@
     <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/editor/editor.css?v=20261230z">
+    <link rel="stylesheet" href="/assets/editor/editor.css?v=1231check">
 </head>
 <body class="ed-body" data-keep-class>
 <script>/* inside the dashboard: its bar is already there, and links leave the frame */if(/[?&]in=dash\b/.test(location.search)&&window.parent!==window){document.body.classList.add('in-dash');var b=document.createElement('base');b.target='_top';document.head.appendChild(b)}</script>
@@ -39,7 +39,7 @@
         <span class="ed-bar__btns" id="barBtns"></span>
     </div>
     <div class="ed-bar__undo">
-        <button type="button" class="ed-act" id="btnZoom" hidden>Zoom in</button>
+        <button type="button" class="ed-act" id="btnZoom" hidden>Whole page</button>
         <button type="button" class="ed-ico" id="btnUndo" title="Undo" aria-label="Undo" disabled>&#8630;</button>
         <button type="button" class="ed-ico" id="btnRedo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
     </div>
@@ -47,20 +47,20 @@
 
 <main class="ed-main">
     <section class="ed-stage" id="edStage" aria-label="Resume preview">
-        <div class="ed-chips" id="edChips"><span class="ed-hint" id="edHint">Tap any line to edit</span><a href="#cardScore" id="chipScore">ATS: not checked</a><a href="#cardFit" id="chipFit">&ndash;</a></div>
+        <div class="ed-chips" id="edChips"><span class="ed-hint" id="edHint">Tap any line to edit</span><a href="#cardFit" id="chipFit">&ndash;</a></div>
         <div class="ed-gate" id="edGate" hidden></div>
         <div class="ed-paper" id="edPaper"><iframe id="edFrame" title="Resume preview" tabindex="-1"></iframe></div>
     </section>
 
-    <aside class="ed-side" aria-label="Checks">
-        <section class="ed-card" id="cardScore">
-            <div class="ed-card__head"><h2>ATS score</h2><button type="button" class="ed-link" id="btnGrade">Check now</button></div>
-            <div class="ed-score" id="scoreBox">
-                <div class="ed-score__num ed-score__num--none" id="scoreNum"></div>
-                <div class="ed-score__meta"><div id="scoreLine">Not checked yet</div><div class="ed-muted" id="scoreSub">Checks again a few seconds after you stop typing.</div></div>
-            </div>
-            <ul class="ed-issues" id="scoreIssues"></ul>
-            <div class="ed-divider"></div>
+    <aside class="ed-side" aria-label="Resume check and page fit">
+        <section class="ck" id="cardCheck" aria-label="Resume check">
+            <div class="ck-top" id="ckTop"><span class="ck-tick" aria-hidden="true"></span><div role="status"><h2 id="ckTitle">Ready to send</h2><p class="ck-s" id="ckSub">Nothing here needs you.</p><button type="button" class="ck-lk" id="ckFix" hidden></button></div></div>
+            <div><div class="ck-r"><h3>Reads cleanly</h3><b id="ckCount">6 of 6</b></div><details><summary>What we checked</summary><ul id="ckList"><li></li><li></li><li></li><li></li><li></li><li></li></ul></details></div>
+            <div id="ckResults"><div class="ck-r"><h3>Shows results</h3><b id="ckLines"></b></div><div class="ck-track" id="ckTrack" aria-hidden="true"></div><p class="ck-s">Lines with a number stand out to a hiring manager.</p></div>
+            <div class="ck-got" id="ckAdded" hidden><b id="ckAddedT" role="status"></b><button type="button" class="ck-lk" id="ckAddedB"></button><p class="ck-s" id="ckFrom"></p></div>
+            <div id="ckAsk" hidden><h3>Know a number? Add it. <span class="ck-s">Optional</span></h3><div id="ckItems"></div></div>
+        </section>
+        <section class="ed-card" id="cardPage">
             <div id="cardFit"><div class="ed-card__head"><h2>Page fit</h2></div>
             <div class="ed-fit" id="fitLine">&ndash;</div>
             <div class="ed-bar2" aria-hidden="true"><i id="fitFill"></i></div>
@@ -85,7 +85,8 @@
 <script src="/auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/saved-resumes.js?v=1231rest"></script>
 <script src="/assets/editor/resume-core.js?v=20261230zz5"></script>
+<script src="/assets/editor/resume-check.js?v=1231check"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script>
-<script src="/assets/editor/editor.js?v=20261230zn"></script>
+<script src="/assets/editor/editor.js?v=1231check"></script>
 </body>
 </html>
