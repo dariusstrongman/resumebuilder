@@ -4,24 +4,13 @@
 // Applying twice, or against a rule, is the worst that can happen here. So anything we cannot read refuses the whole question, and every doubt leaves the job out (on the page a doubt keeps it in).
 import { createHash, randomUUID } from 'node:crypto';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
+import { core, named } from '../../supabase/functions/_shared/job-feed/filters.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 export const PAGE = 100, HOUR = 120, AT_ONCE = 1, BYTES = 1000000, TOP = 20;
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o), REMOTE = ['no', 'also', 'only'];
 const SYSTEMS = new Set('adp amazon apple applicantpro applicantstack applitrack apploi ashby avature bamboohr betterteam brassring breezy career_site careerplug catsone clearcompany comeet cornerstone crelate dayforce edjoin eightfold gem google gr8people greenhouse gusto hireology hiretrue hiringthing icims isolved_hire jazzhr jobscore jobvite lever manatal meta neogov oracle paradox paradox_olivia paycom paycor paylocity pageup peopleadmin phenom pinpoint recruiterbox recruiterflow recruitee rippling smartrecruiters successfactors talentbrew taleo taleo_enterprise teamtailor tesla ukg workable workday zoho_recruit'.split(' '));      // the names in the list; a slip is refused, not answered with nothing
 
 const only = (o, keys) => Object.keys(o).find((k) => !keys.includes(k));
-/** A company the person ruled out, as a pattern on the plain name (job_feed_name in schema.mjs): it stands at the start of the name or of a part of it, as whole words, spelled together or apart.
- *  "Amazon": Amazon.com Services LLC, Amazon Fulfillment, Careers at Amazon, Whole Foods (Amazon). Not Amazonia Foods, not Rio Amazon Tours. */
-const LEGAL = /^(?:llc|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|lp|llp|plc|gmbh|usa|us)$/, WIDE = /^(?:group|holdings?|platforms|stores|services|international|global|enterprises)$/, PLAIN = /^(?:general|national|american|united|first|global|international|universal|advanced|premier|professional|medical|health|care|home|community|city|state|public|business|total|best|new|great)$/;
-/** The words that make the name: "Meta Platforms, Inc." is meta, "The Acme Group" acme. "General Services" stays whole: "general" alone names nobody. */
-function core(company) {
-  const words = company.replace(/[™℠®]/g, '').normalize('NFKD').toLowerCase().replace(/\.(com|net|org|io|ai)\b/g, ' $1').replace(/[\u0300-\u036f'’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && w !== 'and'); if (words[0] === 'the' && words.length > 1) words.shift();
-  for (;;) { const last = words.at(-1); if (words.length > 1 && (LEGAL.test(last) || (last === 'com' && !PLAIN.test(words[0])) || (WIDE.test(last) && !(words.length === 2 && PLAIN.test(words[0]))))) words.pop(); else return words; }
-}
-export function named(company) {
-  const all = [company, ...(/[,;]/.test(company) ? company.split(/[,;]/) : [])].map(core).filter((w) => w.length && !LEGAL.test(w.join('')));      // "Amazon, Walmart" in one line: the whole and each part
-  return [...new Set(all.map((w) => [...w.join('')].join('[ ;]*')))].map((x) => x + '( ?s)?( |$)').join('|');
-}
 /** Reads what was asked. why: the part that is wrong, what: the word or row in it. */
 export function read(b) {
   const no = (why, what) => ({ why, ...(what !== undefined && { what }) }); if (!plain(b)) return no('body'); const { search: s, rules: r = {}, applied: a = [], page = 0 } = b; let x;

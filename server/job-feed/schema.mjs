@@ -30,10 +30,6 @@ create table if not exists public.job_feed_seen_people (user_id uuid primary key
 create or replace function public.job_feed_who(p_user uuid) returns jsonb language sql stable set search_path = public as $$
   select jsonb_build_object('on', enabled, 'free_per_day', free_per_day, 'loaded_at', loaded_at, 'prefs', (select to_jsonb(p) - 'user_id' - 'families' from job_feed_prefs p where user_id = p_user)) from job_feed_settings
 $$;
--- inside.mjs: a company's name for the rule "not this company": small letters, no accents, " ; " where a part of the name begins
-create or replace function public.job_feed_name(p text) returns text language sql immutable set search_path = public as $$
-  select trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(lower(normalize(translate(coalesce(p, ''), '™℠®', ''), NFKD)), '\\.(com|net|org|io|ai)\\M', ' \\1', 'g'), '[\\u0300-\\u036f''’.]', '', 'g'), '[][()|/,:;–—]| - ', ' ; ', 'g'), '[^a-z0-9;]+', ' ', 'g'), '\\mand\\M', ' ', 'g'), ' +', ' ', 'g'))
-$$;
 -- "acme home stores" -> acme, acme home, acme home stores: so that names are met by looking up, not by comparing each with each
 create or replace function public.job_feed_starts(p text) returns setof text language sql immutable rows 5 set search_path = public as $$
   select array_to_string(w[1:i], ' ') from (select string_to_array(p, ' ') as w) x, generate_series(1, least(12, array_length(w, 1))) i where p <> ''
