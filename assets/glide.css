@@ -13,11 +13,14 @@
 .g-chip{font-weight:600;font-size:15px;background:var(--g-okb);color:var(--g-ok);padding:5px 12px;border-radius:6px}.g-chip--no{background:#fbeae6;color:#a33c22}
 @media(prefers-reduced-motion:reduce){.g-btn{transition:none}.g-btn:active{transform:none}}
 
+/* A part that changes its height glides (12-31): ATSGlide.height(node, change) and ATSGlide.watch(node), written down in account.html. These are its two numbers; the class stands on the part only while it moves */
+:root{--g-glide:260ms;--g-glide-ease:cubic-bezier(.2,.8,.2,1)}.g-glides{box-sizing:border-box!important;overflow:hidden!important;overflow:clip!important}
+
 /* 12-30, from the account lane. Names above keep their meaning; here they only get what they lacked: a link that looks like a button, the page's font, a visible focus, off. */
-.dash{--g-kick:#2B4C86;--g-bad:#9A3B2E;--g-badb:#FBEAE6;--g-edge:#7F8AA3;--g-ondark:#D3DDEE;--g-focus:#2B5FC4}
+.dash{--g-kick:#2B4C86;--g-bad:#9A3B2E;--g-badb:#FBEAE6;--g-edge:#7F8AA3;--g-ondark:#D3DDEE;--g-focus:#2F6FE4;--focus:#2F6FE4}
 .g-btn{font-family:var(--f-text);font-size:15px;line-height:1.2;text-align:center;text-decoration:none}.dash.dash a.g-btn.g-btn{color:var(--ink)}.dash.dash a.g-btn.g-btn--go{color:var(--g-navy)}.dash.dash a.g-btn.g-btn--main{color:#fff}.g-btn:disabled{opacity:.6;cursor:default;transform:none}
-/* focus: a blue ring on light (5.9 to 1 on white), an amber one on navy. .g-focus on a page's panel gives it to everything inside */
-.g-btn:focus-visible,.g-link:focus-visible,.dash .g-focus :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}.dash.dash .g-dark.g-dark :is(a,button):focus-visible{outline-color:var(--g-amber);outline-offset:3px}
+/* focus: a blue ring on light (4.6 to 1 on white), an amber one on navy. .g-focus on a page's panel gives it to everything inside */
+.g-btn:focus-visible,.g-link:focus-visible,.dash .g-focus :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--g-focus);outline-offset:2px}.dash.dash .g-dark.g-dark :is(a,button):focus-visible{outline-color:var(--g-amber);outline-offset:3px}
 /* the title of a page, and of a card */
 .dash .g-head h1{margin:0;font:640 28px/1.25 var(--f-disp);letter-spacing:-.024em}.g-head p{margin:3px 0 0;color:var(--g-soft);font-size:15px;line-height:1.5}.dash .g-h2{margin:0;font:640 17px/1.35 var(--f-disp);letter-spacing:-.014em}
 /* the one dark card of a page: a big number, a line that fills */

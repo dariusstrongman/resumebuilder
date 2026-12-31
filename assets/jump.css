@@ -1,1 +1,13 @@
-/* assets/jump.css (12-31): EMPTY PLACE, lane 1: the jump box (assets/jump.js). */
+/* assets/jump.css (12-31): the jump box (assets/jump.js), as the approved master draws it. Colours only from assets/glide.css. */
+.jump{width:min(620px,calc(100vw - 32px));max-width:none;max-height:none;margin:12vh auto auto;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:var(--g-over),0 40px 90px -20px #0a1a3380;font:400 15px/1.5 var(--f-text);letter-spacing:-.006em}
+.jump[open]{animation:g-pop .14s var(--glide)}.jump::backdrop{background:#0a1a3352}
+.jump__top{display:flex;align-items:center;gap:11px;padding:0 18px;border-bottom:1px solid var(--line);color:var(--g-soft)}.jump__top svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dash .jump__top input{flex:1;min-width:0;width:auto;min-height:54px;margin:0;padding:0;border:0;border-radius:0;outline:0;background:none;box-shadow:none;color:var(--ink);font:500 17px/20px var(--f-text)}.jump__top input::placeholder{color:#6A7386;opacity:1}
+.jump__x{display:grid;place-items:center;min-width:44px;height:44px;margin:0 -7px 0 0;padding:0;border:0;background:none;cursor:pointer}.jump__x kbd{padding:2px 6px;border-radius:5px;background:#EEF0F4;color:var(--g-soft);font:550 12px/1.2 var(--f-text)}.dash .jump__x:focus-visible{outline:2px solid var(--g-blue);outline-offset:-6px;border-radius:12px}
+.jump__l{max-height:min(420px,56vh);overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;scrollbar-color:#cdd2dc transparent}
+.jump__l p{margin:10px 10px 4px;color:var(--g-soft);font-size:13px;font-weight:550}.jump__l .jump__no{margin:0;padding:26px;font-size:15px;font-weight:400;text-align:center}
+.jump__o{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:8px;font-weight:550;overflow-wrap:anywhere;cursor:pointer}.jump__o small{margin-left:auto;color:var(--g-soft);font-size:13.5px;font-weight:450;text-align:right}
+.jump__o:hover{background:#F6F8FB}.jump__o[aria-selected=true]{background:#EEF2F9}
+@media (max-width:900px){.jump{margin-top:12px}.jump__o{flex-wrap:wrap;gap:0 12px;min-height:44px;box-sizing:border-box}}
+@media (prefers-reduced-motion:reduce){.jump[open]{animation:none}}
+@media (forced-colors:active){.jump{border:1px solid}.jump__o[aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}}
