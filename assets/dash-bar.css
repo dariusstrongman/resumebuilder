@@ -93,6 +93,8 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   body.dash--account{padding-bottom:var(--tabs-h)}.dash .jf-top{top:var(--bar)}.dash .toast{bottom:calc(var(--tabs-h) + 20px)}html[data-applying]:is(:not([data-view]),[data-view=autopilot]:has(.au-home)) .toast{bottom:calc(var(--tabs-h) + 84px)}.dash .ap-bar{bottom:var(--tabs-h)}.dash .ck__foot{bottom:var(--tabs-h)}.dash .svr-bar{bottom:calc(var(--tabs-h) + 12px)}.dash .svr-toast{bottom:calc(var(--tabs-h) + 20px)}
 }
 @media (max-width:900px) and (max-height:480px){html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus){--tabs-h:0px}html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus) .acc-tabs{display:none}}
+/* the line about running applications lies over the foot of the screen: the page has that much more room, so its last line can be scrolled above it. --ap-h: its real height (assets/apply.js) */
+html[data-applying] body.dash--account{padding-bottom:calc(var(--tabs-h,0px) + var(--ap-h,82px))}
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
 @media (max-width:640px){.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}
 

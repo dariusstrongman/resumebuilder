@@ -105,7 +105,7 @@
     } catch (err) {
       try { localStorage.removeItem(KEY); } catch (e2) {}
     }
-    try { localStorage.removeItem('atsPlan'); localStorage.removeItem('atsMe'); localStorage.removeItem('atsAutopilot'); localStorage.removeItem('atsTabNums'); } catch (e3) {}
+    try { localStorage.removeItem('atsPlan'); localStorage.removeItem('atsMe'); localStorage.removeItem('atsAutopilot'); localStorage.removeItem('atsTabNums'); localStorage.removeItem('atshack:went'); localStorage.removeItem('atshack:cheered'); } catch (e3) {}
     // a shared computer: resumes, drafts and results this tab still holds go with the sign-out
     try { Object.keys(sessionStorage).forEach(function (k) { if (/^(atshack[:-]|resumegoPromo|ats:keep:|atsJobsUnsaved$|atsAddJob$)/.test(k)) sessionStorage.removeItem(k); }); } catch (e4) {}
     try { Object.keys(localStorage).forEach(function (k) { if (/^atshack_edit_draft_/.test(k)) localStorage.removeItem(k); }); } catch (e5) {}      // whole resumes: the editor's unsaved words

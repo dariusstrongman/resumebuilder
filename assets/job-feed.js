@@ -6,7 +6,7 @@
  *   price() -> ' for $1', ', 1 credit' or '',   offer() -> { kind: 'pro' | 'pack' | 'one', left, pack: '$5', until: 'Jan 19' when the month's 50 come back } or null when the plan did not load,
  *   apply() -> assets/apply.js or null,   applySoon() -> true while it is still being fetched,   launched() -> true once applying is open to every Pro member }
  * The look: assets/glide.css (g-*), the page's own names are jf-*.
- * feed.show(id)   the tab was opened; id: one job      feed.stale()   the resumes changed: ask again when it is next shown      feed.jobs()   the jobs loaded so far: [{ id, title, company, place, pct }], for the jump box
+ * feed.show(id)   the tab was opened; id: one job      feed.stale()   the resumes changed: ask again when it is next shown      feed.jobs()   the jobs loaded so far: [{ id, title, company, place, pct, url }], for the jump box and Autopilot
  * From 901 px the list and the job scroll on their own and the page stands still; a phone shows one of them and the page scrolls. Up, Down, J and K go through the list.
  *
  * "About this job" shows a short start of the posting's own words: `about` from the server ({ start, duties }), or, while a server does not send it, the same cut from its answer to `needs` by read() below. All job text is untrusted: it goes in as text, never as HTML. */
@@ -110,6 +110,8 @@
     var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status');
     // a refresh starts with what was on the screen (assets/so-attrib.js put it back): it stays until the new list is here, with nothing to press meanwhile
     var was_ = host.querySelector('.jf-body .jf-job') && [host.querySelector('.jf-head'), host.querySelector('.jf-body')], kept_ = !!(was_ && was_[0]); if (kept_) { head.append.apply(head, was_[0].childNodes); body.append.apply(body, was_[1].childNodes); split(); head.inert = body.inert = true; }
+    // they went to the company's own page: Applications asks "Did you apply?" (assets/jobs-page.js)
+    host.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[target]'), j = a && a.textContent.trim() === 'Apply on their site' && jobOf(open); if (j) document.dispatchEvent(new CustomEvent('atshack:went', { detail: { id: j.id, title: j.title, company: j.company, url: a.href } })); });
     host.replaceChildren(head, body, live); var want = {}, starting = {}, going = [];      // want: the switch, as they left it for this job. starting: Apply was pressed, our own row is being made. going: every application, as assets/apply.js told it last
     var phone = function () { return wide.matches; }, tells = { kind: true, shift: true };      // tells: which facts this server sends, so a waiting job keeps room for those only
     host.classList.add('jf');
@@ -128,7 +130,7 @@
 
     async function ask(body) {
       var r = await o.ask(body); if (r && r.ok) return r;
-      var e = new Error((r && r.why) || 'server'); e.why = r && r.why; throw e;
+      var e = new Error((r && r.why) || 'server'); e.why = r && r.why; e.after = r && r.after; throw e;
     }
 
     // ================================================================ loading, and what can go wrong
@@ -238,6 +240,7 @@
       had: function () { return !!list; }, prefs: function () { return list.prefs; }, last: function () { return list; },
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; body.removeAttribute('aria-busy'); asIt(); } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
       cancel: function () { editing = false; draw(!!host.querySelector('.jf-side')); if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
+      close: function () { editing = false; if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus({ preventScroll: true }); },      // the list is still there: it need not be drawn again
       saved: function () { open = 0; editing = false; type = null; live.textContent = 'Saved.'; load(); },
       cleared: function () { open = 0; editing = false; list = null; type = null; return load(); },
       again: function () { editing = false; load(); } });
@@ -246,7 +249,7 @@
       body.setAttribute('aria-busy', 'true');
       try { await ask({ action: 'save', prefs: Object.assign({}, list.prefs, change) }); open = 0; type = null; load(); } catch (e) { body.removeAttribute('aria-busy'); o.say('Your search was not changed. Try again in a minute.'); }
     }
-    function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
+    function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || !p.place || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
 
     // ================================================================ the list
     // what they look for, under the number: each part is a way to change it
@@ -283,15 +286,16 @@
       function eye(cls, t) { var e = el('span', cls, t); e.setAttribute('aria-hidden', 'true'); return e; }
       var title = el('b', '', j.title), town = j.remote ? '' : String(j.place || '').split(',')[0], miles = milesOf(j), gaps_ = Array.isArray(j.unlisted) ? j.unlisted : [], notes = [gaps_.indexOf('hours') >= 0 && 'Hours not listed', gaps_.indexOf('level') >= 0 && 'Level not listed', j.few && 'Few details in this posting', j.near === true && 'Similar job', j.level && (j.level === 'lower' ? 'Below' : 'Above') + ' the level you look for', j.other && 'From your earlier search today'].filter(Boolean).join('. ');
       if (day === 'Today') { var dot = eye('jf-new'); dot.title = 'New today'; title.append(dot); }
-      add(w, title, add(el('span', 'jf-who'), el('span', 'jf-firm', j.company), town && eye('jf-town', ', ' + town)), at && el('span', 'jf-at jf-sr', at),
+      add(w, title, add(el('span', 'jf-who'), el('span', 'jf-firm' + (town ? ' has-town' : ''), j.company), town && eye('jf-town', ' ' + town)), at && el('span', 'jf-at jf-sr', at),
         short === full ? el('span', 'jf-paid', full) : add(el('span', 'jf-paid'), eye('', short), el('span', 'jf-sr', full)), add(el('span', 'jf-when'), el('span', 'jf-sr', posted(j.posted)), notes && el('span', '', notes)));
       return add(b, tile(j.company), w, add(el('span', 'jf-rt'), ring(j), (j.remote || miles !== null) && eye('jf-far', j.remote ? 'Remote' : miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')), markOf(j)));
     }
     function milesOf(j) { var m = [j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0]; return m === undefined ? null : m; }
     // the order of the list. "Closest" is there once our server says that it knows it (sorts: ['best', 'new', 'near'])
     function sorter(l) {
-      var bar = el('div', 'jf-sorted'), all = [['new', 'Newest'], ['best', 'Best match']]; if (Array.isArray(l.sorts) && l.sorts.indexOf('near') >= 0) all.push(['near', 'Closest']);
-      bar.append(el('span', '', 'Sorted by')); if (!l.pro) { bar.append(el('b', '', 'Best match')); return bar; }
+      var bar = el('div', 'jf-sorted'), all = [['new', 'Newest'], ['best', 'Best for you']];      // not "Best match": our server puts what is near first, then the match, then how new it is, so an 88% next door stands over a 95% far away
+      if (Array.isArray(l.sorts) && l.sorts.indexOf('near') >= 0) all.push(['near', 'Closest']);
+      bar.append(el('span', '', 'Sorted by')); if (!l.pro) { bar.append(el('b', '', 'Best for you')); return bar; }
       var hold = el('div', 'jf-sort'), s = el('select'); s.setAttribute('aria-label', 'Sort the jobs'); all.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; s.append(q); }); s.value = sort;
       s.addEventListener('change', function () { sort = s.value; load(true).then(function () { var q = host.querySelector('.jf-sort select'), at = document.activeElement; if (q && (!at || at === document.body)) q.focus({ preventScroll: true }); }); }); hold.append(s); bar.append(hold); return bar;
     }
@@ -689,7 +693,7 @@
         var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), use = resumeFor(j, d.data); if (!one || !mainOf(one)) { if (one && stepOf(j)) detail(one, open); return; } setMain(one, mainFor(j, d.data, url, use)); if (bar && bar.dataset.now !== nowOf(j, url)) rebar(open); room();
       },
       stale: function () { seen = false; },
-      jobs: function () { return list ? list.jobs.map(function (j) { return { id: j.id, title: j.title, company: j.company, place: where(j), pct: pctOf(j) }; }) : []; }
+      jobs: function () { return list ? list.jobs.map(function (j) { return { id: j.id, title: j.title, company: j.company, place: where(j), pct: pctOf(j), url: link(j.url) }; }) : []; }
     };
   }
   root.ATSJobFeed = { mount: mount, read: read };

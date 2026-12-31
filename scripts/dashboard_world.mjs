@@ -72,7 +72,7 @@ export async function world(seed = {}) {
   // a page that closes in the middle of a request is no fault of the test: only that answer is dropped
   const server = createServer((q, s) => answer(q, s).catch((e) => { if (e.code !== 'ECONNRESET') throw e; s.destroy(); }));
   async function answer(q, s) {
-    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200) => { s.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
+    const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200, more = {}) => { s.writeHead(code, { ...more, 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));
@@ -95,7 +95,7 @@ export async function world(seed = {}) {
       let raw = ''; for await (const c of q) raw += c; const a = w.api ? await w.api(q.method, path.slice(6), raw ? JSON.parse(raw) : undefined) : { status: 500, body: { error: { code: 'down' } } }; w.log.push({ path, method: q.method }); return send('application/json', JSON.stringify(a.body), a.status || 200);
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
-      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
+      let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404, a && a.headers);
     }
     if (path === '/__links') {   // the job link reader: w.links(link, bearer) -> { status, body }, or a promise of it; the switch in assets/read-link.js is on only then
       let raw = ''; for await (const c of q) raw += c; const a = await w.links(JSON.parse(raw).link, q.headers.authorization || ''); if (a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a.body), a.status || 200);
