@@ -21,7 +21,7 @@
 .bc__steps{display:block;height:6px;margin-top:10px;overflow:hidden;border-radius:9px;background:var(--tint)}.bc__steps[hidden]{display:none}.bc__steps i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#2B8A55,#51BD7E,#2B8A55) 0 0/200% 100%;transition:width .8s var(--glide);animation:bc-go 2.4s linear infinite}@keyframes bc-go{from{background-position:200% 0}}
 .bc__do{position:relative;z-index:1;margin-top:13px}.bc__do[hidden]{display:none}.bc__do--two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dash .bc__do .job-btn{width:100%;padding:8px 10px;white-space:normal;text-align:center}
 .bc .bc__no{position:relative;z-index:1;margin-top:10px;color:#9B2C1F;font-size:14.5px;line-height:1.4}
-.bd__none{margin:2px 8px 6px;color:var(--ink-2);font-size:15px}.bd__none[hidden],.bd__f[hidden]{display:none}
+.bc__no .jobs-more{display:flex}.bd__none{margin:2px 8px 6px;color:var(--ink-2);font-size:15px}.bd__none[hidden],.bd__f[hidden]{display:none}
 .bd__say{padding:12px 8px 0;color:var(--ink-2);font-size:14.5px;line-height:1.4}.bd__say p{margin:0}
 .bd-tabs{display:none}
 .dash .jobs-home .jobs-find{position:absolute;top:11px;right:112px;width:260px;max-width:none;margin:0}.dash .jobs-home .jobs-find input[type=text]{border-radius:12px;background:#fff}.dash .jobs-home .jobs-find[hidden]{display:none}

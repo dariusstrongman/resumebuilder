@@ -13,7 +13,7 @@
   var M = root.ATSJobs.model, SEARCH_FROM = 10, WAIT = 2500, V = '?v=20261230pdf';
   var ICON = {
     go: 'M5 12h13M13 6l6 6-6 6', day: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
-    find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'
+    find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', back: 'M15 5l-7 7 7 7', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'
   };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function icon(name) { var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ji'); p.setAttribute('d', ICON[name]); s.append(p); return s; }
@@ -264,7 +264,7 @@
     function sentWords(j) { var i = j.notes.search(/^What was sent on /m); return i < 0 ? null : { head: j.notes.slice(i).split('\n')[0], rows: j.notes.slice(i).split('\n').slice(1).filter(Boolean).map(function (l) { var k = l.indexOf(': '); return k < 0 ? [l, ''] : [l.slice(0, k), l.slice(k + 2)]; }), rest: j.notes.slice(0, i).trim() }; }
     function drawPanel() {
       if (!shownId) return; var j = o.open && !o.trouble && !store.failed ? store.get(shownId) : null, key = JSON.stringify([j, askSent, today(), matchOn && !!j]); if (panel.dataset.was === key) return; panel.dataset.was = key;
-      var f = document.activeElement, held = panel.contains(f) && f.dataset.key, bar = el('div', 'view__bar'), b = button('view__back', '', leavePanel), box_ = el('div', 'ck jp-side__in'), h = el('h1', '', j ? titleOf(j) : 'This job is not in your list'); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); b.append(el('span', '', 'Back')); b.dataset.key = 'back'; bar.append(b); h.tabIndex = -1; h.dataset.key = 'title';
+      var f = document.activeElement, held = panel.contains(f) && f.dataset.key, bar = el('div', 'view__bar'), b = button('view__back', '', leavePanel), box_ = el('div', 'ck jp-side__in'), h = el('h1', '', j ? titleOf(j) : 'This job is not in your list'); b.append(icon('back'), el('span', '', 'Back')); b.dataset.key = 'back'; bar.append(b); h.tabIndex = -1; h.dataset.key = 'title';
       if (small_) { small_.destroy(); small_ = null; } panel.setAttribute('aria-label', j ? M.nameOf(j) : 'Job'); box_.append(h);
       function part(name, nodes, cls) { var s = el('section', 'jp-part' + (cls ? ' ' + cls : '')); if (name) s.append(el('h2', '', name)); nodes.forEach(function (n) { if (n) s.append(n); }); box_.append(s); return s; }
       function row(list) { var r = el('div', 'jp-row'); list.forEach(function (n) { if (n) r.append(n); }); return r; }
