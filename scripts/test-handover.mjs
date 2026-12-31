@@ -5,7 +5,7 @@ import { engine } from './dashboard_world.mjs';
 import { person, shut } from './dash_people.mjs';
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : ''; }, wait = (ms) => new Promise((r) => setTimeout(r, ms)), Q = JSON.stringify;
 let n = 0, bad = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, Q(seen ?? '').slice(0, 600)); } };
-const e = await engine(arg('--browser') || 'chromium'), TAG = /<\/?[a-z]|&lt;|&amp;/i, val = (id) => `(document.getElementById('${id}') || {}).value || ''`, ORDER = "[...document.querySelectorAll('.jf-one button')].find((b) => /^Tailor my resume, \\$1$/.test(b.textContent.trim()) && b.getClientRects().length)";
+const e = await engine(arg('--browser') || 'chromium'), TAG = /<\/?[a-z]|&lt;|&amp;/i, val = (id) => `(document.getElementById('${id}') || {}).value || ''`, ORDER = "[...document.querySelectorAll('#feedView button')].find((b) => /^Tailor my resume,\\s\\$1$/.test(b.textContent.trim()) && b.getClientRects().length)";
 const HTML = '<div><h3>Overview</h3><p>Help the store manager run <b>evening shifts</b> and look after the people on the floor.</p><ul><li>Lead the closing team</li><li>Handle cash &amp; the nightly count</li></ul><script>window.__ran = 1</script><img src="x" onerror="window.__ran = 2"></div>';
 for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   const N = `${e.name.split(' ')[0]} ${width} `;
@@ -18,7 +18,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   };
   await part('from a job', async (t, w, M, at) => {
     const own = w.t.resumes.map((r) => r.tailored_resume_text).filter((x) => x.includes('**')), name = /\*\*([^*\n]+)\*\*/.exec(own[0])[1]; ok(M + 'their saved resumes do have marks', own.length > 0);
-    await t.go(w.url + '/account.html#feed'); await t.ready(); await t.until("document.querySelectorAll('.jf-job').length > 0", 12000); if (width < 900) await t.js("document.querySelector('.jf-job').click()"); at('the button'); await t.until(`!!(${ORDER})`, 12000); await t.js(`(${ORDER}).click()`);
+    await t.go(w.url + '/account.html#feed'); await t.ready(); await t.until("document.querySelectorAll('.jf-job').length > 0", 12000); await t.js("document.querySelector('.jf-job').click()"); at('the switch'); await t.until("!!document.querySelector('.jf-switch input')", 12000); await wait(600); await t.js("{ const i = document.querySelector('.jf-switch input'); if (!i.checked) i.click(); }"); at('the button'); await t.until(`!!(${ORDER})`, 12000); await t.js(`(${ORDER}).click()`);
     const text = await clean(t, w, M, at, name), post = await t.js(val('go-job')); ok(M + 'the posting is there, without a tag', post.length > 50 && !TAG.test(post), post.slice(0, 300));
     at('order'); await t.js("window.__sent = []; { const real = window.fetch; window.fetch = (u, o) => { if (o && typeof o.body === 'string' && /resume/.test(o.body)) { window.__sent.push(o.body); return new Promise(() => {}); } return real(u, o); }; } { const m = document.getElementById('userEmail'); m.value = 'sam@example.com'; m.dispatchEvent(new Event('input', { bubbles: true })); m.dispatchEvent(new Event('change', { bubbles: true })); m.form.requestSubmit(); }"); await t.until('window.__sent.length > 0', 8000);
     const sent = await t.js('window.__sent[0]'); ok(M + 'what is sent is those very words', !sent.includes('**') && sent.includes(name) && sent.includes(Q(text.slice(0, 40)).slice(1, -1)), sent.slice(0, 300));
