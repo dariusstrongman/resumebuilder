@@ -56,10 +56,12 @@ export class Runner {
     this.store.recover(); this.store.clearStopped();
     if (!this.purged || Date.now() - this.purged > 60000) { this.purged = Date.now(); this.store.purge(); this.sweep(); }
   }
+  // how many may be worked on at this moment. 0: the machine needs the room for others, nothing new is begun
+  get places() { try { return Math.min(this.slots, this.hooks.room?.() ?? this.slots); } catch (_) { return 1; } }
   async slot() {
     while (this.going) {
       let held = null;
-      if (Date.now() >= this.restUntil) try { held = this.store.take(this.name, this.perHost); } catch (error) { this.hooks.error?.(error); this.rest(); }
+      if (Date.now() >= this.restUntil && [...this.sessions.values()].filter((each) => !each.holding).length < this.places) try { held = this.store.take(this.name, this.perHost); } catch (error) { this.hooks.error?.(error); this.rest(); }
       if (!held) { await sleep(300); continue; }
       const session = new Session(this, held);
       this.sessions.set(held.job.id, session);

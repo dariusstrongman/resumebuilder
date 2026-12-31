@@ -56,7 +56,7 @@ export function doubt({ job, looks, still }) {
     if (unread.length) return 'There is something on the form we could not read.';
     for (const { ask, words, value, required, source } of fields) {
       const about = aboutThem(words);
-      const settled = job.consent && about !== 'background' && VOLUNTARY.test(words) && !BEYOND.test(words) && (value ? !!source : !required);
+      const settled = job.consent && about !== 'background' && VOLUNTARY.test(ask) && !BEYOND.test(ask) && (value ? !!source : !required);
       if (about && !settled) return `The form asks about your ${about}.`;
       if (required && !value) return `One answer is missing: ${ask}`;
       if (value && !source) return `One answer is not from you or your resume: ${ask}`;

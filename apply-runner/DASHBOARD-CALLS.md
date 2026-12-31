@@ -35,6 +35,29 @@ For the site side. Base address: `https://api.atshack.com/apply` (`window.ATS_AP
 
 Pictures and files need the sign-in too: fetch them and show a `blob:` address, never a plain `<img src>`.
 
+## The line
+
+Apply, Send and Start again are always taken and go into one line; nothing depends on an open page. About 4 are worked on at once, in the order of the presses, but whoever has less running goes first, never two at once at one company. A restart of the server changes nothing about it.
+
+| Where | What |
+|---|---|
+| `GET jobs` | also `day: { used, limit }` (sent today, plus what is on the way or waits for them: the same sum a refusal uses), `room: { running, most }`, `consent` (below) |
+| card in the line | `state: "queued"`, or `"sending"` after Send, with `line` (1 = next), `waits: "turn" \| "company"`, `waitFrom`, `waitTo` in whole minutes |
+| card at `check` | `until`: when it goes, in ms (7 days). No page is open for it |
+| `POST jobs` refuses | `daily` with `next` (when their next day begins, ms), `line-full` (10 in the line), `busy` (this id is known), `server-off`, `site`, `fields`, `off` (no consent taken here). `tz` (`Intl` name of the browser) in the body sets whose day it is; `tomorrow: true` keeps it for the next day instead of refusing; `POST jobs/:id/send` takes both too. Such a card has `from` (ms) and no `line` |
+| `POST jobs/:id/stop` | `{ ok, state }`; `closed` after Submit |
+
+## Apply for me without asking again
+
+Off unless `GET jobs` says `consent: { on: true, version, words, all }`. `words` holds `<company>` where the company's name goes.
+
+| Call | What |
+|---|---|
+| `POST jobs` with `consent: { version, words, kind: "job" }` in the application | words with the company filled in. It goes to the end without Check and Send, unless something is the person's: an answer nobody gave, a signature, any box to agree to, convictions and checks, a code, a human check. Then the card stops as always, with `consentStop` |
+| `PUT consent` `{ all: true, version, words }`, `DELETE consent` | for every new job; off also takes it back for what stands in the line |
+| `DELETE jobs/:id/consent` | takes it back for one; `closed` once Submit is pressed |
+| card | `consent: { kind }` while it holds |
+
 ## The company emailed a code
 
 After Send some companies ask for a code from the person's own mailbox. The card then has `state: "confirm with employer"`, `code: "emailed"`, `live: true`, `why`, `codeTill` (until when the company's page stays open, in ms), `codeTries` (wrong ones so far), `codeSentTo`, `codeKind: { length, letters }` (read from the page), `codeFrom` (a sender its page names, or `""`), `codeSays` (the company's words after a code it did not take), `codeNew` (how many new codes were asked for), `codeAgain` (one more may be asked for, 3 at most).
