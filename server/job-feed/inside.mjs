@@ -60,7 +60,7 @@ export async function search(q, { call, pool, check, clock, turn, breathe }) {
       case 'job_feed_find_again': prefs = { ...prefs, families: args.p.families, find: args.p.find }; return;
       case 'job_feed_pool': { const p = await pool('job_feed_pool_ruled', user, prefs, { ...args, p: q.rules }); for (const j of p.jobs) { known.set(j.id, j); steps.set(j.id, j.step); } return p; }
       case 'job_feed_titles': { const p = await pool('job_feed_titles_ruled', user, prefs, { ...args, p: q.rules }); for (const x of p) steps.set(x[0], x[1]); return p; }      // several kinds of work: the same rules
-      case 'job_feed_rows': { if (args.p_ids.some((id) => !steps.has(id))) throw Object.assign(new Error(name), { code: 'not-ruled' }); const p = await call(name, args); for (const j of p) known.set(j.id, j); return p; }      // only jobs that came through the rules
+      case 'job_feed_brief': case 'job_feed_rows': { if (args.p_ids.some((id) => !steps.has(id))) throw Object.assign(new Error(name), { code: 'not-ruled' }); const p = await call(name, args); if (name === 'job_feed_rows') for (const j of p) known.set(j.id, j); return p; }      // only jobs that came through the rules
       case 'job_feed_scores_get': return args.p_ids.map((id) => scores.get(id)).filter(Boolean);
       case 'job_feed_scores_put': for (const s of args.p) scores.set(s.job, s); return;
       case 'job_feed_place': return call(name, args);

@@ -75,7 +75,7 @@ export const rank = (m, j, fit, looks, now = Date.now()) => (m && m.pct ? m.pct 
 /** Near and remote jobs take turns where they match about as well (3 points, their age left out); a clearly better match still goes first. Where they match about as well and only one misses something hard, the one that misses nothing goes first.
  *  list: [job, points, step, misses, points without age], best first; the steps stay in order. */
 export function turns(list, close = 3) {
-  const out = []; let last = null; const sides = new Map(); for (const x of list) { const k = x[0].step; if (!sides.has(k)) sides.set(k, [[], []]); sides.get(k)[x[0].remote ? 1 : 0].push(x); }
+  const out = []; let last = null; const sides = new Map(); for (const x of list) { const k = x[2] ?? x[0].step; if (!sides.has(k)) sides.set(k, [[], []]); sides.get(k)[x[0].remote ? 1 : 0].push(x); }
   for (const k of [...sides.keys()].sort((a, b) => a - b)) { const [near, far] = sides.get(k); let a = 0, b = 0;
     while (a < near.length || b < far.length) { const take = a >= near.length ? 1 : b >= far.length ? 0 : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) <= close && !near[a][3] !== !far[b][3] ? (near[a][3] ? 1 : 0) : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) > close || last === null ? (far[b][1] > near[a][1] ? 1 : 0) : 1 - last; out.push(take ? far[b++] : near[a++]); last = take; } }
   return out;
@@ -161,7 +161,7 @@ export async function answer(ctx, user, body) {
     const away = (j) => { const m = j.remote ? null : miles(who.prefs, j); return { miles: m, far: j.step > 2 ? m : undefined }; };
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
     const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, text = told(looks, { ...pool, same }, who.prefs.miles), base = { prefs, note: text || undefined, offer: looks.offer && !(pool.total - pool.near - pool.far) ? looks.offer : pool.total ? undefined : like(who.prefs.title, 4).concat(mine).slice(0, 5), wider: pool.near || pool.far ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
-    const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks, since), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks, since)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = kinds ? kinds.inTurn(sorted, (list) => (from_ === 'all' ? turns(list) : list)).map((x) => x[0]) : (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]), tag = (j) => (kinds ? { type: kinds.of(j) } : {});
+    const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks, since), lineOf(j), !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks, since)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = kinds ? kinds.inTurn(sorted, (list) => (from_ === 'all' ? turns(list) : list)).map((x) => x[0]) : (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]), tag = (j) => (kinds ? { type: kinds.of(j) } : {});
     if (kinds) { base.types = types.map((t, key) => ({ key, title: shown(t.title), counts: kinds.counts[key], ...(resumes.length && kinds.weak(key, s.of) && { noResume: true }) })); if (kinds.type !== null) base.type = kinds.type; }
     if (who.pro) {
       // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
@@ -174,6 +174,9 @@ export async function answer(ctx, user, body) {
     return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { ...tag(j), url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined, other: j.fits ? undefined : true })), more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day });
   }
 
+  /** Which block of the list a job stands in: the steps of the search one after the other, and in each the typed job itself before its relatives (forms.mjs). */
+  function lineOf(j) { return j.step * 2 + (j.rel ? 1 : 0); }
+
   /** Several kinds of work: every job of the search goes to the one kind its title is nearest to, so the kinds add up to the whole. Then the same as with one kind: the newest first few are scored.
    *  In the list the kinds take turns, so 4,000 software jobs never bury 50 data center jobs, and a free day has one of each. */
   async function byKind(types, { sort, side, type, out }) {
@@ -182,8 +185,20 @@ export async function answer(ctx, user, body) {
     for (const x of all) { x.k = kind(x[4]); for (const c of [counts[x.k], whole_]) { c.all++; c[x[2] ? 'remote' : 'near']++; } if (ctx.breathe && ctx.clock() > rest) { await ctx.breathe(); rest = ctx.clock() + 20; } }
     const c = type === null ? whole_ : counts[type], where = type !== null || c[side] ? side : 'all';      // a chosen kind keeps the chosen side, even an empty one: the page says so
     let ids = all.filter((x) => !who.pro || ((type === null || x.k === type) && (where === 'all' || x[2] === (where === 'remote'))));      // free: the day's jobs are picked from the whole list
-    if (sort !== 'new' || !who.pro) { const seen = new Map(), n = (x) => { const key = x[1] + ':' + x.k + ':' + x[2], i = (seen.get(key) || 0) + 1; seen.set(key, i); return i; }; ids = ids.map((x) => [x, n(x)]).sort((a, b) => a[0][1] - b[0][1] || a[1] - b[1]).map((x) => x[0]); }
-    const rows = async (a, b) => { const part = ids.slice(a, b), step = new Map(part.map((x) => [x[0], x[1]])); return part.length ? (await rpc('job_feed_rows', { p_ids: part.map((x) => x[0]) })).map((j) => ({ ...j, step: step.get(j.id) })) : []; }, jobs = await rows(0, POOL), of = (j) => kind(j.title);
+    if (sort !== 'new' || !who.pro) { const seen = new Map(), n = (x) => { const key = x[1] + ':' + !!x[5] + ':' + x.k + ':' + x[2], i = (seen.get(key) || 0) + 1; seen.set(key, i); return i; }; ids = ids.map((x) => [x, n(x)]).sort((a, b) => a[0][1] - b[0][1] || !!a[0][5] - !!b[0][5] || a[1] - b[1]).map((x) => x[0]); }
+    if (type === null && sort !== 'new' && resumes.length) ids = await bestFirst(ids);
+    const rows = async (a, b) => { const part = ids.slice(a, b), at = new Map(part.map((x) => [x[0], x])); return part.length ? (await rpc('job_feed_rows', { p_ids: part.map((x) => x[0]) })).map((j) => ({ ...j, step: at.get(j.id)[1], rel: !!at.get(j.id)[5] })) : []; }, jobs = await rows(0, POOL), of = (j) => kind(j.title);
+    /** All kinds together: which 400 are counted? Not the newest of all, but from the first 400 of each kind (what a press on that kind counts) the ones that look best by what is quickly read: hard asks, level, title, age. */
+    async function bestFirst(ids) {
+      const lines = types.map((_, k) => ids.filter((x) => x.k === k).slice(0, POOL)), few = lines.flat(); if (few.length <= POOL) return ids;
+      const facts = new Map((await rpc('job_feed_brief', { p_ids: few.map((x) => x[0]) })).map((j) => [j.id, j])), looks_ = types.map((t) => ({ ...looks, types: undefined, ...t })), chosen = [];
+      for (const [k, line] of lines.entries()) { const pts = new Map(); let rest_ = ctx.clock() + 20;
+        for (const x of line) { const j = facts.get(x[0]); if (!j) { pts.set(x, -999); continue; } j.want = wanted(types[k], j.title === undefined ? { title: x[4] } : j); const none = j.few ? { have: 0, total: 0, part: 0, whole: 0 } : { have: 1, total: 3, part: 1, whole: 3 }, m = resumes.map((r) => number(j, none, person(r))).sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))[0];
+          pts.set(x, rank({ ...m, miss: m.gaps && m.gaps.length > 0, gaps: [] }, { ...j, step: x[1] }, levelFit(levelsOf(types[k].title), j.title), looks, since)); if (ctx.breathe && ctx.clock() > rest_) { await ctx.breathe(); rest_ = ctx.clock() + 20; } }
+        line.sort((a, b) => a[1] - b[1] || !!a[5] - !!b[5] || pts.get(b) - pts.get(a) || a[0] - b[0]); }
+      for (let i = 0; chosen.length < POOL; i++) for (const l of lines) if (i < l.length && chosen.length < POOL) chosen.push(l[i]);
+      const is = new Set(chosen); return chosen.concat(ids.filter((x) => !is.has(x)));
+    }
     return { type, where, counts, rows, of, pool: { jobs, total: ids.length, counts: c, near: ids.filter((x) => x[1] === 2).length, far: ids.filter((x) => x[1] > 2).length },
       /** Is even the best of this kind a low match for every resume? Known only for kinds among the scored jobs. */
       weak: (key, scored) => { const m = jobs.filter((j) => of(j) === key).map((j) => scored.get(j.id)).filter(Boolean); return m.length > 0 && !m.some((x) => x.pct >= 40); },

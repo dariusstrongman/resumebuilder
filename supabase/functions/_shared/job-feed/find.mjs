@@ -4,7 +4,8 @@
 import { family } from './family.mjs';
 import { levelOf } from './level.mjs';
 import { rare, say as read, tailOf } from './say.mjs';
-export const V = 2;                                                       // raise it when this file changes: saved searches are then worked out again
+import { exactly, holds } from './forms.mjs';
+export const V = 3;                                                       // raise it when this file changes: saved searches are then worked out again
 
 // [what was typed, other names for the same job, near jobs]. One name a line: all its words must be in the title, in any order
 const KIN = [
@@ -105,7 +106,7 @@ export function find(typed, known) {
   if (it && other) words.forEach((w, i) => { words[i] = w.replace(/\bit\b/, 'information technology'); });      // beside other titles "IT" cannot be asked for by itself
   const s = [...new Set(words)], f = [...fams], l = [...new Set(levels.filter(Boolean))];
   const one = (x) => ({ title: x.title, say: x.say, level: x.level, words: x.w.join(' or '), near: x.n.filter((y) => !x.w.includes(y)).join(' or '), families: [...x.fams], near_families: [...x.nearFams].filter((y) => !x.fams.has(y)) });
-  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.more && { more: heard.more }), ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
+  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), exact: exactly(s.join(' or ')), own: exactly(s.join(' or '), true), near_exact: exactly([...new Set(near)].filter((x) => !s.includes(x)).join(' or ')), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.more && { more: heard.more }), ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
 }
 
 /** The order for a typed level: 0 that level, 1 the title says none, 2 another one. Always 1 when no level was typed. */
@@ -127,14 +128,14 @@ export function closeness(found, title) {
 export function typeOf(found, title) {
   if (!found.types) return found; let top = found.types[0], much = -1;
   for (const t of found.types) { const c = Math.max(closeness(t, title), .8 * nearness(t, title)); if (c > much) { much = c; top = t; } }
-  if (much < .55) { const w = String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim().split(' '), have = new Set(w.flatMap(stems)), said = new Set(w); for (const [of, worth] of [['words', .55], ['near', .45]]) if (much < worth) { let most = 0; for (const t of found.types) { const n = spread(t, of, have, said); if (n > most) { most = n; much = worth; top = t; } } } }
+  if (much < .55) { const have = new Set(String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim().split(' ')); for (const [of, worth] of [['words', .55], ['near', .45]]) if (much < worth) { let most = 0; for (const t of found.types) { const n = spread(t, of, have); if (n > most) { most = n; much = worth; top = t; } } } }
   return top;
 }
-/** Are all words of one of a kind's titles somewhere in this one, in any order and form? The search finds them like that: "Building Engineer - Data Center" by "data center engineer", "Account Executive" by "accountant". How many words the longest such title has; 0: none. */
-const stems = (w) => (w.length < 6 ? [w, w.replace(/s$/, '')] : [w, w.replace(/(?:ings?|ants?|ers?|ments?|ed|e?s)$/, ''), w.replace(/s$/, '')]), PARTS = new WeakMap();
-function spread(t, of, have, said) {
-  let p = PARTS.get(t); if (!p) PARTS.set(t, p = {}); p[of] ||= String(t[of] || '').toLowerCase().split(' or ').map((w) => [w.replace(/ -\S+/g, '').split(' ').filter(Boolean).map(stems), (w.match(/ -\S+/g) || []).map((x) => x.slice(2))]).filter((x) => x[0].length);
-  return p[of].reduce((most, [all, not]) => (all.length > most && all.every((x) => x.some((y) => have.has(y))) && !not.some((x) => said.has(x)) ? all.length : most), 0);
+/** Are all words of one of a kind's titles somewhere in this one, in any order and in a form that counts (forms.mjs)? The search finds them like that: "Building Engineer - Data Center" by "data center engineer". How many words the longest such title has; 0: none. */
+const PARTS = new WeakMap();
+function spread(t, of, have) {
+  let p = PARTS.get(t); if (!p) PARTS.set(t, p = {}); p[of] ||= String(t[of] || '').toLowerCase().split(' or ').map((w) => [w.replace(/ -\S+/g, '').split(' ').filter(Boolean), (w.match(/ -\S+/g) || []).map((x) => x.slice(2))]).filter((x) => x[0].length);
+  return p[of].reduce((most, [all, not]) => (all.length > most && all.every((x) => holds(x, have)) && !not.some((x) => have.has(x)) ? all.length : most), 0);
 }
 /** The same for near titles. */
 export const nearness = (found, title) => closeness({ say: [], words: found.near, families: found.near_families }, title);

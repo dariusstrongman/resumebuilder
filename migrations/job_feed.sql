@@ -98,14 +98,17 @@ $$;
 -- Fewer than 20: it widens by itself, one step at a time, until there are 20. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
 -- 3 and 4: the same two farther away, 5 to 8: farther still. The page says so on each job. Pay, "no remote" and "only remote" are never widened.
 -- p_not: the jobs this person applied to (job_feed_applied). They are out before anything is counted, so the widening, the counts, the pages and the free day all agree.
-drop function if exists public.job_feed_fit(uuid);
-create or replace function public.job_feed_fit(p_user uuid, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean)
+drop function if exists public.job_feed_fit(uuid); drop function if exists public.job_feed_fit(uuid, bigint[]);
+-- rel: a relative of the typed job, not the job itself ("Accounting Specialist" for an accountant): it stands under all that hold the word itself (forms.mjs)
+create or replace function public.job_feed_fit(p_user uuid, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean, rel boolean)
 language plpgsql stable set search_path = public set plan_cache_mode = force_custom_plan as $$
-declare p job_feed_prefs; want tsquery; near tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; n int; got int := 0; now_step int; reach real; before real := -1;
+declare p job_feed_prefs; want tsquery; near tsquery; all_ tsquery; near_all tsquery; own tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; n int; got int := 0; now_step int; reach real; before real := -1;
 begin
   select * into p from job_feed_prefs where user_id = p_user; if not found then return; end if;
   want := websearch_to_tsquery('english', coalesce(p.find->>'words', regexp_replace(replace(p.title, '"', ' '), '\s*[,;/]\s*', ' or ', 'g'))); must := p.find->>'must';
   near := websearch_to_tsquery('english', coalesce(p.find->>'near', '')); near_fams := array(select jsonb_array_elements_text(coalesce(p.find->'near_families', '[]')));
+  -- the index knows only the stem of a word (accountant = account); these say which words are meant. A search saved by older code has none
+  all_ := to_tsquery('simple', nullif(p.find->>'exact', '')); own := to_tsquery('simple', nullif(p.find->>'own', '')); near_all := to_tsquery('simple', nullif(p.find->>'near_exact', ''));
   floor_year := case when p.pay_unit = 'hour' then p.pay * 2080 else p.pay end;
   for now_step in 1..8 loop
     if now_step % 2 = 1 then
@@ -117,11 +120,11 @@ begin
     end if;
     continue when now_step % 2 = 0 and numnode(near) = 0 and near_fams = '{}';
     return query
-      select j.id, j.posted, now_step, j.remote from job_feed_jobs j
+      select j.id, j.posted, now_step, j.remote, now_step % 2 = 1 and own is not null and numnode(want) > 0 and not (to_tsvector('simple', j.title) @@ own) and not coalesce(j.family = any (p.families), false) from job_feed_jobs j
       where j.closed_at is null and not (j.id = any (p_not))
-        and case when now_step % 2 = 1 then ((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or j.family = any (p.families)
-          else (to_tsvector('english', j.title) @@ near or j.family = any (near_fams))
-            and not (((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or coalesce(j.family = any (p.families), false)) end
+        and case when now_step % 2 = 1 then (((to_tsvector('english', j.title) @@ want and (all_ is null or to_tsvector('simple', j.title) @@ all_)) or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or j.family = any (p.families)
+          else ((to_tsvector('english', j.title) @@ near and (near_all is null or to_tsvector('simple', j.title) @@ near_all)) or j.family = any (near_fams))
+            and not ((((to_tsvector('english', j.title) @@ want and (all_ is null or to_tsvector('simple', j.title) @@ all_)) or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or coalesce(j.family = any (p.families), false)) end
         and (to_tsvector('english', j.title) @@ case when now_step % 2 = 1 then want else near end or j.family = any (case when now_step % 2 = 1 then p.families else near_fams end) or must is not null)      -- the same again, plainly: this line is what the index can use
         and ((now_step < 3 and p.remote <> 'no' and j.remote)
           or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and (now_step < 3 or not j.remote) and j.state = any (near_states)
@@ -136,11 +139,11 @@ end $$;
 drop function if exists public.job_feed_pool(uuid, int, int); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean);
 -- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
 create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
-  with a as materialized (select * from job_feed_fit(p_user, p_not)), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
+  with a as materialized (select * from job_feed_fit(p_user, p_not)), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.rel, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
     'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
-      from (select * from f order by step, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step, 'rel', f.rel) order by f.step, f.rel, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
+      from (select * from f order by step, rel, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
 drop function if exists public.job_feed_jobs_by_id(uuid, bigint[]);
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[], p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
@@ -150,7 +153,11 @@ create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[
 $$;
 -- Several kinds of work in one search (core.mjs): which job belongs to which is said there, by its title. So first the bare titles of the whole search, then the rows of the few that are shown.
 create or replace function public.job_feed_titles(p_user uuid, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id
+  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title, f.rel) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id
+$$;
+-- The same few facts of many jobs without the long list of what they ask: to choose which ones are worth counting.
+create or replace function public.job_feed_brief(p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', j.id, 'title', j.title, 'remote', j.remote, 'posted', j.posted, 'hard', j.hard, 'family', j.family, 'url', j.url, 'apply_url', j.apply_url, 'system', j.system, 'few', j.needs is null or j.needs = '')), '[]') from job_feed_jobs j where j.id = any (p_ids)
 $$;
 create or replace function public.job_feed_rows(p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
   select coalesce(jsonb_agg(to_jsonb(x) order by array_position(p_ids, j.id)), '[]')
