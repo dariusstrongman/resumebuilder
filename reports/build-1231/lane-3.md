@@ -52,7 +52,7 @@ Only on the real page: [no plan and 10-pack](lane-3/plans.jpg), [older server, n
 ## Tests
 | Test | Result |
 |---|---|
-| `test-job-search` (new: ci, fi, py9, the search part of sm, older server, trouble, plans) | 1440, 1024 and 390: 293 of 293 each, after the last merge |
+| `test-job-search` (new: ci, fi, py9, the search part of sm, older server, trouble, plans) | 1440, 1024 and 390: 294 of 294 each, after the last merge |
 | `test-one-result` (new: the walk 0 to 900k on the server, best three = list, closest, city, years, license) | 1,288 of 1,288, also with `JOB_FEED_HOME=server` |
 | `test-filters` 344, `test-job-feed` 274, `test-inside` 147, `test-match-number` 365, `test-job-types` 83, `test-words` 36, `test-about-server` 12, `test-applied-out` 96, `server/job-feed/test.mjs` 45, `test-keep.sh` 50 | all pass |
 | `test-job-feed-page` | 1440: 766 of 766, 390: 770 of 770 |
@@ -73,11 +73,12 @@ In `test-job-feed-page` the lines about the search form follow the new panel. On
 NEEDS LANE 2: in `ATSJobSearch.make({ ... })` add `close: function () { editing = false; if (behind) renew(); var c = head.querySelector('.jf-change'); if (c) c.focus({ preventScroll: true }); },` (the list is still there, so it need not be drawn again)
 NEEDS LANE 2: `chips(p)`: without `p.place` say "remote only", not "within 25 miles of"; and no "Look within 50 miles" then.
 NEEDS LANE 2: "Experience" and "License" from `r.job.years` and `r.job.license` when they are strings ('' is "Not listed").
-NEEDS LANE 1: nothing.
+NEEDS LANE 1: `ask` in `account.html` hands over the header `Retry-After` of a refused question as `after` (seconds) on the answer.
+NEEDS LANE 2: `ask` in `job-feed.js` puts it on the error: `e.after = r && r.after;` before `throw e`. The panel reads it already; that path can only be tested once both lines are in.
 Lane 5: `ATSJobSearch.dial` needs `job-search.js` and `job-search.css` on the Autopilot tab too, also when Jobs was never opened.
 
 ## Open points
 - A search that finds nothing cannot be saved, as in the master ("Nothing fits yet"). Before, it could.
-- The panel asks for the best three with every count. Two counts run at once on the server; when it is busy the old number stays and the panel asks again.
+- The panel asks for the best three with every count. Two counts run at once on the server; when it is busy the panel says "Counting" and asks again, however often it takes. It waits `e.after` seconds when the error has it, else 1 second.
 
 LANE COMPLETE
