@@ -11,6 +11,8 @@
 - Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
 - Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
 - API is its own part of Settings (key, balance, credits, recent calls, example), same functions as assets/account-api.js.
+- Tailoring offer: navy strip "5 to 7 of the 8 things they ask for", one block per thing (white = has, amber = tailoring adds), switch and price at the right, study line below. Replaces the beige box.
+- Plan and billing look: Pro sees a tick bar, what Pro did (real counts only) and four picture tiles; others see a big Pro card with sent jobs, a 10-pack card and a slider with three price bars, cheapest in green.
 - Plan and billing keeps everything the real page does today: slider, Pro and 10-pack with "Costs least", code box, bill, Manage billing. Same price logic as account.html.
 
 The picked look: open `reports/glide-1230/look/look.html` (serve the folder), choice "1. Glide". Shared names: `assets/glide.css`.
