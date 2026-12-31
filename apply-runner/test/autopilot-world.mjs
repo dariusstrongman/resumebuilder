@@ -35,7 +35,8 @@ const box = (text) => add(`<label><input type=checkbox id=bx required> ${text}*<
 export const RULED = {
   31: [98], 32: [97, {}, { must: ['gender'] }], 33: [96, {}, box('I certify that the information in this application is true and complete.')], 34: [95, {}, box('I certify that my information is true and I agree to be contacted by text message.')],
   35: [94, {}, field('Type your full name as your signature')], 36: [93, {}, box('I consent to a background check.')], 37: [92, {}, box('I understand that employment is at-will.')], 38: [91, {}, box('I agree to binding arbitration.')], 39: [90, {}, box('I agree to the terms and conditions.')],
-  40: [89, {}, add('<label for=dis>Do you have a disability? (required)</label><input id=dis>')] };
+  40: [89, {}, add('<label for=dis>Do you have a disability? (required)</label><input id=dis>')],
+  41: [88, {}, box(`I certify that ${'all of the information, answers and statements '.repeat(4)}I have provided in this application are true and complete to the best of my knowledge. I also agree to arbitration`)], 42: [87, {}, box('I certify that my information is true. <a href=/terms>Terms</a>')] };
 export const rows = (only = Object.keys(JOBS)) => only.map(Number).map((i) => { const [pct, more = {}] = JOBS[i] || RULED[i]; return { id: N(i), title: 'Dispatch Coordinator', company: 'Harbor Co ' + i, place: 'Tacoma, WA', remote: false, miles: 5, pay_min: 24, pay_max: 29, pay_unit: 'hour', kind: 'Full time', shift: 'Days', pct, system: 'greenhouse', step: 1, url: `https://job-boards.greenhouse.io/acme${i}/jobs/${N(i)}`, ...more }; });
 export const RULES = { titles: [{ title: 'dispatch coordinator', level: 'entry' }], place: 'Tacoma, WA', miles: 25, remote: 'also', pay: 20, pay_unit: 'hour', shifts: ['day'], hours: ['full'], skip: ['Badger Freight'], match: 60, mode: 'auto', most: 20 };
 
@@ -64,8 +65,8 @@ export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700
   w.call = (person, method, where, said) => new Promise((done, no) => { const data = said === undefined ? null : Buffer.from(JSON.stringify(said)), to = http.request({ host: '127.0.0.1', port: w.port, path: '/apply/' + where, method, headers: { authorization: 'Bearer ' + person, origin: SITE, 'x-forwarded-for': '9.9.9.' + person[0], ...(data ? { 'content-length': data.length } : {}) } }, (reply) => { const all = []; reply.on('data', (part) => all.push(part)); reply.on('end', () => { try { done({ status: reply.statusCode, ...JSON.parse(Buffer.concat(all)) }); } catch (error) { no(error); } }); }); to.on('error', no); to.end(data); });
   const { resume, resumeText, country } = application('greenhouse', 1); w.kit = { profile: {}, resume, resumeText, country, tz: 'America/Los_Angeles' };
   // the setup and the first run, exactly as the page does it
-  w.begin = async (person, rules = {}, facts = FACTS) => {
-    await w.call(person, 'PUT', 'me', { me: { profile: {}, facts } }); await w.call(person, 'PUT', 'answers', { answers: ANSWERS.greenhouse });
+  w.begin = async (person, rules = {}, facts = FACTS, picked = false) => {
+    await w.call(person, 'PUT', 'me', { me: { profile: {}, facts, picked } }); await w.call(person, 'PUT', 'answers', { answers: ANSWERS.greenhouse });
     const put = await w.call(person, 'PUT', 'autopilot', { rules: { ...RULES, ...rules }, kit: w.kit }), first = await w.call(person, 'POST', 'autopilot/first', {}), state = await w.call(person, 'GET', 'autopilot'), start = await w.call(person, 'POST', 'autopilot/start', { words: state.words, version: state.version });
     return { put, first, state, start };
   };

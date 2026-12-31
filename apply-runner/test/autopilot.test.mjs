@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SAY, VERSION, WORDS, endOf, wipe } from '../src/autopilot.mjs';
 import { autopilotCall } from '../src/autopilot-web.mjs';
-import { chosen } from '../src/autopilot-queue.mjs';
+import { chosenOnly } from '../src/standing.mjs';
+import { TRUTH } from '../src/apply-sends.mjs';
 import { accountsOf } from '../src/autopilot-accounts.mjs';
 import { check, firm, levelOf, misses, readRules, silent, silentWords } from '../src/autopilot-rules.mjs';
 import { KIT, PEOPLE, RULES, job, world } from './autopilot-stand.mjs';
@@ -91,8 +92,8 @@ part('reasons', async () => {
     const three = world({ jobs: [job(1)] }); three.q.does[job(1).url] = { code }; await three.ready(A); await three.p.tick(); await three.q.work(async () => three.q.run('insert into claims values (?, ?)', A, job(1).url)); for (let i = 0; i < 3; i++) { three.p.found.clear(); three.later(3 * 3600000); await three.rounds(2); } const { yours: [maybe] } = await three.p.log(A);
     ok(three.q.adds === 1 && maybe?.reason === 'unsure' && /^Not sure it arrived/.test(maybe.say) && !three.q.arrived(A).length, `${code}, and the record does not prove it: "Not sure it arrived", never again`, { adds: three.q.adds, maybe }); three.end();
   }
-  ok(WORDS.includes(' You may tick a box that says my information is true. ') && VERSION === '2026-12-30.2', 'the permission names the box, under a new version');
-  ok(JSON.stringify(chosen({ gender: 'decline', hispanic: 'decline', race: 'White', site: 'x' })) === '{"race":"White","site":"x"}' && chosen({ gender: 'decline', setup: 2 }).gender === 'decline' && !('disability' in chosen({ setup: 2 })), 'private questions: only what they chose, never a "decline" of ours');
+  ok(WORDS.includes(` ${TRUTH} `) && VERSION === '2026-12-30.2', 'the permission names the box, under a new version');
+  ok(JSON.stringify(chosenOnly({ gender: 'decline', hispanic: 'decline', race: 'White', site: 'x' })) === '{"race":"White","site":"x"}' && chosenOnly({ gender: 'decline' }, true).gender === 'decline' && !('disability' in chosenOnly({}, true)), 'private questions: only what they chose, never a "decline" of ours');
   const w = world({ jobs: [job(1), job(2)] }); w.q.does[job(1).url] = { state: 'not confirmed' }; await w.ready(A); await w.rounds(3); w.later(24 * 3600000); await w.rounds(3);
   ok((await steps(w, A)).unsure === 1 && w.p.state(A).today.sent === 0 && w.q.adds === 2, 'not confirmed: never counted as sent, never tried again', await steps(w, A)); w.end();
 });

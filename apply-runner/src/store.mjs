@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { consentOf, laneOf, fresh, isOn, pressOf } from './apply-sends.mjs';
+import { truthIn, consentOf, laneOf, fresh, isOn, pressOf } from './apply-sends.mjs';
 import { alone, covered, modeOf } from './modes.mjs';
 import { WHY } from './rules-server.mjs';
 import { KEEP, Replies } from './replies.mjs';
@@ -114,7 +114,7 @@ export class Store {
     const consent = raw.consent ? consentOf(raw.consent, { company: job.company, own }) : null;
     if (raw.consent && !consent) return { ok: false, reason: 'fields' };
     if (consent && !this.lane(site.id)) return { ok: false, reason: 'off' };
-    if (consent) { job.consent = { kind: consent.kind, version: consent.version, at: this.now() }; packet.give = true; }   // the file goes in with the answers: nobody looks in between
+    if (consent) { job.consent = { kind: consent.kind, version: consent.version, at: this.now(), truth: truthIn(consent) }; packet.give = true; }   // the file goes in with the answers: nobody looks in between
     if (/^[\w-]{1,40}$/.test(String(raw.show?.feed ?? ''))) job.feed = raw.show.feed;
     delete packet.site;
     try {
@@ -181,7 +181,7 @@ export class Store {
   dayOf(person, at = this.now()) { const { tz } = this.get('select tz from people where id = ?', person) || { tz: 'America/Chicago' }; return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(at); }
   usedToday(person, by = '') { const now = this.dayOf(person); return this.all("select at, by from claims where person = ? and at > ? and by != 'person'", person, this.now() - 2 * DAY).filter((each) => (!by || each.by === by) && this.dayOf(person, each.at) === now).length; }
   // when their next day begins
-  nextDay(person) { const now = this.dayOf(person); let low = this.now(), high = low + 26 * 3600000; while (high - low > 1000) { const mid = (low + high) / 2; if (this.dayOf(person, mid) === now) low = mid; else high = mid; } return Math.ceil(high / 1000) * 1000; }
+  nextDay(person) { const now = this.dayOf(person); let low = this.now(), high = low + 26 * 3600000; while (high - low > 1) { const mid = (low + high) / 2; if (this.dayOf(person, mid) === now) low = mid; else high = mid; } return Math.floor(high / 1000) * 1000; }
   // everything is said and done, but it goes out on their next day: they chose that
   later(person, id, at) { return this.run("update jobs set after = ? where person = ? and id = ? and step = 'queued'", at, person, id).changes === 1; }
   waiting(person) { return this.get("select count(*) n from jobs where person = ? and step = 'queued'", person).n; }
@@ -414,6 +414,12 @@ export class Store {
     return done.changes ? { ok: true } : { ok: false, reason: 'closed' };
   }
   // one, or all of them. What stands in the line ends now; what is open ends within seconds, and after Submit it is not stopped any more
+  // boxes the consent covers are ticked in the next look at the page, exactly where they were read
+  async tick(held, boxes) {
+    const { row, key, job } = held, packet = this.one(job.id)?.packet(); if (!packet) return null;
+    packet.agreed = [...(packet.agreed || []), ...boxes.map((each) => ({ ...each, answer: true }))]; job.approved = await this.engine.approvalOf(packet, this.now());
+    return this.run('update jobs set packet = ? where id = ? and runner = ? and lease > ?', this.box.seal(key, 'packet|' + row.id, packet), row.id, held.owner, this.now()).changes === 1 ? packet : null;
+  }
   // the consent is taken back: for one, or for all that the setting or Autopilot brought. From now on it needs Check and Send. Once Submit is pressed there is nothing to take back
   consentOff(person, id = null) {
     return this.step(() => {

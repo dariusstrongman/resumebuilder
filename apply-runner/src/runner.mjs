@@ -109,6 +109,7 @@ class Session {
         this.again = false;
         await this.attempt();
         if (!this.again || this.gone) return;
+        if (job.trueBoxes && !job.ticked) { job.ticked = true; this.packet = await this.store.tick(this.held, job.trueBoxes) || this.packet; }
         if (job.tries >= this.engine.TRIES) return this.end('needs', 'stuck');
       }
     } catch (error) {
@@ -262,8 +263,16 @@ class Session {
   async shoot() { const picture = await this.page.screenshot({ type: 'jpeg', quality: 60, fullPage: true, animations: 'disabled', timeout: 8000 }).catch(() => null); if (picture && picture.length < 4e6) this.store.shot(this.held, picture); }
 
   // ---- how it ends ----
+  // Nothing is open but boxes that say "my information is true", and the consent says we may tick those: the page is filled in once more, with them. Only once
+  onlyTruth() {
+    const { job, card } = this, boxes = card?.agreements || [];
+    if (!job.consent?.truth || job.trueBoxes || !this.store.lane(job.site.id) || !boxes.length || card.asks.length || card.stops.length || !boxes.every((each) => standard(each) && !each.links?.length) || !this.store.mayRestart(job)) return false;
+    job.trueBoxes = boxes.map(({ ask, text, kind, links = [], options }) => ({ ask, text, kind, links, options })); this.again = true; this.leave('ticked');
+    return true;
+  }
   end(step, code, more) {
     const { job, store } = this;
+    if (step === 'needs' && code === 'question' && !this.gone && this.onlyTruth()) return;
     // A "Next" was pressed and nothing after it showed a form. It may have been the send button, so nobody opens this one again, whatever went wrong
     if (/^(refused|no-button)$/.test(code)) job.turning = false;   // the page said no to the "Next" in plain words, or it was never pressed
     if (job.turning && /^(needs|failed)$/.test(step)) {
@@ -537,7 +546,7 @@ const PAGE = {
       const plan = [...(job.earlier || []), ...message.plan];
       if (untrue(plan)) { this.end('needs', 'honest'); return { press: false, why: job.why }; }
       const applies = await this.applies();
-      this.held.copy = this.copy(plan); this.held.copied = false;
+      this.held.copy = { ...this.copy(plan), leftEmpty: await this.ask('applyFill.empty()').catch(() => null) || [] }; this.held.copied = false;
       const yes = await this.store.claim(this.held, message, { runner: '0.1' }, applies);
       if (!yes.ok) this.held.copy = null;
       if (yes.reason === 'lost') { this.drop('lost'); return { press: false }; }

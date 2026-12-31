@@ -33,15 +33,15 @@ const cases = {
   },
   async 'standard form'() {   // the rules for private questions and for boxes, on the form as most companies have it
     const w = await practice({ whole: true }); try {
-      const wake = setInterval(() => w.pilot.wake('greenhouse'), 300); w.jobs(rows([31, 32, 33, 34, 35, 36, 37, 38, 39, 40]));
-      const { gender, race, veteran, disability, hispanic, ...own } = FACTS; await w.begin(ANN, { most: 20 }, { ...FACTS }); await w.begin(BEN, { most: 20 }, { ...own, gender: 'decline', veteran: 'decline', setup: 2 });
-      const log = await w.ended(ANN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= 10), ann = reasons(w, ANN); await w.ended(BEN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= 10); const ben = reasons(w, BEN); clearInterval(wake); console.log('  Ann ' + JSON.stringify(ann) + '\n  Ben ' + JSON.stringify(ben));
+      const wake = setInterval(() => w.pilot.wake('greenhouse'), 300); w.jobs(rows([31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]));
+      const { gender, race, veteran, disability, hispanic, ...own } = FACTS; await w.begin(ANN, { most: 20 }, { ...FACTS }); await w.begin(BEN, { most: 20 }, { ...own, gender: 'decline', veteran: 'decline' }, true);
+      const log = await w.ended(ANN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= 12), ann = reasons(w, ANN); await w.ended(BEN, (now) => idle(now) && now.sent.length + now.yours.length + now.skipped.length >= 12); const ben = reasons(w, BEN); clearInterval(wake); console.log('  Ann ' + JSON.stringify(ann) + '\n  Ben ' + JSON.stringify(ben));
       const copy = async (person, i) => JSON.stringify((await w.call(person, 'GET', `jobs/${w.pilot.picks(person, 'sent').find(({ job }) => job.feed === N(i))?.id}/copy`)) || {}); const a = await copy(ANN, 31), b = await copy(BEN, 31), tick = await copy(ANN, 33); console.log('  ' + a.slice(0, 1200));
       t.ok(ann[31] === 'sent' && !/declin|wish to answer/i.test(a) && w.got(31) === 2, 'optional private questions without a choice stay empty, and it is sent', a.slice(0, 900));
       t.ok(ann[32] === 'yours about-you', 'a required one without a choice waits for them', ann[32]);
       t.ok(ben[31] === 'sent' && /declin/i.test(b) && ben[32] === 'sent', 'a choice they saved is filled in, also a required one', [ben[31], ben[32], b.slice(0, 900)]);
       t.ok(ann[33] === 'sent' && /true and complete/.test(tick), 'a box that says no more than "my information is true": ticked, as the permission says, and in the copy', [ann[33], tick.slice(0, 900)]);
-      for (const [i, what] of [[34, 'a mixed box'], [35, 'a typed name as signature'], [36, 'a background check'], [37, 'at-will'], [38, 'arbitration'], [39, 'legal terms']]) t.ok(/^yours (sign|about-you)$/.test(ann[i]) && /^yours (sign|about-you)$/.test(ben[i]) && !w.got(i), `${what}: waits for them`, [ann[i], ben[i]]);
+      for (const [i, what] of [[34, 'a mixed box'], [35, 'a typed name as signature'], [36, 'a background check'], [37, 'at-will'], [38, 'arbitration'], [39, 'legal terms'], [41, 'a long box with an agreement at its end'], [42, 'a truth box with a link in it']]) t.ok(/^yours (sign|about-you)$/.test(ann[i]) && /^yours (sign|about-you)$/.test(ben[i]) && !w.got(i), `${what}: waits for them`, [ann[i], ben[i]]);
       t.ok(/^yours (about-you|look)$/.test(ann[40]) && !w.got(40), 'not certain that a private question is optional: it counts as required', ann[40]); t.ok(!w.errors.length, 'no errors', w.errors.slice(0, 3));
     } finally { await w.shut(); }
   },

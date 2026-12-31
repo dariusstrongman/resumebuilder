@@ -1,9 +1,10 @@
 // What the person settled once, at the start, so that no form stops for it again. Both are theirs to change at any time.
-//   private questions   "Decline to answer" unless they chose something else, also "ask": ask me every time
+//   private questions   exactly what they chose, "I do not want to answer" and "ask me every time" included. Nothing chosen: left empty when the form allows it, asked when it does not
 //   standard boxes      ticked for them ONLY after a yes of their own, given under exactly these words. The words, the time and the choice are kept
 export const PRIVATE_FACTS = ['gender', 'race', 'hispanic', 'veteran', 'disability', 'orientation', 'trans', 'pronouns'];
 export const STANDING_WORDS = 'Tick this standard box for me on every application: that my information is true and complete. I see it each time before I press Send.';
-export const withDefaults = (facts) => ({ ...Object.fromEntries(PRIVATE_FACTS.map((id) => [id, 'decline'])), ...Object.fromEntries(Object.entries(facts || {}).filter(([, value]) => value !== '' && value !== null && value !== undefined)) });
+// Until 12-30 "decline" stood there without anybody having chosen it. So it only counts when the page says the person picked it themselves (picked); any other is as if nothing was chosen
+export const chosenOnly = (facts, picked) => Object.fromEntries(Object.entries(facts || {}).filter(([id, value]) => value !== '' && value !== null && value !== undefined && (picked === true || value !== 'decline' || !PRIVATE_FACTS.includes(id))));
 
 // "what I said is true", and nothing else. The WHOLE text has to be such a sentence: a list of bad words would always miss one ("... and I live within 30 miles"),
 // and that would be a statement to an employer that the person never made. A wording this does not know is one tap for the person
