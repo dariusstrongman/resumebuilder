@@ -134,7 +134,7 @@ Nearly the same page. `assets/saved-resumes.js:657-1115`, `assets/glide-resumes.
 **Must not get lost:** payment failed ("Fix my payment", open bill), canceled but still running, period over ("Start Pro again"), used up (what the next one costs), 1 to 5 left, two packs, Pro with pack credits left, the plan did not load, paid but not active yet with "Retry now" and the session id (`:178-192`), "You have Pro. Nothing was charged.", refund terms, 10-day money-back guarantee, prices rest for a while (`rests()` `:970`).
 
 ## 8. My answers
-Today a page of its own: `assets/apply.js:603-640` (`#answers`), first setup in `assets/apply-setup.js`. Master: first part of Settings, one row for each answer, changed in place.
+Today a page of its own: `assets/apply.js:601-640` (`#answers`), first setup in `assets/apply-setup.js`. Master: first part of Settings, one row for each answer, changed in place.
 
 - Exists: contact, all setup questions with their words (`extension/src-apply/apply/questions-data.js`), what is missing (`items()` `apply-setup.js:94`), where an answer came from at the first setup (`note`, `two`), kept answers, private questions, delete one or everything.
 - **Server:** where an answer came from is not kept after saving. "Asked by Northgate Home" is not sent with a kept answer (only question and answer). Without it the small line stays away.
@@ -151,7 +151,7 @@ The master opens it for people without Pro ("That is part of Pro"). Today only a
 - Job search part: the same values as Change search. "Job you want" (`:324`) is not in the master. It starts the search of a new person: keep it or fold it in.
 - No server work.
 
-**Must not get lost:** "Not saved" with Try again and the reason, sign-in with Google (no password), new password rules, photo upload and its errors, delete account with what goes and what stays, unused credits and running Pro named there, "deleted from" address.
+**Must not get lost:** "Not saved" with Try again and the reason, new password rules, photo upload and its errors, delete account with what goes and what stays, unused credits and running Pro named there, "deleted from" address.
 On a phone the fifth part wraps to a second line in the master.
 
 ## 10. API
@@ -169,7 +169,7 @@ New: Ctrl K, `/`, a button in the bar, on a phone an icon. New file, nothing lik
 
 ---
 
-## How to cut the work: 5 lanes
+## How to cut the work: 6 lanes
 **Before them, one short job (half a lane, alone):** in one commit
 1. Move the search form out of `job-feed.js:218-287` into `assets/job-search.js` and its styles into `assets/job-search.css`.
 2. Move the plan code (`account.html:1038-1230`) into `assets/plan-page.js` and the settings code (`:712-938`, `:1600-1620`) into `assets/settings-page.js`.
@@ -187,7 +187,7 @@ All tests must stay green after it. From then on **only lane 1 touches `account.
 | **5 Autopilot** | `autopilot-page.*`, `autopilot-early.js` | autopilot-page, autopilot-look | 5 | the step of a running job |
 | **6 Account** | `plan-page.js`, `settings-page.js`, `answers-page.js`, `account-api.js`, `glide-account.css`, `dash-plan.css`, `apply-setup.*` | glide-account, dash-plan, apply-setup | 7, 8, 9, 10 | the short job |
 
-That is 6 lanes after the first job. For 5, give lane 5 to lane 4: both are mostly colours and share the flat list style.
-`assets/apply.js` belongs to nobody alone: lane 4 needs its sheets (`:402-470`), lane 6 its answers (`:603-640`). The first job should move the answers into `answers-page.js` too.
+For 5 lanes, give lane 5 to lane 4: both are mostly colours and share the flat list style.
+`assets/apply.js` belongs to nobody alone: lane 4 needs its sheets (`:402-470`), lane 6 its answers (`:601-640`). The first job should move the answers into `answers-page.js` too.
 
 Join order: 1, 6, 4, 5, 2, 3. Each lane keeps its own test files. Tests that name colours or the band (`premium`: faults, `applications-stacks`: band, `glide-account`: contrast) change with the lane that changes the look, never the ones that check words, prices, states or calls.
