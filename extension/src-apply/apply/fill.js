@@ -75,7 +75,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['zip', all('(?:address ?- ?)?(?:zip|postal) ?code(?: of residence| (?:zip|postal) code)?')],
     ['street', /^(?:home|current|mailing|permanent|residential) address 1$/i],
     ['cityLine', /^what is your (?:current )?(?:place of residence|residence|location) (?:\(?city and state|city,? state)$/i],
-    ['cityLine', /^(?:what|which) (?:town ?\/ ?city|city ?\/ ?town|town or city|city or town) (?:do|are) you (?:currently )?(?:live|living|located|reside|residing)(?: in)?(?: as of the date of (?:the|this|your) application)?$/i],
+    ['city', /^(?:what|which) (?:town ?\/ ?city|city ?\/ ?town|town or city|city or town) (?:do|are) you (?:currently )?(?:live|living|located|reside|residing)(?: in)?(?: as of the date of (?:the|this|your) application)?$/i],
     ['cityStateZip', /^what (?:is your )?city and zip ?code(?: do you (?:currently |presently )?(?:live|reside) in)?$/i],
     ['wholeAddress', /^what is your (?:street|home|current|mailing) address (?:please )?(?:also )?include your (?:street, )?city,? state,? (?:and )?zip(?: code)?$/i],
     ['email', /^what is (?:the|your) best (?:personal )?e-?mail(?: address)? (?:for us )?to (?:reach|contact) you(?: (?:at|about|regarding) .*)?$/i],
