@@ -23,8 +23,8 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230t">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230d">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230u">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230e">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -45,7 +45,7 @@
           var n = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }, gone = [];
           if (!s.h.today && s.due && s.due <= n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate())) s.h.today = innerWidth < 640 ? 190 : 146;   // something came due since the last visit
           for (var k in s.h) { if (s.h[k] > 0) d.style.setProperty('--h-' + k, (+s.h[k] || 0) + 'px'); else gone.push(k); }
-          d.setAttribute('data-gone', gone.join(' '));
+          d.setAttribute('data-gone', gone.join(' ')); if (s.h && s.h.apply > 0) d.setAttribute('data-apply-wait', '');
         }
       } catch (e) {}
     })();
@@ -57,7 +57,7 @@
 <a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-light.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
                     <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs for you<span class="feed-n" id="feedCount"></span></a>
-                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">My jobs</a>
+                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="apps-n" id="appsCount"></span></a>
                     <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes</a>
                     <a role="tab" class="acc-tab" id="tabPlan" data-tab-name="plan" href="#plan" aria-controls="planView">Plan</a>
                     <a role="tab" class="acc-tab" id="tabSettings" data-tab-name="settings" href="#settings" aria-controls="settingsView">Settings</a>
@@ -112,7 +112,7 @@
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
-            <!-- WELCOME LINE: only over My jobs; it keeps its height while loading, so nothing under it moves -->
+            <!-- WELCOME LINE: not shown any more (Applications starts with its own title); the plan line stands under Plan -->
             <section class="hi" aria-labelledby="welcomeTitle">
                 <div class="hi__in">
                     <span class="profile-avatar" id="profileAvatar" aria-hidden="true"></span>
@@ -153,11 +153,8 @@
             <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
                 <div class="account-section first-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
                 <div class="jobs-home" id="jobsHome">
-                <section class="account-section ap-top" id="applyTop" aria-label="Your applications" hidden></section>
-                <section class="account-section part today" id="todayPart" data-part="today" aria-labelledby="todayTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
-                    <div class="part__real"><h2 id="todayTitle" tabindex="-1">Today</h2><ul class="due-list" id="todayList"></ul><button type="button" class="jobs-more" id="todayMore" hidden></button></div>
-                </section>
-                <section class="account-section part add" id="addPart" data-part="add" aria-labelledby="addTitle">
+                <header class="page-h apps-h"><h1>Applications</h1><button type="button" class="job-btn" id="addOpen" aria-expanded="false" aria-controls="addPart" onclick="var p=document.getElementById('addPart');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)document.getElementById('addText').focus()">Add a job</button><p id="appsSay">What you applied to and what you saved.</p></header>
+                <section class="account-section part add" id="addPart" data-part="add" aria-labelledby="addTitle" hidden>
                     <form id="addForm" autocomplete="off">
                         <h2 id="addTitle"><label for="addText">Add a job</label></h2>
                         <textarea id="addText" rows="1" placeholder="Paste the posting or its link" aria-describedby="addHint"></textarea>
@@ -172,40 +169,43 @@
                         </div>
                     </form>
                 </section>
-                <section class="account-section part steps" id="stepsPart" data-part="steps" aria-labelledby="stepsTitle" hidden><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
-                    <div class="part__real"><header class="account-section-head"><h2 id="stepsTitle">Getting started</h2><button type="button" class="steps__hide" id="stepsHide">Hide this list</button></header><ol class="steps__list" id="stepsList"></ol></div>
+                <section class="account-section part today" id="todayPart" data-part="today" aria-labelledby="todayTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real"><h2 id="todayTitle" tabindex="-1">Needs you</h2><ul class="due-list" id="todayList"></ul><button type="button" class="jobs-more" id="todayMore" hidden></button></div>
                 </section>
-                <p class="quiet-line" id="jobsEmpty" hidden>No jobs yet. Paste a posting above and it shows up here.</p>
+                <section class="account-section ap-top" id="applyTop" data-part="apply" aria-label="Your applications" hidden></section>
                 <section class="account-section part jobs" id="listPart" data-part="list" aria-labelledby="jobsTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
                     <div class="part__real">
-                        <h2 id="jobsTitle">Your jobs<span id="jobsCount"></span></h2>
+                        <h2 class="visually-hidden" id="jobsTitle">Your list<span id="jobsCount"></span></h2>
                         <div class="jobs-trouble" id="jobsTrouble" role="alert" hidden><p id="jobsTroubleWords"></p><button type="button" class="job-btn" id="jobsRetry">Try again</button></div>
                         <div id="jobsReal">
-                            <div class="jobs-tools"><div class="stage-chips" id="stageChips" role="group" aria-label="Show one stage"></div>
+                            <div class="jobs-tools" id="jobsTools" hidden><div class="stage-chips" id="stageChips" role="group" aria-label="Show one stage"></div>
                             <label class="jobs-find" id="jobsFindRow" hidden><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5"/></svg><span class="visually-hidden">Search your jobs</span><input type="text" id="jobsFind" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search your jobs"></label></div>
-                            <ul class="jobs-list" id="jobsList"></ul>
+                            <div id="jobsGroups"></div>
                             <p class="jobs-none" id="jobsNone" hidden><span id="jobsNoneWords"></span><button type="button" class="jobs-more jobs-more--in" id="jobsShowAll">Show all jobs</button></p>
-                            <button type="button" class="jobs-more" id="jobsMore" hidden></button>
                         </div>
                     </div>
                 </section>
-                <section class="account-section part last" id="lastPart" data-part="last" aria-labelledby="lastTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
-                    <div class="part__real">
-                        <div class="last__text"><p class="last__k">Your last resume</p><h2 id="lastTitle"></h2><p class="last__sub" id="lastSub"></p></div>
-                        <div class="last__do"><button type="button" class="job-btn job-btn--main" id="lastTailor" data-pay="covered">Tailor it to another job</button><button type="button" class="job-btn" id="lastSecond">Open it</button><p class="last__cost" id="lastCost"></p></div>
-                    </div>
+                <section class="account-section apps-none" id="jobsEmpty" aria-labelledby="emptyTitle" hidden><h2 id="emptyTitle">No applications yet</h2><p>Jobs you apply to or save show up here.</p><button type="button" class="btn btn--main" id="emptyFind">Find jobs</button></section>
+                <section class="account-section part steps" id="stepsPart" data-part="steps" aria-labelledby="stepsTitle" hidden><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real"><header class="account-section-head"><h2 id="stepsTitle">Getting started</h2><button type="button" class="steps__hide" id="stepsHide">Hide this list</button></header><ol class="steps__list" id="stepsList"></ol></div>
                 </section>
-                <section class="account-section part find" id="findPart" data-part="find" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
+                <section class="account-section part find" id="findPart" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
                 <p class="quiet-line" id="proLine" hidden>Want one list for every job, with its resume, its stage and a day to follow up? It is part of Pro. <a href="#plan">See your plan</a></p>
                 </div>
                 <div id="jobHost" hidden></div>
                 <div class="job-wait" id="jobWait" aria-hidden="true" hidden><i class="sk sk--mid"></i><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--btn"></i></div><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div></div>
-                <div class="account-section job-gone" id="jobGone" hidden><p id="jobGoneWords" role="alert"></p><button type="button" class="job-btn" id="jobGoneBack">All jobs</button></div>
+                <div class="account-section job-gone" id="jobGone" hidden><p id="jobGoneWords" role="alert"></p><button type="button" class="job-btn" id="jobGoneBack">All applications</button></div>
             </div>
 
             <!-- RESUMES TAB: the list and the window are assets/saved-resumes.js -->
             <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
                 <header class="page-h"><h1>Resumes</h1><p id="resumesSay">Open one to read it, change it or download it again.</p></header>
+                <section class="account-section part last" id="lastPart" aria-labelledby="lastTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
+                    <div class="part__real">
+                        <div class="last__text"><p class="last__k">Your last resume</p><h2 id="lastTitle"></h2><p class="last__sub" id="lastSub"></p></div>
+                        <div class="last__do"><button type="button" class="job-btn job-btn--main" id="lastTailor" data-pay="covered">Tailor it to another job</button><button type="button" class="job-btn" id="lastSecond">Open it</button><p class="last__cost" id="lastCost"></p></div>
+                    </div>
+                </section>
                 <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i></div></section>
                 <p class="quiet-line" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
             </div>
@@ -417,7 +417,7 @@
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
 <script src="/assets/saved-resumes.js?v=20261230words"></script>
 <script src="/assets/jobs.js?v=20261230v"></script>
-<script src="/assets/jobs-page.js?v=20261230ap"></script>
+<script src="/assets/jobs-page.js?v=20261230aq"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/account-api.js?v=1228b"></script>
@@ -1197,7 +1197,7 @@
     // where the person is, in words: for "Back to ..." in the editor and on the pages outside
     function placeName() {
         var m = /^#job\/(.+)$/.exec(window.location.hash || ''), j = null; try { j = m && jobStore.get(decodeURIComponent(m[1])); } catch (e) {}
-        return j ? (j.title || j.company || 'the job') : { feed: 'Jobs for you', resumes: 'your resumes', plan: 'your plan', settings: 'settings' }[window.ATSDashTabs.name()] || 'your jobs';
+        return j ? (j.title || j.company || 'the job') : { feed: 'Jobs for you', resumes: 'your resumes', plan: 'your plan', settings: 'settings' }[window.ATSDashTabs.name()] || 'your applications';
     }
     // Leaving for one of the few pages outside: they show the dashboard's bar and a way back to this very place (assets/from-dash.js).
     window.addEventListener('pagehide', function() {
@@ -1324,11 +1324,11 @@
             letter: store.rows.some(function(r) { return letters[r.id]; }) };
     }
     // In the place of the list, until there is a job, every step is done, or the person hides them.
-    function stepsOn() { return store.loaded && !totalSessionsR.error && !lettersR.error && !builderR.error && !stepsOff() && !jobStore.jobs().length && !jobStore.failed && !(planFailed && !isPro); }
+    function stepsOn() { return store.loaded && !totalSessionsR.error && !lettersR.error && !builderR.error && !stepsOff() && !jobStore.jobs().length && !(document.getElementById('applyTop').children.length && !document.getElementById('applyTop').hidden) && !jobStore.failed && !(planFailed && !isPro); }
     function paintSteps() {
         var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone(), chosen = !!window.ATS_JOB_FEED && !!user.app_metadata && user.app_metadata.job_feed === true;
         if (on) done.feed = !!(searchNow && searchNow.title); if (on && chosen && !searchAsked) readSearch();
-        if (on && done.grade && done.tailor && (chosen ? done.feed : done.letter)) { setStepsOff(true); on = false; }
+        if (on && done.grade && done.tailor && done.letter) { setStepsOff(true); on = false; }
         part.hidden = !on; document.getElementById('jobsHome').classList.toggle('is-new', on);
         if (!on) return;
         var steps = [
@@ -1336,13 +1336,12 @@
             ['tailor', 'Tailor it to a job', 'Add the posting and your resume. You get a PDF and a Word file for that job.', '/tailor/', 'Tailor my resume'],
             ['letter', 'Add a cover letter', isPro ? 'Turn it on when you tailor. It is part of Pro.' : totalCredits > 0 ? 'Turn it on when you tailor. It is included with your code.' : 'Turn it on when you tailor. It adds $0.50.', '', '']
         ];
-        if (chosen) steps = [['feed', 'Find jobs that fit you', 'Say which job you want and where. We show you the open ones.', '#feed', 'Find jobs']].concat(steps.slice(0, 2));
         var next = steps.filter(function(s) { return !done[s[0]]; })[0];
         document.getElementById('stepsList').innerHTML = steps.map(function(s, i) {
             var ok = done[s[0]];
             return '<li class="step' + (ok ? ' step--done' : s === next ? ' step--next' : '') + '" data-step="' + s[0] + '"><span class="step__mark" aria-hidden="true">' + (ok ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' : i + 1) + '</span>'
                 + '<span class="step__text"><strong>' + s[1] + '</strong>' + (ok ? '<span>Done</span>' : '<span>' + s[2] + '</span>') + '</span>'
-                + (s !== next || !s[3] ? '' : '<a class="btn btn--main" href="' + s[3] + '">' + s[4] + '</a>') + '</li>';
+                + (s !== next || !s[3] ? '' : '<a class="job-btn" href="' + s[3] + '">' + s[4] + '</a>') + '</li>';
         }).join('');
     }
     document.getElementById('stepsHide').addEventListener('click', function() {
@@ -1385,7 +1384,8 @@
         price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
         cost: function() { return planFailed ? '' : isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; },
         files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
-        steps: { on: stepsOn, draw: paintSteps }
+        steps: { on: stepsOn, draw: paintSteps },
+        applyFor: { can: function(j) { return !!applying && !!lastResume() && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || lastResume().id }); } }
     });
     jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
 
@@ -1412,9 +1412,9 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
-            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230d'), part('link', '/assets/autopilot-page.css?v=1230d')]).then(function() {
+            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230e'), part('link', '/assets/autopilot-page.css?v=1230d')]).then(function() {
                 var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
-                ATSAutopilotPage.mount({ calls: calls, row: row, me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
+                ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
                     kit: applying.kit, setup: applying.setUp, field: applying.field, rows: applying.rows, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } });
@@ -1441,6 +1441,7 @@
             if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
             if (total !== undefined) document.getElementById('feedCount').textContent = total ? total.toLocaleString('en-US') : '';
             if (!yes) window.ATSDashTabs.again();
+            if (typeof jobsPage !== 'undefined' && jobsPage) jobsPage.draw();      // the job sites stand under Jobs for you when that tab is there
         }
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
         // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
@@ -1464,7 +1465,7 @@
         requestAnimationFrame(function() {
             if (document.getElementById('dashboard').classList.contains('is-loading') || window.ATSDashTabs.name() !== 'jobs' || !jobsPage.plain()) return;
             var h = {};
-            document.querySelectorAll('[data-part]').forEach(function(p) { h[p.dataset.part] = Math.round(p.getBoundingClientRect().height * 100) / 100; });
+            document.querySelectorAll('#jobsHome [data-part]').forEach(function(p) { h[p.dataset.part] = Math.round(p.getBoundingClientRect().height * 100) / 100; });
             rememberShape({ v: 2, w: window.innerWidth, h: h, due: ATSJobs.model.nextDue(jobStore.jobs(), ATSDate.today()) });
         });
     }

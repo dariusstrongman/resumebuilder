@@ -408,9 +408,11 @@
     // ================================================================ the way in: one row over the list in Jobs for you
     async function row() {
       if (!st) try { take(await sure(A.get())); } catch (e) { return; }
-      var s = st.state, b = button(s === 'new' ? 'submit-btn submit-btn--inline' : 'jf-second', s === 'new' ? 'Set it up' : 'Open', function () { go(''); }); b.setAttribute('aria-label', (s === 'new' ? 'Set up' : 'Open') + ' Autopilot');
+      said(); var s = st.state, b = button(s === 'new' ? 'submit-btn submit-btn--inline' : 'jf-second', s === 'new' ? 'Set it up' : 'Open', function () { go(''); }); b.setAttribute('aria-label', (s === 'new' ? 'Set up' : 'Open') + ' Autopilot');
       o.row.className = 'au-row'; o.row.hidden = false; o.row.replaceChildren(add(el('div'), el('b', '', s === 'new' ? 'Autopilot' : s === 'running' ? 'Autopilot is on' : 'Autopilot is paused'), el('p', '', s === 'new' ? 'Tell us once what you want. We apply where automatic sending is allowed. Many jobs still need you.' : say4())), b);
     }
+    // one line under the title of Applications: on or paused, and the way here
+    function said() { if (!o.line || !st) return; var s = st.state, a = el('a', '', s === 'new' ? 'Set it up' : 'Open'), t = s === 'new' ? 'Autopilot can apply for you.' : (s === 'running' ? 'Autopilot is on. ' : 'Autopilot is paused. ') + n(st.today && st.today.sent || 0) + ' sent today.'; a.href = '#autopilot'; a.setAttribute('aria-label', a.textContent + ' Autopilot'); if (o.line.dataset.said === t) return; o.line.dataset.said = t; o.line.replaceChildren(t + ' ', a); }
     root.addEventListener('hashchange', route); document.addEventListener('visibilitychange', function () { if (!document.hidden && at === 'home' && st && st.state !== 'new') running(true); });
     row(); route();
     return { row: row };
