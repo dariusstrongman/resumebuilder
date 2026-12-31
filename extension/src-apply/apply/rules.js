@@ -23,6 +23,7 @@ export const WHY = {
   closed: 'Chrome was closed. Start this one again from your job list.',
   lost: 'The page went somewhere else.',
   duplicate: 'You already applied to this job.',
+  maybe: 'We may have sent this one already. Check your email. We will not send it again.',
   daily: 'Your limit for today is reached.',
   'company-limit': 'You applied to this company twice in the last 30 days.',
   'no-server': 'We could not check with {{SITE}}, so nothing was sent.',
