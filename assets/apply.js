@@ -634,6 +634,7 @@
     //   step   line (waits for its turn, or is being handed over), later (kept for the next day), opening, answers, resume, sending, needs-you, confirmed, stopped, failed, unknown
     //   done   how many of the four real steps in `order` are behind it. The order is the one our server really takes for this job. -1 when it is not going on
     //   words  one short line for the person; ask: how many answers are open; stale: our server did not answer the last time, this is what we knew before
+    // known() -> 'yes', 'lost' (our server did not answer yet) or '' (still asking): before 'yes' nobody can say that there is no application
     // Every change is told once: document 'atshack:apply', detail = all of them. confirmed only when the company's page confirmed it
     var toldSteps = '';
     function progress(id, feed) {
@@ -660,7 +661,7 @@
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
     new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { look: look, press: press, stand: stand, progress: progress, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, kit: kit, setUp: setUp, field: field, rows: rows, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+    return { look: look, press: press, stand: stand, progress: progress, known: function () { return loaded ? 'yes' : trouble ? 'lost' : ''; }, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, kit: kit, setUp: setUp, field: field, rows: rows, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
