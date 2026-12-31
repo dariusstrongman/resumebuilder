@@ -5,11 +5,7 @@
 
 /* the first steps: the next one stands out, the others wait */
 .step--next{flex-wrap:wrap;margin:14px 0 6px;padding:22px 22px!important;border:0!important;border-radius:var(--r-md);background:var(--tint)}.step--next+.step{border-top:0!important}.step--next .step__mark{border-color:var(--field);background:var(--field);color:#fff}.step--next .step__text strong{font:600 23px/1.25 var(--f-disp)}.step--next .step__text span{font-size:16px}.step--next .btn{min-width:190px}
-/* Resumes: the page has the title now, so the card does not say it twice */
-#resumesView .svr-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#resumesView .svr-count{font-size:16.5px;font-weight:600;color:var(--ink)}
-#resumesView .resumes-section:has(.svr-empty){padding:0}#resumesView .svr-empty{border:0;padding:44px 48px;gap:44px}#resumesView .svr-empty .svr-pic{width:150px;height:194px}#resumesView .svr-empty h3{font-size:30px}
-@media (max-width:640px){.step--next .btn{width:100%}#resumesView .svr-empty{padding:26px 20px;gap:20px}#resumesView .svr-empty .svr-pic{width:92px;height:119px}}
-#resumesView .resumes-section:has(.svr-empty) .svr-top{display:none}
+@media (max-width:640px){.step--next .btn{width:100%}}
 .dash .acc-panel a.btn.btn--main{color:var(--act-ink)}.dash .acc-panel a.btn.btn--bad{color:#fff}
 /* a brand-new person: the first step is the page, adding a job by hand waits under it, and nothing is sold yet */
 .jobs-home.is-new #proLine{display:none}.jobs-home.is-new .add{border-color:transparent}      /* it stands over the edge of the dark band, so it keeps its white ground */

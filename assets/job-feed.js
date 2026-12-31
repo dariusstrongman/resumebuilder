@@ -8,7 +8,7 @@
  * The look: assets/glide.css (g-*), the page's own names are jf-*.
  * feed.show(id)   the tab was opened; id: one job (phone)      feed.stale()   the resumes changed: ask again when it is next shown
  *
- * "About this job" shows the posting's own words (the server's answer to `needs`), taken apart by read() below. All job text is untrusted: it goes in as text, never as HTML. */
+ * "About this job" shows a short start of the posting's own words: `about` from the server ({ start, duties }), or, while a server does not send it, the same cut from its answer to `needs` by read() below. All job text is untrusted: it goes in as text, never as HTML. */
 (function (root) {
   'use strict';
   var PRO = 'Go Pro, $15 a month', PHONE = '(max-width:900px)', WRONG = {
@@ -52,23 +52,48 @@
     } else if (/&(#x?[\da-f]+|[a-z]{2,8});/i.test(t) && t.indexOf('<') < 0) t = inert(t).body.textContent;
     return t.replace(/\r\n?/g, '\n').replace(/[\u0000\u0002-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '').replace(/[^\S\n]+/g, ' ');
   }
-  /** -> { all: [{ k: 'head' | 'item' | 'text', t }], start: words, duties: [words], first: { head, lines } }. Nothing is made up: what the posting does not say stays empty */
+  // what a person has to have, by its words: used where no heading says so
+  var MUST = /^(?:[-*\u2022]\s*)?(?:must|requires?|required|minimum|at least|applicants? must|candidates? must|you must|\d+\+? years?)\b|\b(?:years? of (?:\w+ ){0,3}experience|diploma|degree|ged|licen[sc]e|certifi(?:ed|cation)|proficien\w+|ability to)\b/i,
+    LEGAL = /equal (?:opportunity|employment)|e-?verify|reasonable accommodation|without regard to|background check|drug[- ](?:free|screen|test)|privacy (?:policy|notice)|third[- ]party (?:agenc|recruit)/i, SHORT_ = /(?:^|[\s(.])(?:mr|mrs|ms|dr|st|jr|sr|inc|co|corp|ltd|vs|no|e\.g|i\.e|u\.s|a\.m|p\.m|approx|etc|[a-z])\.$/i;
+  // the sentences of a paragraph, each as it was written
+  function sentences(t) {
+    var out = [], from = 0, re = /[.!?]+["'\u201D\u2019)]*\s+/g, m; while ((m = re.exec(t))) { var next = t.charAt(re.lastIndex), so_far = t.slice(from, m.index + 1); if (!/[\p{Lu}\d"'\u201C(]/u.test(next) || SHORT_.test(so_far) && !/\b[ap]\.m\.$/i.test(so_far)) continue; out.push(t.slice(from, re.lastIndex).trim()); from = re.lastIndex; }
+    if (t.slice(from).trim()) out.push(t.slice(from).trim()); return out;
+  }
+  /** -> { start: words, duties: [up to 6], asks: true when they only list what they ask for, lines: [what is shown when there is no start and no duty], head }. Nothing is made up: what the posting does not say stays empty */
   function read(raw, job) {
-    var all = [], start = '', other = '', duties = [], loose = [], part = '', title = low_((job && job.title || '') + ' at ' + (job && job.company || ''));
-    plain(raw).split('\n').forEach(function (l) {
+    var all = [], part = '', name = low_(job && job.title || ''), title = low_((job && job.title || '') + ' at ' + (job && job.company || '')), text = plain(raw), caps = (text.match(/\p{Lu}/gu) || []).length, loud = caps > 60 && caps > 3 * (text.match(/\p{Ll}/gu) || []).length;      // loud: all of it in capitals, so capitals say nothing about a heading
+    // one block without lines: a known heading with a colon, and a dot of a list, begin a line of their own
+    text = text.replace(/[ \t]+[\u2022\u25AA\u25CF\u25E6\u2023]\s*(?=\S)/g, '\n\u2022 ').replace(/([.;:!?)])[ \t]+((?:job |key |main |essential |minimum |preferred |basic )?(?:responsibilities|duties|requirements|qualifications|benefits|job summary|job description|about (?:the (?:job|role|company|team)|us)|what you(?:'|\u2019)ll do|what you will do|what we offer|essential functions|schedule|compensation|skills)):[ \t]*/gi, '$1\n$2:\n').replace(/[ \t]+((?:(?:Job|Key|Main|Minimum|Preferred|Basic) )?(?:Responsibilities|Duties|Requirements|Qualifications|Benefits|REQUIREMENTS|QUALIFICATIONS|RESPONSIBILITIES|DUTIES|BENEFITS)):(?=\s|$)/g, '\n$1:\n').replace(/(^|\n)((?:job |key |main |essential |minimum |preferred )?(?:responsibilities|duties|requirements|qualifications|benefits|summary|job summary|job description|overview|what you will do)):[ \t]+(?=\S)/gi, '$1$2:\n');
+    text.split('\n').forEach(function (l) {
       var bold = /^\s*(\*\*|__)(.+)\1:?\s*$/.exec(l), h = l.indexOf(HEAD) >= 0 || !!bold || /^\s*#{1,6} /.test(l), t = l.replace(/\u0001/g, '').replace(/^\s*#{1,6} /, '').replace(/\*\*|__/g, '').trim(), b = /^(?:[-*\u2022\u00B7\u25AA\u25E6\u25CF\u2023\u2013\u2014]|\d{1,2}[.)])\s*(?=\S)/.exec(t);
-      if (!/[\p{L}\p{N}]/u.test(t) || !all.length && low_(t) === title) return; if (b && !h && !/^[-\u2013\u2014]\d/.test(t)) return all.push({ k: 'item', t: t.slice(b[0].length) });
-      var short = t.length <= 70 && !/[.!?,;]$/.test(t); all.push({ k: t.length <= 120 && h || short && (/:$/.test(t) || t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t) || t.split(' ').length <= 7 && /^\p{Lu}/u.test(t) && (DUTY.test(t) || /^(requirements?|qualifications?|benefits|skills|experience|education|about .+|overview|summary|job (description|summary|details))$/i.test(t))) ? 'head' : 'text', t: t });
+      if (!/[\p{L}\p{N}]/u.test(t) || all.length < 3 && (low_(t) === title || low_(t) === name)) return; if (b && !h && !/^[-\u2013\u2014]\d/.test(t)) return all.push({ k: 'item', t: t.slice(b[0].length) });
+      var short = t.length <= 70 && !/[.!?,;]$/.test(t), few = t.split(' ').length; all.push({ k: t.length <= 120 && h || short && (/:$/.test(t) || !loud && t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t) || few <= 7 && /^\p{Lu}/u.test(t) && (DUTY.test(t) || /^(requirements?|qualifications?|benefits|skills|experience|education|about .+|overview|summary|(?:minimum|preferred|basic) (?:requirements|qualifications)|job (description|summary|details))$/i.test(t))) ? 'head' : 'text', t: t });
     });
     if (all.length > 600) all = all.slice(0, 600);
+    var from = { '': [], duty: [], rest: [] }, duties = [], loose = [], asks = [], other = [], asked = 0;
     all.forEach(function (x) {
-      if (x.k === 'head') { part = DUTY.test(x.t) ? 'duty' : REST.test(x.t) ? 'rest' : ASKS.test(x.t) ? 'asks' : ''; return; }
-      if (x.k === 'text' && x.t.length >= 50 && (part === '' || part === 'duty') && !/equal opportunity|e-?verify|reasonable accommodation/i.test(x.t)) { if (part === '') start = start || x.t; else other = other || x.t; }
-      if (part === 'duty') { if (x.k === 'item') duties.push(x.t); else if (x.t.length <= 160 && x.t !== other) loose.push(x.t); }
+      if (x.k === 'head') { part = /^about (?:us|you)$/i.test(x.t) ? /you/i.test(x.t) ? 'asks' : '' : DUTY.test(x.t) ? 'duty' : REST.test(x.t) ? 'rest' : ASKS.test(x.t) ? 'asks' : ''; x.part = part; return; }
+      if (LEGAL.test(x.t) && x.t.length < 700) return;
+      if (part === 'asks') { asks.push(x); return; } if (part !== 'duty' && x.t.length < 200 && MUST.test(x.t)) { asked++; asks.push(x); return; }
+      if (x.k === 'text' && x.t.length >= 50) from[part].push(x.t); else if (part === 'duty') (x.k === 'item' ? duties : loose).push(x.t); else if (part === '') other.push(x.t);
     });
-    start = brief(start || other, 320); duties = (duties.length ? duties : loose).filter(function (t) { return start.indexOf(t) < 0; }).slice(0, 5).map(function (t) { return brief(t, 200); });
-    var first = { head: '', lines: [] }; if (!start && !duties.length) all.some(function (x) { if (x.k === 'head') { if (first.lines.length) return true; first.head = x.t.replace(/:$/, ''); } else first.lines.push(brief(x.t, 200)); return first.lines.length >= 4; });
-    return { all: all, start: start, duties: duties, first: first };
+    // 2 to 4 sentences, about 420 letters at most, all from one place: the start of the posting, else what the job is, else what they offer
+    var start = '', n = 0, place = ['', 'duty', 'rest'].filter(function (k) { return from[k].length; })[0];
+    if (place !== undefined && !(place === 'rest' && (duties.length || loose.length))) from[place].some(function (p, i) {
+      if (i && (n > 1 || i > 2)) return true; return sentences(p).some(function (z) { if (LEGAL.test(z) || MUST.test(z) && z.length < 200 && (n || /^(?:must|applicants?|candidates?|minimum)/i.test(z))) return n > 1; if (n && start.length + z.length > 420) { n = 9; return true; } start += (start ? ' ' : '') + z; n++; return n > 3; });
+    });
+    start = brief(start, 420);
+    var room = 900 - start.length; duties = (duties.length ? duties : loose.filter(function (t) { return t.length <= 160; }).concat(place === '' ? from.duty.filter(function (t) { return t.length <= 160; }) : [])).filter(function (t) { return start.indexOf(t) < 0; }).slice(0, 6).map(function (t) { return brief(t, 160); }).filter(function (t) { room -= t.length; return room >= 0; });
+    if (start || duties.length) return { start: start, duties: duties, asks: false, lines: [], head: '' };
+    var only = !other.length && asks.length > 0 || asks.length > other.length * 2, show = only ? asks.map(function (x) { return x.t; }) : other.concat(loose), h_ = only && all.filter(function (x) { return x.k === 'head' && x.part === 'asks'; })[0];
+    if (!show.length) show = all.filter(function (x) { return x.k !== 'head' && !LEGAL.test(x.t); }).map(function (x) { return x.t; });
+    return { start: '', duties: [], asks: only, lines: show.slice(0, 6).map(function (t) { return brief(t, 160); }), head: h_ ? h_.t.replace(/:$/, '') : '' };
+  }
+  // the server's own short text: plain words, checked here all the same, and never longer than agreed
+  function sent(a) {
+    if (!a || typeof a !== 'object') return null; var one = function (t) { return typeof t === 'string' ? plain(t).replace(/\u0001/g, '').replace(/\s+/g, ' ').trim() : ''; }, start = brief(one(a.start), 600), duties = (Array.isArray(a.duties) ? a.duties : []).map(one).filter(Boolean).slice(0, 6).map(function (t) { return brief(t, 200); });
+    return start || duties.length ? { start: start, duties: duties, asks: false, lines: [], head: '' } : null;
   }
   function low_(t) { return String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
   // whole sentences as far as they fit; one long sentence ends at a word
@@ -95,7 +120,7 @@
       if (document.documentElement.hasAttribute('data-pro')) a.append(el('i', 'jf-b jf-b--ways')); for (var i = 0; i < 6; i++) add(a, add(el('div', 'jf-bone'), el('i'), add(el('span'), el('i'), el('i'), el('i'))));
       add(b, add(el('div', 'jf-t'), el('i', 'jf-tile jf-b'), add(el('div', 'jf-t__w'), el('i', 'jf-b jf-b--h'), el('i', 'jf-b')))); add(b, waiting()); add(g, a, b); return g;
     }
-    function waiting() { var w = el('div', 'jf-wait'); w.setAttribute('aria-hidden', 'true'); return add(w, el('i', 'jf-b jf-b--up'), add(el('div', 'jf-acts'), el('i', 'jf-b jf-b--btn'), el('i', 'jf-b jf-b--btn')), el('i', 'jf-b'), add(el('div', 'jf-acts'), el('i', 'jf-b jf-b--chip'), el('i', 'jf-b jf-b--chip'), el('i', 'jf-b jf-b--chip'))); }
+    function waiting() { var w = el('div', 'jf-wait'); w.setAttribute('aria-hidden', 'true'); return add(w, add(el('div', 'jf-about__w'), el('i', 'jf-b'), el('i', 'jf-b'), el('i', 'jf-b'), el('i', 'jf-b')), el('i', 'jf-b jf-b--up'), add(el('div', 'jf-acts'), el('i', 'jf-b jf-b--btn'), el('i', 'jf-b jf-b--btn')), el('i', 'jf-b'), add(el('div', 'jf-acts'), el('i', 'jf-b jf-b--chip'), el('i', 'jf-b jf-b--chip'), el('i', 'jf-b jf-b--chip'))); }
     function signIn(to) { var a = el('a', GO, 'Sign in'); a.href = '/login.html?next=' + encodeURIComponent('/account.html' + to); return a; }
     function offline() { return root.navigator.onLine === false; }
     function box(title, words, buttons) { var c = el('section', 'g-card jf-card jf-say'); add(c, el('h2', '', title), el('p', '', words)); if (buttons) c.append(add(el('div', 'jf-acts'), buttons[0], buttons[1], buttons[2])); return c; }
@@ -361,18 +386,24 @@
     function resumeFor(j, r) { return picked[j.id] || madeFor(j, r) || r.best; }
     function fetchJob(id) {
       if (jobs[id]) return jobs[id].coming || Promise.resolve(); var all = jobs; all[id] = {};
-      return (all[id].coming = ask({ action: 'job', id: id }).then(function (r) { all[id] = { data: r }; }, function (e) { all[id] = { failed: e.why || 'server' }; }));
+      // the words of the posting are asked for together with the job, because they stand above the rest: so nothing moves when they come. A server that sends `about` is not asked for them
+      var early = tells.about ? null : ask({ action: 'needs', id: id }).catch(function () { return null; });
+      return (all[id].coming = ask({ action: 'job', id: id }).then(function (r) {
+        if (sent(r.about)) tells.about = true; var d = { data: r, early: early }; if (!early || sent(r.about)) { all[id] = d; return; }
+        return Promise.race([early, new Promise(function (y) { setTimeout(y, 1200); })]).then(function (a) { if (a) d.words = a; all[id] = d; });
+      }, function (e) { all[id] = { failed: e.why || 'server' }; }));
     }
     function whole(one, j, r, m, use, put) {
-      one.removeAttribute('aria-busy'); tells = { kind: 'kind' in r.job, shift: 'shift' in r.job };
+      one.removeAttribute('aria-busy'); tells.kind = 'kind' in r.job; tells.shift = 'shift' in r.job;
       var id = j.id, url = link(r.job.url), part = el('div', 'jf-know');
       if (r.job.state === 'closed') put(add(el('div', 'jf-closed'), el('b', '', 'This job has closed'), el('p', '', 'The company has taken it down.' + (list.pro ? '' : ' It does not count as one of your free jobs.')), button('g-btn', 'Show my list again', function () { root.location.hash = '#feed'; open = 0; load(); })));
-      else { var next_ = mainFor(j, r, url, use); put(actions(j, r, url, use)); setMain(one, next_); }
-      if (m) part.append(which(one, j, r, use)); var why = m && pctOf(m) !== null && reasons(m); if (why) part.append(why);
+      put(about(j, r, url));      // the order (12-30): the facts, what the job is, tailoring, what you have and what they ask for, then what it is checked against, and Save
+      var bar = null, last = el('div', 'jf-last'); if (r.job.state !== 'closed') { var next_ = mainFor(j, r, url, use); put(bar = actions(j, r, url, use)); setMain(one, next_); }
+      var why = m && pctOf(m) !== null && reasons(m); if (why) part.append(why);
       if (m && m.total) add(part, tags('You have', m.have, ''), asksFor(m));
       else if (!m && r.asks && r.asks.length) part.append(tags('What this job asks for', r.asks, 'jf-chip'));
       else part.append(add(el('div', 'jf-tags'), el('h3', '', 'Few details in this posting'), el('p', '', 'It names no skills, licenses or years we can check. Read the posting before you decide.')));
-      put(part, about(j, r, url)); room();
+      put(add(part, last)); if (m) last.append(which(one, j, r, use)); if (bar) last.append(bar.save); if (!last.firstChild) last.remove(); room();
     }
     // plain facts, only from what the server sent. A posting that leaves one out: "Not listed". A fact this server does not send at all is not mentioned
     function facts(j, r, m) {
@@ -428,7 +459,7 @@
 
     // ================================================================ save, tailor, open the company's page
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
-    function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
+    function needs(j) { var d = jobs[j.id], e = d.early; d.early = null; return d.words ? Promise.resolve(d.words) : (e || Promise.resolve(null)).then(function (a) { return a || ask({ action: 'needs', id: j.id }); }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in Applications, made once
       var have = saved(url); if (have) return have.id;
       if (jobs[j.id].row && o.store.get(jobs[j.id].row)) return jobs[j.id].row;      // taken out again (Undo, or in Applications): a new row
@@ -531,7 +562,7 @@
     }
     function nowOf(j, url) { var have = url && saved(url), p = shownStep(j), ap = o.apply && o.apply(); return JSON.stringify([o.offer ? o.offer() : 0, !!ap, o.applySoon ? o.applySoon() : 0, ap && ap.known ? ap.known() : 0, p ? [p.stale, p.stale && p.words, p.step === 'opening' || p.step === 'answers' || p.step === 'resume' || p.step === 'sending' ? 'run' : p.step, p.step === 'line' || !/^(opening|answers|resume|sending)$/.test(p.step) ? p.words : ''] : '', have ? have.stage : '', ap && ap.allowed ? ap.allowed() : 0]); }
     function actions(j, r, url, resume) {
-      var bar = el('div', 'jf-bar'), up = el('div', 'jf-up'), words = el('div', 'jf-up__w'), acts = el('div', 'jf-acts'), under = el('div', 'jf-under'), have = saved(url), ap = o.apply && o.apply(), p = shownStep(j), past_ = have && have.stage !== 'saved', c = caseOf(j, r, resume), d = deal(), x = offerFor(j, r, resume);
+      var bar = el('div', 'jf-bar'), up = el('div', 'jf-up'), words = el('div', 'jf-up__w'), acts = el('div', 'jf-acts'), under = el('div', 'jf-under'), keep_ = bar.save = el('div', 'jf-keep'), have = saved(url), ap = o.apply && o.apply(), p = shownStep(j), past_ = have && have.stage !== 'saved', c = caseOf(j, r, resume), d = deal(), x = offerFor(j, r, resume);
       bar.dataset.now = nowOf(j, url);
       function busy(b, say, f) { return async function () { if (b.disabled) return; var was = b.textContent; b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true; b.textContent = say; try { await f(); } catch (e) { o.say(offline() ? 'You are offline. Connect to the internet, then try again.' : 'That did not work. Try again.'); } b.disabled = false; b.textContent = was; b.style.minWidth = ''; }; }
       if (p) {      // it is on its way, or over: the offer makes room for what is going on, in full words
@@ -545,11 +576,11 @@
         } else if (d.line) words.append(el('small', '', d.line));
       }
       function tail() {
-        var on = wants(j, r, resume, url), can = !p && canApply(url, resume, have), save = null, held = acts.contains(document.activeElement); acts.replaceChildren(); under.replaceChildren(); bar.agree = null;
+        var on = wants(j, r, resume, url), can = !p && canApply(url, resume, have), save = null, held = keep_.contains(document.activeElement); acts.replaceChildren(); keep_.replaceChildren(); under.replaceChildren(); bar.agree = null;
         if (on && !can && !p && !past_ && url) acts.append(out('g-btn', 'Apply on their site', url));
         if (o.store && url && !have) { save = button('g-btn', 'Save'); save.addEventListener('click', busy(save, 'Saving', async function () { await keep(j, url, resume); marks(); rebar(j.id); again(); var a = host.querySelector('.jf-saved'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.'; })); }
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#job/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }
-        if (save) acts.append(save); acts.hidden = !acts.firstChild;
+        if (save) keep_.append(save); keep_.hidden = !save; acts.hidden = !acts.firstChild;
         if (can && !on) {      // what goes along, and their yes, before the press
           var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
         } else if (can) under.append(el('p', 'jf-small', 'You see the new resume first. Then you come back here and press Apply.'));
@@ -561,7 +592,7 @@
     // the part under the facts again, when something about it changed. The rest of the job stays where it is
     function rebar(id) {
       var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[id], j = open === id && d && d.data && jobOf(id); if (!bar || !j) return;
-      var at = bar.contains(document.activeElement), sw = at && document.activeElement.type === 'checkbox', next = actions(j, d.data, link(d.data.job.url), resumeFor(j, d.data)); next.style.setProperty('--jf-age', age(partAt)); var tall = bar.offsetHeight; bar.replaceWith(next); soften(next, tall, bar); if (at) { var f = sw && next.querySelector('.jf-switch input') || next.querySelector('button, a') || mainOf(one).b; f.focus({ preventScroll: true }); }
+      var at = bar.contains(document.activeElement), sw = at && document.activeElement.type === 'checkbox', next = actions(j, d.data, link(d.data.job.url), resumeFor(j, d.data)); next.style.setProperty('--jf-age', age(partAt)); var tall = bar.offsetHeight; var kept_ = one.querySelector('.jf-keep'), at_ = kept_ && kept_.contains(document.activeElement); bar.replaceWith(next); soften(next, tall, bar); if (kept_) kept_.replaceWith(next.save); if (at_) { var k_ = next.save.querySelector('button, a') || one.querySelector('h2'); if (k_) k_.focus({ preventScroll: true }); } if (at) { var f = sw && next.querySelector('.jf-switch input') || next.querySelector('button, a') || mainOf(one).b; f.focus({ preventScroll: true }); }
     }
     // what stands under it moves along, it does not jump
     // and where the box says something else now (the offer, then the application), a picture of the old one fades over the new one
@@ -574,24 +605,25 @@
       var html = document.documentElement, w = mainOf(host.querySelector('.jf-one')), bar = document.querySelector('.ap-bar'), p = open && jobOf(open) && stepOf(jobOf(open)); html.toggleAttribute('data-job-alone', !!p && going.every(function (x) { return x.id === p.id || x.step === 'confirmed'; }));
       host.style.setProperty('--jf-under', (bar && bar.getClientRects().length ? bar.offsetHeight : 0) + 'px'); html.style.setProperty('--jf-dock', (phone() && w && w.getClientRects().length ? w.offsetHeight : 0) + 'px');
     }
-    // ---- about this job: the start of the posting, its duties, all of it on a press, and the way to the original
+    // ---- about this job: the start of the posting, what they do there, and the way to the whole of it on the company's own page. The employer's whole text is never printed here
     function about(j, r, url) {
-      var box_ = el('section', 'jf-about'), h = el('h3', '', 'About this job'), hold = el('div'), id = j.id, site = url && out('jf-src', 'See it on ' + (j.company ? j.company + (/s$/i.test(j.company) ? '\u2019' : '\u2019s') : 'the company\u2019s') + ' site', url); h.id = 'jfAbout'; h.tabIndex = -1; box_.setAttribute('aria-labelledby', 'jfAbout'); add(box_, h, hold);
+      var box_ = el('section', 'jf-about'), h = el('h3', '', 'About this job'), hold = el('div'), id = j.id, site = url && out('jf-src', 'Read the full posting on ' + (j.company ? j.company + (/s$/i.test(j.company) ? '\u2019' : '\u2019s') : 'the company\u2019s') + ' site', url); h.id = 'jfAbout'; h.tabIndex = -1; box_.setAttribute('aria-labelledby', 'jfAbout'); add(box_, h, hold);
       function line() { var l = el('div', 'jf-about__l'); for (var i = 0; i < arguments.length; i++) if (arguments[i]) l.append(arguments[i]); return l; }
-      function list_(items) { var u = el('ul'); items.forEach(function (t) { u.append(el('li', '', t)); }); return u; }
-      function show(a) {
-        hold.removeAttribute('aria-busy'); var raw = a && (a.posting || a.lines) || '', x = jobs[id].read = jobs[id].read || read(raw, { title: r.job.original || j.title, company: j.company }), full = jobs[id].full, words = 0; x.all.forEach(function (z) { words += z.t.length; });
-        if (words < 20) return hold.replaceChildren(el('p', '', 'We do not have the words of this posting.' + (url ? ' Read it on their site.' : '')), line(site));
-        var short = el('div'), F = x.first, seen = x.start.length + x.duties.join('').length + F.head.length + F.lines.join('').length, more = words - seen > 40;
-        if (full) { var ul = null; x.all.forEach(function (z) { if (z.k === 'item') { if (!ul) short.append(ul = el('ul')); ul.append(el('li', '', z.t)); } else { ul = null; short.append(el(z.k === 'head' ? 'h4' : 'p', '', z.t)); } }); }
-        else { if (x.start) short.append(el('p', '', x.start)); if (x.duties.length) add(short, el('h4', '', 'What you do'), list_(x.duties)); if (F.lines.length) add(short, F.head && el('h4', '', F.head), F.lines.length > 1 ? list_(F.lines) : el('p', '', F.lines[0])); }
-        var b = more || full ? button('g-btn', full ? 'Show less' : 'Read all of it', function () { jobs[id].full = !full; show(a); var f = hold.querySelector('button'); if (full) h.scrollIntoView({ block: 'nearest' }); if (f) f.focus({ preventScroll: true }); }) : null; if (b) b.setAttribute('aria-expanded', String(!!full)); hold.replaceChildren(short, line(b, site));
+      function list_(items) { var u = el('ul'); items.forEach(function (t, i) { var li = el('li', '', t); if (i > 3) li.hidden = true; u.append(li); }); return u; }
+      function show(x) {
+        hold.removeAttribute('aria-busy'); if (!x.start && !x.duties.length && x.lines.join('').length < 20) return hold.replaceChildren(el('p', '', 'We do not have the words of this posting.' + (url ? ' Read it on their site.' : '')), line(site));
+        var words = x.start && el('p', 'jf-about__s', x.start), ul = x.duties.length ? list_(x.duties) : x.lines.length > 1 ? list_(x.lines) : null, b = button('g-btn', '', function () { jobs[id].full = !jobs[id].full; fold(); if (!jobs[id].full && h.getBoundingClientRect().top < 90) h.scrollIntoView({ block: 'nearest' }); }), l = line(b, site);
+        hold.replaceChildren(); add(hold, words, x.asks && el('p', '', 'They only list what they ask for.'), x.duties.length ? el('h4', '', 'What you do') : null, ul || (x.lines.length ? el('p', '', x.lines[0]) : null), l);
+        // more: a fifth and sixth duty, or on a phone a start of more than three lines
+        function fold() { var full = !!jobs[id].full, more = ul ? [].slice.call(ul.children, 4) : []; box_.classList.toggle('is-full', full); more.forEach(function (li) { li.hidden = !full; }); b.textContent = full ? 'Show less' : 'Show more'; b.setAttribute('aria-expanded', String(full)); b.hidden = !more.length && !full && !(words && words.scrollHeight > words.clientHeight + 3); if (!l.querySelector(':scope > :not([hidden])')) l.hidden = true; }
+        fold(); if (!words || !phone()) return; root.requestAnimationFrame(function () { if (words.isConnected) fold(); });      // on the page now, so its lines can be counted
       }
+      function cut(a) { return jobs[id].read = jobs[id].read || read(a && (a.posting || a.lines) || '', { title: r.job.original || j.title, company: j.company }); }
       function get() {
         hold.setAttribute('aria-busy', 'true'); hold.replaceChildren(add(el('div', 'jf-about__w'), el('i', 'jf-b'), el('i', 'jf-b'), el('i', 'jf-b'), el('i', 'jf-b')));
-        needs(j).then(show, function () { hold.removeAttribute('aria-busy'); hold.replaceChildren(el('p', '', 'The words of the posting did not load.'), line(button('g-btn', 'Try again', get), site)); });
+        needs(j).then(function (a) { show(cut(a)); }, function () { hold.removeAttribute('aria-busy'); hold.replaceChildren(el('p', '', 'The words of the posting did not load.'), line(button('g-btn', 'Try again', get), site)); });
       }
-      if (jobs[id].words) show(jobs[id].words); else get(); return box_;
+      var own_ = sent(r.about); if (own_) show(own_); else if (jobs[id].words) show(cut(jobs[id].words)); else get(); return box_;
     }
     document.addEventListener('atshack:apply', function (e) { going = Array.isArray(e.detail) ? e.detail : []; }); if (root.ResizeObserver) new root.ResizeObserver(function () { root.requestAnimationFrame(function () { if (phone()) room(); }); }).observe(host);
     out_ = past(); wide.addEventListener('change', function () { if (!editing) draw(); });

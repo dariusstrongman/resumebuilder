@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, resume, job, sessions, PRO, PACK, day } from './dashboard_world.mjs';
-const PAPER = readFileSync(join(ROOT, 'tests/papers/one-page.txt'), 'utf8');      // the words of tests/papers/one-page.pdf, the file every download gives here
+const PAPER = readFileSync(join(ROOT, 'tests/papers/one-page.txt'), 'utf8');      // one invented person; the test server makes each file from the words of its resume (scripts/invented_pdf.mjs)
 const JOBS = [['HR Assistant', 'Larkspur Supply Co.'], ['HR Coordinator', 'Bright Harbor Foods'], ['People Operations Assistant', 'Juniper Freight'], ['Recruiting Coordinator', 'Copperline Tools'], ['Onboarding Specialist', 'Maple & Main'], ['Payroll Clerk', 'Redfern Medical'], ['Training Coordinator', 'Oakhollow Homes'], ['Staffing Assistant', 'Tidewater Paper'], ['Office Manager', 'Summit Lane Outfitters'], ['Benefits Assistant', 'Fernbrook Dairy']];
 const LETTER = (role, firm) => `DANIELLE OSEI\n\nDear Hiring Team,\n\nI am applying for the ${role} position at ${firm}. For ten years I have hired, onboarded and scheduled restaurant staff, and I am finishing my HR management certificate.\n\nAt Copper Kettle Grill I onboard about 30 people a year and keep the I-9 and personnel records for a staff of 42.\n\nI would be glad to talk about how I can help your team.\n\nSincerely,\n\nDanielle Osei`;
 export const cv = (i, more = {}) => {
@@ -21,6 +21,11 @@ export const STATES = {
   'three-free': { name: 'Three, free, one file about to go', t: { ...who, resumes: [cv(0), cv(1), cv(2, { created_at: old(26) })] } },
   'three-pack': { name: 'Three, with a ten-pack', t: { ...who, ...PACK, resumes: some(3) } },
   'three-pro': { name: 'Three, Pro', t: { ...who, ...PRO, resumes: some(3), applications: used, resumego_sessions: sessions(3) } },
+  'two': { name: 'Two, Pro', t: { ...who, ...PRO, resumes: some(2), applications: used } },
+  'seven': { name: 'Seven, Pro', t: { ...who, ...PRO, resumes: some(7), applications: used } },
+  'eight': { name: 'Eight, Pro', t: { ...who, ...PRO, resumes: some(8), applications: used } },
+  'fifty': { name: 'Fifty, Pro', t: { ...who, ...PRO, resumes: some(50), applications: used } },
+  'two-hundred': { name: 'Two hundred, Pro', t: { ...who, ...PRO, resumes: some(200), applications: used } },
   'sixty': { name: 'Sixty, Pro', t: { ...who, ...PRO, resumes: some(60), applications: used, resumego_sessions: sessions(40) } },
   'long': { name: 'Very long names, Pro', t: { ...who, ...PRO, resumes: [cv(0, { title: LONG }), cv(1, { target_role: LONG, target_company: 'Whitcombe, Ashgrove and Fennimore Family Department Stores of North Texas' }), cv(2, { title: 'Maximiliana-Theodora-Featherstonehaugh-Wellington-the-Third-Resume-Final' }), cv(3)] } },
   'no-picture': { name: 'Files that cannot be drawn, Pro', noPdf: { resume_pdf_base64: 'JVBERi0gdGhpcyBpcyBub3QgYSBwYWdl' }, t: { ...who, ...PRO, resumes: [cv(0, { tailored_resume_text: '', cover_letter_text: null }), cv(1, { tailored_resume_text: null }), cv(2)] } },

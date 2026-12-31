@@ -24,19 +24,19 @@
     <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230x">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=1230pol">
-    <link rel="stylesheet" href="/assets/glide.css?v=1230pol">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1230pol"><link rel="stylesheet" href="/assets/apps-board.css?v=1230pol">
-    <link rel="stylesheet" href="/assets/glide-account.css?v=1230pol">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=1230base">
+    <link rel="stylesheet" href="/assets/glide.css?v=1230base">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1230base"><link rel="stylesheet" href="/assets/apps-board.css?v=1230base">
+    <link rel="stylesheet" href="/assets/glide-account.css?v=1230base">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230p"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1230pol">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1230base"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1230base">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1230pol', 'apply.js': '1230pol', 'better-wording.js': '1230b', 'apply.css': '1230pol', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
-      'job-feed.js': '1230pol', 'job-feed.css': '1230pol', 'autopilot-early.js': '1230pol', 'autopilot-page.js': '1230pol', 'autopilot-page.css': '1230pol', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
+      'apply-calls.js': '1230base', 'apply.js': '1230base', 'better-wording.js': '1230b', 'apply.css': '1230base', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
+      'job-feed.js': '1230base', 'job-feed.css': '1230base', 'autopilot-early.js': '1230base', 'autopilot-page.js': '1230base', 'autopilot-page.css': '1230base', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
@@ -78,8 +78,8 @@
 <header class="bar"><div class="bar__in">
 <a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
-                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="feed-n" id="feedCount"></span></a>
-                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="apps-n" id="appsCount"></span></a>
+                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="tab-n" id="feedCount"></span></a>
+                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="tab-n" id="appsCount"></span></a>
                     <a role="tab" class="acc-tab" id="tabAuto" data-tab-name="auto" href="#autopilot" aria-controls="autopilotHost">Autopilot</a>
                     <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes</a>
                     <i class="glide" id="tabGlide" role="presentation" aria-hidden="true"></i>
@@ -110,8 +110,18 @@
                     fade(was, name); root.setAttribute('data-moved', ''); mark(name);
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
-                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); } };
-                  mark(root.getAttribute('data-tab') || 'jobs'); slide(true); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slide(true); }); all.concat(list).forEach(function (t) { ro.observe(t); }); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { slide(true); });
+                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
+                    number: function (name, n, user) { number(name, n); nums[name] = n; keep(user); },
+                    many: function (yes, user) { root.toggleAttribute('data-many', yes); root.removeAttribute('data-many-new'); nums.many = yes; keep(user); } };
+                  function keep(user) { nums.user = user; try { localStorage.setItem(KEEP, JSON.stringify(nums)); } catch (e) {} }
+                  // The numbers in the tabs. What they were at this member's last visit stands there at the first paint, so nothing moves when they come (12-30).
+                  var nums = {}, me = '', KEEP = 'atsTabNums'; try { me = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); me = (me.currentSession || me).user.id; var kept = JSON.parse(localStorage.getItem(KEEP)); if (kept && kept.user === me) nums = kept; else localStorage.removeItem(KEEP); } catch (e) {}
+                  function number(name, n) {
+                    var t = document.getElementById(name === 'feed' ? 'tabFeed' : 'tabJobs'), c = t.querySelector('.tab-n'), w = n > 0 ? n > 999 ? '999+' : String(n) : ''; if (c.textContent !== w) c.textContent = w; c.classList.remove('is-due');
+                    t.setAttribute('aria-label', name === 'feed' ? 'Jobs' + (w ? ', ' + n.toLocaleString('en-US') + (n === 1 ? ' fits' : ' fit') : '') : 'Applications' + (w ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : ''));
+                  }
+                  ['feed', 'jobs'].forEach(function (k) { if (nums[k] >= 0 && Math.floor(nums[k]) === nums[k]) number(k, nums[k]); else if (me && (k === 'jobs' || root.getAttribute('data-tab') === 'feed')) document.getElementById(k === 'feed' ? 'feedCount' : 'appsCount').classList.add('is-due'); });      // the number of Jobs comes when that tab is opened, so only then its room is kept
+                  root.toggleAttribute('data-many', nums.many === true); root.toggleAttribute('data-many-new', nums.many === undefined); mark(root.getAttribute('data-tab') || 'jobs'); slide(true); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slide(true); }); all.concat(list).forEach(function (t) { ro.observe(t); }); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { slide(true); });
                   list.addEventListener('click', function (e) {
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -230,14 +240,8 @@
 
             <!-- RESUMES TAB: the list and the window are assets/saved-resumes.js -->
             <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
-                <header class="page-h g-head"><h1>Resumes</h1><p id="resumesSay">Open one to read it, change it or download it again.</p></header>
-                <section class="account-section part last" id="lastPart" aria-labelledby="lastTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
-                    <div class="part__real">
-                        <div class="last__text"><p class="last__k">Your newest resume</p><h2 id="lastTitle"></h2><p class="last__sub" id="lastSub"></p></div>
-                        <div class="last__do"><button type="button" class="job-btn job-btn--main" id="lastTailor" data-pay="covered">Use for another job</button><button type="button" class="job-btn" id="lastSecond">Open it</button><p class="last__cost" id="lastCost"></p></div>
-                    </div>
-                </section>
-                <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i></div></section>
+                <header class="page-h g-head rs-head"><div class="rs-head__t"><h1>Resumes</h1><p id="resumesSay">Open one, change it, or use it for another job.</p></div><div class="rs-bar" id="resumesBar"></div><button type="button" class="g-btn g-btn--go rs-new" id="resumesNew" hidden>Tailor a resume</button></header>
+                <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>
                 <p class="quiet-line" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
             </div>
 
@@ -459,12 +463,12 @@
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script>
-<script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=1230pol"></script>
+<script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=1230base"></script><script src="/assets/fail.js?v=20261230zz5"></script>
+<script src="/assets/saved-resumes.js?v=1230base"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
-<script src="/assets/tile.js?v=1230pol"></script>
-<script src="/assets/apps-board.js?v=1230pol"></script>
-<script src="/assets/jobs-page.js?v=1230pol"></script>
+<script src="/assets/tile.js?v=1230base"></script>
+<script src="/assets/apps-board.js?v=1230base"></script>
+<script src="/assets/jobs-page.js?v=1230base"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -1294,13 +1298,20 @@
     // The list and its window (assets/saved-resumes.js), made when the Resumes tab is first opened.
     var resumeList = null, making = null;
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
+    function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
+        document.getElementById('resumesSay').textContent = n ? n + ' saved. Open one, change it, or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
+        document.getElementById('resumesNew').hidden = !n; if (store.loaded) window.ATSDashTabs.many(store.rows.length > 7, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
+    }
+    function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; }
+    function tailorNew() { return startTailor({}); }
+    document.getElementById('resumesNew').addEventListener('click', tailorNew); if (store.loaded) sayResumes(store.total);
     function makeResumes() {
         return making = making || (async function() {
             if (store.loaded) await Promise.all([readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {}), namesRead]);
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
-                lead: document.getElementById('lastPart'), page: getFiles, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
+                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: getFiles, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
                 rename: async function(id, name) {
                     var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
                     if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
@@ -1310,8 +1321,7 @@
                 restore: async function(a) { var b = await store.restore(a.backup, a.links); await jobStore.reload().catch(function() {}); return b; },
                 retry: function() { window.location.reload(); }
             });
-            function sayResumes() { document.getElementById('resumesSay').textContent = store.loaded && !store.total ? 'The ones you make show up here.' : 'Open one to read it, change it or download it again.'; }
-            sayResumes(); store.onChange(sayResumes); store.onChange(paintResumes); document.getElementById('retentionNote').hidden = planFailed || !store.total;
+            store.onChange(paintResumes); jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); }); document.getElementById('retentionNote').hidden = planFailed || !store.total;
             readTexts(store.rows.map(function(r) { return r.id; })).then(paintResumes, function() {});
         })();
     }
@@ -1462,7 +1472,6 @@
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
         price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
-        cost: function() { return planFailed ? '' : isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; },
         files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
         steps: { on: stepsOn, draw: paintSteps },
         applyFor: { can: function(j) { return !!applying && !!lastResume() && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || lastResume().id }); } }
@@ -1526,7 +1535,7 @@
         function on(yes, total) {
             try { if (yes) localStorage.setItem('atsJobFeed', user.id); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
             if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
-            if (total !== undefined) document.getElementById('feedCount').textContent = total ? total.toLocaleString('en-US') : '';
+            if (total !== undefined) window.ATSDashTabs.number('feed', total || 0, user.id);
             if (!yes) window.ATSDashTabs.again();
             if (typeof jobsPage !== 'undefined' && jobsPage) jobsPage.draw();      // the job sites stand under Jobs for you when that tab is there
         }
@@ -1630,5 +1639,5 @@
     });
 })();
 </script>
-<script src="/assets/account-menu.js?v=20261230z" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
+<script src="/assets/account-menu.js?v=1230base" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
 </html>

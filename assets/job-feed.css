@@ -39,7 +39,7 @@
 .jf-sub{margin:5px 0 0;color:var(--g-soft);overflow-wrap:anywhere}
 .jf-score{flex:none;display:grid;justify-items:center;gap:5px;min-width:66px}.jf-score .jf-ring{width:62px;height:62px;font-size:16px}.jf-cap{color:var(--g-soft);font-weight:600;font-size:14px;line-height:1.2}
 .jf-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px;margin:4px 0 24px;padding:18px 0;border:solid var(--g-line);border-width:1px 0}
-.jf-facts dt{color:var(--g-soft);font-size:14.5px}.jf-facts dd{min-height:25px;margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}.jf-facts .jf-nl{color:var(--g-soft);font-weight:500}
+.jf-facts dt{color:var(--g-soft);font-size:14.5px}.jf-facts dd{display:flow-root;min-height:25px;margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}.jf-facts .jf-nl{color:var(--g-soft);font-weight:500}
 .jf-up{padding:18px 20px;border-radius:16px;background:var(--g-tint)}.jf-up.is-help{background:var(--g-warnb)}.jf-up.is-fit{background:var(--g-okb)}
 .jf-up__w{min-width:0}.jf-up.is-go{display:flex;align-items:center;justify-content:space-between;gap:12px 20px}
 .jf-up b{font-size:17px}.jf-up p{margin:4px 0 0;max-width:66ch;overflow-wrap:anywhere}.jf-up small{color:var(--g-warn);font-weight:600;font-size:14.5px}.jf-up:not(.is-help) small{color:var(--g-soft)}.jf-up>.g-btn{flex:none}
@@ -75,9 +75,13 @@
 .jf-asks .jf-small{margin-top:10px}
 .jf-closed{padding:18px 20px;border-radius:16px;background:var(--bad-soft)}.jf-closed p{margin:2px 0 12px}
 .jf-part{margin-top:8px}.jf-part p{margin:0 0 14px}
-/* the posting's own words */
-.jf-about{margin-top:28px;padding-top:22px;border-top:1px solid var(--g-line)}#jfAbout{scroll-margin-top:170px}.dash .jf-about h3{font:560 21px/1.25 var(--f-disp);outline:none}.dash .jf-about h4{margin:16px 0 4px;font:700 16px/1.35 var(--f-text);letter-spacing:0;overflow-wrap:anywhere}.jf-about p{margin:0 0 10px;max-width:68ch;line-height:1.55;overflow-wrap:anywhere}.jf-about ul{margin:0 0 12px;padding-left:20px;max-width:68ch}.jf-about li{margin:5px 0;line-height:1.5;overflow-wrap:anywhere}
-.jf-about__l{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:16px}.dash .jf a.jf-src{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}.jf-about__w{display:grid;gap:11px;min-height:170px;align-content:start;padding-top:6px}.jf-about__w .jf-b{width:92%}.jf-about__w .jf-b:nth-child(2n){width:78%}
+/* the posting's own words, right under the facts */
+.jf-about{margin:0 0 24px}#jfAbout{scroll-margin-top:170px}.dash .jf-about h3{margin-bottom:8px;font:560 21px/1.25 var(--f-disp);outline:none}.dash .jf-about h4{margin:14px 0 4px;font:700 16px/1.35 var(--f-text);letter-spacing:0;overflow-wrap:anywhere}.jf-about p{margin:0 0 8px;max-width:68ch;line-height:1.55;overflow-wrap:anywhere}.jf-about ul{margin:0;padding-left:20px;max-width:68ch}.jf-about li{margin:4px 0;line-height:1.5;overflow-wrap:anywhere}
+.jf-about__l{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin-top:8px}.dash .jf a.jf-src{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}.jf-about__w{display:grid;gap:11px;min-height:170px;align-content:start;padding-top:6px}.jf-about__w .jf-b{width:92%}.jf-about__w .jf-b:nth-child(2n){width:78%}
+@media (max-width:900px){.jf-about:not(.is-full) .jf-about__s{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3}}
+/* the end of the page: what it is checked against, and Save */
+.jf-last{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px 20px;margin-top:26px;padding-top:20px;border-top:1px solid var(--g-line)}.jf-last .jf-resume{flex:1 1 320px;margin:0}.jf-keep{flex:none}.jf-last .jf-keep .g-btn{min-width:120px}
+@media (max-width:640px){.jf-last .jf-keep{flex:1 1 100%}.jf-last .jf-keep .g-btn{width:100%}}
 /* boxes, the search form */
 .jf-say{padding:44px 28px;text-align:center}.dash .jf-say h2{margin:0;font:560 27px/1.2 var(--f-disp)}.jf-say p{max-width:52ch;margin:8px auto 20px;color:var(--g-soft)}.jf-say p:empty{display:none}.jf-say .jf-acts{justify-content:center}
 .jf-form{max-width:660px;padding:28px 30px}
