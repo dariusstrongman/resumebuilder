@@ -4,7 +4,7 @@
 
 /* what you have */
 .have{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:end;gap:24px 72px;padding:38px 40px 40px}.have__note{grid-column:1/-1}
-.have__plan{margin:0;font-weight:700;font-size:17px;color:var(--g-ondark)}.have .have__big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:14px}.have__big.is-words strong{font-size:40px;line-height:1.15;letter-spacing:-.018em}
+.have__plan{margin:0;font-weight:700;font-size:17px;color:var(--g-ondark)}.have .have__big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:22px}.have__big.is-words strong{font-size:40px;line-height:1.15;letter-spacing:-.018em}
 .have__bar{max-width:460px;margin-top:16px}.have__when{margin:14px 0 0;max-width:56ch;color:var(--g-ondark);font-size:16.5px;line-height:1.5}
 .have__do{display:flex;flex-direction:column;gap:14px}.have__do .btn{width:100%;min-height:52px;white-space:nowrap}.have__next{margin:0;text-wrap:balance;font-weight:600;line-height:1.45}
 

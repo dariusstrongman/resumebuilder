@@ -300,11 +300,11 @@
       if (!l.pro && l.more > 0) card.append(add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), el('p', '', shown.length < l.free && at === 'all' ? 'New free jobs come tomorrow. Pro shows them all.' : 'Free shows ' + l.free + ' a day. Pro shows them all.'), button(GO, PRO, o.plan)));
       else if ((!l.note || at === 'near') && at !== 'remote' && l.total <= 3) card.append(add(el('div', 'jf-few'), el('b', '', 'Only ' + many(l.total, 'job') + (at === 'near' ? ' near you' : l.total === 1 ? ' fits' : ' fit') + ' right now'), wider(p, 'g-btn')));
       col.append(card); var old = calm === true && was === open && host.querySelector('.jf-side'); if (old) { old.replaceWith(col); glow(); return; }      // the job being read is not drawn again
-      add(g, col, one); if (!shown.length) one.append(el('p', 'jf-count', l.pro ? 'Press All to see your jobs.' : 'Press All to see your free jobs of today.')); turnPage(g, from); if (open) detail(one, open, true); glow();
+      add(g, col, one); if (!shown.length) one.append(el('p', 'jf-count', l.pro ? 'Press All to see your jobs.' : 'Press All to see your free jobs of today.')); turnPage(g, onJob === open ? null : from); if (!open) onJob = 0; if (open) detail(one, open, true); glow();
     }
 
     // ================================================================ what moves: from one job to the next, once. Nothing of it with reduced motion
-    var calm_ = root.matchMedia('(prefers-reduced-motion:reduce)'), openAt = 0, partAt = 0, newEnd = 0; function age(t) { return Math.min(9, (Date.now() - t) / 1000) + 's'; }      // openAt: this job was opened. partAt: its details came
+    var calm_ = root.matchMedia('(prefers-reduced-motion:reduce)'), onJob = 0, openAt = 0, partAt = 0, newEnd = 0; function age(t) { return Math.min(9, (Date.now() - t) / 1000) + 's'; }      // openAt: this job was opened. partAt: its details came
     function glow() {      // the light behind the chosen row: one element that slides
       var card = host.querySelector('.jf-list'), row = card && card.querySelector('.jf-job[aria-current=true]'), g = card && card.querySelector('.jf-glow'); if (!card || !card.getClientRects().length) return; if (!row) { if (g) g.remove(); card.classList.remove('has-glow'); return; }
       var first = !g; if (first) { g = el('i', 'jf-glow'); g.setAttribute('aria-hidden', 'true'); g.style.transition = 'none'; card.prepend(g); } g.style.transform = 'translateY(' + row.offsetTop + 'px)'; g.style.height = row.offsetHeight + 'px'; card.classList.add('has-glow'); if (first) { g.offsetWidth; g.style.transition = ''; }
@@ -321,7 +321,7 @@
       var old = body.querySelector('.jf-grid:not(.jf-gone)'); body.querySelectorAll('.jf-gone').forEach(function (x) { x.remove(); }); body.replaceChildren(g); if (!r || calm_.matches || !phone()) return;
       old.classList.add('jf-gone'); old.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px'; mute(old); g.classList.add('is-new'); setTimeout(function () { g.classList.remove('is-new'); }, 400); old.addEventListener('animationend', function (e) { if (e.target === old) old.remove(); }); setTimeout(function () { old.remove(); }, 400); body.append(old);
     }
-    if (root.ResizeObserver) new root.ResizeObserver(function () { glow(); }).observe(body);
+    if (root.ResizeObserver) new root.ResizeObserver(function () { root.requestAnimationFrame(glow); }).observe(body);
 
     // ================================================================ one job
     function choose(id) {
@@ -338,7 +338,8 @@
     }
     // fresh: this job was just opened, so it comes in softly. Without it (another resume, a saved job) nothing moves
     function detail(one, id, fresh) {
-      var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1; if (fresh) { lag = null; clearTimeout(lagT); openAt = Date.now(); }
+      var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1; if (fresh && onJob === id && Date.now() - openAt > 50) fresh = false;      // the same job drawn again (the list changed behind it): nothing moves, and the circle goes on where it was
+      if (fresh) { onJob = id; lag = null; clearTimeout(lagT); openAt = Date.now(); }
       var was = fresh || one.hasAttribute('aria-busy') ? leave(one) : null; one.replaceChildren(); var late_ = !fresh && !!was; one.style.setProperty('--jf-age', fresh ? '0s' : age(openAt)); if (fresh || late_) { partAt = Date.now(); comes(one); } if (phone()) one.append(add(el('div', 'jf-top'), button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })));
       var main = d && d.failed || r && r.job.state === 'closed' && !stepOf(j) ? null : mainNode(); one.append(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), h, el('p', 'jf-sub', [j.company, place].filter(Boolean).join(', '))), main, ring(m || j, true))); if (was) one.append(was);
       function put() { for (var i = 0; i < arguments.length; i++) if (arguments[i]) { if (late_ && !/jf-facts/.test(arguments[i].className)) arguments[i].style.setProperty('--jf-age', '0s'); if (was) was.before(arguments[i]); else one.append(arguments[i]); } }      // the picture of the old job stays last
@@ -588,7 +589,7 @@
       }
       if (jobs[id].words) show(jobs[id].words); else get(); return box_;
     }
-    document.addEventListener('atshack:apply', function (e) { going = Array.isArray(e.detail) ? e.detail : []; }); if (root.ResizeObserver) new root.ResizeObserver(function () { if (phone()) room(); }).observe(host);
+    document.addEventListener('atshack:apply', function (e) { going = Array.isArray(e.detail) ? e.detail : []; }); if (root.ResizeObserver) new root.ResizeObserver(function () { root.requestAnimationFrame(function () { if (phone()) room(); }); }).observe(host);
     out_ = past(); wide.addEventListener('change', function () { if (!editing) draw(); });
 
     return {
