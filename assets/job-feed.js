@@ -382,7 +382,7 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       moved: moved,
-      back: function (id) { id = +id; var at = id; for (var hop = 0; at && at !== open && instead[at] !== undefined && hop < 50; hop++) at = instead[at]; if (id && at === open) wish = { id: id, at: open }; },      // Undo: that job is about to come back
+      back: function (id) { id = +id; var at = id; for (var hop = 0; at && at !== open && instead[at] !== undefined && hop < 50; hop++) at = instead[at]; if (id && at === open) { wish = { id: id, at: open }; if (id !== open && list && has(list, id)) { behind = true; renew(); } } },      // Undo: that job is about to come back
       paint: function () { if (!list || editing) return; if (underWay().join() !== wayWas) moved(); marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = nowOf(ap, how, have); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
       stale: function () { seen = false; }
     };
