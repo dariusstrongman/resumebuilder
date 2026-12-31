@@ -108,7 +108,7 @@
     function reopen(x, all) { var d = draft(x); (x.asks || []).forEach(function (q) { var v = d.answers[q.ask], list = q.options || [], fits = v && v.length && (!list.length || [].concat(v).every(function (z) { return list.indexOf(z) >= 0; })); if (all || !fits) delete d.done[q.ask]; if (!fits) delete d.answers[q.ask]; }); if (all) (x.agrees || []).forEach(function (a) { delete d.done[a.id + a.text]; }); }
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
-      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure]; }), trouble, day, allow]); if (s === shown) return; shown = s;
+      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure]; }), trouble, day, allow]); tellSteps(); if (s === shown) return; shown = s;
       line(); slots = slots.filter(function (z) { return z.node.isConnected; }); slots.forEach(function (z) { fillSlot(z); }); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
     }
     function hint() { var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
@@ -625,11 +625,38 @@
     // only: the server takes just this one job for now (GET status), so the button stands on no other
     function place(url) { var m = /^https:\/\/(?:job-boards|boards)\.greenhouse\.io\/([\w-]+)\/jobs\/(\d+)\/?(?:[?#]|$)/.exec(String(url)); return m ? m[1] + '/' + m[2] : ''; }
     function takes(url) { return greenhouse(url) && (!o.only || place(url) === place(o.only)) && (!sites || sites.indexOf('greenhouse') >= 0); }
+    // Where one application really stands, in one place, for anything that shows it (the Apply button, a card, a picture of the steps). It says what our server said last: no clock in here,
+    // no guess. progress(id) or progress(0, feed number) -> null when there is no application, or
+    //   { id, feed, step, done, of, words, ask, stale }
+    //   step   line (waits for its turn, or is being handed over), later (kept for the next day), opening, answers, resume, sending, needs-you, confirmed, stopped, failed, unknown
+    //   done   how many of the four real steps are behind it: opening, answers, resume, sending (in the order our server takes them). -1 when it is not going on
+    //   words  one short line for the person; ask: how many answers are open; stale: our server did not answer the last time, this is what we knew before
+    // Every change is told once: document 'atshack:apply', detail = all of them. confirmed only when the company's page confirmed it
+    var DOING = { line: 0, later: 0, opening: 0, answers: 1, resume: 2, sending: 3, confirmed: 4 }, toldSteps = '';
+    function progress(id, feed) {
+      var x = card(id) || mines[id] || !id && feed && jobs.concat(locals()).filter(function (z) { return +(z.feed || z.job && z.job.feed) === +feed; })[0]; if (!x || busy[x.id] === 'out') return null;
+      var real = card(x.id), s = real ? state(x) : '', step, words, ask = real ? todo(x).length : 0;
+      if (!real) { if (x.why) { step = 'failed'; words = x.why; } else if (x.unsure) { step = 'unknown'; words = waitsFor(x); } else if (x.need.length) { step = 'needs-you'; ask = x.need.length; words = 'Answer ' + n(ask, 'question'); } else { step = 'line'; words = 'Handing it over'; } }
+      else if (s === 'sent') { step = 'confirmed'; words = 'Sent'; }
+      else if (s === 'not confirmed') { step = 'unknown'; words = 'We could not confirm it. Check your email.'; }
+      else if (stopped(x)) { step = 'stopped'; words = 'Stopped. ' + stopWords(x); }
+      else if (later(x)) { step = 'later'; words = 'Kept for ' + dayOf(x.from); }
+      else if (inLine(x)) { step = 'line'; words = waitsFor(x) || 'Waiting for its turn'; }
+      else if (s === 'queued' || s === 'working') { step = { fill: 'answers', attach: 'resume' }[x.step] || 'opening'; words = { opening: 'Opening their form', answers: 'Filling in your answers', resume: 'Adding your resume' }[step]; }
+      else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = { opening: 'Opening their form', resume: 'Adding your resume', sending: 'Sending it' }[step]; }
+      else if (s === 'checking') { step = 'sending'; words = 'Checking the code'; }
+      else if (wants(x)) { step = 'needs-you'; words = 'Type the code they emailed you'; }
+      else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : 'Look it over and send it'; }
+      else if (s === 'failed') { step = 'failed'; words = x.why || 'It did not go through.'; }
+      else { step = 'needs-you'; words = x.why || 'It needs you'; }
+      return { id: x.id, feed: +(x.feed || x.job && x.job.feed) || 0, step: step, done: DOING[step] === undefined ? -1 : DOING[step], of: 4, words: words, ask: ask, stale: !!trouble };
+    }
+    function tellSteps() { var all = jobs.concat(locals()).map(function (x) { return progress(x.id); }).filter(Boolean), s = JSON.stringify(all); if (s === toldSteps) return; toldSteps = s; document.dispatchEvent(new CustomEvent('atshack:apply', { detail: all })); }
     function stand(id) { if (!id) return null; if (mines[id] && !card(id)) { var q = wordOf(mines[id]); return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
     new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, rows: rows, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+    return { look: look, press: press, stand: stand, progress: progress, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, rows: rows, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
