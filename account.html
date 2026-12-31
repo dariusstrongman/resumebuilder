@@ -104,7 +104,7 @@
                   }
                   window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
                     number: function (name, n, user) { number(name, n); nums[name] = n; keep(user); },
-                    many: function (yes, user) { root.toggleAttribute('data-many', yes); nums.many = yes; keep(user); } };
+                    many: function (yes, user) { root.toggleAttribute('data-many', yes); root.removeAttribute('data-many-new'); nums.many = yes; keep(user); } };
                   function keep(user) { nums.user = user; try { localStorage.setItem(KEEP, JSON.stringify(nums)); } catch (e) {} }
                   // The numbers in the tabs. What they were at this member's last visit stands there at the first paint, so nothing moves when they come (12-30).
                   var nums = {}, me = '', KEEP = 'atsTabNums'; try { me = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); me = (me.currentSession || me).user.id; var kept = JSON.parse(localStorage.getItem(KEEP)); if (kept && kept.user === me) nums = kept; else localStorage.removeItem(KEEP); } catch (e) {}
@@ -113,7 +113,7 @@
                     t.setAttribute('aria-label', name === 'feed' ? 'Jobs' + (w ? ', ' + n.toLocaleString('en-US') + (n === 1 ? ' fits' : ' fit') : '') : 'Applications' + (w ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : ''));
                   }
                   ['feed', 'jobs'].forEach(function (k) { if (nums[k] >= 0 && Math.floor(nums[k]) === nums[k]) number(k, nums[k]); else if (me) document.getElementById(k === 'feed' ? 'feedCount' : 'appsCount').classList.add('is-due'); });
-                  root.toggleAttribute('data-many', nums.many === true); mark(root.getAttribute('data-tab') || 'jobs'); slide(true); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slide(true); }); all.concat(list).forEach(function (t) { ro.observe(t); }); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { slide(true); });
+                  root.toggleAttribute('data-many', nums.many === true); root.toggleAttribute('data-many-new', nums.many === undefined); mark(root.getAttribute('data-tab') || 'jobs'); slide(true); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slide(true); }); all.concat(list).forEach(function (t) { ro.observe(t); }); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { slide(true); });
                   list.addEventListener('click', function (e) {
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
