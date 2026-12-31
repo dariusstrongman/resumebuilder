@@ -158,3 +158,4 @@ html[data-applying] .svr .svr-bar.svr-bar{bottom:calc(var(--tabs-h,0px) + var(--
 }
 @supports (grid-template-rows:subgrid){@media (max-width:760px){.svr-list{row-gap:0;margin-bottom:-22px}.svr-list>.svr-row,.svr-list>.svr-tile{margin-bottom:22px}}}
 @media (prefers-reduced-motion:reduce){.svr-row,.svr-pic,.svr-pic__file,.svr-pile,.svr-pile::before,.svr-pile::after{transition:none!important}.svr .svr-open:is(:hover,:focus-visible) .svr-pic,.svr .svr-pile:hover,.svr .svr-btn:hover,.dash.dash .rs-head .rs-new:hover{transform:none!important}}
+@media (max-width:900px){.dash #resumesView #resumesSay{min-height:3em}}      /* two lines from the first paint on */
