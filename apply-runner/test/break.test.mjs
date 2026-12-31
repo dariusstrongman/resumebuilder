@@ -121,6 +121,15 @@ const cases = {
       await type(1210, 'AAAA1111'); await type(1211, 'BBBB2222'); const ends = await Promise.all([1210, 1211].map((n) => w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000))); t.ok(ends.every(({ state }) => state === 'sent') && w.company.count(1210) === 1 && w.company.count(1211) === 1, 'then each its own: each once', ends.map(seen));
     } finally { await w.shut(); }
   },
+  async 'changes while it is filled in'() {   // nobody looks at it before it goes: they ticked "without asking"
+    const w = await setup({ lane: true }); try { let n = 1240; const late = (what, ms) => `<script>setInterval(() => { const on = [...document.querySelectorAll('label')].find((each) => /sponsorship/.test(each.textContent)); if (window.__did || !on || !document.querySelector('main').innerText.includes('.pdf') || !/\\bNo\\b/.test(on.closest('div')?.parentElement?.innerText || '')) return; window.__did = 1; setTimeout(() => { ${what} window.__changed = 1; }, ${ms}); }, 30)</script>`;
+      for (const [name, what] of [['the question turns into its opposite', "on.textContent = 'Can you work for Harbor Co without sponsorship?*';"], ['one more question comes up', "document.querySelector('form button[type=submit]').insertAdjacentHTML('beforebegin', '<label for=late>Do you live near the office?*</label><input id=late required>');"], ['an answer is swapped', "const box = document.querySelector('#email'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, 'somebody@else.example'); box.dispatchEvent(new Event('input', { bubbles: true }));"]]) for (const ms of [0, 600]) {
+        n++; w.company.plan[n] = { tail: late(what, ms) }; 
+        await w.apply(ANN, n, { consent: { version: CONSENT.version, words: wordsFor('Harbor Co ' + n), kind: 'job' } }); const now = await w.comes(ANN, n, w.END, 60000), body = sent(w, n); w.store.run('delete from claims');
+        t.ok(/swapped/.test(name) ? w.company.count(n) <= 1 && !/somebody@else/.test(body) && (!body || body.includes('robin.vale@example.com')) : !w.company.count(n) && now?.state !== 'sent', `${name}, ${ms} ms after the last answer: ${/swapped/.test(name) ? 'only the right one ever goes' : 'not sent, it is theirs to answer'}`, [seen(now), w.company.count(n), body.slice(0, 200)]);
+      }
+    } finally { await w.shut(); }
+  },
   async 'start again at once'() {   // the code was not typed in time, and they press "Start again" while the old browser is still closing
     const w = await setup(); try {
       w.company.plan[1230] = { code: '12AB34CD' }; w.runner.hooks.browser = (session) => { const { browser } = session, close = browser.close.bind(browser); browser.close = async () => { await sleep(3000); return close(); }; };
