@@ -285,6 +285,8 @@ class Session {
     if (this.world === world) this.cdp?.send('Runtime.evaluate', { contextId: world, expression: `applyBridge.answer(${+n}, ${JSON.stringify(value ?? null)})` }).catch(() => {});
   }
   get link() { return this.page.url(); }
+  // a system we fill in, never send on, and never keep open for a sign-in (Workday)
+  onlyFills() { return this.store.onlyFills(this.job); }
   mine(message) { return message.nonce === this.job.nonce && !this.engine.DONE.has(this.job.step); }
 
   // ---- is the press on Apply enough? ----
@@ -338,6 +340,7 @@ class Session {
     }
     const { card } = this;
     if (code === 'question' && card && !card.asks.length && !card.agreements.length && !card.stops.length) card.stops = (more?.asks || []).slice(0, 40);   // the page did not take an answer, and nobody can say more from here
+    if (code === 'at-review') more = { ...more, why: '', plan: job.earlier || [] };   // what stands in the form, page by page
     this.engine.finish(job, step, code, more);
     if (WHY[code] && !more?.why) job.why = WHY[code];
     if (code === 'duplicate' && !this.surelySent()) job.why = this.engine.WHY.maybe;
@@ -385,7 +388,7 @@ class Session {
     if (why === 'cut' && (job.cuts = (job.cuts || 0) + 1) <= 5) { job.tries = Math.max(0, job.tries - 1); this.opened = false; }   // the whole browser went, not the page. Most likely that is us
   }
   glance() { try { this.watch(); } catch (error) { this.runner.hooks.error?.(error); } }   // a busy disk is no reason to take the whole server down
-  turned() { this.store.note(this.held, 'next'); this.unconfirmed('turned'); }
+  turned() { if (this.onlyFills()) return this.end('needs', 'stuck'); this.store.note(this.held, 'next'); this.unconfirmed('turned'); }
   watch() {
     const { job, engine } = this;
     if (this.gone || !this.page) return;
@@ -607,13 +610,14 @@ const PAGE = {
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
   async 'auto.files'({ files }) { for (const each of files || []) this.files?.add(String(each)); },
   async 'auto.hidden'({ traps }) { const n = new Map(); for (const each of Array.isArray(traps) ? traps.slice(0, 200) : []) if (TRAPS.includes(each)) n.set(each, (n.get(each) || 0) + 1); if (n.size) this.store.effort(this.held.row.person, this.job.id, { stop: 'left:' + [...n].map(([why, count]) => `${count}-${why.replace(/ /g, '-')}`).join(',') }); },   // fields nobody can see, left as they were
-  async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (this.mine(message) && this.store.halted) { this.end('needs', 'off'); return { go: false }; } if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
+  async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (this.mine(message) && this.store.halted) { this.end('needs', 'off'); return { go: false }; } if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: !this.onlyFills(), nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
   async 'auto.form'() { if (this.job.turning && this.job.step === 'filling') { this.job.turning = false; this.save(); } },   // page-more.js: the form goes on
   async 'auto.here'(message) { if (this.mine(message)) { Object.assign(this.job, { moving: false, at: Date.now() }); this.save(); } },
   async 'auto.seen'() { return { ok: true }; },   // the filler asks before the send button if they have seen it all. That is decided in one place only: the gate, right below
   async 'auto.ready'(message) {
     const { job, runner } = this, ready = () => this.inTurn(async () => {
       if (!this.mine(message) || job.step !== 'filling') return { press: false };
+      if (this.onlyFills()) { this.end('needs', 'at-review'); return { press: false, why: job.why }; }   // whatever its page asks for
       const plan = [...(job.earlier || []), ...message.plan];
       if (untrue(plan)) { this.end('needs', 'honest'); return { press: false, why: job.why }; }
       const applies = await this.applies();
@@ -686,6 +690,7 @@ const PAGE = {
   // a sign-in, a code or a check
   async 'auto.block'(message) {
     if (!this.mine(message) || !Object.hasOwn(WHY, String(message.code))) return { wait: false };
+    if (this.onlyFills()) return { wait: false };   // no page is held open for a password: the page says why, and the job ends
     this.job.moving = this.job.step === 'filling';   // after a sign-in the page may come back under another address, and that is no fresh start
     if (message.code === 'code' && this.job.step === 'SUBMITTING') await this.codeAsked();
     this.hold(message.code);

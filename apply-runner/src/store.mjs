@@ -351,6 +351,9 @@ export class Store {
   // And after any "Next" only on systems where somebody has seen that none of them sends ("restart" in switches.json)
   mayRestart(job) { return !job.turning && (!job.nexted || this.systems[job.site.id]?.restart === true); }
 
+  // a system that is filled in and never sent on: its file ends on the last page (endsHere), so no "Next" of it can have sent anything
+  onlyFills(job) { return !!this.engine.SITES.find((each) => each.id === job.site.id)?.endsHere; }
+
   // ---- after a crash ----
   // A job that said SUBMITTING is never opened again. Everything before that starts over from an empty form, twice at most
   recover() {
@@ -362,6 +365,7 @@ export class Store {
         if (row.step === 'SUBMITTING' && this.takeBack(held)) { this.engine.finish(job, 'needs', 'nocode', { why: WHY.nocode }); this.write(runner, held, { wait: 'again' }); }   // it waited for the emailed code, and none ever went in
         else if (row.step === 'SUBMITTING') { this.engine.finish(job, 'unconfirmed', 'cut'); this.write(runner, held); this.holdBack(held); }
         else if (this.engine.DONE.has(row.step)) { this.run("update jobs set live = '', runner = '' where id = ?", row.id); this.event(row.id, 'live view gone'); }
+        else if (!this.mayRestart(job) && this.onlyFills(job)) { this.engine.finish(job, 'needs', 'stuck', { why: WHY.stuck }); this.write(runner, held); }
         else if (!this.mayRestart(job)) { this.note(held, 'next'); this.engine.finish(job, 'unconfirmed', 'turned', { why: WHY.turned }); this.write(runner, held); this.holdBack(held); }
         else if (row.wait === 'review' && !row.go) { this.engine.finish(job, 'needs', 'review', { why: WHY.review }); this.write(runner, held, { wait: 'review' }); }
         else if (row.wait === 'live') { this.engine.finish(job, 'needs', row.code || job.code); this.write(runner, held, { wait: 'live' }); }   // it waited for the person. It still does

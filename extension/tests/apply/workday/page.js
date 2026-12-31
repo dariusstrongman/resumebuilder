@@ -151,7 +151,7 @@
     const items = h('div', {});
     const paint = () => items.replaceChildren(...valueOf(f).map((name) => h('div', { ...auto('file-upload-item') }, h('div', { ...auto('file-upload-item-name') }, name), h('div', { ...auto('file-upload-successful') }, 'Successfully Uploaded!'), h('button', { type: 'button', ...auto('delete-file'), 'aria-label': 'Delete ' + name, onclick: () => { S.values[f.id] = valueOf(f).filter((x) => x !== name); paint(); } }, 'Delete'))));
     const input = h('input', { type: 'file', id, multiple: true, ...auto('file-upload-input-ref'), style: 'display:none', accept: f.accept });
-    input.addEventListener('change', () => { const names = [...input.files].map((each) => each.name); later(Q.slow ? 1500 : 250, () => { if (Q.uploadFails) { S.errors = [{ id: f.id, text: 'The file could not be uploaded.' }]; render(); return; } S.values[f.id] = [...valueOf(f), ...names]; paint(); if (input.isConnected) input.value = ''; else render(); }); });
+    input.addEventListener('change', () => { const names = [...input.files].map((each) => each.name); later(Q.slow ? 1500 : 250, () => { if (Q.uploadFails) { S.errors = [{ id: f.id, text: 'The file could not be uploaded.' }]; render(); return; } S.values[f.id] = [...valueOf(f), ...names]; if (Q.readsFile && parsed && !S.readOnce) { S.readOnce = true; later(500, () => { apply(parsed); render(); }); } paint(); if (input.isConnected) input.value = ''; else render(); }); });
     paint();
     return h('div', { ...auto('attachments-FileUpload') }, h('div', { ...auto('file-upload-drop-zone') }, 'Drop files here or ', h('button', { type: 'button', ...auto('select-files') }, 'Select files'), input), items);
   }
@@ -171,7 +171,7 @@
   // ---- the page ----
   function addEntry(name) { S.entries[name] = [...(S.entries[name] || []), S.number]; S.number += Q.jumpyNumbers ? 7 : 1; return S.entries[name].at(-1); }
   function wizard() {
-    const step = stepOf(), last = step === 'Review';
+    const step = stepOf(), last = /^Review\b/.test(step);
     const bar = h('ol', { ...auto('progressBar'), 'aria-label': 'progress' }, shape.flow.map((name, i) => h('li', { ...auto(i === S.step ? 'progressBarActiveStep' : i < S.step ? 'progressBarCompletedStep' : 'progressBarInactiveStep'), 'aria-current': i === S.step ? 'step' : undefined }, h('label', {}, `${i === S.step ? 'current ' : ''}step ${i + 1} of ${shape.flow.length}`), h('div', {}), h('label', {}, name))));
     const body = h('div', {}), page = h('div', { ...auto('applyFlowPage') }, h('h2', {}, step), h('p', {}, '* Indicates a required field'), body);
     if (S.errors.length) page.prepend(h('div', { ...auto('errorBanner'), role: 'alert' }, h('div', { ...auto('errorHeading') }, 'Errors Found'), ...S.errors.map((e) => h('div', {}, `Error - ${e.label || 'Page'}: ${e.text}`))));
@@ -204,18 +204,22 @@
     S.errors = now.filter((f) => f.req && !filled(f, valueOf(f))).map((f) => ({ id: f.id, label: f.label, text: 'The field ' + f.label + ' is required and must have a value.' }));
     for (const f of now) { const v = valueOf(f); if (f.kind === 'month' && v && (!!v.Month !== !!v.Year)) S.errors.push({ id: f.id, label: f.label, text: 'Enter a full date.' }); }
     if (!S.errors.length && Q.saveFailsOnce === stepOf() && !S.failed) { S.failed = true; S.errors = [{ id: '', text: 'Something went wrong. Please try again.' }]; }
-    if (S.errors.length) return render();
+    const no = (Q.refuses || []).find((each) => each.step === stepOf() && (S.refused?.[each.id] || 0) < (each.times || 99));   // the site itself does not like a value that is there
+    if (!S.errors.length && no) { (S.refused ||= {})[no.id] = (S.refused[no.id] || 0) + 1; S.errors = [{ id: no.id, label: now.find((f) => f.id === no.id)?.label, text: no.text }]; }
+    if (S.errors.length) { window.__wd.tell?.('errors', stepOf(), S.errors.map((e) => e.text)); return render(); }
+    window.__wd.tell?.('save', stepOf(), window.wd.fields().map(({ id, part, list, index, label, req, value }) => ({ id, part, list, index, label, req, value })));
     for (const f of now) S.saved[f.id] = JSON.parse(JSON.stringify(valueOf(f)));
     (S.log ||= {})[stepOf()] = now.map((f) => f.id);
     if (/Autofill|Quick Apply/.test(stepOf()) && valueOf(now[0]).length) apply(parsed);
     if (!Q.neverDisabled) [...root.querySelectorAll('button')].at(-1)?.setAttribute('disabled', '');
-    later(Q.slow ? 1500 : 250, () => { S.step++; S.errors = []; S.fresh = true; render(); });
+    later(Q.slow ? 1500 : 250, () => { S.step++; S.errors = []; S.fresh = true; if (Q.signsOutAfter === shape.flow[S.step - 1]) S.at = 'signin'; render(); });
   }
   function apply(more) {   // what the site itself writes: the account, an earlier application, or its reading of the resume
     for (const [id, v] of Object.entries(more?.fields || {})) S.values[id] = v;
     for (const [name, entries] of Object.entries(more?.entries || {})) for (const each of entries) { const n = addEntry(name); for (const [part, v] of Object.entries(each)) S.values[`${LISTS[name]}-${n}--${part}`] = v; }
   }
   function submit() {
+    window.__wd.tell?.('SUBMIT', stepOf(), {});
     S.sent++; window.sent = (window.sent || 0) + 1;
     later(200, () => { S.at = 'sent'; render(); });
   }

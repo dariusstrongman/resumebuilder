@@ -109,7 +109,7 @@
     for (let end = Date.now() + 20000; Date.now() < end && !over && !stopped; await wait(250)) {
       const block = blocked();
       if (block && await personDoes(block)) { end = Date.now() + 20000; continue; }
-      if (block) return needs(block, BLOCK[block]);
+      if (block) return needs(block, site.stops?.[block] || BLOCK[block]);
       const over = site.ended?.() || '';
       if (over === 'applied') return needs('duplicate', 'You already applied for this job.');
       if (over === 'closed' || site.closed?.()) { stopHere('This job is closed', name); return tell('auto.end', { end: 'failed', code: 'closed-job', why: 'The job is closed.' }); }
@@ -120,13 +120,14 @@
     }
     if (over || stopped) return;
     if (elsewhere()) return needs('lost', 'The page went to another job.');
+    if (!form && site.endsHere && (job.pages || turn)) return needs('stuck', 'The page did not go on. Nothing was sent. Please finish this one yourself.');
     if (!form && (job.pages || turn)) return needs('gone', 'We pressed "Next" and the form was gone. It may be sent. Check your email or the page.');
     if (!form) return needs('no-form', 'We could not find the form on this page.');
     await wait(500);
 
     // ---- fill in ----
     let late = false;
-    const report = await limit(applyFill.run({ form, me, resume: packet.resume, letter: packet.letter, answers, agreed: packet.agreed, saved: packet.saved || {}, halted: () => over || stopped || late }), 100000);
+    const report = await limit(applyFill.run({ form, me, facts: packet.facts, resume: packet.resume, letter: packet.letter, answers, agreed: packet.agreed, saved: packet.saved || {}, halted: () => over || stopped || late }), 100000);
     late = true;
     if (over || stopped) return;
     if (report === 'slow') return needs('slow', 'This page was too slow to fill in.');
@@ -155,7 +156,7 @@
     const open = report.left.filter((each) => each.required || each.byPage || each.item.pledge && !applyFill.valueNow(each.item));
     const asks = [...new Set([...open.map((each) => each.label || each.why), ...openNow()])];
     // some systems' own files leave the button to the person. Here the person has pressed Send already, on the check screen
-    const sendButton = () => site.submit?.(form) || (job.check && site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null;
+    const sendButton = () => site.endsHere ? null : site.submit?.(form) || (job.check && site.isSend ? [...document.querySelectorAll('button,input[type="submit"],input[type="button"],[role="button"]')].find((el) => site.isSend(el) && el.checkVisibility()) : null) || null;
     // detail: the kind and the choices of every open question, for a page where the person answers them away from the form
     const detail = asks.length && job.detail && await applyFill.survey({ form: applyFill.formOf() || form, me, answers, letter: packet.letter, promises: !!job.check, agreed: packet.agreed, left: new Set(open.map((each) => each.el)), kept: new Set(open.filter((each) => each.byPage).map((each) => each.el)) }).catch((error) => ({ asks: [], stops: asks, why: Object.fromEntries(asks.map((each) => [each, 'could not be read: ' + error.message])) }));
     // a job or a school that did not go in: what its small form still has to know, or, if nobody can say it from here, that it is theirs
@@ -171,11 +172,14 @@
     // check: the person looks at every answer before it is sent. The first time round it ends here, and only a page they have seen in full goes on
     if (job.check && sendButton() && !(await tell('auto.seen', { plan }))?.ok) return stopHere('Ready to check', name);
     const block = blocked();
-    if (block && !(await personDoes(block))) return needs(block, BLOCK[block]);
+    if (block && !(await personDoes(block))) return needs(block, site.stops?.[block] || BLOCK[block]);
     if (block && JSON.stringify(read()) !== JSON.stringify(plan)) return needs('page-answer', 'Something changed on the page. Please look at it.');
     if (elsewhere()) return needs('lost', 'The page went to another job.');
     const wrong = site.refused?.();
     if (wrong || site.done && !site.done(form)) { const { changed = [], open = [], errors = [] } = site.leave && typeof site.leave() === 'object' ? site.leave() : {}; return needs('page-error', wrong ? 'The page shows an error: ' + wrong : 'The page is not happy with an answer.', [...open, ...changed, ...errors]); }
+
+    // a system we only fill in: on its last page everything is in and was read back, and nobody presses its button
+    if (site.endsHere?.()) return !resumeIn && fileAsked ? needs('resume', 'The resume did not attach.') : needs('at-review', '');
 
     // ---- a page of several: keep its answers, then "Next" ----
     const pointed = sendButton(), final = applySend.pick(form, pointed), forward = !pointed && site.next?.(form);

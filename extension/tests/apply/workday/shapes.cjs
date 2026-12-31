@@ -155,3 +155,5 @@ module.exports = {
   'workday-16': { from: 'G: Bryn Mawr College (LinkedIn links, self-identification, final summary, status notice)', guess: 'everything about the markup: no Workday marks at all, labels and roles only, to test the fallback', dom: 'bare', url: jobs('papa', 'BrynMawr', '1016'), flow: [I, E, Q0, V, D, R],
     steps: { [I]: info(), [E]: [work(), school({ text: true }), resume(), social()], [V]: [...us(), terms()], [D]: cc305(), [Q0]: ask('primary', [['a', 'Are you legally authorized to work in the United States?', 'list*', YN], ['b', 'Why do you want to work here?', 'long*']]) } }
 };
+// the parts, for whole applications (practice.cjs). Not one of the employers above
+Object.defineProperty(module.exports, 'parts', { value: { info, work, school, langs, certs, webs, skills, resume, social, extra, ask, after, us, terms, cc305, jobs, SPONSOR } });

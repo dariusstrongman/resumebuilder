@@ -26,6 +26,7 @@ export const WHY = {
   early: 'The company\'s page said thank you before we pressed Submit. It may have been sent. Check your email. We will not open it again.',
   once: 'This form can only be opened once by us, and it still needs something from you. Finish it in Chrome with our extension.',
   review: 'Everything is filled in. Look at it and press Send.',
+  'at-review': 'Everything is filled in, up to the review page. We do not send on this system yet, so nothing was sent.',
   twin: 'The same job is already open in another application of yours. We only go on with that one.',
   late: 'The time for this page ran out before it was finished. Nothing was sent. Your answers are kept.',
   resume: 'We did not find the place for the resume on this form. Please finish this one yourself.',
