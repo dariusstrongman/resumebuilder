@@ -43,7 +43,7 @@
     function kindOf(l) { var t = kinds(l); return t && t.some(function (x) { return x.key === l.type; }) ? l.type : null; }
     function sumOf(l) { var t = kinds(l); return t ? t.reduce(function (a, x) { return a + (x.counts && x.counts.all || 0); }, 0) : sides(l) ? l.counts.all : l.total; }
     function asIt() { sort = list.sorted; side = list.asked; type = list.kind; remember(); }      // the buttons as the list on the page was asked
-    function titles(p) { return Array.isArray(p.titles) && p.titles.length ? p.titles.slice() : String(p.title || '').split(/\s*[,;/]\s*/).filter(Boolean); }
+    function titles(p) { return Array.isArray(p.titles) && p.titles.length ? p.titles.slice() : String(p.title || '').split(/\s*[,;]\s*/).filter(Boolean); }
     function sideOf(l) { return sides(l) && (l.where === 'near' || l.where === 'remote') ? l.where : 'all'; }
 
     async function ask(body) {
@@ -142,7 +142,7 @@
       function pick(items, v) { var s = el('select'); items.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; s.append(q); }); s.value = String(v); if (s.selectedIndex < 0) s.selectedIndex = 0; return s; }
       var place = text(p.place, 'Dallas, TX or 75201', 80), towns = el('datalist'); towns.id = 'jf' + no + 'towns'; place.setAttribute('list', towns.id);
       var amount = text(p.pay ? String(+p.pay) : '', 'Any', 12); amount.inputMode = 'decimal';
-      var tags = titles(p), wanted = text('', 'store manager', 120); if (tags.length < 2) { wanted.value = tags[0] || p.title || ''; tags = []; }
+      var tags = titles(p), wanted = text('', 'store manager', 400); if (tags.length < 2) { wanted.value = tags[0] || p.title || ''; tags = []; }
       var titleField = field('title', 'Job title', wanted, 'Up to 6 kinds of work. Press Enter after each one.'), tagRow = el('ul', 'jf-picks'); tagRow.setAttribute('aria-label', 'Your job titles'); wanted.before(tagRow);
       function drawTags() { tagRow.hidden = !tags.length; tagRow.replaceChildren(); tags.forEach(function (t, i) { var b = button('jf-pick', t, function () { tags.splice(i, 1); drawTags(); wrong(''); live.textContent = t + ' taken out.'; var next = tagRow.querySelectorAll('button')[Math.min(i, tags.length - 1)] || wanted; next.focus(); }); b.setAttribute('aria-label', 'Take out ' + t); tagRow.append(add(el('li'), b)); }); wanted.placeholder = tags.length ? 'Add another title' : 'store manager'; }
       // what is typed becomes tags; false: one of them can't be taken, and it is said
@@ -153,7 +153,13 @@
         if (!quiet) { tags = now; wanted.value = ''; drawTags(); wrong(''); if (fresh.length) live.textContent = fresh.join(', ') + ' added.'; } return now;
       }
       wanted.addEventListener('keydown', function (e) { if (e.isComposing) return; if ((e.key === 'Enter' || e.key === ',') && wanted.value.trim()) { e.preventDefault(); take(); } else if (e.key === 'Backspace' && !wanted.value && tags.length) { e.preventDefault(); wanted.value = tags.pop(); drawTags(); } });
-      wanted.addEventListener('input', function () { if (/[,;]/.test(wanted.value) && !/^[\s,;]*$/.test(wanted.value)) take(); }); drawTags();
+      // only what stands before a separator becomes a tag, so the next title can be typed right on
+      wanted.addEventListener('input', function () { var v = wanted.value, i = Math.max(v.lastIndexOf(','), v.lastIndexOf(';')), rest = v.slice(i + 1).replace(/^\s+/, ''); if (i < 0) return; if (/^[\s,;]*$/.test(v.slice(0, i))) { wanted.value = rest; return; } wanted.value = v.slice(0, i); wanted.value = take() ? rest : v; });
+      // a pasted list, one title a line or with bullets: a one-line field would run them together. What can't be taken stays in the field, whole
+      wanted.addEventListener('paste', function (e) {
+        var got = e.clipboardData && e.clipboardData.getData('text') || '', parts = got.split(/[\r\n\t,;\u2022\u25CF\u25AA\u00B7]+/).map(function (t) { return t.replace(/^\s*(?:[-*\u2013\u2014]|\d{1,2}[.)])\s+/, '').trim(); }).filter(Boolean); if (parts.length < 2) return;
+        e.preventDefault(); wanted.value = [wanted.value.slice(0, wanted.selectionStart).trim(), parts.join(', '), wanted.value.slice(wanted.selectionEnd).trim()].filter(Boolean).join(', '); take();
+      }); drawTags();
       add(f, titleField,
         add(el('div', 'jf-two'), field('place', 'City or ZIP code', place), field('miles', 'How far', pick([[10, '10 miles'], [25, '25 miles'], [50, '50 miles'], [100, '100 miles']], p.miles || 25))),
         add(el('div', 'jf-two'), field('pay', 'Lowest pay (optional)', amount, 'Most jobs do not list their pay. Those still show.'), field('pay_unit', 'Paid by the', pick([['year', 'Year'], ['hour', 'Hour']], p.pay_unit || 'year'))),
