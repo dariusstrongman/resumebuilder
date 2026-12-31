@@ -3,7 +3,7 @@
 //   node one-matcher.test.cjs [--wrong]
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { APPLY, files } = require('./engine.cjs'), people = require('./questions/people.cjs');
-for (const name of ['person.js', 'questions-data.js', 'questions.js', 'work-wordings.js', 'answers.js']) vm.runInThisContext(fs.readFileSync(path.join(APPLY, name), 'utf8'), { filename: name });
+for (const name of ['person.js', 'questions-data.js', 'questions.js', 'work-wordings.js', 'answers.js']) vm.runInThisContext(fs.readFileSync(path.join(APPLY, name), 'utf8').replaceAll('{{NAME}}', 'ATSHack'), { filename: name });
 const t = require('./tally.cjs')('one matcher');
 const plain = (text) => String(text ?? '').toLowerCase().replace(/[^a-z0-9$ ]+/g, ' ').replace(/\s+/g, ' ').trim(), digits = (text) => String(text).replace(/,/g, '').match(/\d+/)?.[0];
 // the switches of the settings page: allowed to work, needs a sponsor (now or later)
