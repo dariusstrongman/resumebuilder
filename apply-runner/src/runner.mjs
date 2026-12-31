@@ -148,7 +148,7 @@ class Session {
     try {
       this.browser = await runner.chromium.launch({ headless: true, chromiumSandbox: runner.sandbox, env: bare(temp),
         ...(this.way?.socket ? { company: this.way.socket } : {}),
-        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${this.way ? this.way.port || 8443 : runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...runner.args], timeout: 60000 });
+        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${this.way ? this.way.port || 8443 : runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...(this.way ? ['--disable-blink-features=SharedWorker,FetchLaterAPI'] : []), ...runner.args], timeout: 60000 });
       runner.hooks.browser?.(this);
       const plain = await this.browser.newContext();
       const agent = await plain.newPage().then((page) => page.evaluate(() => navigator.userAgent));
@@ -200,13 +200,14 @@ class Session {
   async fence(context, page) {
     const { way } = this, refused = this.outside = {};
     context.on('page', (other) => { if (other !== page) other.close().catch(() => {}); });
-    await context.routeWebSocket(/.*/, (socket) => mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close());
-    await context.route(() => true, (route) => {
+    await context.routeWebSocket(/.*/, (socket) => { const early = this.job.step !== 'SUBMITTING' && this.ownSystem(socket.url()); if (early) refused['held socket'] = (refused['held socket'] || 0) + 1; return !early && mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close(); });
+    await context.route(() => true, async (route) => {
       const request = route.request(), main = request.isNavigationRequest() && request.frame() === page.mainFrame();
-      // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click (or the person's hand, or a "Next") nothing is posted to
+      // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click, or the person's own press on Submit in the live view (auto.byhand, on disk by then), nothing is posted to
       // the company's system, at whatever address of it, so nothing can arrive that nobody pressed Send on, and no second try can bring it a second time. While everything is halted nothing goes at all
       const posts = this.toCompany(request);
-      if (posts && (this.store.halted || this.codeShut || this.job.step !== 'SUBMITTING' && !(this.holding && this.live) && !this.job.turning)) {
+      if (posts && this.job.step !== 'SUBMITTING' && this.byHandNow()) for (const end = Date.now() + 400; this.job.step !== 'SUBMITTING' && Date.now() < end; ) await sleep(10);   // the page's word that they pressed Submit is on its way, next to the post itself
+      if (posts && (this.store.halted || this.codeShut || this.job.step !== 'SUBMITTING')) {
         this.heldBack = (this.heldBack || 0) + 1; this.early ||= !this.store.halted && this.job.step !== 'SUBMITTING'; this.wanted('held', request);
         // a script is told that the line failed, never that it was sent. A form that posts by going to another page stays where it is (204)
         return (request.isNavigationRequest() ? route.fulfill({ status: 204 }) : route.abort('blockedbyclient')).catch(() => {});
@@ -219,6 +220,8 @@ class Session {
     });
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !mayGo(way, frame.url(), true) && !this.engine.DONE.has(this.job.step) && this.job.step !== 'SUBMITTING') this.inTurn(async () => { if (!this.engine.DONE.has(this.job.step)) { if (!this.landed && /^chrome-error:/.test(frame.url())) this.end('needs', 'stuck', { why: 'We could not reach the company\u2019s page. Nothing was sent. Try again in a few minutes.' }); else this.end('needs', 'lost'); } }).catch(() => {}); else if (frame === page.mainFrame() && mayGo(way, frame.url(), true)) this.landed = true; });
   }
+  // did the person tap, or press Enter, in the live view just now?
+  byHandNow() { const hand = this.holding && this.live?.hand; return !!hand && Date.now() - hand < 3000; }
   writes(request) { return !/^(GET|HEAD|OPTIONS)$/.test(request.method()); }
   ownSystem(link) { try { return new URL(link).hostname.split('.').slice(-2).join('.') === this.job.site.host.split('.').slice(-2).join('.'); } catch (_) { return false; } }
   // a post to the company's system that could be an application
@@ -674,7 +677,9 @@ const PAGE = {
     if (this.holding) await this.release(said.step === 'sent' ? 'Sent. You can close this page.' : 'We go on from here.');
     // "Not pressed", or the page did not take it, and every post that left for the company's system was turned down, or none left at all: the company has nothing, for certain. Then the mark "sent" goes, or this job
     // would say "You already applied" for ever. Right before the end: from there on nothing is let out any more
-    if (/^(notpressed|refused)$/.test(message.end) && job.step === 'SUBMITTING' && this.way && !job.by) { await Promise.race([Promise.all((this.out || []).map((each) => each.answer)), sleep(2000)]); if (job.step === 'SUBMITTING' && (this.out || []).every((each) => each.no)) this.store.unpressed(this.held); }
+    // What Autopilot started by itself keeps the mark after a refusal: nobody would have read this before the next try
+    if (message.end === 'refused' && said.more && this.way && this.out?.length) said.more.why = `${said.more.why} It may have arrived anyway. Check your email before you send it again.`.trim();
+    if (/^(notpressed|refused)$/.test(message.end) && job.step === 'SUBMITTING' && this.way && !job.by && !(message.end === 'refused' && job.consent?.kind === 'rules')) { await Promise.race([Promise.all((this.out || []).map((each) => each.answer)), sleep(2000)]); if (job.step === 'SUBMITTING' && (this.out || []).every((each) => each.no)) this.store.unpressed(this.held); }
     if (said.step === 'unconfirmed') this.unconfirmed(said.code, said.more); else this.end(said.step, said.code, said.more);
     return { ok: true };
   },
@@ -690,10 +695,13 @@ const PAGE = {
   async 'auto.wait'(message) { await sleep(Math.min(5000, Math.max(0, +message.ms || 0))); return true; },
   async 'auto.takeover'(message) { if (this.mine(message) && this.job.step !== 'SUBMITTING') this.end('needs', 'takeover'); },
   // the person pressed the company's own Submit in the live view. It counts as sent from now on, whatever the page says
-  async 'auto.byhand'() {
+  // A form that sends itself once a check is done is no press: only a real click on the button counts (Enter in a field makes one too), right after their tap or their Enter
+  async 'auto.byhand'({ how }) {
     const { job } = this;
+    if (how !== 'click' || !this.byHandNow() || this.store.halted) return;
     if (!this.holding || Date.now() - (this.pressedAt || 0) < 1500) return;
     this.pressedAt = Date.now();
+    // the mark "sent" is on disk first. Only then does the fence see SUBMITTING and let the post go
     this.store.note(this.held, 'person');
     Object.assign(job, { step: 'SUBMITTING', by: 'person', clickedAt: Date.now(), endedAt: 0, nonce: job.nonce || crypto.randomUUID() });
     this.save({ wait: 'live', live: this.runner.address });

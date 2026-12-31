@@ -27,6 +27,7 @@ export class Live {
   async input({ kind, x, y, dy, text, key }) {
     if (!this.on) return false;
     this.used = Date.now();
+    if (kind === 'tap' || kind === 'key' && key === 'Enter') this.hand = Date.now();   // the only two that can press a button (runner.mjs, auto.byhand)
     const at = { x: Math.max(0, Math.min(this.size.width, +x || 0)), y: Math.max(0, Math.min(this.size.height, +y || 0)) }, mouse = (type, more) => this.cdp.send('Input.dispatchMouseEvent', { type, ...at, ...more });
     if (kind === 'tap') { await mouse('mouseMoved'); await mouse('mousePressed', { button: 'left', clickCount: 1 }); await mouse('mouseReleased', { button: 'left', clickCount: 1 }); }
     else if (kind === 'scroll') await mouse('mouseWheel', { deltaX: 0, deltaY: Math.max(-2000, Math.min(2000, +dy || 0)) });

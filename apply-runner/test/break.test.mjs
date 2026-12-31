@@ -18,6 +18,12 @@ const again = async (w, n) => { await w.apply(ANN, n, { id: uuid(n + 90000) }); 
 const DONE = ['sent', 'needs you', 'not confirmed'], outside = (w) => w.store.all('select outside from efforts').map((each) => each.outside).join(), posts = (w) => w.company.log.filter(({ host, method }) => !/^(GET|HEAD|OPTIONS)$/.test(method) && /greenhouse/.test(host)).map(({ host, path: at, method }) => [method, host, at].join(' '));
 const MAIL = `<script>document.addEventListener('change', (e) => { if (e.target.type === 'email' || /mail/i.test(e.target.id)) fetch('https://email-address-validator.us.greenhouse.io/check', { method: 'POST', mode: 'no-cors', body: '{}' }).catch(() => {}); }, true)</script>`;
 
+// a check on the page that waits for the person, and a form that takes a Submit as it is
+const CHECK = '<script>addEventListener("message", (event) => { if (event.data === "person") document.getElementById("check")?.remove(); });</script><iframe id="check" title="checkbox" src="https://www.recaptcha.net/recaptcha/enterprise/anchor?x=1" width="300" height="90"></iframe>';
+const OWN = `<script>setInterval(() => { const form = document.querySelector('form'); if (form) form.noValidate = true; }, 50); addEventListener('submit', (event) => { event.preventDefault(); event.stopImmediatePropagation(); fetch(location.pathname + '/submit', { method: 'POST', body: '[]' }).then(() => { location.href = location.pathname + '/confirmation'; }).catch(() => {}); }, true);</script>`;
+const claims = (w) => w.store.get('select count(*) n from claims').n;
+const tap = async (w, n, what) => { const { page, live } = w.runner.sessions.get(uuid(n)); await live.start(); const it = page.locator(what).first(); await it.evaluate((el) => el.scrollIntoView({ block: 'center' })); await sleep(700); const box = await it.boundingBox(); await live.input({ kind: 'tap', x: box.x + Math.min(60, box.width / 2), y: box.y + Math.min(35, box.height / 2) }); };
+
 const cases = {
   async 'sends by itself'() {   // the company's form posts as soon as it is full, without anybody pressing Submit
     const w = await setup(); try {
@@ -198,10 +204,37 @@ const cases = {
       await w.send(ANN, 1202); const now = await w.comes(ANN, 1202, DONE, 90000); t.ok(!w.company.count(1202) && now && now.state !== 'sent', 'nothing arrives', [w.company.count(1202), seen(now)]);
     } finally { await w.shut(); }
   },
+  async 'a check on the page is no Send'() {   // the live view is open for a check, and the form posts by itself: before anybody touched it, and right when the check is done
+    const w = await setup(); try {
+      const both = `fetch(location.pathname + '/submit', { method: 'POST', body: '[]' }).catch(() => {}); fetch('/acme/quick/jobs/' + location.pathname.split('/').pop(), { method: 'POST', body: '[]' }).catch(() => {});`;
+      w.company.plan[1210] = { tail: CHECK + `<script>setTimeout(() => { ${both} }, 2500)</script>` }; await w.apply(ANN, 1210); let now = await w.comes(ANN, 1210, ['needs you', 'check']); await sleep(5000);
+      t.ok(now?.live && now.code === 'captcha' && !w.company.count(1210) && !claims(w), 'nobody touches it: nothing arrives, and no mark says so', [seen(now), w.company.count(1210), claims(w)]);
+      w.company.plan[1210] = {}; await tap(w, 1210, '#check'); now = await w.comes(ANN, 1210, ['check']); await w.send(ANN, 1210); now = await w.comes(ANN, 1210, DONE, 90000); t.ok(now?.state === 'sent' && w.company.count(1210) === 1, 'the check is done in the live view, and one Send makes one application', [seen(now), w.company.count(1210)]);
+      w.company.plan[1211] = { tail: CHECK + OWN + `<script>addEventListener('message', (event) => { if (event.data !== 'person') return; ${both} document.querySelector('form').requestSubmit(); document.querySelector('form button[type=submit]').click(); })</script>` };
+      await w.apply(ANN, 1211); await w.comes(ANN, 1211, ['needs you']); w.company.plan[1211] = {}; await tap(w, 1211, '#check'); now = await w.comes(ANN, 1211, ['check'], 60000); t.ok(now?.state === 'check' && !w.company.count(1211) && !w.store.known(w.store.one(uuid(1211))), 'a form that sends itself when the check is done: their tap was for the check, nothing arrives', [seen(now), w.company.count(1211)]);
+      await w.send(ANN, 1211); now = await w.comes(ANN, 1211, DONE, 90000); t.ok(now?.state === 'sent' && w.company.count(1211) === 1, 'and after Send it arrives once', [seen(now), w.company.count(1211)]);
+    } finally { await w.shut(); }
+  },
+  async 'their own Submit in the live view'() {
+    const w = await setup(); try {
+      let marked; const press = async (n, enter) => { w.company.plan[n] = { tail: CHECK + OWN }; await w.apply(ANN, n); await w.comes(ANN, n, ['needs you']); w.company.onReach = async () => { marked = w.store.known(w.store.one(uuid(n))); };
+        if (enter) { await tap(w, n, '#email'); await sleep(3200); await w.runner.sessions.get(uuid(n)).live.input({ kind: 'key', key: 'Enter' }); } else await tap(w, n, 'form button[type=submit]'); };
+      for (const [n, enter] of [[1212], [1213, true]]) { marked = undefined; await press(n, enter); const now = await w.comes(ANN, n, DONE.filter((each) => each !== 'needs you'), 60000), more = await again(w, n); t.ok(marked === true && w.company.count(n) === 1 && /^(sent|not confirmed)$/.test(now?.state) && more?.code === 'duplicate', `${enter ? 'Enter in a field' : 'a tap on Submit'}: marked before it arrives, once, and never again`, [marked, w.company.count(n), seen(now), seen(more)]); }
+      // the server dies after the mark and before the post has left
+      w.company.plan[1214] = { tail: CHECK + OWN }; await w.apply(ANN, 1214); await w.comes(ANN, 1214, ['needs you']); const session = w.runner.sessions.get(uuid(1214)); let died; const dead = new Promise((done) => { died = done; }); session.letOut = async (route) => { await route.abort().catch(() => {}); died(w.kill()); }; await tap(w, 1214, 'form button[type=submit]').catch(() => {}); await Promise.race([dead, sleep(8000)]);
+      const known = w.store.known(w.store.one(uuid(1214))); w.company.plan[1214] = {}; const now = await w.comes(ANN, 1214, w.END.filter((each) => each !== 'check'), 40000), more = await again(w, 1214); t.ok(known && more?.code === 'duplicate' && w.company.count(1214) === 0 && !UNTRUE.test(now?.why), 'killed between the mark and the post: not opened a second time', [known, seen(now), seen(more), w.company.count(1214)]);
+    } finally { await w.shut(); }
+  },
+  async 'other ways out before Send'() {
+    const w = await setup(); try {
+      w.company.plan[1215] = { tail: `<script>setTimeout(() => { window.__ways = [typeof SharedWorker, typeof fetchLater]; const one = new WebSocket('wss://' + location.host + '/acme/live'); one.onopen = () => { window.__ways.push('open'); one.send('x'); }; }, 500)</script>` + CHECK }; await w.apply(ANN, 1215); await w.comes(ANN, 1215, ['needs you']); await sleep(1500);
+      const { page, outside: log } = w.runner.sessions.get(uuid(1215)), ways = await page.evaluate(() => window.__ways); t.ok(ways?.join() === 'undefined,undefined' && log['held socket'] === 1, 'no shared worker, no later fetch, and no socket to the company', [ways, log]);
+    } finally { await w.shut(); }
+  },
   async 'turned down is not applied'() {
     const w = await setup(); try {
       const NO = `<script>document.addEventListener('submit', () => setTimeout(() => { const p = document.createElement('p'); p.className = 'helper-text--error'; p.textContent = 'Phone is not valid.'; document.querySelector('form').append(p); }, 900), true)</script>`, used = async () => (await w.call(ANN, 'GET', 'jobs')).day.used;
-      w.company.plan[1203] = { turnDown: true, tail: NO }; let { now } = await w.whole(ANN, 1203); t.ok(now?.state === 'needs you' && /Phone is not valid/.test(now.why) && !w.company.count(1203) && await used() === 0, 'the company said no: nothing arrived, and it is not counted', [seen(now), await used()]);
+      w.company.plan[1203] = { turnDown: true, tail: NO }; let { now } = await w.whole(ANN, 1203); t.ok(now?.state === 'needs you' && /Phone is not valid.*may have arrived anyway\. Check your email before you send it again/.test(now.why) && !w.company.count(1203) && await used() === 0, 'the company said no: nothing arrived, and it is not counted', [seen(now), await used()]);
       delete w.company.plan[1203]; await w.call(ANN, 'DELETE', 'jobs/' + uuid(1203)); ({ now } = await w.whole(ANN, 1203)); t.ok(now?.state === 'sent' && w.company.count(1203) === 1, 'the next try goes, once', [seen(now), w.company.count(1203)]);
       let more = await again(w, 1203); t.ok(more?.code === 'duplicate' && /You already applied/.test(more.why), 'with a receipt: already applied', seen(more));
       // it has it, and its page complains all the same: the mark stays, and we do not say more than we know
