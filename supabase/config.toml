@@ -1,0 +1,3 @@
+# Only what differs from the defaults. job-feed-load is called by the daily load and checks its own secret (see its index.ts).
+[functions.job-feed-load]
+verify_jwt = false

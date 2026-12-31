@@ -69,7 +69,17 @@
 .order__tips a { color: var(--field); font-weight: 600; text-underline-offset: 3px; }
 
 @media (min-width: 901px) and (min-height: 780px) { .order__panel { position: sticky; top: 92px; } }
+/* 9 more for $4, under the files, while this order's deal runs; the sheet beside both */
+.order__grid:has(#orderDeal:not([hidden])) { grid-template-rows: auto 1fr; }
+.order__grid:has(#orderDeal:not([hidden])) .order__stage { grid-column: 2; grid-row: 1 / span 2; }
+@media (min-width: 901px) {
+  .order__grid:has(#orderDeal:not([hidden])) .order__panel { position: static; }
+  .order .offer { grid-template-columns: minmax(0, 1fr); --o-pad: 24px; }
+  .order .offer h2 { font-size: 28px; }
+}
 @media (max-width: 900px) {
+  .order__grid:has(#orderDeal:not([hidden])) { grid-template-rows: none; }
+  .order__grid:has(#orderDeal:not([hidden])) .order__stage { grid-column: 1; grid-row: auto; }
   .order { padding-block: 16px 28px; }
   .order__grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .order__panel { padding: 20px 18px 18px; }

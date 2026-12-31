@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230a';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230a';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=20261230pdf';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=20261230pdf';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -59,14 +59,57 @@ function startTool(always = true) {
   window.ATSAnalytics?.toolStart(window.getResumeMode());
 }
 
+// JOB_LINK (12-30): started from a saved job on the dashboard, the finished resume goes back onto that job. The link holds while the posting is still
+// the one that came along (its first or last words are there); another posting in the box is another job.
+let jobLink = null;
+const flat = (value) => String(value || '').replace(/\s+/g, ' ').trim();
+const linkedJob = () => { const now = flat(job.value); return jobLink && (now.startsWith(jobLink.start) || now.endsWith(jobLink.end)) ? jobLink.id : ''; };
 function saveDraft() {
   lengthNote.soon();
   if (document.querySelector('.handoff-choice[open]')) return;
   session.setDraft(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
-    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden
+    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden, jobLink
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
+  syncReady();
+}
+
+// ALWAYS_AN_ANSWER (12-30): a press on the button always shows something right at the button (need.js), and the page goes to the box that is missing.
+const need = window.ATSNeed;
+const resumeBox = select('#go-cv-box');
+const postingBox = select('.posting-stage');
+const postingLength = () => job.value.replace(/https?:\/\/\S+/g, '').trim().length;
+const resumeThere = () => (editor.hidden ? text : cv.value).trim().length >= 50;
+const covered = () => !!window.getPromoCode() || window.isProUnderCap();
+function missing() {
+  const list = [];
+  if (!resumeThere()) list.push({ name: 'your resume', box: resumeBox, focus: editor.hidden ? select('[data-file-label]') : cv });
+  if (window.getResumeMode() === 'tailor' && postingLength() < 50) list.push({ name: job.value.trim() ? 'the full job posting' : 'the job posting', box: postingBox, focus: job });
+  if (!email.value.trim() && !covered()) list.push({ name: 'your email', box: email, focus: email });
+  return list;
+}
+function sayMissing(list) {
+  const names = list.map((item) => item.name);
+  const words = 'Add ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' : '') + names.at(-1) + ' to continue';
+  // the line and the outlines follow what is still missing, and go when nothing is
+  need.say(button, words, { fields: list, filled: () => missing().length === 0 });
+}
+function pressError(words, fields = [], retry) {
+  need.say(button, words, { fields, retry, filled: fields.length ? () => fields.every((item) => item.ok?.()) : undefined });
+}
+// the button says what it is doing while it works
+function working(words) {
+  if (words) button.dataset.work = words; else delete button.dataset.work;
+  button.toggleAttribute('aria-busy', !!words);
+  button.disabled = !!words;
+}
+// the 10-pack is sold with this order when the order is there, and on its own when it is not (sell.js writes the button)
+function syncReady() {
+  if (resumeThere()) window.ATSStep?.('resume');
+  if (postingLength() >= 50) window.ATSStep?.('job');
+  form.toggleAttribute('data-ready', resumeThere() && (window.getResumeMode() === 'cleanup' || postingLength() >= 50));
+  need.check(button);
 }
 
 // BESIDE_ITS_FIELD (12-29): a message about the resume or the posting stands on top of that box, the rest beside the pay button.
@@ -327,50 +370,41 @@ job.addEventListener('input', () => {
 });
 for (const input of [cv, job, email]) input.addEventListener('input', () => setError(''));
 
-select('[data-builder-go]').addEventListener('click', async (event) => {
-  event.preventDefault();
-  if (busy || importing) return;
-  if (!editor.hidden && !saveText()) return;
-  if (!text) {
-    setError('Add your resume to edit it in the Builder.', select('[data-cv-swap]'));
-    return;
-  }
-  try {
-    await window.ATSHandoff.putBuilder({
-      resumeText: originalFile ? '' : text, file: originalFile, fileName: originalFile?.name || '', at: Date.now()
-    });
-    location.assign('/builder/#/import');
-  } catch (_) {
-    setError('The Builder couldn’t open this resume. Try again.');
-  }
-});
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (importing) {
-    setError('Still reading your resume. One moment, then try again.');
+  if (busy) return;
+  need.clear(button);
+  const again = () => form.requestSubmit(button);
+  const pick = window.ATSSell?.pick?.();
+  // Pro and the 10-pack need no resume and no posting: they go straight on
+  if (pick === 'pro' || (pick === 'pack' && !form.hasAttribute('data-ready'))) {
+    if (pick === 'pack' && !window.ATSEmail.check(email.value).ok) {
+      return pressError(email.value.trim() ? 'Check your email address' : 'Add your email to continue', [{ box: email, focus: email, ok: () => window.ATSEmail.check(email.value).ok }]);
+    }
+    saveDraft();
+    busy = true;
+    working(pick === 'pro' ? 'Starting Pro...' : 'Opening Stripe...');
+    try {
+      await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
+    } catch (error) {
+      const words = error?.message || 'Stripe did not open. Nothing was charged.';
+      if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);
+    } finally {
+      busy = false;
+      working('');
+    }
     return;
   }
-  if (busy || window.promoChecking) return;
+  if (importing) return void need.say(button, 'Still reading your resume. One moment.', { tone: 'wait', filled: () => !importing });
+  if (window.promoChecking) return void need.say(button, 'Checking your code. One moment.', { tone: 'wait', filled: () => !window.promoChecking });
+  const lacks = missing();
+  if (lacks.length) return sayMissing(lacks);
   if (!editor.hidden && !saveText()) return;
-  if (!text) {
-    setError('Upload your resume or paste its text.', select('[data-file-label]'), () => pasteInstead());
-    // the posting is missing too: say both at once, each on its own box
-    if (window.getResumeMode() === 'tailor' && !job.value.trim()) paneError(job.closest('.workspace-pane'), 'Paste the full job posting (at least 50 characters).', null, false);
-    return;
-  }
   const mode = window.getResumeMode();
   startTool();
   const posting = mode === 'cleanup' ? '' : job.value.trim();
-  if (mode === 'tailor' && posting.replace(/https?:\/\/\S+/g, '').trim().length < 50) {
-    setError(/https?:\/\//.test(posting)
-      ? 'Paste the posting text itself, instead of its link.'
-      : 'Paste the full job posting (at least 50 characters).', job);
-    return;
-  }
   if (posting.length > window.MAX_JOB_CHARS) {
-    setError('That posting is over 20,000 characters. Paste the main part.', job);
-    return;
+    return pressError('That posting is over 20,000 characters. Paste the main part.', [{ box: postingBox, focus: job, ok: () => job.value.trim().length <= window.MAX_JOB_CHARS }]);
   }
   setError('');
   // JOB_AD_ASK: a posting in the resume box (or the same text in both) is asked about before anything is sent or paid.
@@ -417,38 +451,45 @@ form.addEventListener('submit', async (event) => {
   if (jobAd === 'cancel') return;
   const code = window.getPromoCode();
   const wantsCover = cover.checked;
-  if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) return;
+  if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) {
+    return pressError(email.value.trim() ? 'Check your email address' : 'Add your email to continue', [{ box: email, focus: email, ok: () => window.ATSEmail.check(email.value).ok }]);
+  }
   // OFFLINE: the order goes through another page load; say so here instead of leaving the workspace for the browser's offline page
   if (navigator.onLine === false) {
-    setError('You are offline. Reconnect, then press the button again.');
+    pressError('You are offline. Reconnect, then try again.', [], again);
     return;
   }
   const address = email.value;
   const inputMethod = fileName ? 'upload' : 'paste';
-  const data = {
-    source: 'workspace', workspace: true, mode, promo: code, job: posting, resumeText: text,
-    email: address, cover: wantsCover, pages: pages.value, fileName, at: Date.now()
-  };
   saveDraft();
   busy = true;
-  button.disabled = true;
+  working(code ? 'Starting...' : 'Opening Stripe...');
   let progress;
   let leaving = false;
   const warnLeaving = (event) => { event.preventDefault(); event.returnValue = ''; };
   // a button that stays off while the page leaves is released after 20 s in case the browser stayed
-  const releaseLater = () => setTimeout(() => { busy = false; button.disabled = false; }, 20000);
+  const releaseLater = () => setTimeout(() => { busy = false; working(''); }, 20000);
   try {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
     if (!code) await window.planAnswer?.();
     if (!code && !window.isProUnderCap()) {
-      await window.ATSHandoff.putTailor(data);
-      location.assign('/tailor.html#from-home');
-      leaving = true;
-      releaseLater();
+      // STRAIGHT_TO_STRIPE (12-30): one press, one page. The checkout is asked for here instead of on a second page of ours in between.
+      const order = buildTailorBody({ resume: text.slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address, jobId: posting && linkedJob() });
+      const slow = setTimeout(() => working('Still opening Stripe...'), 8000);
+      const answer = await requestTailoring(order).finally(() => clearTimeout(slow));
+      if (answer?.payment_url) {
+        leaving = true;
+        releaseLater();
+        goToCheckout(answer.payment_url, order, inputMethod, window._checkoutSource || 'workspace');
+      } else if (answer?.resume_text) {
+        showWorkspaceProgress(order, false).done(answer);   // a plan covered it after all
+      } else {
+        pressError(plainFail(answer), [], canAgain(answer) ? again : null);
+      }
       return;
     }
     const body = buildTailorBody({
-      resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code
+      resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code, jobId: posting && linkedJob()
     });
     progress = showWorkspaceProgress(body, true, { file: originalFile });
     window.addEventListener('beforeunload', warnLeaving);
@@ -470,21 +511,30 @@ form.addEventListener('submit', async (event) => {
     }
   } catch (error) {
     if (progress) progress.fail(form, error);
-    else setError(error);
+    else pressError(plainFail(error), [], canAgain(error) ? again : null);
   } finally {
     window.removeEventListener('beforeunload', warnLeaving);
     if (!leaving) {
       busy = false;
-      button.disabled = false;
+      working('');
     }
   }
 });
+
+// one plain sentence for whatever went wrong before Stripe opened; nothing was charged in any of these cases
+// pressing again is offered only where it can help (a code, a limit or a wrong file needs something else first)
+const canAgain = (error) => (window.ATSFail?.read(error || {}, {})?.act || 'retry') === 'retry';
+function plainFail(error) {
+  const info = window.ATSFail?.read(error || {}, {});
+  const words = info?.line || info?.title || '';
+  return words && words.length < 170 ? words : 'Stripe did not open. Nothing was charged.';
+}
 
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     pages.value = advice.choice.get(pages.value) || pages.value;
     lengthNote.show();
-    button.disabled = false;
+    working('');
     busy = false;
   }
 });
@@ -519,6 +569,7 @@ if (saved) {
     cv.value = saved.editorText;
     recoveringAsPaste = !!saved.recoveringAsPaste;
   }
+  jobLink = saved.jobLink || null;
   job.value = saved.job;
   job.dispatchEvent(new Event('input'));
   email.value = saved.email;
@@ -532,7 +583,8 @@ pages.addEventListener('change', () => {
   lengthNote.show();
 });
 lengthNote.now();
-const code = saved ? saved.promo : query.get('promo');
+// a code from the pack mail's button comes in the address after '#', is taken out of it at once (so-attrib.js), and wins over an older draft
+const code = window.__atsCode || (saved ? saved.promo : query.get('promo'));
 if (saved?.promoOpen || code) {
   promoWrap.hidden = false;
   promoToggle.setAttribute('aria-expanded', 'true');
@@ -553,18 +605,18 @@ window.addEventListener('atshack:tailor-finished', () => setError(''));
 const lastRun = pendingRunNote();
 if (lastRun) setError(lastRun);
 
-// The Builder and the grader bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
-function chooseIncoming(checked, graded) {
+// The Builder, the grader and the dashboard bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
+function chooseIncoming(checked, graded, saved) {
   const dialog = document.createElement('dialog');
   dialog.className = 'handoff-choice';
   dialog.setAttribute('aria-labelledby', 'handoff-choice-title');
   dialog.setAttribute('aria-describedby', 'handoff-choice-description');
   dialog.innerHTML = `
-    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : 'Use your Builder resume?'}</h2>
+    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : saved ? 'Use your saved resume?' : 'Use your Builder resume?'}</h2>
     <p id="handoff-choice-description">${checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
     <div class="handoff-choice-actions">
       <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
-      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : 'Use my Builder resume'}</button>
+      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : saved ? 'Use my saved resume' : 'Use my Builder resume'}</button>
     </div>`;
   for (const button of dialog.querySelectorAll('button')) {
     button.addEventListener('click', () => dialog.close(button.value));
@@ -591,7 +643,7 @@ function chooseIncoming(checked, graded) {
     setError('That resume is over 50,000 characters. Paste a shorter version.', cv);
     return;
   }
-  const posting = incoming.source === 'tools' && typeof incoming.job === 'string' ? incoming.job.trim() : '';
+  const posting = (incoming.source === 'tools' || incoming.source === 'account') && typeof incoming.job === 'string' ? incoming.job.trim() : '';
   if (!value && !fileOnly && !posting) return;
   const graded = incoming.source === 'grader';
 
@@ -605,13 +657,13 @@ function chooseIncoming(checked, graded) {
     returnFocus = document.activeElement === document.body
       ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
       : document.activeElement;
-    if (!await chooseIncoming(!!posting, graded)) {
+    if (!await chooseIncoming(!!posting, graded, incoming.source === 'account')) {
       returnFocus.focus({ preventScroll: true });
       return;
     }
   }
 
-  if (graded) window._checkoutSource = 'grader';
+  if (graded || incoming.source === 'builder') window._checkoutSource = incoming.source;
   if (incoming.mode !== 'cleanup' || graded) {
     select(`[name="resumeMode"][value="${incoming.mode === 'cleanup' ? 'cleanup' : 'tailor'}"]`).checked = true;
     window.applyModeUI();
@@ -623,6 +675,8 @@ function chooseIncoming(checked, graded) {
     return;
   }
   if (posting) {
+    const at = flat(posting), id = incoming.source === 'account' && incoming.jobId;
+    jobLink = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || '') ? { id, start: at.slice(0, 60), end: at.slice(-60) } : null;
     job.value = posting;
     job.dispatchEvent(new Event('input', { bubbles: true }));
     if (!value) {
@@ -649,3 +703,40 @@ function chooseIncoming(checked, graded) {
     ? returnFocus : (job.disabled ? select('[data-edit-text]') : job);
   focusTarget.focus({ preventScroll: true });
 })();
+
+// BACK_FROM_PRO (12-30): paid for Pro in the middle of an order. Everything typed is back from the draft; the plan is confirmed here, as on the account page.
+if (query.get('pro') === '1') {
+  const paid = window.__atshackSid;
+  history.replaceState(history.state, '', '/tailor/');
+  if (paid) (async () => {
+    need.say(button, 'Finishing your Pro plan...', { tone: 'wait' });
+    try { localStorage.setItem('resumegoPendingUpgrade', paid); } catch (_) {}   // the account page finishes it if this page is closed
+    let done = null;
+    for (let attempt = 1; attempt <= 5 && !done?.ok; attempt++) {
+      try {
+        const response = await fetch('https://n8n.stromation.com/webhook/resume-tailor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'fulfill_subscription', session_id: paid }) });
+        done = await response.json();
+      } catch (_) {}
+      if (!done?.ok) await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+    }
+    if (!done?.ok) return void need.say(button, 'Your payment went through. Your plan shows on your account in a moment.', { tone: 'ok', stay: true });
+    try { localStorage.removeItem('resumegoPendingUpgrade'); } catch (_) {}
+    const yearly = done.plan === 'pro_yearly';
+    window.ATSAnalytics?.trackPurchase(paid, 'pro', yearly ? 99 : 15, yearly ? 'resumego_pro_yearly' : 'resumego_pro_monthly', 'ATSHack Pro');
+    for (let wait = 0; wait < 40 && !window.RESUMEGO_USER_ID; wait++) await new Promise((resolve) => setTimeout(resolve, 250));
+    if (window.RESUMEGO_USER_ID) await window.updateProStatus(window.RESUMEGO_USER_ID);
+    // said only when this browser really is on Pro: a phone can come back from Stripe signed out, or in another account
+    if (!window.isProUnderCap()) {
+      const line = need.say(button, 'Your Pro plan is active. Use it with the email you signed up with. ', { tone: 'ok', stay: true });
+      const link = document.createElement('a');
+      link.href = '/login.html?next=/tailor/';
+      link.textContent = 'Sign in';
+      link.style.color = 'inherit';
+      return void line.append(link);
+    }
+    const lacks = missing();
+    need.say(button, lacks.length ? 'You’re on Pro. Paste your first job.' : 'You’re on Pro. This one is included.', { tone: 'ok', filled: () => busy });
+    if (lacks.length) lacks[lacks.length - 1].focus.focus({ preventScroll: false });
+  })();
+}
+syncReady();

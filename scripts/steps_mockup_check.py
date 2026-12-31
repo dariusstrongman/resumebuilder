@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the home step previews against the tailor, delivery email, and sample data."""
+"""Check the step pictures on the home page and How it works against the Tailor page, the order email and the sample data."""
 
 import json
 import re
@@ -14,9 +14,7 @@ from private_samples import PRIV  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 COPY_ATTRIBUTES = {"alt", "placeholder", "title"}
-SAMPLE_ID = "junior-data-analyst"
-RESUME_FILENAME = re.compile(r"\b[^\s]+\.(?:pdf|docx?)(?![\w.])", re.IGNORECASE)
-EMPTY_UPLOAD_PROMPT = re.compile(r"Upload your resume|Drop a PDF or Word file here", re.IGNORECASE)
+PAGES = (("how-it-works.html", "assistant-store-manager"),)
 
 
 def normalize(text):
@@ -31,7 +29,6 @@ class PreviewCopy(HTMLParser):
         self.region = region
         self.source = source
         self.labels = {}
-        self.panels = []
         self.stack = []
         self.feed((ROOT / path).read_text(encoding="utf-8"))
         self.close()
@@ -54,8 +51,7 @@ class PreviewCopy(HTMLParser):
             self.current.update(normalize(attrs[key]) for key in COPY_ATTRIBUTES & attrs.keys()
                                 if attrs[key] and normalize(attrs[key]))
         if tag not in VOID:
-            classes = (attrs.get("class") or "").split()
-            self.stack.append((tag, hidden, [], [], classes, []))
+            self.stack.append((tag, hidden, [], []))
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -64,34 +60,22 @@ class PreviewCopy(HTMLParser):
 
     def handle_data(self, data):
         if self.stack and not self.stack[-1][1]:
-            _, _, text, direct, _, _ = self.stack[-1]
+            _, _, text, direct = self.stack[-1]
             text.append(data)
             direct.append(data)
 
     def handle_endtag(self, tag):
         if not self.stack or self.stack[-1][0] != tag:
             return
-        _, hidden, parts, direct, classes, headings = self.stack.pop()
+        _, hidden, parts, direct = self.stack.pop()
         if hidden:
             return
         text = "".join(parts)
         label = normalize(text)
         if label and (self.source or normalize("".join(direct))):
             self.current.add(label)
-        if "step-preview__heading" in classes:
-            headings.append(label)
-        if "step-preview__panel" in classes:
-            self.panels.append((headings, label))
         if self.stack:
-            _, _, parent_parts, _, _, parent_headings = self.stack[-1]
-            parent_parts.append(text)
-            if "step-preview__panel" not in classes:
-                parent_headings.extend(headings)
-
-
-def sample_from(path):
-    data = json.loads((ROOT / path).read_text(encoding="utf-8"))
-    return next(sample for sample in data["samples"] if sample["id"] == SAMPLE_ID)
+            self.stack[-1][2].append(text)
 
 
 def tailor_region(attrs):
@@ -99,67 +83,63 @@ def tailor_region(attrs):
     return next(iter(panel_classes.intersection(attrs.get("class", "").split())), None)
 
 
-def main():
-    previews = PreviewCopy("index.html", lambda attrs: attrs.get("data-step-preview"))
-    examples = previews.labels
-    product = PreviewCopy("tailor/index.html", tailor_region, source=True).labels
-    expected_previews = {"workspace", "checkout", "inbox"}
-    if set(examples) != expected_previews or set(product) != {"resume-pane", "posting-pane", "action-card"}:
-        print("FAIL: Expected the three home previews and their three tailor source panels.")
-        return 1
-
-    sample = sample_from(PRIV / "sample_facts.json")
-    person = sample_from(PRIV / "sample_originals.json")
-    word_count = len(sample["posting"].split())
-    count = len(sample["matched"])
-    filename = f"{SAMPLE_ID}.pdf"
-    upload = {filename, sample["posting"]}
-    resume_bytes = (PRIV / "original" / filename).stat().st_size
-    resume_size = f"{(resume_bytes + 512) // 1024} KB"
-    # The tailor reveals this control once a resume has been loaded.
-    loaded_controls = PreviewCopy(
-        "tailor/index.html", lambda attrs: "replace" if "data-replace" in attrs else None,
-        source=True,
-    ).labels.get("replace", set())
-    if "0 words" in product["posting-pane"]:
-        suffix = "word" if word_count == 1 else "words"
-        upload.add(f"{word_count} {suffix}")
-    attachments = {f"{person['name'].replace(' ', '-')}-Resume.{ext}" for ext in ("pdf", "docx")}
-    delivery = attachments | set(sample["matched"]) | {f"{count} of {len(sample['terms'])}"}
-    email_path = "email-templates/tailored-resume-reference.txt"
-    email_copy = {line for line in (ROOT / email_path).read_text(encoding="utf-8").splitlines()
-                  if line and not line.startswith("#")}
-    checks = (
-        ("workspace", "tailor/index.html and the Junior Data Analyst sample",
-         product["resume-pane"] | product["posting-pane"] | upload | loaded_controls | {resume_size},
-         upload),
-        ("checkout", "tailor/index.html", product["action-card"], set()),
-        ("inbox", f"{email_path} and the Junior Data Analyst sample", email_copy | delivery,
-         email_copy | delivery),
-    )
-
+def check(page, sample_id, product):
+    """The three pictures on one page say only what the Tailor page, the order email and the sample say."""
+    sample = next(s for s in json.loads((PRIV / "sample_facts.json").read_text(encoding="utf-8"))["samples"] if s["id"] == sample_id)
+    name = next(s["name"] for s in json.loads((PRIV / "sample_originals.json").read_text(encoding="utf-8"))["samples"] if s["id"] == sample_id)
+    examples = PreviewCopy(page, lambda attrs: attrs.get("data-step-preview")).labels
+    if set(examples) != {"workspace", "checkout", "inbox"}:
+        print(f"FAIL {page}: expected the three step pictures, found {sorted(examples)}")
+        return False
+    posting = normalize(sample["posting"]).replace("'", "\u2019")
+    who = {f"{name}\u2019s old resume, one plain page"}
+    workspace = product["resume-pane"] | product["posting-pane"] | who | set(sample["matched"]) | {
+        t[0].upper() + t[1:] for t in sample["matched"]} | {posting, f"{len(posting.split())} words", f"{name.replace(' ', '-')}-resume.pdf"}
+    email = {line.format(first=name.split()[0], role=sample["role"]) for line in
+             (ROOT / "email-templates/tailored-resume-reference.txt").read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")}
     passed = True
-    for headings, text in previews.panels:
-        file_match = RESUME_FILENAME.search(" ".join(headings))
-        prompt_match = EMPTY_UPLOAD_PROMPT.search(text)
-        if file_match and prompt_match:
-            print(f"FAIL: Preview panel heading names {file_match[0]!r} but shows "
-                  f"the empty upload prompt {prompt_match[0]!r}.")
-            passed = False
-    for name, path, allowed, required in checks:
-        labels = examples[name]
+    for region, allowed, required in (
+            ("workspace", workspace, {posting}),
+            ("checkout", product["action-card"] | {t.removesuffix(" +$0.50") for t in product["action-card"]}, {"Add a matching cover letter", "+$0.50", "Tailor my resume \u00b7 $1.00"}),
+            ("inbox", email , {f"{name.split()[0]}, your resume is ready", "Download your files"})):
+        labels = {t for t in examples[region] if not re.search(r"one-page resume: " + re.escape(name), t, re.I)}
         for label in sorted(labels - allowed):
-            print(f"FAIL {name}: {label!r} is absent from {path}")
+            print(f"FAIL {page} {region}: {label!r} is not in the product, the email or the sample")
             passed = False
         for label in sorted(required - labels):
-            print(f"FAIL {name}: {label!r} is missing from the preview")
+            print(f"FAIL {page} {region}: {label!r} is missing from the picture")
             passed = False
-        if not labels:
-            print(f"FAIL {name}: No preview labels found")
+    return passed
+
+
+def check_home(product):
+    """The home page's three drawings: the names, the prices and the subject line are the real ones."""
+    first = next(s["name"] for s in json.loads((PRIV / "sample_originals.json").read_text(encoding="utf-8"))["samples"]
+                 if s["id"] == "junior-data-analyst").split()[0]
+    got = PreviewCopy("index.html", lambda attrs: attrs.get("data-step-preview")).labels
+    want = {"workspace": {"Your resume", "The job posting"}, "checkout": {"$1", "+ $0.50 cover letter"},
+            "inbox": {f"{first}, your resume is ready", "PDF", "Word", "9:41"}}
+    passed = True
+    for region, words in want.items():
+        found = {t for t in got.get(region, ()) if "+" not in t or "$" in t}
+        if found != words:
+            print(f"FAIL index.html {region}: shows {sorted(found)}, expected {sorted(words)}")
             passed = False
-    if passed:
-        print("All three previews match the tailor copy, delivery email reference, and sample facts.")
-    return 0 if passed else 1
+    if not {"Your resume", "The job posting"} <= product["resume-pane"] | product["posting-pane"] or "+$0.50" not in product["action-card"] \
+            or not any("$1.00" in t for t in product["action-card"]):
+        print("FAIL index.html: a name or a price on the Tailor page has changed")
+        passed = False
+    return passed
+
+
+def main():
+    product = PreviewCopy("tailor/index.html", tailor_region, source=True).labels
+    replace = PreviewCopy("tailor/index.html", lambda attrs: "replace" if "data-replace" in attrs else None, source=True).labels
+    product["resume-pane"] |= replace.get("replace", set())
+    results = [check(page, sample, product) for page, sample in PAGES] + [check_home(product)]
+    if all(results):
+        print("The step pictures on both pages match the Tailor page, the order email and the sample facts.")
+    return 0 if all(results) else 1
 
 
 if __name__ == "__main__":

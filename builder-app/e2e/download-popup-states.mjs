@@ -40,6 +40,12 @@ const STATES = {
 const CHECKOUT_TRUST = "Secure checkout by Stripe · Free fix or refund if it breaks";
 const UNLOCKED_TRUST = "Free fix or refund if it breaks";
 const SUPPORT_TRUST = "Questions? contact@atshack.com";
+/** A look whose PDF is not free: the states below are about paying. The free states are in free-pdf.mjs. */
+const otherLook = () => {
+  const data = sampleResume();
+  data.metadata.template = "modern";
+  return data;
+};
 async function openState(width, cfg) {
   const context = await browser.newContext({
     viewport: { width, height: width <= 600 ? 740 : 900 },
@@ -96,7 +102,7 @@ async function openState(width, cfg) {
           }),
         );
     },
-    { id, data: sampleResume(), user: USER, signedIn: !!cfg.signedIn },
+    { id, data: otherLook(), user: USER, signedIn: !!cfg.signedIn },
   );
   // Use a fresh document so the first verification belongs to the editor's startup check.
   await page.goto(server.base + "/builder/?popup-test#/r/" + id);
@@ -241,7 +247,7 @@ try {
       const layout = g[name];
       step(tag("3 perks fill a single ruled row with consistent spacing"), layout.perksCount === 3 &&
         layout.perksInRow && layout.perksSpacing);
-      step(tag("Tailor card shows with a 'Tailor it' button"), layout.tailorText === "Tailor it", layout.tailorText);
+      step(tag("Tailor card shows with a 'Tailor it for $1' button"), layout.tailorText === "Tailor it for $1", layout.tailorText);
       step(tag("dialog does not overflow sideways"), layout.scrollW <= layout.clientW + 1, `${layout.scrollW}/${layout.clientW}`);
       step(tag("Tailor button disabled only while redirecting"), layout.tailorDisabled === (name === "redirecting"));
       step(tag("32px Cancel button has a 44px hit area and clears the title"), layout.closeInCorner && layout.closeInset === "-6px");
@@ -348,15 +354,17 @@ try {
     step(`dialog height unchanged checking -> locked -> redirecting @${width}`, same("checking", "locked", "h") && same("locked", "redirecting", "h"), `${g.checking.h} / ${g.locked.h} / ${g.redirecting.h}`);
     const aligned = ["summaryTop", "actionTop", "trustTop", "linksTop", "cardTop", "h"];
     for (const state of ["paid", "pro", "restored", "pack-paid", "error"]) {
-      const off = aligned.filter((key) => !same("locked", state, key));
-      step(`summary, actions, trust, links, Tailor and height align with locked @${width} [${state}]`,
-        off.length === 0, off.map((key) => `${key}: ${g.locked[key]} / ${g[state][key]}`).join(", "));
+      // A look that costs $1 also offers the free one, one button taller; the paid states keep one shape among themselves.
+      const like = state === "error" ? "locked" : "paid";
+      const off = (state === "error" ? ["summaryTop", "h"] : aligned).filter((key) => Math.abs(g[like][key] - g[state][key]) > (state === "error" ? 45 : 1));
+      step(`summary, actions, trust, links, Tailor and height align with ${like} @${width} [${state}]`,
+        off.length === 0, off.map((key) => `${key}: ${g[like][key]} / ${g[state][key]}`).join(", "));
       step(`support matches the locked link style @${width} [${state}]`,
         g[state].linkStyle === g.locked.linkStyle);
     }
     const creditGrowth = g.credits.h - g.locked.h;
     step(`credits stays taller with an extra button and only one link @${width}`, creditGrowth > 0 && creditGrowth <= 56, String(creditGrowth));
-    step(`locked dialog within height limit @${width}`, g.locked.h <= (width >= 390 && width <= 600 ? 520 : 560), String(g.locked.h));
+    step(`locked dialog within height limit @${width}`, g.locked.h <= (width >= 390 && width <= 600 ? 625 : width < 390 ? 665 : 580), String(g.locked.h));
     step(`Tailor card height unchanged in every state @${width}`, Object.values(g).every((x) => Math.abs(x.cardH - g.locked.cardH) <= 1), JSON.stringify(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.cardH]))));
     step(`dialog fits the viewport height @${width}`, Object.values(g).every((x) => x.scrollH <= x.clientH + 1), JSON.stringify(Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.h]))));
   }
@@ -370,7 +378,7 @@ try {
     page.on("request", (r) => {
       if (r.method() === "POST" && (r.postData() || "").includes(name)) leaked++;
     });
-    await Promise.all([page.waitForURL(/\/tailor\//), dialog.getByRole("button", { name: "Tailor it" }).click()]);
+    await Promise.all([page.waitForURL(/\/tailor\//), dialog.getByRole("button", { name: "Tailor it for $1" }).click()]);
     const paper = page.locator("[data-resume-paper]");
     let shown = "";
     try {

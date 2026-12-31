@@ -1,7 +1,7 @@
 const pendingPrefix = 'atshack:workspace:';
 const maxAge = 2 * 60 * 60 * 1000;
 
-export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
+export function buildTailorBody({ resume, job, cover, pages, email, promo, jobId }) {
   const body = {
     resume,
     job_posting: job,
@@ -13,6 +13,7 @@ export function buildTailorBody({ resume, job, cover, pages, email, promo }) {
   };
   if (window.RESUMEGO_USER_ID) body.user_id = window.RESUMEGO_USER_ID;
   if (promo) body.promo_code = promo;
+  if (jobId && body.user_id) body.job_id = jobId;   // JOB_LINK: the saved job this order was started from; the server checks whose it is
   return body;
 }
 
@@ -134,6 +135,8 @@ async function signInToken() {
 }
 
 export async function requestTailoring(order) {
+  // CHOICE: the 10-pack bought with this order. Only when nothing covers it already; the server sets the price.
+  if (!order.promo_code && window.ATSSell?.pick?.() === 'pack') Object.assign(order, { buy: 'pack', amount: 500 });
   let body = order;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw Object.assign(new Error('offline'), { sent: false });
   if (body.user_id && !body.access_token) {
@@ -192,7 +195,7 @@ export async function requestTailoring(order) {
 
 export const CHECKOUT_CANCELED = 'Checkout canceled. Nothing was charged.';
 export function confirmCheckoutPrice(body) {
-  const price = body.include_cover_letter ? '$1.50' : '$1.00';
+  const price = body.buy === 'pack' ? '$5.00 (this resume and 9 more)' : body.include_cover_letter ? '$1.50' : '$1.00';
   return confirm('Your code or plan could not cover this order, so it costs ' + price + '. Continue to checkout?');
 }
 
@@ -263,7 +266,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230a');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230pdf');
         progress = showWorkspaceProgress(body, true, { file: inputMethod === 'upload' ? window.uploadedFile : null });
       }
       const result = await requestTailoring(body);
@@ -279,7 +282,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230a');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=20261230pdf');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);

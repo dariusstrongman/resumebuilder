@@ -1,4 +1,3 @@
-import { houseLayouts } from "../../../../house-layouts";
 import type { Style } from "../../forme/style-types";
 import type { ReactElement, ReactNode } from "react";
 import { cloneElement, isValidElement } from "react";
@@ -100,8 +99,8 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 	const richListItemMarkerStyle = useTemplateStyle("richListItemMarker");
 	const richListItemContentStyle = useTemplateStyle("richListItemContent");
 	const bodyLineHeight = resolveRichTextBodyLineHeight(richParagraphStyle, richListItemContentStyle);
-	const house = houseLayouts[renderOptions.houseLayout ?? 2];
-    const proseSpacing = metadata.template === "atshack" ? { paragraph: { marginTop: 0, marginBottom: house.head }, listItem: { marginTop: 0, marginBottom: house.li } } : createRichTextProseSpacing(bodyLineHeight);
+    // The gap between two bullets is the smallest one on the page; a new job stands at least three times as far off.
+    const proseSpacing = { ...createRichTextProseSpacing(bodyLineHeight), listItem: { marginTop: 0, marginBottom: 3 } };
 
 	const normalizedHtml = normalizeRichTextHtml(children, {
 		direction: rtl ? "rtl" : "ltr",
@@ -252,7 +251,7 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 					const contentResolved = resolveNode(contentNodeKey);
 					const isOrderedList = isRichTextElementInsideOrderedList(element);
 					const number = element.indexOfType + 1;
-					const marker = isOrderedList ? `${number}.` : metadata.template === "bold" ? "▪" : "•";
+					const marker = isOrderedList ? `${number}.` : "•";
 					// Reserve the same gutter throughout a list, then let Yoga measure wider
 					// glyphs. An explicit authored width keeps its ordinary CSS geometry.
 					let orderedMarkerStyle: Style | undefined;
@@ -375,7 +374,7 @@ export const RichText = ({ children, semanticField }: RichTextProps) => {
 			stylesheet={createRichTextStylesheet({
 				boldStyle,
 				hideLinkUnderline: metadata.page.hideLinkUnderline,
-                richListRuleStyle: metadata.template === "atshack" ? { marginTop: house.head } : undefined,
+                richListRuleStyle: undefined,
 				linkStyle,
 				richParagraphStyle,
 				proseSpacing,

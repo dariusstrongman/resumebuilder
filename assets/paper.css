@@ -19,6 +19,9 @@
 .paper__own .own-item::before { content: "\2022"; display: inline-block; width: .9em; text-indent: 0; color: #6b7a93; }
 .paper__own .own-bar { height: .8em; border-radius: 4px; background: #e6ebf4; }
 .paper__own .own-bar--head { height: 1.1em; margin-top: 1.4em; background: #d5deec; }
+/* the finished words, when there is no PDF: the whole length, in a size to read */
+.paper--words .paper__own { aspect-ratio: auto; overflow: visible; font-size: clamp(14px, 1.65cqw, 15px); }
+.paper--words .paper__own .own-name { font-size: 1.7em; }
 /* two soft lights follow each other down the page, a sheen crosses the lines: something is always on its way */
 .paper__light { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .paper__light i { position: absolute; left: 0; right: 0; will-change: transform; }
@@ -35,6 +38,9 @@
 
 /* one failed state, everywhere */
 .fail { box-sizing: border-box; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 11px; align-items: start; padding: 14px 16px; border: 0; border-radius: 12px; background: #f3f5fa; color: #26324a; text-align: left; font: 400 15px/21px var(--f-text, Figtree, system-ui, sans-serif); }
+.fail:has(> .fail__x) { position: relative; padding-right: 46px; }
+.fail__x { position: absolute; top: 2px; right: 2px; width: 42px; height: 42px; border: 0; border-radius: 10px; background: none; color: inherit; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
+.fail__x:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: -4px; }
 .fail[hidden] { display: none !important; }
 .fail:focus { outline: 0; }
 .fail:focus-visible { outline: 3px solid var(--focus, #ffb547); outline-offset: 2px; }

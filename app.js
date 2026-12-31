@@ -1,7 +1,7 @@
 var WEBHOOK_URL       = 'https://n8n.stromation.com/webhook/resume-tailor';
 // Re-grade lift: if user lands here from a tailor result email
 // (?regrade=1&prev=NN#grader), stash the prev score so renderGraderResult
-// can show the lift badge once they grade the new resume.
+// can show the change once they grade the new resume.
 (function(){
   try {
     var p = new URLSearchParams(window.location.search);
@@ -15,7 +15,7 @@ var WEBHOOK_URL       = 'https://n8n.stromation.com/webhook/resume-tailor';
 })();
 var HEALTH_URL        = 'https://n8n.stromation.com/webhook/health';
 // Server relay (12-15): adds the shared token + visitor IP, then calls the n8n lead workflow.
-var GRADER_EMAIL_VARIANT = 'email_top_1221'; // GA param: which grader result layout a visitor saw (renderGraderResult sets it)
+var GRADER_EMAIL_VARIANT = 'answer_first_1230'; // GA param: which grader result layout a visitor saw
 var GRADER_EMAIL_URL  = 'https://jjiizicwjldusuteffnb.supabase.co/functions/v1/grader-relay';
 var MAX_RESUME_CHARS = 50000;
 var MAX_GRADE_CHARS = 15000; // the grader reads this much (n8n "Grader & Reports", __GRADE_CAP__)
@@ -96,6 +96,7 @@ function switchGraderTab(tab) {
     if (target) { target.classList.add('active'); target.setAttribute('aria-pressed', 'true'); }
     document.getElementById('graderUploadTab').style.display = tab === 'upload' ? 'block' : 'none';
     document.getElementById('graderPasteTab').style.display = tab === 'paste' ? 'block' : 'none';
+    if (window.ATSNeed && document.getElementById('graderBtn')) ATSNeed.clear(document.getElementById('graderBtn')); // the other way in: its own message, if any
 }
 
 // Mobile menu
@@ -136,11 +137,14 @@ function applyModeUI() {
     if (jobField) jobField.style.display = cleanup ? 'none' : '';
     // NO_SHIFT: the cover-letter row stays the same size in both modes (the pay button would jump); only its note changes.
     var coverNote = coverLetterWrap && coverLetterWrap.querySelector('[data-cover-note]');
-    if (coverNote) coverNote.textContent = cleanup ? 'A general letter for your line of work' : coverNoteTailor;
+    if (coverNote) coverNote.textContent = cleanup ? 'Written for your line of work. Ready at the same time.' : coverNoteTailor;
+    // LETTER_FACT: the study is about letters written for one job, so it stands only beside a tailored order
+    var coverFact = coverLetterWrap && coverLetterWrap.querySelector('[data-fact]');
+    if (coverFact && coverNote) { coverFact.hidden = cleanup || !coverFact.dataset.ready; coverNote.hidden = !coverFact.hidden; }
     if (formCardLabel) formCardLabel.textContent = cleanup ? 'CLEAN UP A RESUME' : 'TAILOR A RESUME';
     if (formCardStep)  formCardStep.textContent  = cleanup ? '2 STEPS · 60 SECONDS' : '3 STEPS · 60 SECONDS';
     var submitBtnLabel = document.querySelector('#submitBtn .submit-btn__label');
-    if (submitBtnLabel) submitBtnLabel.textContent = cleanup ? 'Clean up my resume' : 'Tailor my resume';
+    if (submitBtnLabel) submitBtnLabel.textContent = (window.ATSSell && ATSSell.label && ATSSell.label(cleanup)) || (cleanup ? 'Clean up my resume' : 'Tailor my resume');
     if (typeof refreshPriceLabel === 'function') refreshPriceLabel();
     syncTailorPosting();
 }
@@ -156,6 +160,8 @@ function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proS
 function currentPriceLabel() {
     if (getPromoCode()) return 'Free with code';
     if (isProUnderCap()) return 'Free with Pro';
+    var chosen = window.ATSSell && ATSSell.price && ATSSell.price();   // a pack or Pro picked at checkout, letter included
+    if (chosen) return chosen;
     return coverCheck && coverCheck.checked ? '$1.50' : '$1.00';
 }
 // FIRST_FRAME: a refresh opens on the price it had ("Free with Pro", "Free with code"). It stays until the plan or the code has been read
@@ -174,9 +180,11 @@ function refreshPriceLabel() {
     var code = getPromoCode();
     var free = !!code || isProUnderCap();
     if (tailorForm) tailorForm.toggleAttribute('data-free-tailoring', free);
+    // PRO_USED_UP (12-30): a Pro member whose 50 are used is told so where the price stands, and is never offered Pro again (sell.js)
+    if (tailorForm) { if (proStatus.isPro && !free) tailorForm.dataset.proUsed = proResetText(); else delete tailorForm.dataset.proUsed; }
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = code ? 'Free with code' : (free ? 'included' : '+$0.50');
+        coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
     }
     // SAME_WORDS: nothing goes to a checkout for a code or a Pro run, so the Stripe line goes while the price says free
     var payNote = document.querySelector('.pay-bar-note');
@@ -288,10 +296,13 @@ async function updateProStatus(userId) {
             .maybeSingle();
         if (!subR || subR.error) throw new Error('plan not read');
         var sub = subR.data;
-        var isPro = !!(sub && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
+        // a paid period that is over says nothing by itself: Pro can be bought again, and the server asks Stripe on every order
+        var over = !!(sub && sub.current_period_end && Date.parse(sub.current_period_end) < Date.now());
+        var isPro = !!(sub && !over && sub.status === 'active' && (sub.plan === 'pro_monthly' || sub.plan === 'pro_yearly'));
         if (!isPro) {
             proStatus.isPro = false;
-            planState = 'known';
+            // an active row past its period: the server may find it renewed and run the order at once, so the page waits as for a plan it could not read
+            planState = over && sub.status === 'active' ? 'over' : 'known';
             cacheProStatus();
             refreshPriceLabel();
             if (!promoChecking) endPriceHold();
@@ -434,8 +445,8 @@ function getPromoCode() {
                 if (response.ok && result && result.valid === true) {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
-                    var message = code + ' applied';
-                    if (left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
+                    var message = workspace ? 'Code applied' + (left != null ? ', ' + left + ' left' : '') : code + ' applied';
+                    if (!workspace && left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
                     setUI(message, true);
                 } else {
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
@@ -551,11 +562,8 @@ function handleFile(file) {
     var nameEl = document.getElementById('graderFileName');
     var removeBtn = document.getElementById('graderRemoveFile');
 
-    zone.addEventListener('click', function() { if (!graderFile) input.click(); });
-    // Keyboard: the "Drop your resume or browse" area is a real tab stop (Enter or Space opens the file picker).
-    def.addEventListener('keydown', function(e) {
-        if ((e.key === 'Enter' || e.key === ' ') && !graderFile) { e.preventDefault(); input.click(); }
-    });
+    // The file input itself is the tab stop (Enter or Space opens the picker). A click anywhere in the zone does the same.
+    zone.addEventListener('click', function(e) { if (!graderFile && e.target !== input) input.click(); });
     // A file dropped beside the zone must not make the browser open it and drop the page.
     ['dragover', 'drop'].forEach(function(t) {
         window.addEventListener(t, function(e) {
@@ -576,26 +584,36 @@ function handleFile(file) {
         input.value = '';
         def.style.display = 'block';
         done.style.display = 'none';
+        nameEl.textContent = '';
         zone.classList.remove('has-file');
+        input.focus({ preventScroll: true });
     });
+    if (input.files && input.files.length) handleGraderFile(input.files[0]); // picked before this script had loaded
 
     function handleGraderFile(file) {
         var problem = graderFileProblem(file);
-        if (problem) { toast(problem, 'error'); return; }
+        if (problem) { if (window.ATSNeed) ATSNeed.say(document.getElementById('graderBtn'), problem, { fields: [{ box: zone, focus: input }], filled: function() { return graderMode === 'paste' || !!graderFile; } }); else toast(problem, 'error'); return; }
         graderFile = file;
+        if (window.ATSNeed) ATSNeed.clear(document.getElementById('graderBtn'));
         nameEl.textContent = file.name;
         def.style.display = 'none';
         done.style.display = 'flex';
         zone.classList.add('has-file');
+        graderSay(file.name + ' is ready to grade.');
     }
 })();
+// One line for screen readers, in a place that is always on the page.
+function graderSay(words) {
+    var el = document.getElementById('graderSay');
+    if (el) el.textContent = words;
+}
 
 // Why a grader file cannot be used, in plain words ('' = fine). Same rules as the tailor upload: PDF or .docx only.
 function graderFileProblem(file) {
     var name = (file && file.name) || '';
     if (/\.doc$/i.test(name)) return 'Save this Word file as .docx or PDF.';
     if (!/\.(pdf|docx)$/i.test(name)) return 'Please upload a PDF or Word document.';
-    if (file.size > 5 * 1024 * 1024) return 'File is too large. Maximum 5MB.';
+    if (file.size > 5 * 1024 * 1024) return 'File is too large. The limit is 5 MB.';
     return '';
 }
 // The specific reason a file could not be read (scanned PDF, unreadable Word file...), never a raw error.
@@ -622,23 +640,40 @@ function graderNote(error, paste) {
     ATSFail.show(host, error ? ATSFail.read(error, { free: true, paste: !!paste }) : null, { paste: paste, retry: function() { graderNote(''); gradeResume(); } });
     if (error) host.style.marginTop = '12px';
 }
+// The form comes back first, so the message has a place on the screen to be read and to take the focus.
+function graderFailed(error) {
+    document.getElementById('graderLoading').style.display = 'none';
+    document.getElementById('graderInput').style.display = 'block';
+    graderSay('');
+    resetGraderBtn();
+    graderNote(error);
+}
 // Not a resume: say what it looks like when we know, keep what they typed, show no score.
 function showGraderRefusal(data) {
-    graderNote(/job|posting/i.test(String(data.not_resume)) ? 'That looks like a job posting, not a resume.' : 'That does not look like a resume.');
-    document.getElementById('graderInput').style.display = 'block';
-    resetGraderBtn();
+    graderFailed(/job|posting/i.test(String(data.not_resume)) ? 'That looks like a job posting, not a resume.' : 'That does not look like a resume.');
     track('grader_not_resume', { kind: displayText(data.not_resume) });
+}
+// Nothing in it yet: the line stands at the button, the empty box is outlined and gets the cursor (need.js)
+function graderNeed(words) {
+    var btn = document.getElementById('graderBtn'), text = document.getElementById('graderResumeText'), paste = graderMode === 'paste';
+    if (!window.ATSNeed) { graderNote(words); return; }
+    ATSNeed.say(btn, words, {
+        fields: [paste ? text : { box: document.getElementById('graderUploadZone'), focus: document.getElementById('graderFileInput') }],
+        filled: function() { return graderMode === 'paste' ? text.value.trim().length >= 50 : !!graderFile; }
+    });
 }
 function gradeResume() {
     graderNote('');
     var btn = document.getElementById('graderBtn');
+    if (window.ATSNeed) ATSNeed.clear(btn);
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span>Reading&hellip;';
 
     function submit(text) {
         if (!text || text.length < 50) {
             resetGraderBtn();
-            graderNote('Paste or upload a resume (at least 50 characters).');
+            if (graderMode === 'paste') graderNeed(text ? 'That is too short to grade. Paste your whole resume.' : 'Paste your resume first.');
+            else graderNote('Paste or upload a resume (at least 50 characters).');
             return;
         }
         if (text.length > MAX_GRADE_CHARS) {
@@ -652,12 +687,13 @@ function gradeResume() {
         document.getElementById('graderInput').style.display = 'none';
         document.getElementById('graderLoading').style.display = 'block';
         graderWait(text);
+        graderSay('Reading your resume.');
 
         // A hung server must not leave the spinner up forever: give up after 90 seconds.
         var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var gradeTimer = setTimeout(function() { if (gradeCtl) gradeCtl.abort(); }, 90000);
         // a signed-in person has their own daily count (assets/grade-who.js)
-        import('/assets/grade-who.js?v=1229').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
+        import('/assets/grade-who.js?v=20261230w').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
             return fetch(WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -670,20 +706,13 @@ function gradeResume() {
             clearTimeout(gradeTimer);
             document.getElementById('graderLoading').style.display = 'none';
             if (data && data.not_resume) { showGraderRefusal(data); return; }
-            if (data && data.error) {
-                graderNote(data.error);
-                document.getElementById('graderInput').style.display = 'block';
-                resetGraderBtn();
-                return;
-            }
+            if (data && data.error) { graderFailed(data.error); return; }
             renderGraderResult(data);
+            if (data && data.score !== null && data.score !== '' && isFinite(Number(data.score))) import('/assets/grade-who.js?v=20261230w').then(function(m) { return m.noteGrade(); }).catch(function() {});
         })
         .catch(function(error) {
             clearTimeout(gradeTimer);
-            document.getElementById('graderLoading').style.display = 'none';
-            graderNote(error);
-            document.getElementById('graderInput').style.display = 'block';
-            resetGraderBtn();
+            graderFailed(error);
         });
     }
 
@@ -692,7 +721,7 @@ function gradeResume() {
     } else {
         if (!graderFile) {
             resetGraderBtn();
-            graderNote('Paste or upload a resume first.');
+            graderNeed('Choose your resume file first.');
             return;
         }
         extractTextFromFile(graderFile).then(submit).catch(function(err) {
@@ -723,171 +752,174 @@ function resetGraderBtn() {
 if (window.__graderTab) switchGraderTab(window.__graderTab);
 if (window.__graderQueued) { window.__graderQueued = 0; setTimeout(gradeResume, 0); }
 
+// ---------- The result, answer first (12-30): the score and what it means, every issue with its next step, what else the answer holds,
+// what to do now, and only then the optional email. Nothing is held back for the email. Only what the server returned is shown.
+function graderMeaning(score) {
+    if (score >= 90) return 'Excellent on its own. Stop polishing and match it to each job.';
+    if (score >= 75) return 'Good. A few fixes would make it stronger.';
+    if (score >= 60) return 'Mixed. Some parts work, others need a rewrite.';
+    if (score >= 40) return 'It needs real work before you send it.';
+    return 'It is hard to follow as it stands. Start with the basics.';
+}
+var GRADER_STEP = /^(?:add|aim|ask|avoid|break|bring|change|check|choose|clarify|combine|condense|connect|convert|correct|count|create|cut|define|delete|describe|drop|emphasize|ensure|expand|explain|fill|finish|fix|focus|give|group|highlight|identify|include|insert|keep|label|limit|link|list|make|mention|merge|move|name|organize|pick|place|prioritize|proofread|provide|put|quantify|reduce|remove|rename|reorder|replace|rephrase|rewrite|reword|say|separate|shorten|show|simplify|specify|spell|split|standardize|start|state|summarize|swap|tailor|tie|tighten|translate|trim|try|turn|update|use|write)\b(?!\s+(?:of|is|are|was|were)\b)/i;
+// Used only when an issue came without a next step of its own.
+var GRADER_STEPS = [
+    [/clarif|unclear|vague|ambiguous/i, 'Rewrite this part so someone outside your job would understand it.'],
+    [/contact|e-?mail|phone/i, 'Put your phone number and email at the top of the page.'],
+    [/\bdates?\b|timeline/i, 'Write the month and year you started and left each job.'],
+    [/number|metric|quantif|result|outcome|impact|measur|scope/i, 'Add a number you can back up: how many, how often or how much.'],
+    [/verb|wording|phras|tense|passive|dut(?:y|ies)/i, 'Start the line with what you did, then say what came of it.'],
+    [/summary|objective|profile/i, 'Write two lines: the job you want and the experience you bring to it.'],
+    [/skill|keyword/i, 'List the tools and skills you really use, and show each one in a job line.']
+];
+// One issue as { title, level, problem, step }. The grader writes "what is wrong; what to do", so the step is taken from its own words.
+function graderIssue(it) {
+    var o = it && typeof it === 'object' && !Array.isArray(it) ? it : null;
+    var title = o ? displayText(o.title || o.name || o.label || o.issue) : '';
+    var body = o ? displayText(o.description || o.detail || o.details || o.text || o.message || o.notes) : displayText(it);
+    var step = o ? displayText(o.next_step || o.fix) : '', cut = /(?:;|[.!?]["\u201d\u2019]?)\s+/g, m;
+    if (!step && GRADER_STEP.test(body)) { step = body; body = ''; }
+    while (!step && (m = cut.exec(body))) {
+        if (GRADER_STEP.test(body.slice(cut.lastIndex))) {
+            step = body.slice(cut.lastIndex);
+            body = body.slice(0, m.index) + m[0].trim().replace(';', '.');
+        }
+    }
+    if (!step) {
+        var known = GRADER_STEPS.filter(function(s) { return s[0].test(title); })[0] || GRADER_STEPS.filter(function(s) { return s[0].test(body); })[0];
+        step = known ? known[1] : 'Fix this part in your resume, then grade it again to check.';
+    }
+    if (body === title) body = '';
+    step = step.charAt(0).toUpperCase() + step.slice(1);
+    return { title: title, level: o ? displayText(o.severity).toLowerCase() : '', problem: body, step: /[.!?]["\u201d\u2019]?$/.test(step) ? step : step + '.' };
+}
+function graderIssuesHtml(issues) {
+    if (!issues.length) return '<section class="grader-issues"><h4>No issues to list</h4><p>Nothing in the text stood out as a problem. The next step is a job posting.</p></section>';
+    var rank = { high: 0, medium: 1, low: 2 }, tag = { high: 'Fix first', medium: 'Worth fixing', low: 'Small fix' };
+    var place = function(i) { return Object.hasOwn(rank, i.level) ? rank[i.level] : 1; };
+    var rows = issues.map(graderIssue).sort(function(a, b) { return place(a) - place(b); });
+    return '<section class="grader-issues">'
+        + '<h4>' + (rows.length === 1 ? '1 issue and how to fix it' : rows.length + ' issues and how to fix each') + '</h4><ol>'
+        + rows.map(function(i) {
+            return '<li>' + (i.title ? '<p class="grader-issue-head"><strong>' + escapeHtml(i.title) + '</strong>'
+                    + (Object.hasOwn(tag, i.level) ? ' <span class="grader-issue-tag is-' + i.level + '">' + tag[i.level] + '</span>' : '') + '</p>' : '')
+                + (i.problem ? '<p>' + escapeHtml(i.problem) + '</p>' : '')
+                + '<p class="grader-issue-step"><b>Next step:</b> ' + escapeHtml(i.step) + '</p></li>';
+        }).join('') + '</ol></section>';
+}
+// Parts of the grade, each only if the server returned it. The text check comes as ats_compatibility.
+function graderParts(d) {
+    var from = Object.assign({}, d.categories && typeof d.categories === 'object' && !Array.isArray(d.categories) ? d.categories : null);
+    if (d.ats_compatibility) from.readability = d.ats_compatibility;
+    return Object.keys(from).map(function(key) {
+        var v = from[key], raw = v && typeof v === 'object' ? v.score : v;
+        var score = (typeof raw === 'number' || typeof raw === 'string' && raw.trim()) && isFinite(Number(raw)) ? Math.round(Math.min(100, Math.max(0, Number(raw)))) : null;
+        var name = key.replace(/_/g, ' ');
+        return { name: name.charAt(0).toUpperCase() + name.slice(1), score: score, note: v && typeof v === 'object' ? displayText(v.notes || v.note || v.description || v.summary) : '' };
+    }).filter(function(p) { return p.score !== null || p.note; });
+}
+function graderPartsHtml(d) {
+    var parts = graderParts(d);
+    return parts.length ? '<ul class="grader-parts" aria-label="Parts of the grade">' + parts.map(function(p) {
+        return '<li><p class="grader-part-head"><strong>' + escapeHtml(p.name) + '</strong>' + (p.score === null ? '' : ' <span>' + p.score + ' out of 100</span>') + '</p>'
+            + (p.note ? '<p>' + escapeHtml(p.note) + '</p>' : '') + '</li>';
+    }).join('') + '</ul>' : '';
+}
+function graderLiftHtml(score) {
+    var prev = window._regradePrev;
+    if (typeof prev !== 'number' || !isFinite(prev)) return '';
+    var delta = score - prev, points = Math.abs(delta) === 1 ? ' point' : ' points';
+    return '<p class="grader-lift">Last time ' + prev + ', now ' + score + ': ' + (delta ? Math.abs(delta) + points + (delta > 0 ? ' up.' : ' down.') : 'the same.') + '</p>';
+}
+// The free check against one job: on this page where the page has it, else on its own page.
+function graderJobCheckHtml() {
+    var here = document.querySelector('[data-posting-match]'), id = here ? (document.querySelector('[data-jm-after] a[href^="#"]') || here).getAttribute('href') : '';
+    return '<p class="grader-now-quiet"><a href="' + (id || '/keyword-extractor.html') + '">Try the free Resume-to-Job Check</a></p>';
+}
+
 function renderGraderResult(d) {
     var resultEl = document.getElementById('graderResult');
     d = d || {};
     var score = Number(d.score);
     if (d.score === null || d.score === '' || !isFinite(score)) {
         // No real score came back. Say so plainly instead of showing a fake 0.
-        toast('We could not grade that resume. Please try again.', 'error');
-        document.getElementById('graderInput').style.display = 'block';
-        resetGraderBtn();
+        graderFailed('We could not grade that resume. Please try again.');
         return;
     }
     score = Math.round(Math.min(100, Math.max(0, score)));
     // Issues arrive as {title, severity, description} objects (older
     // responses used plain strings). Keep only items with real text.
     var issues = (Array.isArray(d.issues) ? d.issues : []).filter(function(it) { return displayText(it) !== ''; });
+    var strengths = (Array.isArray(d.strengths) ? d.strengths : []).filter(function(it) { return displayText(it) !== ''; });
     var gradeLetter = displayText(d.grade);
     var summary = displayText(d.summary);
-    // One of their own weak lines, fixed (12-28). Optional: without it the result looks as it did before.
-    var fix = graderFix(d);
-    // From 80 up the true next step is one job: this grade never saw a posting.
-    var writingOnly = score >= 80;
-    GRADER_EMAIL_VARIANT = fix ? 'email_fix_1228' : writingOnly ? 'email_match_1228' : 'email_top_1221';
-
-    var gradeClass = 'F';
-    if (score >= 90) gradeClass = 'A';
-    else if (score >= 75) gradeClass = 'B';
-    else if (score >= 60) gradeClass = 'C';
-    else if (score >= 40) gradeClass = 'D';
-
+    var fix = graderFix(d); // one of their own weak lines, fixed (12-28). Optional.
+    var gradeClass = score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 40 ? 'D' : 'F';
     var CIRC = 2 * Math.PI * 52; // 326.726
-    var finalOffset = CIRC * (1 - Math.min(100, Math.max(0, score)) / 100);
 
-    var liftHtml = '';
-    if (typeof window._regradePrev === 'number' && isFinite(window._regradePrev) && score > 0) {
-        var delta = score - window._regradePrev;
-        var deltaSign = delta > 0 ? '+' : '';
-        var deltaColor = delta > 0 ? '#059669' : (delta < 0 ? '#dc2626' : '#6b7280');
-        liftHtml = '<div class="grader-lift-badge" style="background:#0b1320;color:#e2e8f0;border-radius:12px;padding:18px 22px;margin:0 0 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">'
-            + '<div style="font-size:11px;font-weight:800;letter-spacing:.12em;color:#c5ff4a;text-transform:uppercase;">Lift since last grade</div>'
-            + '<div style="display:flex;align-items:center;gap:14px;font-family:ui-monospace,Menlo,monospace;">'
-              + '<span style="font-size:20px;color:#94a3b8;text-decoration:line-through;">' + window._regradePrev + '</span>'
-              + '<span style="color:#64748b;">&rarr;</span>'
-              + '<span style="font-size:26px;font-weight:800;color:#fff;">' + score + '</span>'
-              + '<span style="font-size:14px;font-weight:700;color:' + deltaColor + ';">' + deltaSign + delta + ' pts</span>'
-            + '</div>'
-        + '</div>';
-    }
-
-    var html = liftHtml + '<div class="grader-result-grid' + (fix ? ' has-fix' : '') + (fix || writingOnly ? ' one-gold' : '') + (writingOnly ? ' is-writing' : '') + '">'
+    resultEl.innerHTML = '<div class="grader-result-grid">'
         + '<div class="grader-gauge-col">'
-          + '<div class="gauge">'
+          + '<h3 class="grader-sr" id="graderResultHead" tabindex="-1">Your resume scored ' + score + ' out of 100' + (gradeLetter ? ', grade ' + escapeHtml(gradeLetter) : '') + '.</h3>'
+          + '<div class="gauge" aria-hidden="true">'
             + '<svg viewBox="0 0 120 120" class="gauge-svg">'
               + '<circle cx="60" cy="60" r="52" class="gauge-track"/>'
-              + '<circle cx="60" cy="60" r="52" class="gauge-fill grade--' + gradeClass + '" style="stroke-dasharray:' + CIRC.toFixed(2) + ';stroke-dashoffset:' + CIRC.toFixed(2) + ';"/>'
+              + (score ? '<circle cx="60" cy="60" r="52" class="gauge-fill grade--' + gradeClass + '" style="stroke-dasharray:' + CIRC.toFixed(2) + ';stroke-dashoffset:' + (CIRC * (1 - score / 100)).toFixed(2) + ';"/>' : '')
             + '</svg>'
             + '<div class="gauge-center"><div class="gauge-score">' + score + '</div><div class="gauge-label">out of 100</div></div>'
           + '</div>'
-          + (gradeLetter ? '<div class="gauge-grade-badge">' + escapeHtml(gradeLetter) + '</div>' : '')
+          + '<div class="grader-read">'
+            + (gradeLetter ? '<div class="gauge-grade-badge" aria-hidden="true">Grade ' + escapeHtml(gradeLetter) + '</div>' : '')
+            + '<p class="grader-meaning">' + graderMeaning(score) + '</p>'
+          + '</div>'
+          + graderLiftHtml(score)
           + (summary ? '<p class="gauge-summary">' + escapeHtml(summary) + '</p>' : '')
+          + '<p class="grader-honest">This is our score. Employers do not see it, and there is no single ATS score.</p>'
         + '</div>'
         + '<div class="grader-details-col">'
-        + (fix ? graderFixHtml(fix, score) : '');
-
-    // 80 and up (12-28): the score is for the writing. Matching it to a job is what the $1 buys, so that is the reason given.
-    if (writingOnly) {
-        html += '<div class="grader-highscore-callout">'
-          + '<h4>' + score + ' for writing. Not checked against a job posting yet.</h4>'
-          + '<p>We graded your resume on its own. An employer compares it with <strong>one job posting</strong>: its skills, its words, its must-haves. Paste the job you want and we match your resume to it, using only what is true for you.</p>'
-          + '<button class="submit-btn submit-btn--inline" onclick="upsellFromGrader()">'
-            + '<span class="submit-btn__label">Match it to a job</span>'
-            + '<span class="submit-btn__price">$1.00</span>'
-          + '</button>'
-        + '</div>';
-    }
-
-    // Email ask in the first view (12-21 lead fix); from 80 up the match box sits above it (12-28). May-Jun 2026 it sat here and
-    // 37-48% of graders gave an email; the 07-03 rebuild moved it below the issues, the $1 pitch
-    // and (12-10) the next-step links, framed as a consolation, and the rate fell to 11-15%.
-    var reportHead = issues.length
-        ? 'Get your full report free: all ' + issues.length + (issues.length === 1 ? ' issue' : ' issues') + ' and how to fix each one'
-        : 'Get your full report free';
-    html += '<div class="grader-email-capture" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '">'
-      + '<h4>' + reportHead + '</h4>'
-      + '<p>We email the complete breakdown: every issue with the fix you can make yourself, plus the strengths worth keeping.</p>'
-      + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
-        + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" aria-label="Email address" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false">'
-          // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
-          // What we keep for the tips: exactly what the email workflow stores (privacy.html says the same).
-          + '<p class="grader-email-note">Your report, plus up to three follow-up tips. For the tips we keep '
-            + (fix ? 'one line, its fix and ' : '') + 'up to 4 problems, for 10 days at most. Unsubscribe anytime.</p></div>'
-        + '<button type="submit" class="submit-btn submit-btn--inline" id="graderEmailBtn">'
-          + '<span class="submit-btn__label">Email my free report</span>'
-        + '</button>'
-      + '</form>'
-    + '</div>';
-
-    // Below 90: show the diagnosis first (you cannot sell a fix for problems
-    // the buyer cannot see), then lead with the $1 fix, banded by pain level.
-    if (score < 90) {
-        if (issues.length) {
-            var shownIssues = issues.slice(0, 3).map(function(it) {
-                return '<li>' + displayItemHtml(it) + '</li>';
-            }).join('');
-            html += '<div class="grader-issues">'
-              + '<h4>' + issues.length + (issues.length === 1 ? ' issue is' : ' issues are') + ' dragging your score down</h4>'
-              + '<ul>' + shownIssues + '</ul>'
-              + (issues.length > 3 ? '<p class="grader-issues-more">+ ' + (issues.length - 3) + ' more found. The full list is in your free report above.</p>' : '')
-            + '</div>';
-        }
-
-        // Only claims we can support: the score is ours, not an employer's, and a rewrite promises no interview.
-        // With a fixed line on screen the $1 button sits under it, so this block would only repeat it.
-        var upsellHead, upsellBody;
-        if (score < 40) {
-            upsellHead = 'At ' + score + '/100, this resume is hard to scan.';
-            upsellBody = 'The tailor rebuilds it around a real job posting, using only what is true for you. You get a clean PDF and Word file in about 60 seconds.';
-        } else if (score < 60) {
-            upsellHead = score + '/100 leaves easy points on the table.';
-            upsellBody = 'The tailor strengthens your wording and rewrites your resume around one posting. About 60 seconds, no account, no subscription.';
-        } else {
-            upsellHead = score + '/100 is a solid base. Now match it to the job.';
-            upsellBody = 'The tailor rewrites your resume around the job you actually want, using its words where they are true for you.';
-        }
-        if (!fix && !writingOnly) html += '<div class="grader-upsell">'
-          + '<h3>' + upsellHead + '</h3>'
-          + '<p>' + upsellBody + '</p>'
-          + '<button class="submit-btn" onclick="upsellFromGrader()"><span class="submit-btn__label">Fix my resume</span><span class="submit-btn__price">$1.00</span></button>'
-          + '</div>';
-    }
-
-    // What to do next (12-10: replaces the separate career direction page).
-    // Uses only the score already returned; no extra AI call.
-    var nextSteps = score < 60
-        ? [['Pull the keywords from the posting you want', '/keyword-extractor.html', 'Keyword extractor'],
-           ['Rewrite your weakest bullets with numbers', '/resume-bullet-analyzer.html', 'Bullet analyzer']]
-        : [['Pull the keywords from the posting you want', '/keyword-extractor.html', 'Keyword extractor'],
-           ['Send a follow-up a week after you apply', '/follow-up-emails.html', 'Follow-up templates'],
-           ['Prepare your salary answer before the first call', '/salary-playbook.html', 'Salary playbook']];
-    html += '<div class="grader-next"><h4>What to do next</h4><ol>'
-      + nextSteps.map(function(n) { return '<li>' + n[0] + ' <a href="' + n[1] + '">' + n[2] + ' &rarr;</a></li>'; }).join('')
-      + '</ol></div>';
-
-
-    html += '</div></div>'
-      + '<div class="grader-reset-wrap"><button class="grader-reset" onclick="resetGrader()">Grade another resume</button></div>';
-
-    resultEl.innerHTML = html;
+          + graderIssuesHtml(issues)
+          + (fix ? graderFixHtml(fix) : '')
+          + graderPartsHtml(d)
+          + (strengths.length ? '<section class="grader-keep"><h4>Worth keeping</h4><ul>' + strengths.map(function(s) { return '<li>' + displayItemHtml(s) + '</li>'; }).join('') + '</ul></section>' : '')
+          + '<section class="grader-now"><h4>What to do now</h4>'
+            + '<p>' + (issues.length ? 'Fix what you can from the list. Then match your resume to one job.' : 'Match your resume to one job.')
+              + ' This score looked at your resume on its own. An employer reads it next to a job posting.</p>'
+            + '<button type="button" class="submit-btn" id="graderNextBtn"><span class="submit-btn__label">Tailor my resume</span><span class="submit-btn__price">$1.00</span></button>'
+            + '<p class="grader-now-note">Your resume comes with you. Paste the posting and get a PDF and a Word file, using only what is true for you. No posting yet? Choose Clean up on the next page.</p>'
+            + graderJobCheckHtml()
+          + '</section>'
+          + '<section class="grader-email-capture" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '">'
+            + '<h4>Want a copy by email? <span class="grader-optional">Optional</span></h4>'
+            + '<p>You get one email with this report as soon as you ask. After that, up to three follow-up tips, and no more. You can unsubscribe anytime.</p>'
+            + '<form class="grader-email-form" novalidate onsubmit="sendGraderReport(event); return false;">'
+              + '<label class="grader-label" for="graderEmailInput">Email address</label>'
+              + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="graderEmailNote"></div>'
+              + '<button type="submit" class="submit-btn" id="graderEmailBtn"><span class="submit-btn__label">Email my report</span></button>'
+              // The note sits in a band that is always reserved; a typo hint takes its place, so nothing moves.
+              // What we keep for the tips: exactly what the email workflow stores (privacy.html says the same).
+              + '<p class="grader-email-note" id="graderEmailNote">For the tips we keep ' + (fix ? 'one line, its fix and ' : '') + 'up to 4 of the issues, for 10 days at most.</p>'
+            + '</form>'
+          + '</section>'
+        + '</div></div>'
+        + '<div class="grader-reset-wrap"><button type="button" class="grader-reset" onclick="resetGrader()">Grade another resume</button></div>';
     resultEl.style.display = 'block';
-    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resultEl.scrollIntoView({ behavior: 'instant', block: 'start' });
 
     // Stash for the email-report handler.
     window._graderLastResult = d;
     track('resume_graded', { method: graderMode });
     track('grader_result', { score: score, issues: issues.length, variant: GRADER_EMAIL_VARIANT });
-    // Screen readers: move focus to the result (without scrolling again) so the new score is read out.
-    resultEl.setAttribute('tabindex', '-1');
-    resultEl.focus({ preventScroll: true });
+    // Screen readers: the focus on the heading reads out the score, the status line says what follows.
+    document.getElementById('graderResultHead').focus({ preventScroll: true });
+    graderSay(issues.length ? 'Your grade is ready, with ' + issues.length + (issues.length === 1 ? ' issue' : ' issues') + ' and what to do next.' : 'Your grade is ready.');
     watchGraderEmailAsk(score);
-    if (fix) wireGraderFix(resultEl, score);
-
-    // Animate the gauge fill in after mount
-    setTimeout(function() {
-        var fill = resultEl.querySelector('.gauge-fill');
-        if (fill) fill.style.strokeDashoffset = finalOffset.toFixed(2);
-    }, 120);
+    if (fix) whenHalfSeen(document.getElementById('graderFix'), function() {
+        track('grader_fix_shown', { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) });
+    });
+    document.getElementById('graderNextBtn').addEventListener('click', function() {
+        // the same count as before: a click on the $1 offer while a fixed line is shown, below 80
+        if (fix && score < 80) track('grader_fix_click', { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) });
+        upsellFromGrader();
+    });
 }
 
 // One GA event when the email ask is really seen (half of it on screen), so
@@ -936,39 +968,16 @@ function markLineChanges(before, after) {
     }
     return [side(before, after, 's'), side(after, before, 'mark')];
 }
-function graderFixHtml(fix, score) {
+function graderFixHtml(fix) {
     var lines = markLineChanges(fix.before, fix.after);
-    // At 80 and up the offer is matching it to one job (the box below), so this card has no button there.
-    var offer = score >= 80 ? '' : '<button type="button" class="submit-btn" id="graderFixBtn">'
-        + '<span class="submit-btn__label">Fix the whole resume for $1</span></button>'
-        + '<p class="grader-fix-note">No job posting needed. PDF and Word file.</p>';
     return '<section class="grader-fix" id="graderFix" aria-labelledby="graderFixHead">'
-        + '<div class="grader-fix-head"><h4 id="graderFixHead">We fixed one of your lines</h4>'
-          + '<button type="button" class="grader-fix-more" id="graderFixMore" aria-expanded="false" aria-controls="graderFixLines" hidden>Show all</button></div>'
-        + '<div class="grader-fix-lines" id="graderFixLines">'
+        + '<h4 id="graderFixHead">One of your lines, fixed</h4>'
+        + '<div class="grader-fix-lines">'
           + '<div class="grader-fix-line"><p class="grader-fix-tag">Your line now</p><p class="grader-fix-text">' + lines[0] + '</p></div>'
           + '<div class="grader-fix-line is-fixed"><p class="grader-fix-tag">Fixed</p><p class="grader-fix-text">' + lines[1] + '</p></div>'
         + '</div>'
         + (fix.why ? '<p class="grader-fix-why">' + escapeHtml(fix.why) + '</p>' : '')
-        + offer
     + '</section>';
-}
-function wireGraderFix(root, score) {
-    var box = root.querySelector('#graderFix'), btn = root.querySelector('#graderFixBtn');
-    var lines = root.querySelector('#graderFixLines'), more = root.querySelector('#graderFixMore');
-    var info = function() { return { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) }; };
-    // Very long lines are cut after a few rows, so the email box stays in the first view.
-    more.hidden = ![].some.call(lines.querySelectorAll('.grader-fix-text'), function(p) { return p.scrollHeight > p.clientHeight + 2; });
-    more.addEventListener('click', function() {
-        var open = lines.classList.toggle('is-open');
-        more.setAttribute('aria-expanded', open ? 'true' : 'false');
-        more.textContent = open ? 'Show less' : 'Show all';
-    });
-    if (btn) btn.addEventListener('click', function() {
-        track('grader_fix_click', info());
-        upsellFromGrader('cleanup');
-    });
-    whenHalfSeen(box, function() { track('grader_fix_shown', info()); });
 }
 
 // What the emailed report is built from: the grade with its issues and the fixed line, each cut to a sane size.
@@ -984,6 +993,11 @@ function graderReport(grade) {
     else delete out.fix;
     return out;
 }
+// The report did not go out: said at the button, with a way to try again
+function reportFailed(btn, error) {
+    if (!window.ATSNeed) { toast(ATSFriendlyError(error, 'email'), 'error'); return; }
+    ATSNeed.say(btn, ATSFriendlyError(error, 'email').replace(/(\.? (Please )?try again| and try again)\.$/i, '.') + ' ', { retry: function() { sendGraderReport(); } });
+}
 function sendGraderReport(e) {
     if (e && e.preventDefault) e.preventDefault();
     var capture = document.getElementById('graderEmailCapture');
@@ -991,6 +1005,7 @@ function sendGraderReport(e) {
     var btn = document.getElementById('graderEmailBtn');
     if (!capture || !input || !btn) return;
 
+    if (window.ATSNeed) ATSNeed.clear(btn);
     if (!window.ATSEmail.validateField(input)) return;
     var email = input.value;
 
@@ -1025,35 +1040,30 @@ function sendGraderReport(e) {
         if (!res.ok || !data || data.ok !== true || data.error) {
             btn.disabled = false;
             if (label && prevLabel) label.textContent = prevLabel;
-            toast(ATSFriendlyError(data && data.error, 'email'), 'error');
+            reportFailed(btn, data && data.error);
             track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
             return;
         }
         track('grader_email_capture', { email_domain: email.split('@')[1] || '', variant: GRADER_EMAIL_VARIANT, score_band: band });
         track('grader_email_given', { variant: GRADER_EMAIL_VARIANT, score_band: band });
+        var old = document.querySelector('.toast--error.show');
+        if (old) old.classList.remove('show'); // an earlier failed try is over
         // Keep the box the same height so nothing below it moves.
         capture.style.minHeight = capture.offsetHeight + 'px';
         capture.classList.add('is-sent');
         capture.innerHTML = '<div class="grader-email-success">'
-            + '<h4>Sent. Check your inbox.</h4>'
-            + '<p>Your full report is on its way to <strong>' + escapeHtml(email) + '</strong>. '
+            + '<h4 tabindex="-1">Sent. Check your inbox.</h4>'
+            + '<p>Your report is on its way to <strong>' + escapeHtml(email) + '</strong>. '
             + 'It can take a minute. Check spam if you don’t see it.</p>'
-            + '<ul class="grader-email-sent-list"><li>Every issue, worst first</li><li>The fix for each one</li><li>The strengths worth keeping</li></ul>'
-            + '<button type="button" class="grader-email-fixlink" onclick="upsellFromGrader(' + (graderFix(grade) && Number(grade.score) < 80 ? '\'cleanup\'' : '') + ')">Rather have it done for you? Fix my resume for $1 &rarr;</button>'
+            + '<p>Up to three follow-up tips come after it. You can unsubscribe anytime.</p>'
             + '</div>';
-        // NO_SHIFT guard: the sent box may never grow past the form's height; drop the list if it would.
-        var lockH = parseFloat(capture.style.minHeight) || 0;
-        if (lockH && capture.offsetHeight > lockH + 1) {
-            var list = capture.querySelector('.grader-email-sent-list');
-            if (list) list.remove();
-        }
-        var more = document.querySelector('.grader-issues-more');
-        if (more) more.textContent = more.textContent.replace('in your free report above', 'on its way to your inbox');
+        var sent = capture.querySelector('h4');
+        if (sent) sent.focus({ preventScroll: true }); // the button they pressed is gone
     })
     .catch(function(error) {
         btn.disabled = false;
         if (label && prevLabel) label.textContent = prevLabel;
-        toast(ATSFriendlyError(error, 'email'), 'error');
+        reportFailed(btn, error);
         track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
     });
 }
@@ -1379,17 +1389,17 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=20261230a');
+        var flow = await import('/assets/tailor-flow.js?v=20261230pdf');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=20261230a');
+            var view = await import('/assets/tailor-progress.js?v=20261230pdf');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
         if (resp?.payment_url) {
             progress?.close();
             if (resp.pro_cap_reached) {
-                var amt = data.include_cover_letter ? '$1.50' : '$1.00';
+                var amt = data.buy === 'pack' ? '$5.00 (10 resumes)' : data.include_cover_letter ? '$1.50' : '$1.00';
                 var ok = confirm(
                     "You've used your 50 monthly Pro tailorings. Resets " + proResetText() + ".\n\n" +
                     "Continue with this one for " + amt + "? You can also buy a 10-pack code for $5 from the Pricing page."
@@ -1467,11 +1477,13 @@ function showMaintenanceBanner() {
     });
     // Generic catch: any button with type=submit inside a form
     Array.prototype.forEach.call(document.querySelectorAll('form button[type="submit"], form button:not([type])'), function(el) {
+        if (el.closest('#generate')?.querySelector('[data-buy]')) return;   // the Tailor page's button stays alive and says at the button what is wrong, with "Try again"
         el.disabled = true; el.style.opacity = '0.55'; el.style.cursor = 'not-allowed';
     });
 }
 
-function checkBackendHealth() {
+// The notice locks every button, the paying one too, so one lost or slow answer on a phone is not enough: ask twice, the second time patiently.
+function checkBackendHealth(again) {
     // Throttle: if a recent ping confirmed n8n is up, skip. Cuts the homepage
     // health-ping load on the tailor webhook ~80% (most visitors return inside 5min).
     var TTL_MS = 5 * 60 * 1000;
@@ -1481,7 +1493,7 @@ function checkBackendHealth() {
         if (ts && (Date.now() - ts) < TTL_MS) return;
     } catch(_) {}
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = setTimeout(function() { if (ctrl) ctrl.abort(); }, 4500);
+    var timer = setTimeout(function() { if (ctrl) ctrl.abort(); }, again ? 12000 : 4500);
     fetch(HEALTH_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1498,6 +1510,7 @@ function checkBackendHealth() {
         }
     }).catch(function() {
         clearTimeout(timer);
+        if (!again) { setTimeout(function() { checkBackendHealth(true); }, 3000); return; }
         showMaintenanceBanner();
         try { localStorage.removeItem('atshack:health:ts'); } catch(_) {}
     });
@@ -1505,72 +1518,7 @@ function checkBackendHealth() {
 
 document.addEventListener('DOMContentLoaded', function() {
     checkBackendHealth();
-    var packBtn = document.getElementById('buyPackBtn');
-    var proBtn = document.getElementById('goProBtn');
-
-    // signed-in members send their access token with a pack purchase so the pack is saved on the account (verified server-side; no token = a code-only pack)
-    function tokenFresh(t) { try { var p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!p.exp && p.exp * 1000 > Date.now() + 60000; } catch (e) { return false; } }
-    function packToken() { try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); return (t && (t.access_token || (t.currentSession && t.currentSession.access_token))) || ''; } catch (e) { return ''; } }
-
-    function startCheckout(btn, body, anonRedirect) {
-        var origHTML = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<span class="submit-btn__label">Redirecting…</span>';
-        fetch(WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-        })
-        .then(function(r) { return r.json(); })
-        .then(function(resp) {
-            if (resp.payment_url) {
-                window.ATSAnalytics?.track('begin_checkout', {
-                    tool: body.mode === 'buy_pack' ? 'pack' : 'pro', plan: body.plan, source: 'home'
-                });
-                window.location.href = resp.payment_url;
-            } else {
-                toast(ATSFriendlyError(resp?.error, 'pay'), 'error');
-                btn.disabled = false;
-                btn.innerHTML = origHTML;
-            }
-        })
-        .catch(function(error) {
-            toast(ATSFriendlyError(error, 'pay'), 'error');
-            btn.disabled = false;
-            btn.innerHTML = origHTML;
-        });
-    }
-
-    if (packBtn) {
-        packBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            // Stripe Checkout collects the email itself. No upfront prompt needed.
-            startCheckout(packBtn, { mode: 'buy_pack', access_token: packToken() });
-        });
-    }
-
-    if (proBtn) {
-        proBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            var plan = (proBtn.dataset.plan === 'pro_yearly') ? 'pro_yearly' : 'pro_monthly';
-            if (!window.RESUMEGO_USER_ID) {
-                // Carry the chosen plan through login inside `next` so
-                // account.html can auto-fire checkout on arrival.
-                window.location.href = '/login.html?next=' + encodeURIComponent('/account.html?intent=' + plan);
-                return;
-            }
-            // an expired stored sign-in would be refused (401): account.html refreshes it and starts this checkout itself
-            if (!tokenFresh(packToken())) { window.location.href = '/account.html?intent=' + plan; return; }
-            startCheckout(proBtn, {
-                mode: 'create_subscription',
-                plan: plan,
-                user_id: window.RESUMEGO_USER_ID,
-                user_email: window.RESUMEGO_USER_EMAIL,
-                site_url: window.location.origin,
-                access_token: packToken()
-            });
-        });
-    }
+    // the pack and Pro buttons: assets/buy.js
 });
 
 function showResult(data) {
@@ -1583,13 +1531,17 @@ function showResult(data) {
     var html = '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">';
     if (data.resume_pdf_base64) {
         html += '<a href="data:application/pdf;base64,' + data.resume_pdf_base64 + '" download="' + names.resume.pdf + '" class="btn">Download Resume PDF</a>';
-    } else if (data.resume_text) {
-        html += '<button onclick="printResume()" class="btn">Download Resume PDF</button>';
+    }
+    // the Word file, and plain words when there is no PDF: no page makes a PDF of its own
+    if (data.resume_docx_base64) {
+        html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.resume_docx_base64 + '" download="' + names.resume.docx + '" class="btn">Download Resume Word</a>';
     }
     if (data.cover_pdf_base64) {
         html += '<a href="data:application/pdf;base64,' + data.cover_pdf_base64 + '" download="' + names.cover_letter.pdf + '" class="btn" style="background:var(--green)">Download Cover Letter PDF</a>';
     }
     html += '</div>';
+    var late = ATSFileNames.lateNote ? ATSFileNames.lateNote(data) : '';
+    if (late) html += '<p id="pdfNote" role="status" style="margin:0 0 1.25rem;">' + escapeHtml(late) + '</p>';
 
     if (data.resume_text) {
         if (data.gap || data.ats_report) html += '<section class="gap" id="gapReport"></section>';
@@ -1616,7 +1568,7 @@ function showResult(data) {
     if (gapBox && window.ATSGapReport) ATSGapReport.mount(gapBox, { result: data });
     content.onclick = function(event) {
         if (event.target.closest('a[download]')) window.ATSAnalytics?.track('download', {
-            tool: getResumeMode(), file_extension: 'pdf'
+            tool: getResumeMode(), file_extension: event.target.closest('a[download]').download.split('.').pop()
         });
     };
     area.style.display = 'block';
@@ -1740,149 +1692,6 @@ function toggleFaq(btn) {
     var wasOpen = item.classList.contains('open');
     document.querySelectorAll('.faq-item').forEach(function(el) { el.classList.remove('open'); });
     if (!wasOpen) item.classList.add('open');
-}
-
-// Before/After rotation
-var docExamples = [
-    { name: 'Maria Gonzalez', contact: '469-555-0234 | mariag88@yahoo.com',
-      beforeCustom: true,
-      beforeHtml: '<div style="font-size:.7rem;font-weight:700;margin-bottom:.1rem;">Maria Gonzalez</div><div style="font-size:.48rem;color:#555;margin-bottom:.4rem;">469-555-0234 | mariag88@yahoo.com</div>'
-        + '<div style="font-size:.5rem;font-weight:700;margin-bottom:.15rem;">OBJECTIVE</div>'
-        + '<div style="font-size:.48rem;color:#666;margin-bottom:.3rem;font-style:italic;">Hardworking retail professional looking for a new opportunity where I can use my skills to help a team succeed and grow in my career.</div>'
-        + '<div style="font-size:.5rem;font-weight:700;margin-bottom:.15rem;">WORK HISTORY</div>'
-        + '<div style="font-size:.48rem;"><b>Store Manager</b> - Dollar General<br>Mesquite TX | 2019 - Present</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.1rem 0 .05rem .5rem;">&#8226; Responsible for managing day to day store operations</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.05rem 0 .05rem .5rem;">&#8226; Handle scheduling for a team of employees</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.05rem 0 .05rem .5rem;">&#8226; Deal with customer complaints and resolve issues</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.05rem 0 .05rem .5rem;">&#8226; Close out registers and prepare nightly deposits</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.05rem 0 .2rem .5rem;">&#8226; Train new hires on store procedures</div>'
-        + '<div style="font-size:.48rem;"><b>Cashier</b> - Walmart<br>Garland TX | 2016 - 2019</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.1rem 0 .05rem .5rem;">&#8226; Worked the cash register</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.05rem 0 .05rem .5rem;">&#8226; Stocked shelves</div>'
-        + '<div style="font-size:.45rem;color:#444;margin:.05rem 0 .2rem .5rem;">&#8226; Helped customers find stuff</div>'
-        + '<div style="font-size:.5rem;font-weight:700;margin-bottom:.15rem;">SKILLS</div>'
-        + '<div style="font-size:.45rem;color:#444;">Customer Service, Cash Handling, Microsoft Word, Team Player, Hard Worker, Detail Oriented</div>'
-        + '<div style="font-size:.5rem;font-weight:700;margin-top:.25rem;margin-bottom:.1rem;">EDUCATION</div>'
-        + '<div style="font-size:.45rem;color:#444;">McKinney High School - Diploma, 2015</div>',
-      afterSummary: 'Retail operations manager with 5+ years overseeing daily store operations, P&L reporting, and team development. Track record of training and retaining staff in a high-volume, fast-paced environment.',
-      afterJobs: [
-        { title: 'Store Manager', co: 'Dollar General, Mesquite TX', date: '2019 - Present', bullets: ['Managed daily operations for a <span class="dp-kw">high-volume retail location</span>, overseeing <span class="dp-kw">P&L reporting</span>, cash reconciliation, and deposit preparation', 'Recruited, scheduled, and <span class="dp-kw">developed a team</span> of ~10 associates, reducing turnover through structured onboarding and coaching', 'Resolved customer escalations and implemented <span class="dp-kw">service recovery processes</span>, maintaining store satisfaction scores above district average', 'Oversaw <span class="dp-kw">inventory management</span> and <span class="dp-kw">loss prevention</span>, conducting nightly audits and shrinkage reporting', 'Trained 30+ new hires over 5 years on POS systems, merchandising standards, and safety protocols'] },
-        { title: 'Cashier', co: 'Walmart, Garland TX', date: '2016 - 2019', bullets: ['Processed ~200 transactions daily across register and self-checkout, maintaining accuracy and speed during peak hours', 'Managed shelf inventory and product displays for 3 departments, executing weekly <span class="dp-kw">planogram resets</span>', 'Assisted customers with product location and returns, averaging 95%+ satisfaction on post-transaction surveys'] }
-      ],
-      afterSkills: '<b>Operations:</b> P&L Reporting, Inventory Management, Loss Prevention, Scheduling<br><b>Leadership:</b> Team Development, Hiring, Training, Performance Coaching<br><b>Systems:</b> POS Systems, Planogram Management, Cash Handling',
-      afterEdu: null,
-      beforeScore: 23, afterScore: 87 },
-
-    { name: 'James Chen', contact: 'jchen.dev@gmail.com | 972-555-3344 | github.com/jameschen',
-      beforeCustom: true,
-      beforeHtml: '<div style="text-align:center;margin-bottom:.3rem;"><div style="font-size:.8rem;font-weight:700;">James Chen</div><div style="font-size:.45rem;color:#555;">jchen.dev@gmail.com | 972-555-3344 | github.com/jameschen | Dallas, TX</div></div>'
-        + '<div style="font-size:.5rem;font-weight:700;border-bottom:1px solid #ccc;margin:.3rem 0 .15rem;">Summary</div>'
-        + '<div style="font-size:.46rem;color:#555;margin-bottom:.25rem;">Experienced software developer with skills in multiple programming languages and technologies. Strong problem solver with attention to detail.</div>'
-        + '<div style="font-size:.5rem;font-weight:700;border-bottom:1px solid #ccc;margin:.3rem 0 .15rem;">Technical Skills</div>'
-        + '<div style="font-size:.45rem;color:#444;margin-bottom:.25rem;">JavaScript, React, Node.js, PostgreSQL, Git, HTML/CSS, Problem Solving, Communication, Teamwork</div>'
-        + '<div style="font-size:.5rem;font-weight:700;border-bottom:1px solid #ccc;margin:.3rem 0 .15rem;">Experience</div>'
-        + '<div style="font-size:.48rem;margin-bottom:.05rem;"><b>Software Developer</b> | Acme Corp | Dallas, TX | Jan 2020 - Present</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .03rem .4rem;">- Build and maintain web applications</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .03rem .4rem;">- Write REST APIs in Node.js</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .03rem .4rem;">- Manage PostgreSQL databases</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .03rem .4rem;">- Participate in code reviews</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .15rem .4rem;">- Fix bugs reported by QA team</div>'
-        + '<div style="font-size:.48rem;margin-bottom:.05rem;"><b>Junior Developer</b> | Startup Inc | Austin, TX | Jun 2018 - Dec 2019</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .03rem .4rem;">- Developed frontend features using HTML, CSS, JavaScript</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .03rem .4rem;">- Fixed bugs and wrote unit tests</div>'
-        + '<div style="font-size:.44rem;color:#444;margin:0 0 .15rem .4rem;">- Worked with the design team on new features</div>'
-        + '<div style="font-size:.5rem;font-weight:700;border-bottom:1px solid #ccc;margin:.3rem 0 .15rem;">Education</div>'
-        + '<div style="font-size:.45rem;color:#444;">BS Computer Science - University of Texas at Austin, 2018</div>',
-      afterSummary: 'Full-stack engineer with 6+ years building production web applications in React, Node.js, and PostgreSQL. Experienced with CI/CD pipelines, microservices architecture, and agile development in cross-functional teams.',
-      afterJobs: [
-        { title: 'Software Developer', co: 'Acme Corp, Dallas TX', date: 'Jan 2020 - Present', bullets: ['Built and maintained <span class="dp-kw">React</span> and <span class="dp-kw">TypeScript</span> web applications serving 50K+ monthly active users across 3 product lines', 'Designed <span class="dp-kw">RESTful APIs</span> in <span class="dp-kw">Node.js</span> with <span class="dp-kw">PostgreSQL</span>, handling 10K+ daily transactions across microservices', 'Implemented <span class="dp-kw">CI/CD pipelines</span> using <span class="dp-kw">GitHub Actions</span>, reducing deployment cycles from 2 hours to 15 minutes', 'Conducted <span class="dp-kw">code reviews</span> for a team of 6 engineers, reducing production defects ~30% over 4 quarters', 'Optimized <span class="dp-kw">database queries</span> and caching layers, improving API response times by 40% for high-traffic endpoints'] },
-        { title: 'Junior Developer', co: 'Startup Inc, Austin TX', date: 'Jun 2018 - Dec 2019', bullets: ['Developed responsive frontend features in <span class="dp-kw">JavaScript</span>, <span class="dp-kw">HTML/CSS</span>, and early React components for a B2B SaaS platform', 'Wrote 200+ <span class="dp-kw">unit tests</span> using Jest, increasing code coverage from 45% to 78% across 3 modules', 'Collaborated with design and product teams in <span class="dp-kw">Agile sprints</span> to ship 12 features over 18 months'] }
-      ],
-      afterSkills: '<b>Languages:</b> JavaScript, TypeScript, Python, SQL, HTML/CSS<br><b>Frameworks:</b> React, Node.js, Express, Next.js<br><b>Data:</b> PostgreSQL, Redis, MongoDB<br><b>DevOps:</b> GitHub Actions, Docker, CI/CD, AWS (EC2, S3)',
-      afterEdu: 'BS Computer Science, UT Austin, 2018',
-      beforeScore: 31, afterScore: 92 },
-
-    { name: 'Tiffany Nguyen', contact: 'tiffnguyen@gmail.com | 817-555-9012',
-      beforeCustom: true,
-      beforeHtml: '<div style="text-align:right;font-size:.42rem;color:#555;margin-bottom:.2rem;">tiffnguyen@gmail.com<br>817-555-9012<br>Arlington, TX</div>'
-        + '<div style="font-size:.75rem;font-weight:700;margin-bottom:.05rem;">Tiffany Nguyen</div>'
-        + '<div style="font-size:.42rem;color:#888;font-style:italic;margin-bottom:.3rem;">New graduate nurse looking for my first RN position</div>'
-        + '<div style="background:#f0f0f0;padding:.2rem .3rem;font-size:.45rem;font-weight:700;margin-bottom:.2rem;">CLINICAL EXPERIENCE</div>'
-        + '<div style="font-size:.46rem;margin-bottom:.05rem;">Clinical Rotations - <em style="color:#666;">JPS Hospital, Fort Worth TX</em></div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .03rem .3rem;">Med-surg rotation (120 hours)</div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .03rem .3rem;">ICU rotation (60 hours)</div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .03rem .3rem;">OB rotation (40 hours)</div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .15rem .3rem;">Pediatrics rotation (40 hours)</div>'
-        + '<div style="background:#f0f0f0;padding:.2rem .3rem;font-size:.45rem;font-weight:700;margin-bottom:.2rem;">WORK EXPERIENCE</div>'
-        + '<div style="font-size:.46rem;">Certified Nursing Assistant</div>'
-        + '<div style="font-size:.42rem;color:#666;margin-bottom:.05rem;">Brookdale Senior Living, Arlington TX | Jun 2022 - May 2024</div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .03rem .3rem;">&#8226; Took vital signs on patients</div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .03rem .3rem;">&#8226; Helped patients with bathing and eating</div>'
-        + '<div style="font-size:.42rem;color:#444;margin:0 0 .15rem .3rem;">&#8226; Documented patient info in charts</div>'
-        + '<div style="background:#f0f0f0;padding:.2rem .3rem;font-size:.45rem;font-weight:700;margin-bottom:.15rem;">SKILLS & CERTIFICATIONS</div>'
-        + '<div style="font-size:.42rem;color:#444;">Patient Care | Vital Signs | CPR | Teamwork | Microsoft Office | Caring Personality</div>'
-        + '<div style="font-size:.42rem;color:#444;margin-top:.05rem;">BLS Certified</div>'
-        + '<div style="background:#f0f0f0;padding:.2rem .3rem;font-size:.45rem;font-weight:700;margin-top:.2rem;margin-bottom:.1rem;">EDUCATION</div>'
-        + '<div style="font-size:.42rem;color:#444;">BSN Nursing - University of Texas at Arlington, May 2025</div>',
-      afterSummary: 'BSN-prepared registered nurse with 2 years of direct patient care experience as a CNA and 260 hours of clinical rotations across Med-Surg, ICU, OB, and Pediatrics. BLS certified with strong assessment, documentation, and interdisciplinary communication skills.',
-      afterJobs: [
-        { title: 'Clinical Rotations', co: 'JPS Hospital, Fort Worth TX', date: 'Fall 2024 - Spring 2025', bullets: ['Completed 120 hours on a <span class="dp-kw">Medical-Surgical</span> unit, performing <span class="dp-kw">patient assessments</span>, medication administration, and wound care for 4-6 patients per shift', 'Completed 60 hours in <span class="dp-kw">ICU</span>, monitoring ventilators, IV drips, and hemodynamic status under preceptor guidance', 'Rotated through OB (40 hrs) and Pediatrics (40 hrs), gaining experience in <span class="dp-kw">family-centered care</span> and age-specific interventions'] },
-        { title: 'Certified Nursing Assistant', co: 'Brookdale Senior Living, Arlington TX', date: 'Jun 2022 - May 2024', bullets: ['Monitored and recorded <span class="dp-kw">vital signs</span> for ~30 residents per shift, escalating abnormal findings to the nursing team', 'Delivered direct <span class="dp-kw">patient care</span> including bathing, mobility assistance, and meal support for a long-term care population', 'Documented patient status and care activities in <span class="dp-kw">electronic health records</span>, maintaining accurate and timely charting'] }
-      ],
-      afterSkills: '<b>Clinical:</b> Patient Assessment, Medication Administration, Wound Care, Vital Signs<br><b>Systems:</b> Electronic Health Records (Epic), BLS Certified<br><b>Soft Skills:</b> Patient Advocacy, Interdisciplinary Communication, Time Management',
-      afterEdu: 'BSN Nursing, University of Texas at Arlington, May 2025',
-      beforeScore: 19, afterScore: 84 }
-];
-
-var docIdx = 0;
-var docEl = document.getElementById('docCompare');
-function renderDocCompare() {
-    if (!docEl) return;
-    var ex = docExamples[docIdx];
-    function buildAfterDoc(summary, jobs, skills, edu) {
-        var h = '<div class="dp-name">' + ex.name.toUpperCase() + '</div>';
-        h += '<div class="dp-contact">' + ex.contact + '</div>';
-        h += '<div class="dp-section">Professional Summary</div>';
-        h += '<div class="dp-line">' + summary + '</div>';
-        h += '<div class="dp-section">Professional Experience</div>';
-        for (var j = 0; j < jobs.length; j++) {
-            h += '<div class="dp-role">'
-                +   '<span class="dp-role-left"><strong>' + jobs[j].title + '</strong> | ' + jobs[j].co + '</span>'
-                +   '<span class="dp-role-date">' + jobs[j].date + '</span>'
-                + '</div>';
-            for (var b = 0; b < jobs[j].bullets.length; b++) {
-                h += '<div class="dp-bullet">' + jobs[j].bullets[b] + '</div>';
-            }
-        }
-        if (skills) { h += '<div class="dp-section">Skills</div><div class="dp-line">' + skills + '</div>'; }
-        if (edu)    { h += '<div class="dp-section">Education</div><div class="dp-line">' + edu + '</div>'; }
-        return h;
-    }
-    var beforeContent = ex.beforeCustom ? ex.beforeHtml : '';
-    docEl.innerHTML = '<div class="doc-col"><div class="doc-col-label">Before</div>'
-        + '<div class="doc-preview" onclick="enlargeDoc(this)"><div class="enlarge-hint">Click to enlarge</div>' + beforeContent + '</div>'
-        + '<div class="doc-score">' + ex.beforeScore + '% ATS match</div></div>'
-        + '<div class="doc-col"><div class="doc-col-label">After ATSHack</div>'
-        + '<div class="doc-preview" onclick="enlargeDoc(this)"><div class="enlarge-hint">Click to enlarge</div>' + buildAfterDoc(ex.afterSummary, ex.afterJobs, ex.afterSkills, ex.afterEdu) + '</div>'
-        + '<div class="doc-score">' + ex.afterScore + '% ATS match</div></div>';
-    docEl.style.opacity = '0';
-    setTimeout(function() { docEl.style.opacity = '1'; }, 50);
-}
-renderDocCompare();
-setInterval(function() { docIdx = (docIdx + 1) % docExamples.length; renderDocCompare(); }, 8000);
-
-function enlargeDoc(el) {
-    var overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:safe center;justify-content:safe center;padding:1.5rem;cursor:pointer;overflow-y:auto;';
-    var box = el.cloneNode(true);
-    box.classList.add('doc-enlarged');
-    box.style.cursor = 'default';
-    box.onclick = function(e) { e.stopPropagation(); };
-    var hint = box.querySelector('.enlarge-hint');
-    if (hint) hint.remove();
-    overlay.appendChild(box);
-    overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
-    document.body.appendChild(overlay);
 }
 
 // Smooth scroll

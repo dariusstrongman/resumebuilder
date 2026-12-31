@@ -1,6 +1,7 @@
 import type { PageMap, PageMapTarget } from "./vendor/pdf/page-map";
 
-export type BlockTarget = { sectionId: string; itemId?: string };
+/** field: one box of the basics to land in, when that box is what is missing. */
+export type BlockTarget = { sectionId: string; itemId?: string; field?: string };
 
 export const blockFlashMs = 1600;
 

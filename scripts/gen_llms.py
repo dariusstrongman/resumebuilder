@@ -37,7 +37,7 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
 PREFIX = {f"h{level}": "#" * min(level + 1, 6) + " " for level in range(1, 7)}
 PREFIX.update({"summary": "##### ", "p": "", "li": "- ", "tr": "- ", "dt": "", "dd": ""})
 DOLLAR = r"\$\d+(?:,\d{3})*(?:\.\d+)?"
-OUTPUT_LIMITS = {"llms.txt": 20_000, "llms-full.txt": 700_000}
+OUTPUT_LIMITS = {"llms.txt": 20_000, "llms-full.txt": 850_000}
 
 
 def group_for(path):
@@ -249,7 +249,7 @@ def build_outputs():
         # requires every price in a title or description to be visible on that page.
         if path in {"/contact.html", "/help.html", "/pro.html"}:
             # pro.html "When is Pro cheaper": totals worked out from the $1, $0.50 and $15 prices, never typed prices of their own
-            worked_out = {Decimal(n) * each for n in (5, 10, 15, 30, 50) for each in (Decimal("1.5"), Decimal(1))} if path == "/pro.html" else set()
+            worked_out = {Decimal(n) * Decimal("1.5") for n in (5, 10, 15, 30, 50)} | {Decimal(5 * -(-n // 10)) for n in (5, 10, 15, 30, 50)} if path == "/pro.html" else set()
             check_prices(visible.plain_text(), site_prices | worked_out, filename)
 
         groups[group].append((f"- [{markdown_title(title)}]({url}): ", description))

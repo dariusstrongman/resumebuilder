@@ -1,3 +1,5 @@
+import { SaveIssueNote } from "./save-issue";
+import { isUntouched } from "./untouched";
 import { ATSFriendlyError } from "./friendly-error";
 import { SiteFooter } from "./site-footer";
 import {
@@ -23,6 +25,7 @@ import {
 } from "./readiness";
 import { ConfirmDialog, UndoToast } from "./confirm-dialog";
 import {
+  looksCovered,
   paidSession,
   tailorSession,
   takePayReturn,
@@ -31,10 +34,13 @@ import {
 import { MoreMenu } from "./more-menu";
 import { Landing } from "./landing";
 import { EditorShell } from "./editor-shell";
+import { countDownload, resumeFile } from "./export-file";
 import { SamplePage } from "./look-picker";
 import { blankResume, entriesOf, id, sectionOrder, titleOf } from "./model";
+import { mendBullets } from "./bullet-lines";
 import { DesignPanel, WritePanel, type Update } from "./editor";
 import { MobileTabBar, type EditorView } from "./mobile-tab-bar";
+import { FREE_LOOK } from "./offer";
 import { Preview } from "./preview";
 import { blockFlashMs, sameBlock, type BlockTarget } from "./block-target";
 import { ImportScreen } from "./import-screen";
@@ -85,6 +91,30 @@ export function App({ store }: { store: ResumeStore }) {
     </>
   );
 }
+/** A draft from before 12-30 whose bullets hold line breaks: each line becomes its own bullet, once, and no text is lost. */
+async function mended(store: ResumeStore, saved: SavedResume | null) {
+  if (!saved?.journey || saved.journey.bulletsSplit) return saved;
+  const data = structuredClone(saved.data);
+  let changed = false;
+  for (const job of data.sections.experience.items) {
+    const html = mendBullets(job.description);
+    if (html !== job.description) changed = true;
+    job.description = html;
+  }
+  if (!changed) return saved;
+  try {
+    await store.save(saved.id, {
+      data,
+      journey: { ...saved.journey, bulletsSplit: true },
+    });
+    return (await store.load(saved.id)) ?? saved;
+  } catch {
+    // the browser's storage is full: the draft still opens, mended on the screen, and saving says so as it always does
+    return { ...saved, data };
+  }
+}
+/** Resumes "New resume" just made: their address is new on purpose, so it is not reported as not found. */
+const fresh = new Set<string>();
 function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
   const [record, setRecord] = useState<SavedResume>();
   const [list, setList] = useState<Awaited<ReturnType<ResumeStore["list"]>>>(
@@ -95,6 +125,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
   const [route, setRoute] = useState(location.hash);
   const [loading, setLoading] = useState(true);
   const [loadedRoute, setLoadedRoute] = useState<string>();
+  const [unknownId, setUnknownId] = useState<string>();
   const startLook = async (look: Template) => {
     const newId = id();
     const data = blankResume();
@@ -110,6 +141,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
           jobIndex: 0,
           educationIndex: 0,
           bulletIndex: 0,
+          bulletsSplit: true,
           lookChosen: true,
         },
       });
@@ -131,33 +163,32 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
       setError("");
       const resumes = await store.list();
       if (stopped) return;
-      setList(resumes);
       const savedLooks: Record<string, string> = {};
+      const untouched: string[] = [];
       for (const item of resumes.filter((r) => !r.editorUrl)) {
         const saved = await store.load(item.id);
+        if (isUntouched(saved)) untouched.push(item.id);
         if (saved)
           savedLooks[item.id] =
             builderTemplates.find(
               (look) => look.id === saved.data.metadata.template,
             )?.name || "ATSHack";
       }
-      if (!stopped) setLooks(savedLooks);
+      if (!stopped) {
+        setList(resumes.filter((r) => !untouched.includes(r.id)));
+        setLooks(savedLooks);
+      }
       const match = route.match(/^#\/r\/([a-zA-Z0-9-]{1,80})$/);
       const start = route.match(/^#\/start(?:\/([a-zA-Z0-9-]{1,80}))?$/);
       if (start) {
-        let saved: SavedResume | null = null;
-        for (const r of resumes.filter(
-          (r) => !r.editorUrl && (!start[1] || r.id === start[1]),
-        )) {
-          const candidate = await store.load(r.id);
-          if (
-            candidate?.journey &&
-            !candidate.journey.complete &&
-            (start[1] || candidate.journey.source !== "import")
-          ) {
-            saved = candidate;
-            break;
-          }
+        // "Build my resume" (#/start) always starts a new one: a saved draft is only opened by its own link, never in its place.
+        const wanted = start[1] ?? untouched[0];
+        const candidate =
+          wanted && resumes.some((r) => !r.editorUrl && r.id === wanted) ? await store.load(wanted) : null;
+        const saved: SavedResume | null = candidate?.journey && !candidate.journey.complete ? candidate : null;
+        if (!start[1] && saved) {
+          location.replace(`#/start/${saved.id}`);
+          return;
         }
         if (!saved) {
           const newId = id();
@@ -170,12 +201,17 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
               jobIndex: 0,
               educationIndex: 0,
               bulletIndex: 0,
+              bulletsSplit: true,
             },
           });
-          saved = await store.load(newId);
-          if (!stopped) window.ATSAnalytics?.toolStart("builder");
+          if (stopped) return;
+          window.ATSAnalytics?.toolStart("builder");
+          // the address names the new resume, so a reload comes back to it
+          location.replace(`#/start/${newId}`);
+          return;
         }
-        if (!stopped) setRecord(saved!);
+        const opened = await mended(store, saved);
+        if (!stopped) setRecord(opened!);
       } else if (match || route === "#/") {
         const resumeId = match?.[1] || resumes.find((r) => !r.editorUrl)?.id;
         if (route === "#/" && resumeId) {
@@ -197,7 +233,9 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
               data: blankResume(),
             });
             saved = await store.load(resumeId);
+            if (!stopped && !fresh.has(resumeId)) setUnknownId(resumeId);
           }
+          saved = await mended(store, saved);
           if (!stopped) setRecord(saved!);
         }
       } else setRecord(undefined);
@@ -258,6 +296,7 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
         store={store}
         notify={notify}
         resumes={list.filter((r) => !r.editorUrl)}
+        unknown={unknownId === record.id}
       />
     );
   return (
@@ -270,11 +309,13 @@ function Workspace({
   store,
   notify,
   resumes,
+  unknown,
 }: {
   initial: SavedResume;
   store: ResumeStore;
   notify: Notify;
   resumes: Awaited<ReturnType<ResumeStore["list"]>>;
+  unknown: boolean;
 }) {
   const [data, setData] = useState(initial.data);
   const current = useRef(data);
@@ -584,7 +625,7 @@ function Workspace({
     if (next !== "write") setActive(null);
     if (next === "design" || (next === "page" && reveal)) setFlash(null);
   };
-  const selectBlock = ({ sectionId, itemId }: BlockTarget) => {
+  const selectBlock = ({ sectionId, itemId, field }: BlockTarget) => {
     if (sectionId !== "basics" && !sectionOrder(data).includes(sectionId))
       return;
     if (
@@ -596,15 +637,32 @@ function Workspace({
     setFlash({
       sectionId,
       itemId,
+      field,
       nonce: ++flashNonce.current,
       source: "preview",
     });
+  };
+  // Download pressed too early: the reason beside the button lights up and is read out, and the cursor goes to the empty box.
+  const [blockedPress, setBlockedPress] = useState(0);
+  const downloadBlocked = (missing: string[]) => {
+    setBlockedPress((n) => n + 1);
+    if (missing.includes("your name"))
+      selectBlock({ sectionId: "basics", field: "name" });
+    else if (missing.includes("email or phone"))
+      selectBlock({ sectionId: "basics", field: "email" });
+    else {
+      const order = sectionOrder(data);
+      const first = order.includes("summary") ? "summary" : order[0];
+      if (first) selectBlock({ sectionId: first });
+    }
   };
   async function newResume() {
     try {
       await persist();
       window.ATSAnalytics?.toolStart("builder");
-      location.hash = `/r/${id()}`;
+      const next = id();
+      fresh.add(next);
+      location.hash = `/r/${next}`;
     } catch {
       /* Keep this document open until the save or a backup succeeds. */
     }
@@ -625,21 +683,14 @@ function Workspace({
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
-  async function exportFile(kind: "PDF" | "DOCX" | "JSON") {
+  /** False when the file could not be made. `free` is the free PDF, for the count only. */
+  async function exportFile(kind: "PDF" | "DOCX" | "JSON", free = false) {
     setBusy(kind);
     setMessage("");
     try {
-      if (kind === "PDF") {
-        // Loaded only now, after the pay dialog got its "unlocked" answer from the server.
-        const { resumePdf } = await import("./pdf");
-        download(await resumePdf(data), "pdf");
-      } else if (kind === "DOCX") {
-        const { buildDocx } = await import("./vendor/docx");
-        download(
-          await buildDocx(data, (sectionId) => titleOf(data, sectionId)),
-          "docx",
-        );
-      } else
+      if (kind !== "JSON")
+        download(await resumeFile(kind, data), kind.toLowerCase());
+      else
         download(
           new Blob(
             [
@@ -654,13 +705,12 @@ function Workspace({
           "json",
         );
       if (kind !== "JSON")
-        window.ATSAnalytics?.track("download", {
-          tool: "builder",
-          file_extension: kind.toLowerCase(),
-        });
+        countDownload(kind, data.metadata.template, free);
       setMessage(`${kind} downloaded.`);
+      return true;
     } catch (e) {
       setMessage(ATSFriendlyError(e, "download"));
+      return false;
     } finally {
       setBusy("");
     }
@@ -716,6 +766,7 @@ function Workspace({
             jobIndex: 0,
             educationIndex: 0,
             bulletIndex: 0,
+            bulletsSplit: true,
           },
         });
       }
@@ -877,7 +928,14 @@ function Workspace({
           </label>
           <div className="workspace-download">
             {downloadReason && (
-              <span id="workspace-download-reason">{downloadReason}</span>
+              <span
+                key={blockedPress}
+                id="workspace-download-reason"
+                className={blockedPress ? "is-pressed" : undefined}
+                role={blockedPress ? "alert" : undefined}
+              >
+                {downloadReason}
+              </span>
             )}
             <DownloadButton
               data={data}
@@ -885,6 +943,7 @@ function Workspace({
               busy={Boolean(busy)}
               className="primary"
               describedBy="workspace-download-reason"
+              onBlocked={downloadBlocked}
               onOpen={openDownload}
             />
           </div>
@@ -957,13 +1016,12 @@ function Workspace({
           />
         </div>
       </div>
-      {save.includes("failed") && (
-        <div className="download-note">
-          <button
-            type="button"
-            onClick={() => void store.flush?.().catch(() => undefined)}
-          >
-            Retry account save
+      <SaveIssueNote store={store} id={initial.id} beforeRetry={() => persist().catch(() => undefined)} />
+      {unknown && (
+        <div className="save-issue" role="status" data-testid="unknown-resume">
+          <span>We couldn't find that resume on this device, so this one is blank.</span>
+          <button type="button" onClick={() => (location.hash = "/start")}>
+            Start over
           </button>
         </div>
       )}
@@ -980,7 +1038,12 @@ function Workspace({
             await store.flush?.();
           }}
           onClose={() => setDownloadOpen(false)}
-          onDownload={(kind) => exportFile(kind)}
+          onDownload={exportFile}
+          onUseFreeLook={() =>
+            update((draft) => {
+              draft.metadata.template = FREE_LOOK;
+            }, true)
+          }
         />
       )}
       {confirm === "start" && (
@@ -1083,7 +1146,11 @@ function Workspace({
                 onReveal={onReveal}
               />
             ) : (
-              <DesignPanel data={data} update={update} />
+              <DesignPanel
+                data={data}
+                update={update}
+                price={!looksCovered(initial.id)}
+              />
             )}
           </div>
         </aside>
@@ -1101,8 +1168,10 @@ function Workspace({
       </main>
       {downloadReason && (
         <div
+          key={`note-${blockedPress}`}
           id="mobile-download-reason"
-          className="download-note workspace-mobile-download-note"
+          className={`download-note workspace-mobile-download-note${blockedPress ? " is-pressed" : ""}`}
+          role={blockedPress ? "alert" : undefined}
         >
           {downloadReason}
         </div>
@@ -1116,6 +1185,7 @@ function Workspace({
             readiness={readiness}
             busy={Boolean(busy)}
             describedBy="mobile-download-reason"
+            onBlocked={downloadBlocked}
             onOpen={openDownload}
           />
         }

@@ -7,7 +7,7 @@
 Rules (each hit names file and what):
   em-dash     an em dash (or &mdash;) in visible text, a title, a meta content, alt/aria/placeholder text or JSON-LD.
               Code, comments, CSS and script bodies are not looked at. En dashes in date ranges are allowed.
-  typo        a short missing-apostrophe typo from TYPOS in the same text (dont, didnt, someone elses ...).
+  typo        a short missing-apostrophe typo from TYPOS in the same text (dont, didnt, "its a" for "it's a" ...), or an old name or price (keyword extractor, a paid letter with a pack).
   og-image    og:image or twitter:image that is not an absolute https URL.
   og-url      og:url present and different from the canonical link.
   rival-price a rival's dollar price (e.g. "$49.95/month", "$29 every 30 days") with no "as of <Mon YYYY>" / "checked <date>" /
@@ -31,7 +31,8 @@ SKIP_PREFIX = ("builder/assets", "builder/fonts", "builder/licenses", "builder/s
 EM = "\u2014"
 TYPOS = re.compile(
     r"\b(dont|didnt|doesnt|isnt|arent|wasnt|werent|hasnt|havent|wouldnt|couldnt|shouldnt|youre|youve|theyre|"
-    r"(?:someone|everyone|anyone|somebody|everybody) elses)\b", re.I)
+    r"(?:someone|everyone|anyone|somebody|everybody|person) ?elses|thats|persons inbox|its (?:a(?! to)|the|about|not|your|to make|less|forced)"
+    r"|(?<!Check: )free keyword extractor|the keyword extractor|cover letter \+\$0\.50 on any|verified by recruiter)\b", re.I)
 DATE_RE = re.compile(r"(?:Privacy Policy|Terms)[^<>.]{0,40}?last updated:?\s+([A-Z][a-z]+ \d{1,2}, \d{4})", re.I)
 OWN_DATE_RE = re.compile(r"Last updated:?\s+([A-Z][a-z]+ \d{1,2}, \d{4})")
 ASOF = re.compile(r"\b(?:as of|checked|recorded(?: them)?,? in|recorded)\s+(?:[A-Z][a-z]{2,8}\.? \d{1,2},? )?(?:[A-Z][a-z]{2,8}\.? )?20\d\d", re.I)

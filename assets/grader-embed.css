@@ -24,7 +24,11 @@
 .upload-hint{margin:6px 0 0;font-size:14px;color:var(--ink-3)}
 .upload-done{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;color:var(--ink);font-weight:600}
 #graderFileName{min-width:0;max-width:100%;overflow-wrap:anywhere}
-.upload-default:focus-visible{outline:2px solid var(--field);outline-offset:6px;border-radius:10px}
+.toolbox .grader-label{display:block;margin:0 0 8px;font:700 15px/1.4 var(--f-text);color:var(--ink)}
+/* on screen for screen readers and the keyboard only */
+.grader-sr,.toolbox input.grader-file{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.upload-zone:has(.grader-file:focus-visible){outline:3px solid #2B4C86;outline-offset:3px}
+.upload-default{pointer-events:none}
 .upload-check{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#1E8E4E;color:#fff;border-radius:50%;font-size:13px;font-weight:700}
 .upload-remove{background:#fff;border:1px solid #CDD5E4;padding:5px 12px;font:600 13.5px var(--f-text);cursor:pointer;color:var(--ink-2);border-radius:8px}
 .upload-remove:hover{border-color:var(--field);color:var(--ink)}
@@ -32,7 +36,7 @@
 .submit-btn{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:14px;min-height:54px;padding:0 20px;background:var(--act);color:var(--act-ink);border:0;border-radius:12px;font:700 17px var(--f-text);cursor:pointer;text-decoration:none;box-shadow:0 10px 24px -10px rgba(255,181,71,.7);transition:transform .15s,box-shadow .2s}
 .submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 30px -12px rgba(255,181,71,.85)}
 .submit-btn:disabled{opacity:.65;cursor:not-allowed;box-shadow:none}
-.submit-btn__price{font:700 13px var(--f-text);background:var(--field);color:#fff;padding:5px 9px;border-radius:7px}
+.submit-btn__price{flex:none;white-space:nowrap;font:700 13px var(--f-text);background:var(--field);color:#fff;padding:5px 9px;border-radius:7px}
 .submit-btn--inline{display:inline-flex;width:auto;margin-top:16px;padding:0 22px}
 .spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(11,31,58,.25);border-top-color:var(--act-ink);border-radius:50%;animation:spin .7s linear infinite;margin-right:10px;vertical-align:-3px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -42,126 +46,104 @@
 .grader-loading-title{margin:18px 0 0;font:600 26px var(--f-disp);color:var(--ink)}
 .grader-paper{margin:18px auto 0;max-width:460px}
 .grader-loading-hint{margin:6px 0 0;font-size:14.5px;color:var(--ink-3)}
-.grader-result-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);align-items:start}
-.grader-gauge-col{text-align:center;padding:6px 0}
+/* The result, answer first (12-30): score and meaning, every issue with its next step, the rest of the answer, what to do now, then the optional email. */
+#graderResult{scroll-margin-top:100px;text-align:left}
+#graderResultHead:focus,.grader-email-success h4:focus{outline:none} /* focus goes here only so it is read out */
+.grader-result-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:clamp(20px,3.4vw,48px);align-items:start}
+.grader-result-grid>*{min-width:0;overflow-wrap:anywhere}
+.grader-gauge-col{position:relative;text-align:center;padding:6px 0}
 .gauge{position:relative;width:200px;height:200px;margin:0 auto}
-.gauge-svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge-svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
 .gauge-track{fill:none;stroke:var(--line);stroke-width:10}
-.gauge-fill{fill:none;stroke:#1E8E4E;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1),stroke .6s}
+.gauge-fill{fill:none;stroke:#1E8E4E;stroke-width:10;stroke-linecap:round}
 .gauge-fill.grade--A{stroke:#1E8E4E}.gauge-fill.grade--B{stroke:#5AA02C}.gauge-fill.grade--C{stroke:#E0A100}.gauge-fill.grade--D{stroke:#E8731A}.gauge-fill.grade--F{stroke:#D4443A}
 .gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .gauge-score{font:600 60px/1 var(--f-disp);color:var(--ink)}
-.gauge-label{font-size:12.5px;font-weight:700;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
-.gauge-grade-badge{display:inline-block;margin-top:14px;padding:6px 16px;font:700 14px var(--f-text);letter-spacing:.14em;background:var(--field);color:#fff;border-radius:99px;text-transform:uppercase}
-.gauge-summary{margin:14px auto 0;font:500 19px/1.4 var(--f-disp);color:var(--ink-2);max-width:22rem}
-.grader-highscore-callout,.grader-upsell{margin:0 0 16px;padding:20px 22px;background:#FFF4DE;border:1px solid #F2C77A;border-radius:16px}
-.grader-highscore-callout h4,.grader-upsell h3{margin:0 0 8px;font:600 clamp(22px,2.2vw,28px)/1.15 var(--f-disp);color:var(--ink)}
-.grader-highscore-callout h4 em{font-style:italic}
-.grader-highscore-callout p,.grader-upsell p{margin:0 0 4px;color:var(--ink-2);font-size:16px;line-height:1.55}
-.grader-highscore-callout .submit-btn,.grader-upsell .submit-btn{width:100%;margin-top:14px}
-.grader-issues{margin:0 0 16px;padding:18px 20px;background:#FBEDEA;border:1px solid #F0C2BA;border-radius:16px}
-.grader-issues h4{margin:0 0 10px;font:600 22px/1.2 var(--f-disp);color:var(--ink)}
-.grader-issues ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
-.grader-issues li{position:relative;padding-left:24px;color:var(--ink-2);font-size:15.5px;line-height:1.5}
-.grader-issues li::before{content:'\2715';position:absolute;left:0;top:1px;color:var(--bad);font-size:13px;font-weight:700}
-.grader-issues li strong{color:var(--ink)}
-.grader-issues-more{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
-.grader-email-capture{margin:0 0 16px;padding:20px 22px;background:#fff;border:1px solid var(--line);border-left:4px solid #FFB547;border-radius:16px}
-.grader-email-capture h4{margin:0 0 8px;font:600 22px/1.2 var(--f-disp);color:var(--ink)}
-.grader-email-capture>p{margin:0 0 12px;color:var(--ink-2);font-size:15px;line-height:1.5}
-.grader-email-form{display:flex;gap:10px;flex-wrap:wrap}
-.grader-email-field{flex:1 1 220px;min-width:0}
-.grader-email-field input{width:100%;height:50px;box-sizing:border-box;background:#fff;border:1.5px solid #CDD5E4;color:var(--ink);border-radius:12px;padding:12px 14px;font:500 15.5px var(--f-text)}
-.grader-email-field input:focus{outline:none;border-color:var(--field);box-shadow:0 0 0 3px rgba(255,181,71,.6)}
-.grader-email-form{align-items:flex-start}
-.grader-email-form .submit-btn{flex:0 0 auto;width:auto;height:50px;margin:0;padding:0 20px}
-.grader-email-note{position:absolute;left:0;right:0;top:58px;margin:0;font-size:13.5px;line-height:20px;color:var(--ink-3)}
-#graderResult{scroll-margin-top:100px}
-.grader-email-capture.is-sent{display:flex;flex-direction:column;justify-content:center}
-.grader-email-field{position:relative;padding-bottom:50px}
-.grader-email-capture .email-feedback{position:absolute;left:0;right:0;top:58px;margin:0;display:block;font-size:13.5px;line-height:20px;background:#fff}
-.grader-email-capture .email-feedback[hidden]{display:none}
-.grader-email-field:has(.email-feedback:not([hidden])) .grader-email-note{visibility:hidden}
-.grader-email-sent-list{margin:12px 0 0;padding:0 0 0 18px;color:var(--ink-2);font-size:15px;line-height:1.6}
-.grader-email-fixlink{margin:12px 0 0;padding:0;border:0;background:none;font:600 15px var(--f-text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
-@media (max-width:600px){.grader-email-field{flex-basis:100%;padding-bottom:48px}.grader-email-form{gap:12px}.grader-email-form .submit-btn{width:100%;flex-basis:100%;justify-content:center}}
-@media (min-width:900px){.grader-gauge-col{position:sticky;top:100px}}
-@media (min-width:601px){.grader-email-sent-list{display:flex;flex-wrap:wrap;gap:2px 18px;padding:0;list-style:none}.grader-email-sent-list li::before{content:"\2713\00a0";color:#14663A;font-weight:700}}
-.grader-email-capture .email-feedback button{padding:0 2px}
-.grader-email-success h4{margin:0 0 8px;font:600 22px/1.2 var(--f-disp);color:#14663A}
-.grader-email-success p{margin:0;color:var(--ink-2);font-size:15px}
-.grader-reset-wrap{text-align:center;margin-top:22px}
-.grader-reset{background:#fff;border:1.5px solid #CDD5E4;padding:10px 20px;font:700 14.5px var(--f-text);color:var(--ink-2);border-radius:99px;cursor:pointer}
-.grader-reset:hover{border-color:var(--field);color:var(--ink)}
-/* One of their lines, fixed (12-28). Everything here needs .has-fix, so a result without a fixed line looks as before. */
-.grader-fix{margin:0 0 16px;padding:20px 22px;background:var(--tint);border:1px solid var(--line);border-radius:16px}
-.grader-fix h4{margin:0 0 12px;font:600 clamp(22px,2.2vw,28px)/1.15 var(--f-disp);color:var(--ink)}
+.gauge-label{font-size:14px;font-weight:600;color:var(--ink-3);margin-top:4px}
+.gauge-grade-badge{display:inline-block;margin-top:14px;padding:5px 14px;font:700 14px/1.4 var(--f-text);background:var(--field);color:#fff;border-radius:99px}
+.grader-result .grader-meaning{margin:12px auto 0;font:600 24px/1.25 var(--f-disp);color:var(--ink);max-width:16em;text-wrap:balance}
+.grader-result .grader-lift{margin:12px 0 0;font-size:16px;font-weight:600;line-height:1.45;color:var(--ink)}
+.grader-result .gauge-summary{margin:12px auto 0;font-size:16px;line-height:1.5;color:var(--ink-2);max-width:26em}
+.grader-result .grader-honest{margin:14px auto 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--ink-2);max-width:26em}
+.grader-details-col{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.grader-details-col h4{text-wrap:balance;margin:0 0 12px;font:600 24px/1.2 var(--f-disp);color:var(--ink)}
+.grader-details-col p{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.grader-issues ol{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.grader-issues li{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.grader-details-col .grader-issue-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 4px;font-size:17px;line-height:1.35;color:var(--ink)}
+.grader-issue-tag{font-size:14px;font-weight:600;color:var(--ink-2)}
+.grader-issue-tag.is-high{color:var(--bad)}
+.grader-details-col .grader-issue-step{color:var(--ink)}
+.grader-issues li p+.grader-issue-step{margin-top:6px}
+.grader-fix{padding:18px 20px 20px;background:var(--tint);border-radius:16px}
 .grader-fix-lines{display:grid;gap:8px}
 .grader-fix-line{padding:10px 14px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0}
 .grader-fix-line.is-fixed{border-color:#7CC79B}
-.grader-fix .grader-fix-tag{margin:0 0 2px;font:700 13px/1.4 var(--f-text);color:var(--ink-3)}
+.grader-fix .grader-fix-tag{margin:0 0 2px;font:700 14px/1.4 var(--f-text);color:var(--ink-3)}
 .grader-fix .is-fixed .grader-fix-tag{color:#14663A}
-.grader-fix .grader-fix-text{margin:0;font:500 16px/1.45 var(--f-text);color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .grader-fix .is-fixed .grader-fix-text{color:var(--ink);font-weight:600}
-.grader-fix-lines.is-open .grader-fix-text{display:block;overflow:visible}
 .grader-fix-text s{color:var(--ink-3);text-decoration-color:var(--bad);text-decoration-thickness:1px}
 .grader-fix-text mark{background:#FFE3B0;color:inherit;border-radius:4px;padding:0 3px;margin:0 -1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.grader-fix-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.grader-fix-more{flex:none;margin:-8px 0;padding:8px 0;border:0;background:none;font:600 14.5px var(--f-text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.grader-fix-more[hidden]{display:none}
-#graderResult:focus{outline:none} /* focus goes here only so the score is read out */
-.grader-fix .grader-fix-why{margin:10px 0 0;font-size:15.5px;line-height:1.45;color:var(--ink-2)}
-.grader-fix .submit-btn{justify-content:center;margin-top:14px}
-.grader-fix .grader-fix-note{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--ink-2);text-align:center}
-/* one gold button on the screen: the email button is navy here */
-.one-gold .grader-email-capture{border-left:1px solid var(--line)}
-.one-gold .grader-email-form .submit-btn{background:var(--field);color:#fff;box-shadow:none}
+.grader-fix .grader-fix-why{margin-top:10px}
+.grader-parts{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.grader-parts li{margin:0}
+.grader-details-col .grader-part-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:0 0 2px;font-size:17px;color:var(--ink)}
+.grader-part-head span{font-weight:600}
+.grader-keep ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.grader-keep li{position:relative;margin:0;padding-left:26px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.grader-keep li::before{content:"\2713";position:absolute;left:0;color:#14663A;font-weight:700}
+.grader-now{padding:20px 22px 12px;background:#FFF4DE;border:1px solid #F2C77A;border-radius:16px}
+.grader-now h4{margin-bottom:8px}
+.grader-now .submit-btn{margin-top:16px}
+.grader-now .grader-now-note{margin-top:12px;font-size:15px}
+.grader-now .grader-now-quiet{margin-top:6px;text-align:center}
+.grader-now-quiet a{display:inline-block;padding:10px 4px;font-weight:600;color:#2B4C86;text-decoration:underline;text-underline-offset:3px}
+/* the same offer is the quiet link above, so the page's own line about it stays away */
+.grader .jm-after{display:none}
+.grader-email-capture{padding-top:24px;border-top:1px solid var(--line)}
+.grader-email-capture h4{margin-bottom:8px}
+.grader-optional{margin-left:4px;font:600 14px/1.4 var(--f-text);color:var(--ink-3)}
+.grader-email-form{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;margin-top:14px;padding-bottom:50px}
+.grader-email-form .grader-label{grid-column:1/-1}
+.grader-email-field{min-width:0}
+.grader-email-field input{height:50px;font-size:16px}
+/* the one gold button is the Tailor one */
+.grader-email-form .submit-btn{width:auto;height:50px;min-height:50px;margin:0;font-size:16px;justify-content:center;background:var(--field);color:#fff;box-shadow:none}
+.grader-email-capture .grader-email-note,.grader-email-capture .email-feedback{position:absolute;left:0;right:0;bottom:0;height:42px;margin:0;font-size:14px;line-height:20px}
+.grader-email-form:has(.email-feedback:not([hidden])) .grader-email-note{visibility:hidden}
+.grader-email-capture .email-feedback button{padding:0 2px}
+.grader-email-success h4{color:#14663A}
+.grader-email-success p+p{margin-top:8px}
+.grader-reset-wrap{text-align:center;margin-top:28px}
+.grader-reset{min-height:44px;background:#fff;border:1.5px solid #CDD5E4;padding:10px 20px;font:700 15px var(--f-text);color:var(--ink-2);border-radius:99px;cursor:pointer}
+.grader-reset:hover{border-color:var(--field);color:var(--ink)}
+.grader-result button:focus-visible,.grader-result a:focus-visible{outline:3px solid #2B4C86;outline-offset:2px}
+@media (min-width:900px){.grader-gauge-col{position:sticky;top:100px}}
 @media (max-width:820px){
-/* score beside its summary, so the fixed line and the email box fit in the first view */
-.grader-result-grid .grader-gauge-col{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:0}
-.grader-result-grid{gap:12px}
-.grader-result-grid .gauge{width:84px;height:84px;margin:0;grid-row:1/3}
-.grader-result-grid .gauge-score{font-size:30px}
-.grader-result-grid .gauge-label{font-size:10px;letter-spacing:.02em;margin-top:0;text-transform:none}
-.grader-result-grid .gauge-grade-badge{margin:0;padding:3px 11px;justify-self:start;align-self:end;font-size:13px}
-.grader-result-grid .gauge-summary{margin:4px 0 0;font-size:15.5px;line-height:1.3;max-width:none;align-self:start;grid-column:2}
-.grader-result-grid .gauge-grade-badge:last-child{align-self:center;grid-row:1/3}
+/* score beside its meaning, so the first issue is in the first view */
+.grader-result-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+.grader-gauge-col{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:center;text-align:left;padding:0}
+.grader-gauge-col>*{grid-column:1/-1}
+.grader-gauge-col .gauge{grid-column:1;width:96px;height:96px;margin:0}
+.grader-gauge-col .grader-read{grid-column:2}
+.gauge-score{font-size:34px}
+.gauge-label{font-size:12px;margin-top:0}
+.gauge-grade-badge{margin-top:0;padding:3px 11px}
+.grader-result .grader-meaning{margin:6px 0 0;font-size:20px;max-width:none}
+.grader-result .gauge-summary,.grader-result .grader-honest{margin-left:0;margin-right:0;max-width:none}
 }
 @media (max-width:600px){
-.grader-fix{padding:10px 12px;margin-bottom:10px}
-.grader-fix h4{font-size:19px;margin-bottom:6px;white-space:nowrap}
-.grader-fix-lines{gap:6px}
-.grader-fix-line{padding:6px 10px 8px}
-.grader-fix .grader-fix-text{font-size:15px;line-height:1.38;-webkit-line-clamp:3}
-.grader-fix .grader-fix-why{margin-top:8px;font-size:14px;line-height:1.38}
-.grader-fix .submit-btn{margin-top:8px;min-height:48px}
-.grader-fix .grader-fix-note{margin-top:6px;font-size:13px}
-.grader-result-grid .grader-email-capture{padding:10px 12px}
-.grader-result-grid .grader-email-capture h4{font-size:18px;margin-bottom:8px}
-.grader-result-grid .grader-email-capture>p{display:none}
-.grader-result-grid .grader-email-form{gap:8px}
-.grader-result-grid .grader-gauge-col{display:flow-root}
-.grader-result-grid .gauge{float:left;margin:0 14px 2px 0}
-.grader-result-grid .gauge-grade-badge{float:left;margin:1px 8px 0 0;padding:2px 10px;font-size:12px}
-.grader-result-grid .gauge-summary{margin:0;font-size:15px;line-height:1.32}
-/* the small print and any typo hint sit under the button, so the button is in the first view */
-.grader-result-grid .grader-email-form{position:relative;padding-bottom:88px}
-.grader-result-grid:not(.has-fix) .grader-email-form{padding-bottom:68px}
-.grader-result-grid .grader-email-note,.grader-result-grid .grader-email-capture .email-feedback{top:114px}
-.grader-result-grid .grader-email-field{position:static;padding-bottom:0}
-.grader-result-grid .grader-email-form .submit-btn{height:48px;min-height:48px}
-}
-@media (max-width:600px){
-/* 80 and up: fixed line, match box and the email field with its button all fit the first view */
-.is-writing .grader-highscore-callout{padding:10px 12px;margin-bottom:10px}
-.is-writing .grader-highscore-callout h4{font-size:18px;line-height:1.2;margin:0}
-.is-writing .grader-highscore-callout .submit-btn{margin-top:8px;min-height:46px;padding:0 14px}
-.is-writing.has-fix .grader-highscore-callout p{display:none}
-.is-writing .grader-highscore-callout p{font-size:14.5px;line-height:1.4;margin-top:6px}
-.is-writing .grader-fix .grader-fix-text{-webkit-line-clamp:2}
+.grader-email-form{grid-template-columns:minmax(0,1fr);padding-bottom:70px}
+.grader-email-form .submit-btn{margin-top:10px}
+.grader-email-capture .grader-email-note,.grader-email-capture .email-feedback{height:60px}
+.grader-now{padding:18px 16px 10px}
+.grader-fix{padding:16px}
 }
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(160%);background:var(--field);color:#fff;border-radius:12px;padding:13px 18px;font:600 15px var(--f-text);box-shadow:0 18px 50px rgba(11,31,58,.45);z-index:1000;max-width:min(90vw,420px);transition:transform .4s cubic-bezier(.2,.7,.2,1);display:flex;align-items:center;gap:10px}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .toast--error{border-left:4px solid #FF8A7A}.toast--success{border-left:4px solid #7CD4A0}
-@media(max-width:820px){.grader-result-grid{grid-template-columns:minmax(0,1fr)}}
-.grader-result-grid>*{min-width:0}.grader-email-success strong,.grader-issues li,.gauge-summary{overflow-wrap:anywhere}
+/* the tools are paused: said on every page with a grader (it had no style here, so nobody saw it) */
+.maintenance-banner{position:fixed;bottom:24px;left:50%;z-index:300;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;background:var(--field);color:#fff;border-radius:12px;padding:13px 18px;font:500 15px/1.45 var(--f-text);box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.maintenance-banner:not(.show){visibility:hidden}
+/* PRESS_SAYS: the line about an empty box stands clear of the box outline */
+.grader-input .need,.grader-email-form .need{margin-top:12px}

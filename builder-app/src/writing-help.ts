@@ -1,87 +1,10 @@
+import { allRoleSkills, skillsForTitle } from "./role-skills";
 import type { ResumeData } from "./vendor/schema/resume/data";
 
 export const bulletStarters = [
   "Handled ___ for ___",
   "Worked on ___ using ___",
   "Coordinated ___ with ___",
-];
-
-const skillGroups: [RegExp, string[]][] = [
-  [
-    /dispatch|logistic|transport/i,
-    [
-      "Scheduling",
-      "Route planning",
-      "Radio communication",
-      "Record keeping",
-      "Customer service",
-      "Problem solving",
-      "Data entry",
-      "Team coordination",
-    ],
-  ],
-  [
-    /analyst|data|finance/i,
-    [
-      "Data analysis",
-      "Spreadsheets",
-      "Research",
-      "Report writing",
-      "Data validation",
-      "Problem solving",
-      "Presentation",
-      "Attention to detail",
-    ],
-  ],
-  [
-    /clerk|admin|office|reception/i,
-    [
-      "Data entry",
-      "Filing",
-      "Scheduling",
-      "Record keeping",
-      "Customer service",
-      "Spreadsheets",
-      "Written communication",
-      "Organization",
-    ],
-  ],
-  [
-    /engineer|developer|software/i,
-    [
-      "Programming",
-      "Testing",
-      "Debugging",
-      "Code review",
-      "Documentation",
-      "Problem solving",
-      "Version control",
-      "Teamwork",
-    ],
-  ],
-  [
-    /sales|retail|service/i,
-    [
-      "Customer service",
-      "Communication",
-      "Product knowledge",
-      "Problem solving",
-      "Order processing",
-      "Record keeping",
-      "Teamwork",
-      "Organization",
-    ],
-  ],
-];
-const generalSkills = [
-  "Communication",
-  "Organization",
-  "Teamwork",
-  "Problem solving",
-  "Time management",
-  "Record keeping",
-  "Customer service",
-  "Attention to detail",
 ];
 
 // Recognize common forms of activities without stemming product names or acronyms.
@@ -109,8 +32,16 @@ const wordForms: Record<string, string> = {
 
 const skillMatchers = [
   ...new Set([
-    ...skillGroups.flatMap(([, skills]) => skills),
-    ...generalSkills,
+    ...allRoleSkills,
+    "Communication",
+    "Organization",
+    "Teamwork",
+    "Problem solving",
+    "Time management",
+    "Attention to detail",
+    "Product knowledge",
+    "Research",
+    "Presentation",
     "Cash handling",
     "Inventory management",
     "POS systems",
@@ -149,7 +80,7 @@ const skillMatchers = [
   const phrase = skill
     .toLowerCase()
     .split(" ")
-    .map((word) => `(?:${wordForms[word] ?? word})`)
+    .map((word) => `(?:${wordForms[word] ?? word.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")})`)
     .join("(?:[ \\t]+|[ \\t]*[-‐‑–][ \\t]*)");
   return [
     skill,
@@ -203,11 +134,11 @@ export function suggestedSkills(title: string, evidence: readonly string[]) {
   const fromResume = skillMatchers
     .filter(([, pattern]) => clauses.some((clause) => pattern.test(clause)))
     .map(([skill]) => skill);
-  const roleSkills =
-    skillGroups.find(([pattern]) => pattern.test(title))?.[1] ?? generalSkills;
   return {
     fromResume,
-    commonForRole: roleSkills.filter((skill) => !fromResume.includes(skill)),
+    commonForRole: skillsForTitle(title).filter(
+      (skill) => !fromResume.includes(skill),
+    ),
   };
 }
 

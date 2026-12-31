@@ -1,0 +1,33 @@
+AVERY SAMPLE
+SENIOR SOFTWARE ENGINEER
+Dayton, OH | 312-555-0142 | avery@example.test
+
+
+PROFESSIONAL SUMMARY
+Senior Software Engineer with 5 years of hands-on work. Known for clear notes, steady work and training new people.
+
+PROJECTS
+**Inventory App**	2024
+* Reviewed the weekly shift plan and passed open items to the manager every Friday.
+* Reviewed supplier invoices under strict time limits.
+**Route Map**	2023
+* Scheduled new team members under strict time limits.
+* Planned maintenance logs and kept the records ready for the yearly audit without a single missing page.
+
+PROFESSIONAL EXPERIENCE
+**Senior Software Engineer** | Halden Group | Boise, ID	Jun 2024 - Present
+* Reviewed work tickets using a shared calendar.
+* Tested daily reports using a shared calendar.
+* Checked daily reports and cut delays by 12%.
+**Software Engineer** | Tamsin Services | Boise, ID	Sep 2021 - Oct 2024
+* Prepared maintenance logs for three sites.
+* Answered client files using a shared calendar.
+* Sorted customer questions by phone and email using a shared calendar.
+
+SKILLS
+Languages: Python, Go, TypeScript, SQL
+Cloud: AWS (EC2, S3, Lambda), Terraform, Kubernetes
+Practices: Code Review, CI/CD, On-Call
+
+EDUCATION
+**Associate Degree in Applied Studies** | Made Up College	2008

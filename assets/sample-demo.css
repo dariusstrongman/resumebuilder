@@ -33,19 +33,19 @@
 .demo select:focus-visible,.demo button:focus-visible,.demo__resume:focus-visible{outline:3px solid var(--act);outline-offset:3px}
 .demo [hidden]{display:none}
 /* Three matching static views, using the same content and frame. */
-.step .look{flex:1}
+
 /* Equal cards keep the first text-link baseline aligned, including wrapped link rows. */
-.step .step__files{margin:auto 0 22px;min-height:2lh;padding-top:14px;box-sizing:content-box}
+
 @media(min-width:981px){
- .steps{align-items:stretch}
- .step{display:flex;flex-direction:column}
- .step h3{min-height:2lh}
- .step>p:not(.step__n):not(.step__files){min-height:3lh}
+
+
+
+
 }
-.step .lk-post--real{max-height:none;font-size:14px;line-height:1.5}
-.step .lk-post--real::after{display:none}
-.step .lk-k,.step .lk-note,.step .lk-file,.step .lk-in,.step .lk-opt strong,.step .lk-opt span,.step .lk-tabs,.step .lk-count,.step .lk-terms span{font-size:14px}
-.step .lk-file small{font-size:13px}
+
+
+
+
 @media(max-width:760px){
  .demo__choose{display:block}.demo__choose label{display:block;margin-bottom:8px}.demo select{width:100%}
  .demo__card,.demo__comparison{grid-template-columns:1fr}
@@ -77,8 +77,8 @@
 @media(max-width:640px){
  .gal__bar .filters{flex:0 0 calc(100% + 32px);min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 64px),transparent)}
 }
-.crop__doc{position:relative}
-.crop__doc::after{content:"";position:absolute;inset:auto 0 0;height:40px;background:linear-gradient(to bottom,transparent,var(--deep));pointer-events:none;border-radius:0 0 10px 10px}
+
+
 
 /* r7: document emphasis never moves the shared caption baselines. */
 .gal figure.card{transform:none;translate:none;opacity:1}

@@ -19,7 +19,9 @@
   const reported = new Set();
   const checkoutPrefix = 'atshack.ga.checkout:';
 
+  const log = [];   // read once by path.js, which loads later
   function track(event, params) {
+    if (window.ATSPath) window.ATSPath.heard(event, params); else if (log.length < 40) log.push([event, params]);
     try { window.gtag?.('event', event, params); } catch (_) {}
   }
 
@@ -42,7 +44,7 @@
   function startTailorCheckout(url, body, inputMethod, source) {
     const tool = body.job_posting ? 'tailor' : 'cleanup';
     const session = url.match(/\bcs_(?:live|test)_[A-Za-z0-9]+\b/)?.[0];
-    rememberCheckout(session, { tool, value: body.amount / 100 });
+    rememberCheckout(session, { tool, value: body.amount / 100, source });
     track('begin_checkout', { tool, with_cover_letter: body.include_cover_letter, input_method: inputMethod, source });
   }
 
@@ -63,6 +65,7 @@
       reported.add(key);
       track('purchase', {
         tool,
+        source: checkoutDetails(session)?.source, // which page sent the resume over: 'builder', 'grader' or 'direct'
         transaction_id: transactionId,
         value,
         currency: 'USD',
@@ -71,5 +74,5 @@
     } catch (_) {}
   }
 
-  window.ATSAnalytics = { track, toolStart, rememberCheckout, checkoutDetails, startTailorCheckout, trackPurchase };
+  window.ATSAnalytics = { log, track, toolStart, rememberCheckout, checkoutDetails, startTailorCheckout, trackPurchase };
 })();

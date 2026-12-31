@@ -3,6 +3,16 @@ document.documentElement.setAttribute(
   "data-route",
   /^#\/(r\/|start|import)/.test(location.hash) ? "editor" : "landing",
 );
+// A saved resume gets its "Continue" line on the first page; its room is kept from the first frame, so nothing moves when it arrives.
+try {
+  for (var draft = 0; draft < localStorage.length; draft++) {
+    var draftKey = localStorage.key(draft) || "";
+    if (draftKey.indexOf("atshack.builder.") === 0 && (localStorage.getItem(draftKey) || "").indexOf('"hasSavedChanges":true') > 0)
+      document.documentElement.setAttribute("data-drafts", "");
+  }
+} catch (error) {
+  /* storage is off: there is nothing to continue */
+}
 
 // B-010 (12-24): on a slow connection the app script can take many seconds. Until it mounts, a tap on a builder link
 // shows a busy state on that link instead of looking dead. The app replaces the page when it mounts.

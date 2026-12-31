@@ -1,5 +1,7 @@
+import { pressedOutside } from "./outside-click";
 import { ATSFriendlyError } from "./friendly-error";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FREE_PDF, pdfIsFree } from "./offer";
 import {
   DOWNLOAD_FORMAT,
   PRICE_LABEL,
@@ -7,6 +9,7 @@ import {
   TRUST_LINE,
   CODE_REASON,
   createCheckout,
+  looksCovered,
   normalizeCode,
   packCredits,
   useCode,
@@ -29,6 +32,8 @@ export function DownloadButton({
   busy = false,
   className,
   describedBy,
+  label,
+  onBlocked,
   onOpen,
 }: {
   data: ResumeData;
@@ -36,6 +41,10 @@ export function DownloadButton({
   busy?: boolean;
   className?: string;
   describedBy?: string;
+  /** Names the file and its price where the price is known before the click. */
+  label?: string;
+  /** Pressed too early: say what is missing at the button and go to the empty box. */
+  onBlocked?: (missing: string[]) => void;
   onOpen: () => void;
 }) {
   const disabled = !readiness.ready || busy;
@@ -43,25 +52,24 @@ export function DownloadButton({
     const { ready, missing } = downloadReadiness(data);
     if (!ready) {
       trackDownloadBlocked(missing);
+      onBlocked?.(missing);
       return;
     }
     if (!busy) onOpen();
   };
   return (
-    <span
-      style={{ display: "grid", flex: 1 }}
-      onClick={!readiness.ready ? click : undefined}
-    >
+    <span style={{ display: "grid", flex: label ? "1 1 auto" : 1 }}>
       <button
         type="button"
         className={className}
-        disabled={disabled}
+        /* Not ready is not off: a press, or Enter, answers with what is missing. */
+        disabled={busy}
         aria-disabled={disabled}
+        data-blocked={!readiness.ready || undefined}
         aria-describedby={!readiness.ready ? describedBy : undefined}
-        style={!readiness.ready ? { pointerEvents: "none" } : undefined}
         onClick={click}
       >
-        Download
+        {label ?? "Download"}
       </button>
     </span>
   );
@@ -85,7 +93,8 @@ type State =
   | { kind: "locked"; credits: number }
   | { kind: "unlocked"; via: "pro" | "paid"; source?: "tailor" | "pack" }
   | { kind: "redirecting"; credits: number }
-  | { kind: "error"; message: string };
+  /** quiet: the check on opening failed. It never stands between a person and the free PDF. */
+  | { kind: "error"; message: string; quiet?: boolean };
 
 /** The site bar's Tailor button shows the credits left; after a spend it gets the new number so every screen agrees. */
 function tellMenubar(packCredits: number) {
@@ -116,6 +125,7 @@ export function DownloadDialog({
   onBeforePay,
   onClose,
   onDownload,
+  onUseFreeLook,
 }: {
   data: ResumeData;
   name: string;
@@ -126,7 +136,10 @@ export function DownloadDialog({
   /** Saves the resume (and flushes the account copy) before leaving the builder. */
   onBeforePay: () => Promise<void>;
   onClose: () => void;
-  onDownload: (kind: "PDF" | "DOCX") => void | Promise<void>;
+  /** free: the free PDF, which no payment check stands in front of. Resolves to false when the file could not be made. */
+  onDownload: (kind: "PDF" | "DOCX", free: boolean) => Promise<boolean>;
+  /** Changes the look only; every word stays. */
+  onUseFreeLook: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnTo = useRef(document.activeElement as HTMLElement | null);
@@ -142,6 +155,8 @@ export function DownloadDialog({
   const [restoreNote, setRestoreNote] = useState("");
   const [tailorBusy, setTailorBusy] = useState(false);
   const [downloadBusy, setDownloadBusy] = useState(false);
+  const [freeResult, setFreeResult] = useState<"" | "done" | "failed">("");
+  const [covered] = useState(() => looksCovered(resumeId));
   const [codeOpen, setCodeOpen] = useState(false);
   const [code, setCode] = useState("");
   const [codeNote, setCodeNote] = useState("");
@@ -179,6 +194,7 @@ export function DownloadDialog({
           setState({
             kind: "error",
             message: ATSFriendlyError(e, "pay"),
+            quiet: !restoring,
           }),
       );
     },
@@ -295,18 +311,38 @@ export function DownloadDialog({
         return;
       if (!a.unlocked) return run();
       onClose();
-      void onDownload(kind);
+      void onDownload(kind, false);
     } catch (e) {
       fail(e, "paymentReturn");
     } finally {
       setDownloadBusy(false);
     }
   };
+  /** The free PDF: drawn in this browser, so nothing is asked of the payment service. */
+  const downloadFree = async () => {
+    const now = latestData.current;
+    if (downloadBusy || !downloadReadiness(now).ready || !pdfIsFree(now.metadata.template))
+      return;
+    setDownloadBusy(true);
+    setFreeResult("");
+    const made = await onDownload("PDF", true).catch(() => false);
+    setFreeResult(made ? "done" : "failed");
+    setDownloadBusy(false);
+  };
   const unlocked = state.kind === "unlocked";
   const locked = state.kind === "locked";
   const checkout = "credits" in state;
   const checking = state.kind === "checking";
   const redirecting = state.kind === "redirecting";
+  // Someone who already paid sees no price while we look that up, nor when the payment service can't answer.
+  const failed = state.kind === "error";
+  const priced = ready && !unlocked && !((checking || failed) && covered);
+  const free = priced && pdfIsFree(data.metadata.template);
+  const offerFreeLook = priced && FREE_PDF.on && !free;
+  const quietError = state.kind === "error" && Boolean(state.quiet);
+  // Paid before, service down: the PDF of the free look needs no answer, so it is still there, without a price.
+  const pdfAnyway = ready && failed && covered && pdfIsFree(data.metadata.template);
+  const wordFirst = format === "DOCX";
   const hasCredits = checkout && state.credits > 0;
   const showCode = codeOpen && !hasCredits;
   const status = unlocked
@@ -347,6 +383,9 @@ export function DownloadDialog({
       data-paywall="pay"
       data-state={state.kind}
       aria-labelledby="paywall-heading"
+      onMouseDown={(e) => {
+        if (!tailorBusy && pressedOutside(e)) onClose();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         if (!tailorBusy) onClose();
@@ -373,7 +412,7 @@ export function DownloadDialog({
         </div>
         <div>
           <dt>Format</dt>
-          <dd>{DOWNLOAD_FORMAT}</dd>
+          <dd>{free ? "PDF free, Word $1" : DOWNLOAD_FORMAT}</dd>
         </div>
       </dl>
       <ul className="dl-perks" aria-label="What you get" role="list">
@@ -403,7 +442,7 @@ export function DownloadDialog({
           >
             <path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8h4m-4 2.5h4" />
           </svg>
-          Word file
+          {free ? "No watermark" : "Word file"}
         </li>
         <li>
           <svg
@@ -417,7 +456,7 @@ export function DownloadDialog({
           >
             <path d="M13 8a5 5 0 1 1-1.5-3.6L13 6m0-3v3h-3" />
           </svg>
-          Re-download free
+          {free ? "No account" : "Re-download free"}
         </li>
       </ul>
       <div className="payment-group">
@@ -425,10 +464,31 @@ export function DownloadDialog({
           {state.kind === "blocked" && (
             <p role="status">{downloadMissingText(missing)}</p>
           )}
-          {checking && <span className="price-placeholder" aria-hidden="true" />}
-          {(locked || redirecting) && (
+          {checking && !free && <span className="price-placeholder" aria-hidden="true" />}
+          {free && freeResult === "" && (checkout || quietError) && (
             <p className="price-line">
-              <strong>{PRICE_LABEL}</strong>, one time. No subscription.
+              <strong>PDF free.</strong> Word is $1, one time.
+            </p>
+          )}
+          {(free || pdfAnyway) && freeResult === "done" && (
+            <p className="payment-status" role="status">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m3 8 3 3 7-7" />
+              </svg>
+              <strong>Your PDF is downloaded.</strong>
+            </p>
+          )}
+          {(free || pdfAnyway) && freeResult === "failed" && (
+            <p className="payment-alert" role="alert">
+              The PDF could not be made. Your resume is saved. Try again.
+            </p>
+          )}
+          {(locked || redirecting) && !free && (
+            <p className="price-line">
+              <strong>{PRICE_LABEL}</strong>
+              {offerFreeLook
+                ? ", or a free PDF in the ATSHack look."
+                : ", one time. No subscription."}
             </p>
           )}
           {unlocked && (
@@ -442,7 +502,7 @@ export function DownloadDialog({
               </span>
             </p>
           )}
-          {state.kind === "error" && (
+          {state.kind === "error" && !(free && quietError) && (
             <p className="payment-alert" role="alert">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <circle cx="8" cy="8" r="6" />
@@ -454,12 +514,30 @@ export function DownloadDialog({
         </div>
         {ready && (
           <div className="payment-controls">
-            <div className="payment-actions" inert={tailorBusy || undefined}>
+            <div
+              className="payment-actions"
+              data-free={free || undefined}
+              data-word-first={wordFirst || undefined}
+              inert={tailorBusy || undefined}
+            >
+              {free && (
+                <button
+                  autoFocus={!wordFirst}
+                  type="button"
+                  className={wordFirst ? "payment-free" : "primary payment-free"}
+                  data-paywall="free"
+                  disabled={downloadBusy}
+                  aria-disabled={downloadBusy}
+                  onClick={() => void downloadFree()}
+                >
+                  Download PDF, free
+                </button>
+              )}
               {checkout && (
                 <button
-                  autoFocus={locked}
+                  autoFocus={locked && !free}
                   type="button"
-                  className="primary payment-checkout"
+                  className={free && !wordFirst ? "payment-checkout" : "primary payment-checkout"}
                   data-paywall="pay"
                   disabled={!locked}
                   aria-disabled={!locked}
@@ -468,15 +546,15 @@ export function DownloadDialog({
                   {checking ? (
                     <span className="payment-progress" role="status">
                       <span className="payment-spinner" aria-hidden="true" />
-                      Checking your download...
+                      {free ? "Checking..." : "Checking your download..."}
                     </span>
                   ) : redirecting ? (
                     <span className="payment-progress">
                       <span className="payment-spinner" aria-hidden="true" />
-                      Opening secure checkout...
+                      {free ? "Opening checkout..." : "Opening secure checkout..."}
                     </span>
                   ) : (
-                    "Pay $1 and download"
+                    free ? "Word, $1" : "Pay $1 and download"
                   )}
                 </button>
               )}
@@ -489,6 +567,23 @@ export function DownloadDialog({
                 >
                   Use 1 pack credit ({state.credits} left)
                 </button>
+              )}
+              {offerFreeLook && (
+                <button
+                  type="button"
+                  className="payment-free-look"
+                  data-paywall="free-look"
+                  disabled={redirecting}
+                  aria-describedby="free-look-note"
+                  onClick={onUseFreeLook}
+                >
+                  Switch to the ATSHack look, PDF free
+                </button>
+              )}
+              {offerFreeLook && (
+                <small id="free-look-note" className="payment-note">
+                  Only the look changes. Every word stays.
+                </small>
               )}
               {unlocked && (
                 <div className="payment-downloads">
@@ -511,13 +606,26 @@ export function DownloadDialog({
                   })}
                 </div>
               )}
+              {pdfAnyway && (
+                <button
+                  autoFocus
+                  type="button"
+                  className="primary"
+                  data-paywall="free"
+                  disabled={downloadBusy}
+                  aria-disabled={downloadBusy}
+                  onClick={() => void downloadFree()}
+                >
+                  Download PDF
+                </button>
+              )}
               {state.kind === "error" && (
                 <button
                   type="button"
-                  className="primary payment-retry"
+                  className={free || pdfAnyway ? "payment-retry" : "primary payment-retry"}
                   onClick={() => run()}
                 >
-                  Try again
+                  {free ? "Try Word again" : "Try again"}
                 </button>
               )}
             </div>
@@ -632,8 +740,14 @@ export function DownloadDialog({
       </div>
       <section className="tailor-card" aria-labelledby="tailor-card-title">
         <div>
-          <p id="tailor-card-title">Applying to a specific job?</p>
-          <p className="muted">We tailor this resume to the posting. $1.</p>
+          <p id="tailor-card-title">
+            {FREE_PDF.on ? "Applying to a certain job?" : "Applying to a specific job?"}
+          </p>
+          <p className="muted">
+            {FREE_PDF.on
+              ? "We match this resume to the posting."
+              : "We tailor this resume to the posting. $1."}
+          </p>
         </div>
         <button
           type="button"
@@ -642,7 +756,7 @@ export function DownloadDialog({
           aria-disabled={tailorDisabled}
           onClick={() => void tailor()}
         >
-          Tailor it
+          {FREE_PDF.on ? "Tailor it for $1" : "Tailor it"}
         </button>
       </section>
     </dialog>

@@ -1,0 +1,96 @@
+/* sell.css (12-30): the offers around an order. One card shape, one amber button, the ten spots of a pack. */
+.offer{--o-pad:clamp(20px,3vw,32px);position:relative;display:grid;gap:18px 32px;padding:var(--o-pad);border-radius:var(--r-lg);background:var(--field);color:#fff;text-align:left;box-shadow:0 24px 48px -28px rgba(11,31,58,.75)}
+.offer[hidden]{display:none}
+.success-state .offer{width:100%;box-sizing:border-box;margin:22px 0 6px}
+.offer h2{margin:0;color:#fff;font:600 clamp(28px,3.6vw,38px)/1.08 var(--f-disp);letter-spacing:-.015em;text-wrap:balance}
+.offer p{margin:0}
+.offer__lead{margin-top:8px!important;color:rgba(255,255,255,.84);font-size:16px;line-height:1.5;text-wrap:pretty}
+.offer__buy{display:grid;gap:10px}
+.offer__btn{width:100%;min-height:56px;border:0;border-radius:var(--r-md);background:var(--act);color:var(--act-ink);font:750 18px/1.1 var(--f-text);cursor:pointer;box-shadow:0 14px 28px -14px rgba(255,181,71,.8);transition:box-shadow .2s ease,filter .2s ease}
+.offer__btn:hover{filter:brightness(1.04);box-shadow:0 18px 32px -14px rgba(255,181,71,.95)}
+.offer__btn--line{min-height:48px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:16px;box-shadow:none}
+.offer__btn--line:hover{border-color:#fff;box-shadow:none}
+.offer__btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.offer__btn:disabled{cursor:wait;filter:saturate(.6)}
+.offer__price{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.35;color:rgba(255,255,255,.84)}
+.offer__price b{color:#fff;font:600 60px/.9 var(--f-disp);font-variant-numeric:lining-nums;letter-spacing:-.02em}
+.offer__price strong{display:block;color:#fff;font-size:18px}
+.offer__end{text-wrap:balance;color:var(--hi);font-size:15px;font-weight:650;line-height:1.4}
+.offer__pay{color:rgba(255,255,255,.72);font-size:13.5px;line-height:1.45}
+.offer__err{padding:10px 12px;border-radius:var(--r-sm);background:var(--bad-soft);color:var(--bad);font-size:14px}
+@media (min-width:720px){.offer{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}}
+/* the pack: ten spots, a used one is checked */
+.spots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:18px 0 0;padding:0;list-style:none}
+.spots li{display:grid;place-items:center;aspect-ratio:1;border:1.5px dashed rgba(255,255,255,.42);border-radius:50%;color:rgba(255,255,255,.72);font:650 clamp(11px,1.6vw,13px)/1 var(--f-text);font-variant-numeric:tabular-nums}
+.spots li.is-used{border:0;background:var(--act);color:var(--act-ink)}
+.spots svg{width:46%;height:46%}
+.spots--light li{border-color:var(--line-2);color:var(--ink-3)}
+/* how many: the choice at checkout. The dark tile is what is chosen, the amber one saves the most without a plan. */
+.buy{margin:12px 0 0;padding:0;border:0;min-width:0}
+.buy__top{display:flex;align-items:center;justify-content:space-between;min-height:20px;color:var(--ink);font-size:14px;font-weight:700;line-height:18px}
+/* quiet on purpose: people with a code come from their mail, where it is filled in for them. The touch area is 44 px, the words stay small. */
+.buy__code{position:relative;padding:0;border:0;background:none;color:var(--ink-3);font:500 12.5px/18px var(--f-text);cursor:pointer}
+.buy__code::after{content:"";position:absolute;inset:-13px -8px}
+.buy__code:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.buy__code:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:3px}
+.buy .promo-row{min-height:0;margin:8px 0 0}
+.buy .promo-row:has(#promoInputWrap[hidden]){display:none}
+.buy .promo-row:has(#promoStatus:not(:empty):not(.is-valid)){margin-bottom:22px}
+.buy:has(#promoInputWrap:not([hidden])) .buy__code{visibility:hidden}
+.buy[data-covered] :is(.buy__top,.buy__row,.buy__note){display:none}
+.scratch-links{margin:12px 0 0!important;color:var(--ink-2);font-size:14px;line-height:1.5}
+.scratch-links .quiet-link{padding:0;font-size:14px;font-weight:650}
+.buy__row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.12fr) minmax(0,1.18fr);align-items:stretch;gap:6px;padding-top:15px}
+.buy__o{position:relative;display:grid;align-content:center;justify-items:center;gap:2px;min-height:112px;padding:14px 4px 10px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--card);color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s ease}
+.buy__o[hidden]{display:none}
+.buy[data-two] .buy__row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.buy__o:hover{border-color:var(--kick)}
+.buy__o strong{font:700 13px/1.2 var(--f-text)}
+/* what is charged and what one resume costs are the same size, each with its own word */
+.buy__n{color:var(--ink-2);font:500 12.5px/1.15 var(--f-text);white-space:nowrap}
+.buy__n b{color:var(--ink);font:600 23px/1.1 var(--f-disp);font-variant-numeric:lining-nums;letter-spacing:-.01em}
+.buy__o small{color:var(--ink-2);font:600 12px/1.25 var(--f-text)}
+.buy__o--best{border-color:var(--act);background:#fff6e3}
+.buy__tag{position:absolute;top:-11px;left:50%;translate:-50% 0;padding:4px 10px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:750 12px/1.2 var(--f-text);white-space:nowrap}
+.buy__o:has(input:checked){border-color:var(--field);background:var(--field);color:#fff}
+.buy__o:has(input:checked) :is(small,.buy__n){color:rgba(255,255,255,.84)}
+.buy__o:has(input:checked) b{color:#fff}
+.buy__o:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.buy__note:empty{display:none}
+.buy__back{padding:0;border:0;background:none;color:var(--kick);font:650 13px/1.4 var(--f-text);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.buy__note{margin:6px 0 0;color:var(--ink-2);font-size:13px;line-height:1.4}
+.buy__get{display:flex;flex-wrap:wrap;gap:3px 16px;margin:10px 0 0;padding:0;list-style:none;color:var(--ink);font-size:13.5px;line-height:1.35}
+[data-free-tailoring] .buy__get{display:none}
+.is-missing [aria-invalid=true]{outline:none!important}
+.buy__get li{display:grid;grid-template-columns:16px auto;gap:7px}
+.buy__get li::before{content:"";width:14px;height:8px;margin-top:3px;border:solid var(--ok);border-width:0 0 2.2px 2.2px;transform:rotate(-45deg) scale(.8)}
+[data-pick=pro] [data-once]{display:none}
+#editLinkSlot:empty{display:none}
+.fact-line{display:block}
+.fact-line a{color:var(--kick);white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
+/* the room under "Resume length" is only there while it says something */
+.go__row{flex-wrap:wrap;margin-top:10px}
+/* the button says what it does while it works */
+.go__btn{position:relative}
+.go__btn[data-work]{cursor:progress;opacity:1}
+.go__btn[data-work]>*{visibility:hidden}
+.go__btn[data-work]::before{content:attr(data-work);position:absolute;inset:0;z-index:1;display:grid;place-items:center}
+.offer__btn+.need,.offer .need{margin:0}
+.go__slot:not(:has(.fail:not([hidden]))){min-height:0}
+.go__slot:not(:has([data-advice-text]:not(:empty),.fail:not([hidden]))){margin:0}
+.go__slot:not(:has([data-advice-text]:not(:empty))) .go__advice{display:none}
+/* the next job, right under the finished one */
+.next-job{display:grid;gap:10px;margin:24px 0 0;padding:clamp(18px,3vw,26px);border:1.5px solid var(--line-2);border-radius:var(--r-lg);background:var(--card);text-align:left}
+.next-job[hidden]{display:none}
+.success-state .next-job{width:100%;box-sizing:border-box}
+.next-job h2{margin:0;color:var(--ink);font:600 clamp(22px,2.6vw,28px)/1.15 var(--f-disp)}
+.next-job p{margin:0;color:var(--ink-2);font-size:15px}
+.next-job textarea{width:100%;box-sizing:border-box;min-height:120px;padding:12px 14px;border:1.5px solid var(--line-2);border-radius:var(--r-md);background:#fff;color:var(--ink);font:400 16px/1.45 var(--f-text);resize:vertical}
+.next-job textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.next-job .btn{justify-self:start}
+.next-job .next-job__err{color:var(--bad);font-weight:600}
+@media (max-width:640px){.next-job .btn{width:100%}}
+/* the maintenance note never lies over the pay button */
+@media (max-width:600px){.maintenance-banner{bottom:calc(var(--pay-bar-height,74px) + var(--pay-bar-inset,0px) + 8px)}}
+/* a member: the plan is named, the Pro tile is gone */
+.buy__member{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint,#EEF1F8);font-size:14.5px;line-height:1.4}.buy__member a{color:var(--field);font-weight:700;text-underline-offset:3px}

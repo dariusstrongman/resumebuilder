@@ -11,7 +11,7 @@ resume. From those files it writes:
     pages fit the hero's paper box, which shows the top 89% of a page; else the pair on the site stays as it is and this says so
   - names, headlines, alt texts, marks and "N of M posting terms" on every card (rule: scripts/sample_terms.py)
   - the after lines on home: the bullet that carries the same facts as the before line (sample_facts.json)
-  - the reading-size crop and the inbox preview on the home page
+  - the real lines in the pictures on How it works and beside the 88% on the home page (scripts/story_lines.py)
   - the example's own text on each role and field guide (<!--sample-text-->), which search engines read
   - ?v=<engine folder date> on every sample picture; samples_are_pictures.py takes off anything that opens a full sample
 Then, if the check names words it does not know, a person reads the new line against the old one and lists them under
@@ -38,8 +38,7 @@ FACTS_FILE = PRIV / "sample_facts.json"
 DRAWN = PRIV / "drawn.json"  # which PDF each picture was drawn from
 PICTURES = "b"  # goes up when the pictures change but the engine files do not
 ALIAS = {"registered-nurse-med-surg-ec": ["registered-nurse-med-surg"]}  # one nurse, one resume, two file names
-CROP_ID, CROP_BULLETS = "instructional-coordinator", 4
-INBOX_ID = HERO_ID = "junior-data-analyst"
+HERO_ID = "junior-data-analyst"
 SEP = '<i class="sep">|\u00a0</i>'
 esc = lambda t: html.escape(t, quote=False)
 attr = lambda t: html.escape(t, quote=True).replace("&#x27;", "'")
@@ -312,22 +311,12 @@ def rewrite(page, doc, by_id, old_after, facts, ver, roles):
             doc = doc.replace(esc(old), esc(facts[i]["after"]))
 
     if page == "index.html":
-        c, b = by_id[CROP_ID], by_id[INBOX_ID]
-        doc, n = re.subn(r'(<div class="doc crop__doc"[^>]*>).*?(</div><figcaption>)',
-                         lambda m: m.group(1) + re.sub("</?mark>", "", c.body(True, CROP_BULLETS)) + m.group(2), doc, flags=re.S)
-        items = "".join(f"<li>{esc(t)}</li>" for t in b.matched)
-        doc, k = re.subn(r'(<span class="step-preview__match">)[^<]*(</span>\s*<ul class="step-preview__terms">).*?(\s*</ul>)',
-                         lambda m: f"{m.group(1)}{b.count()}{m.group(2)}{items}{m.group(3)}", doc, flags=re.S)
-        doc, j = re.subn(r"with \d+ of \d+ posting terms matched in the sample", f"with {b.count()} posting terms matched in the sample", doc)
-        first = re.sub(r"[^A-Za-z]+", "-", b.name.split(",")[0]).strip("-")
-        doc, v = re.subn(r"(<span class=\"step-preview__attachment\">)[^<]*(\.(?:pdf|docx)</span>)", rf"\g<1>{first}-Resume\2", doc)
-        doc = re.sub(r"(Your tailored resume is ready\. )[^\u2019]*(\u2019s PDF)", rf"\g<1>{b.name}\2", doc)
         # the marks are placed in % of the whole page, so they sit in a box of the page's shape: the hero shows only its top
         h = 1
         if HERO_NEW[0]:
             doc, h = re.subn(r'(?:<span class="hy-pg">)?(?:<i class="hy-m"[^>]*></i>)+(?:</span>)?', lambda _: f'<span class="hy-pg">{by_id[HERO_ID].hero_marks}</span>', doc)
-        if (n, k, j, v, h) != (1, 1, 1, 2, 1):
-            sys.exit(f"index.html: crop {n}, inbox {k}, inbox label {j}, attachments {v}, hero marks {h}; expected 1 1 1 2 1")
+        if h != 1:
+            sys.exit(f"index.html: hero marks {h}, expected 1")
     if HERO_NEW[0]:
         doc = re.sub(r"(samples/hero/[\w-]+\.webp)(?:\?v=\w+)?", rf"\1?v={ver}", doc)
     return re.sub(r"(samples/(?:%s)(?:-thumb)?\.webp)(?:\?v=\w+)?(?![\w-])" % ids, rf"\1?v={ver}", doc)
@@ -359,6 +348,19 @@ def sample_text(r):
             + "</div><!--/sample-text-->")
 
 
+READ = 1280  # shown at most 640 px wide
+
+
+def told(r):
+    """The picture in one or two sentences: who, and the jobs. Not the whole resume."""
+    jobs, at = [], ""
+    for row in r.rows:
+        at = row[1] if row[0] == "h" else at
+        if row[0] == "entry" and at == "PROFESSIONAL EXPERIENCE":
+            jobs.append(row[1].split(" | ")[0] + (f", {row[3]}" if row[3] else ""))
+    return f"Sample resume of {r.name}, a made-up person: {r.headline}. Jobs: " + "; ".join(jobs) + "."
+
+
 def role_page(page, doc, roles):
     """The example on a role or field guide (picture and words), and its small picture on the examples page."""
     for own, r in roles.items():
@@ -367,9 +369,15 @@ def role_page(page, doc, roles):
         doc, n = re.subn(r'<figure class="pimg"><img src="/samples/%s\.webp.*?</figure>' % re.escape(r.id), lambda _: (
             f'<figure class="pimg"><img src="/samples/{r.id}.webp" width="{W}" height="{H}" fetchpriority="high" decoding="sync" '
             f'alt="One-page resume: {attr(r.name)}, {attr(r.headline)}"><figcaption class="pimg__tag">Sample resume</figcaption></figure>'), doc, flags=re.S)
+        if r.picture_only:  # the job pages of 12-30: the example is a picture at reading size in the text, and nowhere as words
+            doc, n = re.subn(r'<figure class="pimg pimg--read"><img src="/samples/%s-read\.webp.*?</figure>' % re.escape(r.id), lambda _: (
+                f'<figure class="pimg pimg--read"><img src="/samples/{r.id}-read.webp" width="{READ}" height="{round(READ * 11 / 8.5)}" loading="lazy" decoding="async" '
+                f'alt="{attr(told(r))}"><figcaption class="pimg__tag">Sample resume</figcaption></figure>'), doc, flags=re.S)
         if n != 1:
             sys.exit(f"{page}: {n} example pictures, expected 1")
         doc = re.sub(r"<!--sample-text-->.*?<!--/sample-text-->", "", doc, flags=re.S)
+        if r.picture_only:
+            continue
         at = doc.index("<details", doc.index("<article"))
         heads = [m.start() for m in re.finditer(r'(?:<p class="kicker">[^<]*</p>\s*)?<h2', doc) if doc.index("<article") < m.start() < at]
         doc = doc[:heads[-1]] + sample_text(r) + doc[heads[-1]:]
@@ -424,23 +432,26 @@ def main():
         return f"samples/{name}" in site
 
     def draw(name, pdf, sizes):  # pictures are slow: drawn again only for a new PDF or size
-        key = hashlib.sha256(pdf.read_bytes()).hexdigest()[:16] + str(sizes)
-        if drawn.get(name) == key and all((SAMPLES / f"{name}{x}").exists() for x, _ in sizes):
+        # one record per picture file: an older branch that draws fewer sizes does not make the others look stale (12-30)
+        sha = hashlib.sha256(pdf.read_bytes()).hexdigest()[:16]
+        old = [(x, w) for x, w in sizes if drawn.get(f"{name}{x}") != f"{sha} {w}" or not (SAMPLES / f"{name}{x}").exists()]
+        if not old:
             return
         if check:
             stale.append(f"samples/{name}")
             return
-        for ext, data in pictures(pdf, sizes).items():
+        for ext, data in pictures(pdf, old).items():
             put(SAMPLES / f"{name}{ext}", data)
-        drawn[name] = key
+        drawn.update({f"{name}{x}": f"{sha} {w}" for x, w in old})
 
     for i, r in by_id.items():
         draw(i, r.pdf, [("-thumb.webp", 640)] + ([(".webp", W)] if shown(i + ".webp") else []))  # no file that no page shows
     roles = {}
     for entry in json.loads((src / "role.json").read_text(encoding="utf-8")):
         r = roles[entry["page"]] = Resume(src, {**entry, "job": entry["role"], "terms": []})
+        r.picture_only = entry.get("words_on_page", False)
         r.guide = re.sub(r" \(.*\)$", "", entry["role"])
-        draw(r.id, r.pdf, [(".webp", W)] + ([("-thumb.webp", 240)] if shown(r.id + "-thumb.webp") else []))
+        draw(r.id, r.pdf, [(x, w) for x, w in ((".webp", W), ("-thumb.webp", 240), ("-read.webp", READ)) if shown(r.id + x)])
     hero = by_id[HERO_ID]
     hero.hero_marks = hero_marks(hero)
     pair, room = {"before": PRIV / "original" / f"{HERO_ID}.pdf", "after": hero.pdf}, hero_shows() - .01
@@ -468,6 +479,8 @@ def main():
         if new.count(b"\n") < raw.count(b"\n") * .8:  # a page that loses its line breaks loses its scripts (// comments)
             sys.exit(f"{f}: would go from {raw.count(b'\n')} to {new.count(b'\n')} lines; stopped")
         put(ROOT / f, new)
+    import story_lines  # it imports this file
+    stale += story_lines.run(check)
     if check:
         print("\n".join("STALE " + s for s in stale) or "samples: every page and file is current")
         sys.exit(1 if stale else 0)

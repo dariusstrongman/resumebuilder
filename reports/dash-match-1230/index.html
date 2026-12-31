@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Job match and Find jobs: demo with invented data</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/ats-tokens.css"><link rel="stylesheet" href="/assets/dash.css"><link rel="stylesheet" href="/assets/job-match.css">
+<style>
+main.dash-wrap{padding-top:32px;padding-bottom:80px}main>h1{font:600 clamp(28px,3vw,38px)/1.15 var(--f-disp);margin:0 0 6px}.lead{margin:0 0 20px;color:var(--ink-2)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}.pick a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:#fff;font-size:14px;font-weight:600;text-decoration:none}.pick a[aria-current]{background:var(--field);color:#fff!important;border-color:var(--field)}
+.page{display:grid;gap:20px;align-items:start}.card{min-width:0;padding:24px 28px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;box-shadow:0 1px 2px rgba(11,31,58,.04)}
+@media(max-width:640px){.card{padding:20px 18px}}
+.rows{margin:0;padding:0;list-style:none}.row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row b.t{display:block;font-size:16px}.row small{display:block;font-size:14px;color:var(--ink-3)}
+@media(min-width:800px){.row{grid-template-columns:minmax(0,1fr) minmax(0,340px);align-items:center;gap:24px}}
+</style>
+</head>
+<body class="dash">
+<main class="dash-wrap">
+<h1>Job match and Find jobs</h1>
+<p class="lead">Demo. Every person, company and posting here is invented.</p>
+<ul class="pick" id="pick"></ul>
+<div class="page" id="page"></div>
+</main>
+<script src="/assets/posting-match.js"></script><script src="/assets/job-match.js"></script><script src="/assets/find-jobs.js"></script>
+<script src="world.js"></script>
+<script>
+(function () {
+  var NAMES = { tailored: 'Tailored resume', latest: 'Latest resume', applied: 'Already applied', all: 'Nothing missing', noresume: 'No resume', noposting: 'No posting', nopostinglist: 'No posting, no paste box', unnamed: 'Nothing we could name', unsafe: 'Unsafe text', list: '60 jobs' };
+  var pick = document.getElementById('pick'), page = document.getElementById('page');
+  function card(cls) { var c = document.createElement('section'), h = document.createElement('div'); c.className = 'card'; h.className = cls; c.append(h); page.append(c); return h; }
+  window.show = function (name) {
+    (window.mounted || []).forEach(function (m) { m.destroy(); });
+    page.replaceChildren(); window.mounted = [];
+    [].forEach.call(pick.querySelectorAll('a'), function (a) { if (a.hash === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (name === 'list') {
+      var ul = document.createElement('ul'); ul.className = 'rows'; card('list').append(ul);
+      var t = performance.now();
+      DEMO.many(60).forEach(function (j) {
+        var li = document.createElement('li'), a = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), m = document.createElement('div');
+        li.className = 'row'; b.className = 't'; b.textContent = j.title; s.textContent = j.company + ' · ' + j.place; a.append(b, s); li.append(a, m); ul.append(li);
+        mounted.push(ATSJobMatch.mount(m, j, { resumeText: DEMO.latest, small: true }));
+      });
+      window.mountMs = performance.now() - t;
+      return;
+    }
+    var s = DEMO.states[name];
+    mounted.push(ATSJobMatch.mount(card('full'), s[0], s[1]));
+    var o = {}; for (var k in s[1]) o[k] = s[1][k]; o.small = true;
+    mounted.push(ATSJobMatch.mount(card('small'), s[0], o));
+    mounted.push(ATSFindJobs.mount(card('find'), { title: s[0].title, place: s[0].place }));
+  };
+  Object.keys(NAMES).forEach(function (k) { var li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + k; a.textContent = NAMES[k]; li.append(a); pick.append(li); });
+  function go() { var n = location.hash.slice(1); show(NAMES[n] ? n : 'tailored'); }
+  addEventListener('hashchange', go); go();
+})();
+</script>
+</body>
+</html>

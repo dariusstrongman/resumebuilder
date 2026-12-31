@@ -296,7 +296,7 @@ h1,h2,h3,.h2{text-wrap:balance}.btn{text-align:center;text-wrap:balance}
 .crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;color:#AFC0DB;line-height:1.3}.crumbs li{display:flex;align-items:center}
 .crumbs li+li::before{content:"/";margin:0 10px;color:#6F82A3}.phead__in>*{min-width:0}.crumbs,.crumbs ol{min-width:0;max-width:100%}
 @media(max-width:600px){.crumbs ol{flex-wrap:nowrap;min-width:0}.crumbs li{flex:none}.crumbs li[aria-current]{flex:1 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#D7DEEB}.crumbs li[aria-current]::before{display:inline}}
-.crumbs a{color:#D7DEEB;text-decoration:none;padding:6px 0;display:inline-block}.crumbs a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.crumbs a{color:#D7DEEB;text-decoration:none;padding:6px 0;display:inline-flex;align-items:center;box-sizing:border-box}.crumbs a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .phead h1{font-size:clamp(38px,4.6vw,62px);margin:0 0 18px;max-width:15em}
 .phead--center h1{margin-inline:auto}
 .phead .lead{font-size:19px;margin:0 0 28px;max-width:36em;text-wrap:pretty}.phead .lead a{color:#fff;text-decoration:underline;text-underline-offset:3px}.phead .lead a:hover{color:var(--act)}.phead h1{text-wrap:balance}
@@ -352,7 +352,8 @@ a:hover .go-line .go,.go-line:hover .go{transform:translateX(4px)}
 .prose table{width:100%;border-collapse:separate;border-spacing:0;margin:26px 0;font-size:15.5px;line-height:1.45;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block;overflow-x:auto}
 /* phones: a table that is wider than the screen says so. scripts/table_hint.py marks those tables (t-wide) and checks the list. */
 @media (max-width:640px){.prose table{font-size:14.5px}.prose table th,.prose table td{padding:10px 11px}
-.prose table.t-wide::before{content:"Swipe sideways to see the whole table \2192";display:block;position:sticky;left:0;width:calc(100vw - 50px);max-width:100%;box-sizing:border-box;padding:9px 11px;font:600 13px/1.3 var(--f-text);color:var(--field);background:var(--tint);border-bottom:1px solid var(--line)}}
+.prose table.t-wide::before{content:"Swipe sideways to see the whole table \2192";display:block;position:sticky;left:0;width:calc(100vw - 50px);max-width:100%;box-sizing:border-box;padding:9px 11px;font:600 13px/1.3 var(--f-text);color:var(--field);background:var(--tint);border-bottom:1px solid var(--line)}
+.prose table.t-wide caption{position:sticky;left:0;display:block;width:calc(100vw - 50px);box-sizing:border-box;padding:9px 11px;text-align:left;font-size:14px;line-height:1.4}}
 .prose th,.prose td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 /* 12-02 sweep [reflow]: on desktop a table fills the column (the block form is only for phone scrolling), names never break */
 @media (min-width:981px){.prose table{display:table}}.prose th[scope=row]{min-width:8.5em}
@@ -473,6 +474,8 @@ button.btn{border:0;cursor:pointer}
 .pimg{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .pimg img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 24px 48px -28px rgba(11,31,58,.45)}
 .pimg figcaption{margin:0}.pimg img{max-width:420px}
+/* a sample at reading size inside a page */
+.prose .pimg--read{margin:18px 0 30px;align-items:flex-start}.pimg--read img{max-width:640px}
 /* samples are pictures: a label, nothing to press (scripts/samples_are_pictures.py) */
 .pimg__tag{font:600 14px/1.3 var(--f-text);color:var(--ink-2)}.phead .pimg__tag,.close .pimg__tag{color:#C2CCDD}
 .pimg__more{font:700 15px var(--f-text);background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--act);text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}
@@ -1100,3 +1103,30 @@ html{overflow-y:scroll}
 /* FIRST_FRAME: a refresh does not play entrances or transitions again (so-attrib.js) */
 html[data-again] *,html[data-again] *::before,html[data-again] *::after{transition:none!important}
 html[data-again] .rv{opacity:1!important;translate:none!important}
+/* 12-30 full walk of the site */
+/* a table of long cells is one card per row on phones: scripts/table_stack.py marks it and labels the cells */
+@media (max-width:640px){
+table.stack-table,.prose table.stack-table{display:block;overflow:visible;border:0;border-radius:0;margin:20px 0;width:auto;min-width:0}
+.stack-table caption{display:block;text-align:left;padding:0 0 10px}
+.stack-table thead{position:absolute;left:-9999px}
+.stack-table tbody,.stack-table tr,.stack-table th,.stack-table td{display:block;width:auto!important;min-width:0!important;text-align:left}
+.stack-table tr{border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden;background:#fff}
+.stack-table tbody tr>:first-child,.prose .stack-table tbody tr>:first-child{background:var(--field)!important;color:#fff;font-weight:700;padding:12px 16px;border:0;position:static}
+.stack-table tbody tr>:first-child :is(a,span,b,strong,small){color:#fff!important}
+.stack-table tbody tr>:not(:first-child){padding:12px 16px;border:0;border-bottom:1px solid var(--line);background:#fff!important}
+.stack-table tbody tr>:last-child{border-bottom:0}
+.stack-table tbody tr>:not(:first-child)::before{content:attr(data-label);display:block;font:700 13px/1.3 var(--f-text);text-transform:uppercase;letter-spacing:.04em;color:var(--kick);margin:0 0 4px}
+}
+/* the side card: words over the full width, the button on one line, the page beside the words */
+.cta-card--img{padding-right:24px}.cta-card--img .h,.cta-card--img p{padding-right:72px}.cta-card--img .btn{position:relative;z-index:1;white-space:nowrap;padding-inline:12px}
+.cta-card--img img{width:92px;right:-18px;top:22px;bottom:auto}
+/* four cards stand two by two, never three and one */
+.prose .gb-grid:has(>:nth-child(4):last-child),.prose .gb-grid:has(>:nth-child(8):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.prose .gb-note+p:not(.kicker){margin-top:14px}
+.gb-faq+p{margin-top:26px}.gb-faq>h2:first-child{margin-top:52px}
+@media (min-width:400px){.chips li span b{white-space:nowrap}}
+@media (max-width:640px){.chips li>span{display:inline}.chips li span span{display:inline;margin-left:6px}.close h2{max-width:none}}
+@media (max-width:640px){.others .dot{display:none}.others a{display:block;margin-top:6px}
+.prose .gb-tl-stops{display:none}.gb-tl-line{display:grid!important;grid-template-columns:1fr!important;gap:8px;height:auto!important}.gb-tl-line .gb-mk{grid-column:1!important;position:static!important;width:auto}.gb-tl-line .gb-mk b{white-space:normal}.prose .gb-tl-line .gb-mk b::before{font-weight:500}.prose .gb-mk[style*="column:1"] b::before{content:"Start: "}.prose .gb-mk[style*="column:2"] b::before{content:"Build: "}.prose .gb-mk[style*="column:3"] b::before{content:"Download: "}.prose .gb-mk[style*="column:4"] b::before{content:"After: "}}
+.gb-sh-c{overflow-wrap:anywhere}
+@media (max-width:640px){.stack-table tbody tr>:first-child[data-label]::before{content:attr(data-label);display:block;font:700 13px/1.3 var(--f-text);text-transform:uppercase;letter-spacing:.04em;color:#FFD08A;margin:0 0 4px}}

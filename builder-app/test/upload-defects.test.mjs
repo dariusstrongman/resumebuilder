@@ -412,7 +412,8 @@ test("each exported look keeps long contact values whole on Letter and A4", asyn
           assert(lines.some((line) => line.includes(token)), `Split token ${token} in:\n${text}`);
         assert(lines.filter((line) => [email, linkedin, github].some((token) => line.includes(token))).length > 1);
         if (id === "atshack")
-          assert(text.replace(/\s+/g, " ").includes([email, city, linkedin, github].join(" | ")), text);
+          // place first, as on a tailored resume; a separator never hangs at the end of a line
+          assert(text.includes(`${city} | ${email}`) && !/\|\s*(\n|$)/.test(text) && text.indexOf(linkedin) < text.indexOf(github), text);
       });
     }
   }

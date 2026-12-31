@@ -1,0 +1,72 @@
+/* How it works: one line of a resume changing, the small Tailor page and the order email. The lines come from scripts/story_lines.py. */
+.ln{position:relative;padding:0 0 0 40px;max-width:690px}
+.ln p{margin:0}
+.ln mark,.tp__post mark{background:#FFDC94;color:var(--field);border-radius:5px;padding:0 .16em;margin:0 -.04em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ln .k{font:700 16px/1.2 var(--f-text);color:#A9B9D6}
+.ln__i{position:relative;padding:0 0 30px}
+.ln__i::before{content:"";position:absolute;left:-38px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid #8FA3C6}
+.ln__i::after{content:"";position:absolute;left:-32px;top:17px;bottom:-3px;width:2px;background:rgba(255,255,255,.22)}
+.ln__i+.ln__i::after{bottom:30px}
+.ln .ln__i p+p{margin-top:8px;font:400 18.5px/1.5 var(--f-text);color:#C2CEE3}
+.ln .ln__ask p+p{font:500 27px/1.32 var(--f-disp);color:#fff}
+.ln__new{margin:0 0 0 -8px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,.7);padding:26px 30px 0}
+.ln .ln__new .k{color:#2B4C86}
+.ln .ln__big{margin:10px 0 24px;font:600 32px/1.3 var(--f-disp);letter-spacing:-.012em;color:var(--field);text-wrap:pretty}
+.ln .ln__end{display:flex;align-items:center;gap:10px;margin:0 -30px;padding:14px 30px;background:var(--act);color:var(--field);font:700 17px/1.3 var(--f-text)}
+.ln__end svg{width:22px;height:22px;flex:none}
+@media (1181px <= width <= 1400px){.ln .ln__ask p+p{font-size:23.5px}.ln .ln__big{font-size:28px}.ln .ln__i p+p{text-wrap:pretty}}
+@media (max-width:640px){
+  .ln{padding-left:24px}
+  .ln__i{padding-bottom:22px}
+  .ln__i::before{left:-24px;width:7px;height:7px}
+  .ln__i::after{left:-19.5px;top:14px}
+  .ln__i+.ln__i::after{bottom:22px}
+  .ln .ln__i p+p{font-size:16px}
+  .ln .ln__ask p+p{font-size:21px}
+  .ln__new{margin-left:-4px;padding:20px 20px 0}
+  .ln .ln__big{font-size:25px;margin-bottom:18px}
+  .ln .ln__end{margin:0 -20px;padding:12px 20px;font-size:16px}
+}
+
+/* Today's Tailor page, in small */
+.zig .look{margin:0}
+.look .look__bar{font-size:15px}
+.tp{display:grid;gap:12px;padding:14px;background:#F4F5FA;font:400 16px/1.45 var(--f-text);color:var(--ink)}
+.tp__pane{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #D5DCE7;border-radius:14px;overflow:hidden}
+.tp__h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.tp__h strong{font:600 20px/1.2 var(--f-disp);color:var(--field)}
+.tp__h u{text-underline-offset:3px;color:var(--field);font-weight:700}
+.tp__stage{background:#EEF0F6;padding:12px}
+.tp__file{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #D5DCE7;border-radius:10px;padding:12px;font-weight:700;color:var(--field);overflow-wrap:anywhere}
+.tp__file svg{width:30px;height:30px;flex:none}
+.tp__post{background:#fff;border:1px solid #D5DCE7;border-radius:10px;padding:12px 14px;line-height:1.55}
+.tp__body{display:grid;gap:15px;padding:16px 18px 18px}
+.tp__f{display:grid;gap:5px}
+.tp__f>strong,.tp__cover strong{font-weight:700;color:var(--ink)}
+.tp__f small,.tp__cover small,.tp__trust{font-size:15px;color:var(--ink-2)}
+.tp__seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid var(--line);border-radius:12px;background:#EEF1F8;text-align:center}
+.tp__seg span{display:grid;padding:6px 4px;border-radius:9px;line-height:1.3}
+.tp__seg .on{background:var(--field);color:#fff}
+.tp__seg .on small{color:#D5DDEC}
+.tp__in{display:flex;justify-content:space-between;align-items:center;border:1px solid #B6C1D4;border-radius:10px;background:#fff;padding:10px 12px}
+.tp__in--ph{color:var(--ink-3)}
+.tp__in--sel::after{content:"";width:7px;height:7px;margin:-4px 3px 0 8px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.tp__cover{display:grid;grid-template-columns:20px 1fr auto;column-gap:11px;align-items:center;border:1px solid #D5DCE7;border-radius:12px;padding:11px 14px;background:#fff}
+.tp__cover i{grid-row:span 2;width:18px;height:18px;border:1.5px solid #7C889C;border-radius:4px;background:#fff}
+.tp__cover small{grid-column:2/-1}
+.tp__pay{display:block;background:var(--act);color:var(--field);border-radius:12px;padding:14px 10px;text-align:center;font-weight:750;font-size:18px;line-height:1.3;box-shadow:0 12px 20px -10px rgba(255,181,71,.8)}
+.tp__trust{text-align:center}
+@media (max-width:480px){.tp{padding:10px}.tp__body{padding:14px}.tp__pay{padding-inline:4px;font-size:17px}}
+
+/* The finished-order email */
+.mail{background:#fff;color:var(--ink);font-family:var(--f-text);text-align:left;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -44px rgba(0,0,0,.4)}
+.mail__top{padding:16px 30px;border-bottom:1px solid var(--line)}
+.mail__top img{display:block;width:134px;height:auto}
+.mail__navy{background:var(--field);color:#fff;padding:36px 30px 32px}
+.mail__navy strong{display:block;font:600 38px/1.12 var(--f-disp);letter-spacing:-.01em;text-wrap:balance}
+.mail__navy small{display:block;font-size:17px;line-height:1.5;color:#D5DDEC;margin-top:12px}
+.mail__go{display:inline-block;margin-top:20px;background:var(--act);color:var(--field);border-radius:12px;padding:15px 26px;font-weight:750;font-size:18px;line-height:1.3}
+.mail__row{display:flex;align-items:center;gap:8px;font-size:18px;padding:20px 30px}
+.mail__row b{margin-right:auto;color:var(--field)}
+.mail__row span{border:1px solid #CBD3E3;border-radius:7px;padding:5px 12px;color:#2B4C86;font-weight:700;font-size:16px}
+@media (max-width:560px){.mail__top,.mail__row{padding-inline:22px}.mail__navy{padding:28px 22px}.mail__navy strong{font-size:31px}}

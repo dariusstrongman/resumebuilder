@@ -12,10 +12,10 @@ const PLAIN_NAMES = { resume: { pdf: 'Resume.pdf', docx: 'Resume.docx' }, cover_
 export function addDownloads(container, result, tool) {
   const names = extra(() => window.ATSFileNames.forOrder(result), PLAIN_NAMES);
   const files = [
-    ['resume_pdf_base64', 'application/pdf', names.resume.pdf, 'Download PDF'],
-    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx, 'Download Word'],
-    ['cover_pdf_base64', 'application/pdf', names.cover_letter.pdf, 'Cover letter PDF'],
-    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx, 'Cover letter Word']
+    ['resume_pdf_base64', 'application/pdf', names.resume.pdf, 'Download resume PDF'],
+    ['resume_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.resume.docx, 'Download resume Word'],
+    ['cover_pdf_base64', 'application/pdf', names.cover_letter.pdf, 'Download letter PDF'],
+    ['cover_docx_base64', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', names.cover_letter.docx, 'Download letter Word']
   ];
   for (const [key, mime, filename, label] of files) {
     if (!result[key]) continue;
@@ -136,9 +136,11 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
     window.ATSPageAdvice?.choice.done();
     const to = [result.email, email].find((value) => typeof value === 'string' && value.trim())?.trim();
     // FILES_FIRST: the files are here, so the buttons are too. The picture of the pages follows when it is drawn.
-    const where = to ? 'Files sent to ' + to + '. Not there? Check your spam folder.' : 'Download your files below.';
+    const late = extra(() => window.ATSFileNames.lateNote(result), '');      // no PDF: the server's words about it, or our own plain ones
+    const some = result.resume_pdf_base64 || result.resume_docx_base64;
+    const where = (late ? late + ' ' : '') + (!some ? '' : to ? 'Files sent to ' + to + '. Not there? Check your spam folder.' : 'Download your files below.').trim();
     title.textContent = 'Your resume is ready';
-    say(where);
+    say(where.trim());
     dialog.dataset.done = '';
     addDownloads(downloads, result, tailoring ? 'tailor' : 'cleanup');
     downloads.hidden = !downloads.childElementCount;
@@ -151,7 +153,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (result.cover_letter_delayed && !result.cover_pdf_base64) {
         const delayed = document.createElement('p');
         delayed.className = 'tp-checks';
-        delayed.textContent = 'Your cover letter is delayed. We are still working on it and will email it to you. If it has not arrived in an hour, write to contact@atshack.com.';
+        delayed.textContent = 'Your cover letter is taking a little longer. You don’t need to do anything. We’ll email it to you as soon as it’s done.';
         more.prepend(delayed);
       }
       const list = select('.tp-checks ul');
@@ -202,7 +204,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       if (paste) acts.paste = paste;
       if (ticket) acts.check = async (button) => {
         button.textContent = 'Checking…';
-        const { checkOrder } = await import('./tailor-flow.js?v=20261230a');
+        const { checkOrder } = await import('./tailor-flow.js?v=20261230pdf');
         const answer = await checkOrder(ticket);
         if (answer?.resume_text) { window.showTailorFailure(form, null); this.done(answer); } else this.fail(form, answer, paste);
       };
@@ -216,7 +218,7 @@ export function showWorkspaceProgress(body, pending = true, { file = null } = {}
       const all = { ...acts };
       if (!all.retry) all.retry = () => { close(); form.requestSubmit(form.querySelector('[data-pay]')); };
       for (const name of Object.keys(acts)) all[name] = (button) => { if (name !== 'check') close(); acts[name](button); };
-      window.ATSFail.show(select('.tp-fail'), info, all);
+      window.ATSFail.show(select('.tp-fail'), info, all, { close: false });
       dismiss.hidden = false;
       dismiss.textContent = 'Back to my resume';
       window.showTailorFailure(form, info, acts, { focus: false });

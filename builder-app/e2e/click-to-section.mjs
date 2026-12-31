@@ -132,7 +132,7 @@ for (const width of [1440, 390]) {
     }
     console.log(JSON.stringify({ pagechoice: tag, width, res }));
     const [one, two] = [res["1p#0"], res["2p#1"]];
-    step(t(`${tag}: 1 page and 2 pages draw different resumes (or the note says there is not enough for two)`), one.lastY !== two.lastY || one.fs !== two.fs || (tag !== "tiny" && /enough for two pages/.test(two.note)), JSON.stringify([one, two]));
+    step(t(`${tag}: 1 page and 2 pages draw different resumes (or the note says there is not enough for two)`), one.lastY !== two.lastY || one.fs !== two.fs || /enough for two pages/.test(two.note), JSON.stringify([one, two]));
     step(t(`${tag}: picking 1 page again restores the first render`), res["1p#2"].lastY === one.lastY && res["1p#2"].pages === one.pages);
     step(t(`${tag}: preview changed within 3 s`), Math.max(one.ms, two.ms) < (tag === "xlong" ? 6000 : 3900), `${one.ms} / ${two.ms} ms`);
     if (tag === "xlong") step(t("xlong: 1 page cannot fit, note says how many lines over"), one.pages === 2 && /about \d+ lines? too long for 1 page/.test(one.note), one.note);

@@ -16,12 +16,13 @@
                     <button type="button" class="ri-tab" data-tab="paste" aria-pressed="false" onclick="switchGraderTab('paste')">Paste text</button>
                 </div>
                 <div id="graderUploadTab">
+                    <label class="grader-label" for="graderFileInput">Your resume file</label>
                     <div class="upload-zone" id="graderUploadZone">
-                        <input type="file" id="graderFileInput" accept=".pdf,.doc,.docx" hidden>
-                        <div class="upload-default" id="graderUploadDefault" role="button" tabindex="0" aria-label="Upload your resume, PDF or Word, up to 5 MB">
-                            <svg class="upload-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <input type="file" class="grader-file" id="graderFileInput" accept=".pdf,.doc,.docx" aria-describedby="graderUploadHint graderFileName">
+                        <div class="upload-default" id="graderUploadDefault">
+                            <svg class="upload-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <p class="upload-text">Drop your resume or <span class="upload-link">browse</span></p>
-                            <p class="upload-hint">PDF or Word &middot; Up to 5 MB</p>
+                            <p class="upload-hint" id="graderUploadHint">PDF or Word &middot; Up to 5 MB</p>
                         </div>
                         <div class="upload-done" id="graderUploadDone" style="display:none;">
                             <span class="upload-check" aria-hidden="true">&check;</span>
@@ -31,6 +32,7 @@
                     </div>
                 </div>
                 <div id="graderPasteTab" style="display:none;">
+                    <label class="grader-label" for="graderResumeText">Your resume text</label>
                     <textarea id="graderResumeText" placeholder="Paste your full resume text here&hellip;" rows="6"></textarea>
                 </div>
                 <button class="submit-btn" id="graderBtn" onclick="gradeResume()">
@@ -39,6 +41,9 @@
                 </button>
                 <p class="grader-note">We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.</p>
             </div>
+
+            <!-- Read out by screen readers: the wait, then that the grade is ready -->
+            <p class="grader-sr" id="graderSay" role="status"></p>
 
             <!-- Loading -->
             <div class="grader-loading" id="graderLoading" style="display:none;">
