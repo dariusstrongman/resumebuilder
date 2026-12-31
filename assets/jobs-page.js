@@ -89,30 +89,32 @@
     }
     // ================================================================ Add a job. The box works before the account is in; this gives it its meaning.
     var box = $('addText'), more = $('addMore'), tIn = $('addTitle_'), cIn = $('addCompany'), hint = $('addHint'), msg = $('addMsg'), go = $('addGo'), form = $('addForm'), DRAFT = 'atsAddJob', mine = { title: false, company: false }, read = M.readPaste(''), adding = false, quit = false, reader = null, got = null;      // reader: assets/read-link.js, null while it is off; got: what it read from the link that stands in the box
+    function fits() { return !!got && got.url === read.url && root.ATSReadLink.starts(box.value, got.title); }      // is the text in the box still the one that was read?
     function keepDraft() {
       if (quit) return;
       try { if (box.value.trim() || tIn.value || cIn.value) sessionStorage.setItem(DRAFT, JSON.stringify({ user: uid, text: box.value, title: tIn.value, company: cIn.value, mine: mine, sent: form.elements.sent.value })); else sessionStorage.removeItem(DRAFT); } catch (e) {}
     }
     function grow() {
-      if (reader && (read.kind === 'link' || (got && got.url === read.url))) { box.style.height = '260px'; return; }      // room for the posting from the first moment: nothing moves when it arrives
+      if (reader && (read.kind === 'link' || fits())) { box.style.height = '260px'; return; }      // room for the posting from the first moment: nothing moves when it arrives
       box.style.height = ''; if (box.value) box.style.height = Math.min(260, box.scrollHeight + 4) + 'px';
     }
     function readBox() {
       read = M.readPaste(box.value); msg.textContent = '';
-      var known = got && got.url === read.url && read.kind === 'posting' ? got : read;
-      if (!mine.title) tIn.value = known.title || read.title;
-      if (!mine.company) cIn.value = known.company || read.company;
+      // another text under the same link: only what that text says counts, not what the link or the posting before it said
+      var own = got && got.url === read.url && read.kind === 'posting' && !fits() ? M.readPaste(read.posting) : read, known = fits() ? got : own;
+      if (!mine.title) tIn.value = known.title || own.title;
+      if (!mine.company) cIn.value = known.company || own.company;
       var some = !!read.kind, link = read.kind === 'link';
       more.hidden = !some; $('addFields').hidden = !o.open;
       if (!o.open) {
         go.textContent = 'Tailor my resume' + o.price();
-        hint.textContent = !some ? '' : link ? 'We can\u2019t open links from here. Open the posting, copy its text and paste it here.' : read.kind === 'title' ? 'Paste the posting itself, so your resume can use its words.' : read.title ? 'We read this as ' + M.nameOf(read) + '.' : 'Got it. We bring this posting along.';
+        hint.textContent = !some ? '' : link ? 'We can\u2019t open links from here. Open the posting, copy its text and paste it here.' : read.kind === 'title' ? 'Paste the posting itself, so your resume can use its words.' : own.title ? 'We read this as ' + M.nameOf(own) + '.' : 'Got it. We bring this posting along.';
       } else {
         go.textContent = 'Save this job';
         hint.textContent = !some ? '' : read.cut ? 'This is very long, so we keep the first 20,000 characters.' : link ? 'Now paste the posting\u2019s text under the link. Your match needs it.'
-          : read.kind === 'title' ? 'You can add the posting later, on the job\u2019s own page.' : read.title && read.company ? 'We read these from the posting. Correct them if they are off.' : read.title ? 'We could not find the company. Add it if you know it.' : read.company ? 'We could not find the job title. Add it here.' : 'We could not find the title or the company. Add them here.';
+          : read.kind === 'title' ? 'You can add the posting later, on the job\u2019s own page.' : own.title && own.company ? 'We read these from the posting. Correct them if they are off.' : own.title ? 'We could not find the company. Add it if you know it.' : own.company ? 'We could not find the job title. Add it here.' : 'We could not find the title or the company. Add them here.';
       }
-      if (reader) { var told = !!(readSays && (link || (got && got.url === read.url))); hint.classList.toggle('rl-say', told); if (told) readSays(); }
+      if (reader) { var told = !!(readSays && (link || fits())); hint.classList.toggle('rl-say', told); if (told) readSays(); }
       grow(); keepDraft();
     }
     function openAdd(on) { $('addPart').hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); }

@@ -6,6 +6,7 @@ import { away, mayRead } from './away.mjs';
 import { GONE, feed, outside } from '../../supabase/functions/_shared/job-feed/open.mjs';
 
 export const NEVER = /(^|\.)((linkedin|indeed|ziprecruiter|glassdoor)\.[a-z.]+|lnkd\.in|indeedhi\.re|indeedjobs\.com)$/i, MOST = 19000;
+const lower = (s) => s.replace(/[A-Z]+/g, (c) => c.toLowerCase());      // letters of other alphabets can grow when they are made small, and every position after them would be wrong
 const no = (why, more) => ({ why, ...more }), word = (v) => /^[\w.~-]{1,120}$/.test(v || '') && !/^\.+$/.test(v), str = (v) => (typeof v === 'string' || typeof v === 'number' ? line(String(v)) : '');
 
 // ---- text out of a page: letters only. One walk from left to right, so a page made to be slow is not slow
@@ -15,14 +16,27 @@ export const plain = (s) => s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z][a-
 // letters nobody can see (zero width, turned direction, the "tag" letters): a person must be able to read everything that is in their box
 const unseen = (s) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff0-\ufffb]|[\u{e0000}-\u{e0fff}]|[\ud800-\udfff](?![\udc00-\udfff])(?<![\ud800-\udbff][\udc00-\udfff])/gu, '');
 const line = (s) => unseen(plain(s).replace(/<[^<>]{1,400}>/g, ' ')).replace(/\s+/g, ' ').trim();
+const ALONE = /^(br|hr|img|input|meta|link|wbr|source|area|col|embed|track)$/, SHORT = /^(p|dt|dd|td|th|tr|option)$/;      // the second: the next one of its kind ends it
+/** Is this opening tag one that a browser does not show? */
+function unshown(tag) {
+  if (!/hidden|style/i.test(tag)) return false; const css = /\sstyle\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i.exec(tag)?.[1] || '';
+  return /\shidden(?=[\s=>\/]|$)/i.test(tag.replace(/"[^"]*"|'[^']*'/g, '""')) || /(^|[;"'\s])(display\s*:\s*none|visibility\s*:\s*(hidden|collapse)|opacity\s*:\s*0*\.?0+(?![.\d])|font-size\s*:\s*0*\.?0+(?![.\d]))/i.test(plain(css).replace(/\/\*.*?\*\//g, ''));
+}
+/** Where the element that opened before `at` ends: its own closing tag, those of the same name inside it counted. One walk, never back */
+function past(low, name, at) {
+  const tags = new RegExp('<(/?)' + name + '(?![a-z\\d-])', 'g'); tags.lastIndex = at; let deep = 1, m;
+  while ((m = tags.exec(low))) { if (!m[1]) { if (SHORT.test(name)) return m.index; deep++; } else if (!--deep) { const e = low.indexOf('>', m.index); return e < 0 ? low.length : e + 1; } }
+  return low.length;
+}
 function strip(html) {
-  let out = '', at = 0; const low = html.toLowerCase();
+  let out = '', at = 0; const low = lower(html);
   while (at < html.length) {
     const lt = html.indexOf('<', at); if (lt < 0) { out += html.slice(at); break; } out += html.slice(at, lt);
     if (html.startsWith('<!--', lt)) { const e = html.indexOf('-->', lt + 4); if (e < 0) break; at = e + 3; continue; }
     const m = /^<(\/?)([a-z][a-z\d]*)/.exec(low.slice(lt, lt + 24)); if (!m) { if (/^<[!?]/.test(low.slice(lt, lt + 2))) { const e = html.indexOf('>', lt); if (e < 0) break; at = e + 1; } else { out += '<'; at = lt + 1; } continue; }
     const e = html.indexOf('>', lt); if (e < 0) break; at = e + 1;                      // a tag that never ends: the rest is not text
     if (!m[1] && DROP.has(m[2]) && html[e - 1] !== '/') { const c = low.indexOf('</' + m[2], at); if (c < 0) break; const f = html.indexOf('>', c); at = f < 0 ? html.length : f + 1; out += ' '; }
+    else if (!m[1] && !ALONE.test(m[2]) && e - lt < 5000 && unshown(html.slice(lt, e + 1))) { at = past(low, m[2], at); out += ' '; }      // a person who copies the page does not get it either
     else if (m[2] === 'li' && !m[1]) out += '\n\u2022 '; else if (BLOCK.test(m[2])) out += /^(p|h\d|ul|ol|table|section)$/.test(m[2]) ? '\n\n' : '\n'; else if (m[2] === 'td' || m[2] === 'th') out += ' ';
   }
   return out;
@@ -88,7 +102,7 @@ export const SYSTEMS = {
 // ---- a plain page: only its schema.org JobPosting
 const kids = (v) => (Array.isArray(v) ? v : v && typeof v === 'object' ? [v] : []), is = (o) => kids([].concat(o['@type'] || [])).concat([].concat(o['@type'] || [])).some((t) => typeof t === 'string' && /^(https?:\/\/schema\.org\/)?JobPosting$/i.test(t));
 export function postings(page) {
-  const low = page.toLowerCase(), found = []; let at = 0;
+  const low = lower(page), found = []; let at = 0;
   const walk = (v, deep) => { if (deep > 6 || found.length > 50) return; for (const o of kids(v)) if (o && typeof o === 'object') { if (is(o)) found.push(o); else for (const k of ['@graph', 'mainEntity', 'itemListElement', 'item', 'mainEntityOfPage']) if (o[k]) walk(o[k], deep + 1); } };
   for (let n = 0; n < 200; n++) {
     const s = low.indexOf('<script', at); if (s < 0) break; const e = low.indexOf('>', s), c = e < 0 ? -1 : low.indexOf('</script', e); if (c < 0) break; at = c + 8;
@@ -97,17 +111,41 @@ export function postings(page) {
   }
   return found;
 }
+const OVER = /(no longer (accept|accepts|accepting|taking|takes|receiving|considering)\b|(stopped|not|isn['\u2019]t|aren['\u2019]t) (currently |now )?accepting (any |new |any new |more )?(applications|applicants|candidates|resumes)|applications? (for this (job|position|role|posting) )?(are|is|have|has) (now |been |now been )?closed|(job|position|posting|vacancy|role|opening) (is |has |has been |is now )?(closed|expired|filled)( |[.!]|$))/im;
+/** Does the page itself say that it is over? Its posting's own words are left out: "until the position is filled" is no sign. */
+function saysClosed(page, text) { const own = new Set(text.split('\n')), seen = words(page).split('\n').filter((l) => l && !own.has(l)).join('\n').slice(0, 60000); return GONE.test(seen) || OVER.test(seen); }
 const name = (v) => (typeof v === 'string' ? v : v && typeof v === 'object' && !Array.isArray(v) ? str(v.name) || str(v.legalName) : Array.isArray(v) ? name(v[0]) : '');
-export function fromPage(page, u, now = Date.now()) {
-  let all = postings(page); if (all.length > 1) { const same = (v) => { const x = outside(typeof v === 'string' ? v : ''); return !!x && x.hostname === u.hostname && x.pathname.replace(/\/$/, '') === u.pathname.replace(/\/$/, ''); }, mine = all.filter((j) => same(j.url) || same(j['@id'])), one = new Set(all.map((j) => str(j.title) + words(j.description))); all = mine.length ? mine.slice(0, 1) : one.size === 1 ? all.slice(0, 1) : []; }      // a page of many jobs: only the one this link names
+/** The parts of an address that can name one job: numbers, codes with a number in them, long names like shift-lead-dallas. Not years, not languages */
+const namesOf = (u) => { const out = new Set(), all = path(u).concat([...u.searchParams.values()]); for (const raw of all) { let p; try { p = decodeURIComponent(raw); } catch { p = raw; } p = p.toLowerCase().replace(/\.(html?|aspx?|php|jsp)$/, ''); if (/^(19|20)\d\d$/.test(p)) continue; if (/\d/.test(p) || /^[^-_ ]+([-_ ][^-_ ]+){2,}$/.test(p)) out.add(p.replace(/[_ ]/g, '-')); for (const d of p.match(/[\da-f]{8}-[\da-f-]{27}|\d{4,}/g) || []) if (!/^(19|20)\d\d$/.test(d)) out.add(d); } return out; };
+/** 'same', 'other' or '' (cannot be told): is the address a posting gives for itself the job this link names? One job often has two spellings, so one shared number or name is enough */
+export function about(v, u) {
+  const x = outside(typeof v === 'string' ? v : ''); if (!x || x.hostname.replace(/^www\./, '') !== u.hostname.replace(/^www\./, '')) return ''; const a = namesOf(x), b = namesOf(u), ends = (y) => y.pathname.replace(/\/$/, '').toLowerCase();
+  if ([...a].some((n) => b.has(n))) return 'same'; if (ends(x) === ends(u)) return a.size && b.size ? 'other' : 'same';
+  if (a.size) return 'other'; const p = path(x), q = path(u); return p.length === q.length && p.length > 1 && p.slice(0, -1).join() === q.slice(0, -1).join() ? 'other' : '';
+}
+export function fromPage(page, u, now = Date.now(), first = u) {      // first: the link as it was before it was sent on
+  const which = (j) => { const w = [j.url, j['@id']].flatMap((v) => [about(v, u), about(v, first)]); return w.includes('same') ? 'same' : w.includes('other') ? 'other' : ''; };
+  let all = postings(page); if (all.length > 1) { const mine = all.filter((j) => which(j) === 'same'), one = new Set(all.map((j) => str(j.title) + words(j.description))); all = mine.length ? mine.slice(0, 1) : one.size === 1 ? all.slice(0, 1) : []; }      // a page of many jobs: only the one this link names
+  if (all.length && which(all[0]) === 'other') return null;      // the page of one job that is another one: never tailored for by mistake
   const j = all[0]; if (!j) return null; const text = words(j.description), pay = kids(j.baseSalary)[0] || {}, v = typeof pay.value === 'object' ? kids(pay.value)[0] || {} : { value: pay.value }, till = Date.parse(j.validThrough || '');
   const more = [['Responsibilities', j.responsibilities], ['Qualifications', j.qualifications], ['Skills', j.skills]].filter(([, b]) => typeof b === 'string' && b.length > 40 && !text.includes(words(b).slice(0, 60)));
-  return { title: j.title || j.name, company: name(j.hiringOrganization), pay: payOf(v.minValue ?? pay.minValue ?? v.value, v.maxValue ?? pay.maxValue ?? v.value, pay.currency || v.currency, v.unitText || pay.unitText), closed: till < now - 864e5, text: [text, parts(more)].filter(Boolean).join('\n\n'),
+  return { title: j.title || j.name, company: name(j.hiringOrganization), pay: payOf(v.minValue ?? pay.minValue ?? v.value, v.maxValue ?? pay.maxValue ?? v.value, pay.currency || v.currency, v.unitText || pay.unitText), closed: till < now - 864e5 || saysClosed(page, text), text: [text, parts(more)].filter(Boolean).join('\n\n'),
     place: places(kids(j.jobLocation).map((l) => { const a = kids(l.address)[0] || {}; return typeof l.address === 'string' ? str(l.address) : some(a.addressLocality, a.addressRegion) || str(name(a.addressCountry)); }), /TELECOMMUTE/i.test(str(j.jobLocationType))) };
 }
 
-/** The link as a person pastes it, as an address we may look at. null: not a link. */
-export function linkOf(v) { let t = String(v || '').trim(); if (t.length > 2000 || /\s/.test(t)) return null; if (!/^https?:\/\//i.test(t)) t = /^[a-z\d-]+(\.[a-z\d-]+)+(\/|$)/i.test(t) ? 'https://' + t : ''; const u = outside(t.replace(/^http:/i, 'https:')); if (u) u.hash = ''; return u; }
+// What a link can carry about the person who got it. SURE goes always. MAYBE is a job's own number on some sites (Greenhouse: token=4001): it goes only when it does not look like one and the rest still names the job
+const SURE = /^(e-?mail|mail|user-?e?-?mail|(candidate|applicant|recipient|contact|to)-?e?-?mail|(first|last|full|user|given|family)-?name|user|user-?id|candidate-?id|applicant-?id|recipient-?id|contact-?id|person-?id|profile-?id|subscriber-?id|password|passwd|pwd|secret|otp|jwt|bearer|(access|auth|id|refresh|login|session|user|security|csrf|xsrf|magic|invite|candidate|api|sso)-?(token|key|code)|auth|authorization|sig|signature|hmac|x-amz-.*|session|session-?id|jsessionid|phpsessid|asp\.net-sessionid|mc-eid|mkt-tok|-?hsenc|-?hsmi|vero-id)$/i, MAYBE = /^(token|key|t|k|sid|hash|h|code|pass|ticket|state|nonce|uid)$/i, MAIL = /[^\s@\/=&?]+@[^\s@\/=&?]+\.[a-z]{2,}/i;
+/** Takes them off. u.taken says how many: a page that does not open without them is not called closed. */
+export function clean(u) {
+  let taken = 0; const mail = (v) => { let t = v; for (let i = 0; i < 2; i++) try { t = decodeURIComponent(t); } catch { break; } return MAIL.test(t) || MAIL.test(v); }, drop = (k) => { u.searchParams.delete(k); taken++; };
+  if (/;(jsessionid|sessionid|sid|phpsessid)=/i.test(u.pathname)) { u.pathname = u.pathname.replace(/;(jsessionid|sessionid|sid|phpsessid)=[^\/;]*/gi, ''); taken++; }
+  const segments = u.pathname.split('/'); if (segments.some(mail)) { u.pathname = segments.filter((x) => !mail(x)).join('/') || '/'; taken++; }
+  const all = [...new Set(u.searchParams.keys())]; for (const k of all) if (SURE.test(k.replace(/_/g, '-')) || u.searchParams.getAll(k).some((v) => mail(v) || (/phone|mobile/i.test(k) && v.replace(/\D/g, '').length > 6))) drop(k);
+  for (const k of all) if (MAYBE.test(k) && u.searchParams.has(k)) { const v = u.searchParams.get(k), rest = new URL(u.href); rest.searchParams.delete(k); if (!/^\d{1,14}$/.test(v) && /^[\w.~+\/=%-]{8,}$/.test(v) && namesOf(rest).size) drop(k); }
+  return Object.assign(u, { taken });
+}
+/** The link as a person pastes it, as an address we may look at, without what is about them. null: not a link. */
+export function linkOf(v) { let t = String(v || '').trim(); if (t.length > 2000 || /\s/.test(t)) return null; if (!/^https?:\/\//i.test(t)) t = /^[a-z\d-]+(\.[a-z\d-]+)+(\/|$)/i.test(t) ? 'https://' + t : ''; const u = outside(t.replace(/^http:/i, 'https:')); if (!u) return null; u.hash = ''; return clean(u); }
 /** The spellings under which our own list may hold this job: without the marks of an advert, with and without /apply, both names of a Greenhouse board. */
 export function spellings(u) {
   const c = new URL(u.href); for (const k of [...c.searchParams.keys()]) if (/^(utm_\w+|gh_src|source|src|ref|refid|lever-\w+|gclid|fbclid|msclkid|trk|iis|iisn|jobboard\w*|oga|mode|sid|bid|tid)$/i.test(k)) c.searchParams.delete(k);
@@ -130,7 +168,7 @@ async function allowed(u, get) {      // robots.txt: missing is a yes; not to be
 }
 /** The whole reading. A job as in done(), or { why }: link, never, closed, refused, robots, slow, away, no-job */
 export async function readLink(link, { get = away, now = Date.now(), ms = 10000 } = {}) {
-  let u = linkOf(link); const end = Date.now() + ms, ask = (url, o) => { const left = end - Date.now(); if (left < 50) throw Object.assign(new Error('slow'), { code: 'slow' }); return get(url, { ...o, ms: Math.min(5000, left) }); };
+  let u = linkOf(link); const first = u, gone = () => no(taken || first.taken ? 'link' : 'closed'); let taken = false; const end = Date.now() + ms, ask = (url, o) => { const left = end - Date.now(); if (left < 50) throw Object.assign(new Error('slow'), { code: 'slow' }); return get(url, { ...o, ms: Math.min(5000, left) }); };
   const known = async (system, url) => {      // one question to the system's own public address
     const r = await ask(url, { accept: 'application/json' }); if (r.status === 404 || r.status === 410) return no('closed'); if ([401, 403, 429, 451, 503].includes(r.status)) return no('refused'); if (r.status !== 200) return no('away');
     let d; try { d = JSON.parse(r.text); } catch { return no('away'); } const j = d && typeof d === 'object' ? SYSTEMS[system].read(d) : null; return j ? done(system, j) : no('no-job');
@@ -143,10 +181,10 @@ export async function readLink(link, { get = away, now = Date.now(), ms = 10000 
       const jid = /^\d{5,}$/.test(u.searchParams.get('gh_jid') || '') ? u.searchParams.get('gh_jid') : '';      // a company's own page around a Greenhouse board; the number belongs to one board only, so a wrong board has no such job
       if (jid && !hop) { const host = u.hostname.split('.'), b = host.at(-2)?.length > 3 || host.length < 3 ? host.at(-2) : host.at(-3); if (word(b)) { const j = await known('greenhouse', gh(b.toLowerCase(), jid)); if (!j.why) return j; } }
       if (!(await allowed(u, ask))) return no('robots');
-      const r = await ask(u.href); if (r.status >= 300 && r.status < 400) { if (!r.to) return no('link'); const to = new URL(r.to); if (to.pathname === '/' && u.pathname !== '/' && !to.search) return no('closed'); u = to; continue; }
-      if (r.status === 404 || r.status === 410) return no('closed'); if ([401, 403, 429, 451, 503].includes(r.status)) return no('refused'); if (r.status !== 200) return no('away');
+      const r = await ask(u.href); if (r.status >= 300 && r.status < 400) { if (!r.to) return no('link'); const to = new URL(r.to); if (to.pathname === '/' && u.pathname !== '/' && !to.search) return gone(); if (to.hostname !== u.hostname) taken = clean(to).taken > 0 || taken; u = to; continue; }
+      if (r.status === 404 || r.status === 410) return gone(); if ([401, 403, 429, 451, 503].includes(r.status)) return no('refused'); if (r.status !== 200) return no('away');
       const board = jid && /greenhouse\.io\/(?:embed\/job_(?:board|app)(?:\/js)?\?for=|v1\/boards\/)([\w-]{1,80})/.exec(r.text)?.[1]; if (board) { const j = await known('greenhouse', gh(board, jid)); if (!j.why) return j; }
-      const j = fromPage(r.text, u, now); if (j) return done('page', j);
+      const j = fromPage(r.text, u, now, first); if (j) return done('page', j);
       const seen = r.text.length < 400000 ? words(r.text) : ''; return no(seen.length < 20000 && GONE.test(seen) ? 'closed' : 'no-job');
     }
     return no('link');      // sent around more than three times

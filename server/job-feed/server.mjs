@@ -36,7 +36,7 @@ async function who(token) {
 }
 
 const lookDb = new pg.Pool({ ...DB, max: 1, connectionTimeoutMillis: 3000 }); lookDb.on('error', () => {}); let healthy = { t: 0 };
-const linkDb = new pg.Pool({ ...DB, max: 2, connectionTimeoutMillis: 1500, statement_timeout: 1000 }), readLink = linkDoor({ ours: list(linkDb), note }); linkDb.on('error', () => {});
+const linkDb = new pg.Pool({ ...DB, max: 2, connectionTimeoutMillis: 1500, statement_timeout: 1000 }), readLink = linkDoor({ on: env.READ_LINKS === 'on', ours: list(linkDb), note }); linkDb.on('error', () => {});
 async function health() {
   if (Date.now() - healthy.t < 10000) return healthy.v;
   let loaded = null, db = true; try { loaded = (await lookDb.query('select loaded_at from job_feed_settings')).rows[0]?.loaded_at; } catch { db = false; }

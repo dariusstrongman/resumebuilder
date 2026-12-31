@@ -16,6 +16,7 @@
     refused: 'This site does not let us read its jobs. ' + PASTE,
     robots: 'This site does not let us read its jobs. ' + PASTE,
     closed: 'This job is no longer there. It is probably closed. If you still see it, paste its text here.',
+    off: 'We cannot open links right now. ' + PASTE,
     link: 'We could not open this link. Check it, or paste the text of the posting.',
     'no-job': 'We could not find the posting behind this link. ' + PASTE,
     slow: 'The site did not answer. You can paste the text instead.',
@@ -52,6 +53,10 @@
     var one = function (v) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''; }, body = j.text.trim(), head = [one(j.title), one(j.company), one(j.place), j.pay ? 'Pay: ' + one(j.pay) : ''].filter(Boolean);
     if (body.split('\n')[0].trim().toLowerCase() === head[0].toLowerCase()) body = body.split('\n').slice(1).join('\n').trim();
     return (head.join('\n') + '\n\n' + body).slice(0, MAX - 2100).trim();      // room for the link itself, which "Add a job" keeps above it
+  }
+  /** Does this text still begin with that title? A link may stand above it. */
+  function starts(v, title) {
+    var flat = function (s) { return s.replace(/\s+/g, ' ').trim().toLowerCase(); }, l = String(v || '').split('\n').map(flat).filter(Boolean); if (l.length > 1 && lone(l[0])) l.shift(); return !!l.length && l[0] === flat(title);
   }
   function host(link) { try { return new URL(link).hostname.replace(/^www\./, ''); } catch (e) { return 'the link'; } }
   function good(link, j) {
@@ -101,11 +106,11 @@
         return tell(SAY[a.why], 'failed', AGAIN[a.why] ? function () { box.focus(); start(link); } : null);
       }
       var t = text(a.job); mine = true; box.value = o.fill ? o.fill(link, a.job, t) : t; box.dispatchEvent(new Event('input', { bubbles: true })); mine = false; box.scrollTop = 0; if (document.activeElement === box) box.setSelectionRange(0, 0);
-      filled = box.value; tell(good(link, a.job), 'read');
+      filled = a.job.title; tell(good(link, a.job), 'read');
     }
     function look(now) {
       if (mine) return; var link = lone(box.value); clearTimeout(soon);
-      if (!link) { if (state && !(state === 'read' && box.value.trim() && filled !== null)) quiet(); return; }      // changes to a filled box: the line about where it came from stays until the box is emptied
+      if (!link) { if (state && !(state === 'read' && filled && starts(box.value, filled))) quiet(); return; }      // changes to a filled box: the line about where it came from stays until another text stands there
       if (link === tried && state !== 'read') return; if (stop) { stop.abort(); stop = null; } if (state) tell('', '');
       if (now) start(link); else soon = setTimeout(function () { if (lone(box.value) === link) start(link); }, 900);      // typed by hand: not before they stop
     }
@@ -114,5 +119,5 @@
     box.addEventListener('focus', function () { if (!state) look(false); });      // a link that was there before: from a draft
     return { words: function () { var link = lone(box.value); if (!link) return ''; if (link !== tried) start(link); return state === 'reading' ? 'We are reading the posting. One moment.' : words; }, quiet: quiet };
   }
-  root.ATSReadLink = { on: ON, mount: mount, write: write, lone: lone, text: text };
+  root.ATSReadLink = { on: ON, mount: mount, write: write, lone: lone, text: text, starts: starts };
 })(window);
