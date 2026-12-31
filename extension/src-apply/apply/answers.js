@@ -367,6 +367,65 @@ globalThis.applyAnswers = (() => {
     const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: false, kind: item.kind === 'long' ? 'textarea' : item.kind }, { skills: [{ name: topic, years }] }), text = said.do !== 'fill' ? '' : list ? item.options[said.pick[0]] : said.text;
     return /^no\b/i.test(text || '') ? '' : text || '';
   }
+  // One skill they told us about, for later questions about that same skill and no other. "Paid experience" is not "experience": such a word has to stand in both
+  const HAVE = [/^do you have (?:any )?(?:previous |prior )?experience (?:with|in|using|as an?) (.+)$/, /^do you have (?:any )?(?:previous |prior )?(.+?) experience$/];
+  const KIND = /\b(?:paid|professional|direct|hands-on|relevant|field|full-?time|recent|current|continuous|consecutive|supervised|total|work|working|performing|operating)\b/g;
+  function skillOf(ask, company) {
+    if (!globalThis.applyQuestions || ALWAYS_STOP.test(ask) || /\blicen[sc]|\bcertif|\bdegree\b|\bif\b|\bdescribe\b|\blist\b|\bexplain\b|[?].*\w/i.test(ask)) return null;
+    const said = applyQuestions.tidy(ask, company).low, low = applyQuestions.marks(said).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim(), kinds = [...new Set(low.match(KIND) || [])].sort().join();
+    const years = applyQuestions.yearsIn(said), have = years.topic || /\d/.test(low) ? null : HAVE.map((pattern) => low.match(pattern)?.[1]).find(Boolean), topic = years.topic || have && applyQuestions.skillKey(have);
+    return !topic || /\b(?:or|this|these|following|any|other|similar|position|role|job|industry)\b/.test(topic) ? null : { topic, kinds, role: / as an? /.test(low) ? 'as' : / (?:with|using) (?:an?|the) /.test(low) ? 'with a' : / (?:with|using) /.test(low) ? 'with' : '', type: years.how ? 'how' : years.least ? 'least' : 'have', least: +(years.least?.[1] || 0) };
+  }
+  // as a server, with a server, server experience: the first and the last are one, a server to work with is another
+  const oneRole = (a, b) => a === b || a !== 'with a' && b !== 'with a' && (!a || !b);
+  function fromSkill(item, own, facts, at) {
+    const asked = skillOf(item.ask, at.company);
+    if (!asked || (facts.skills || []).some((each) => applyQuestions.skillKey(each.name) === asked.topic)) return null;
+    let from = 0, to = 99, counted = false, have = new Set();
+    for (const { ask, answer } of own) {
+      const told = answer.length === 1 && skillOf(ask, at.company), low = plain(answer[0] || '');
+      if (!told || told.topic !== asked.topic || told.kinds !== asked.kinds || !oneRole(told.role, asked.role)) continue;
+      const exactly = told.type === 'how' && low.match(/^(\d{1,2})(?: years?)?$/), some = told.type === 'how' && String(answer[0]).toLowerCase().match(/^(\d{1,2}) ?(?:-|\u2013|to) ?(\d{1,2}) years?$/);
+      if (exactly || some) counted = true;
+      if (exactly) { from = Math.max(from, +exactly[1]); to = Math.min(to, +exactly[1]); }
+      else if (some) { from = Math.max(from, +some[1]); to = Math.min(to, +some[2]); }
+      else if (told.type === 'least' && low === 'yes') from = Math.max(from, told.least);
+      else if (told.type === 'least' && low === 'no') to = Math.min(to, told.least - 1);
+      else if (told.type === 'have' && /^(?:yes|no)$/.test(low)) have.add(low);
+    }
+    if (from > to || have.size > 1 || have.has('no') && from > 0) return null;   // two answers that don't fit together
+    if (asked.type === 'have') {
+      const said = have.size ? [...have][0] : from > 0 ? 'yes' : '';
+      return said && (item.options || []).map(plain).sort().join() === 'no,yes' && !/^(text|long)$/.test(item.kind) ? { ...yesNo(said), text: said === 'yes' ? 'Yes' : 'No', topic: 'skill' } : null;
+    }
+    if (from === 0 && to === 99 || asked.type === 'how' && !counted) return null;   // "not a full year" is not a zero
+    const [low, high] = [from, to].map((years) => fromSettings(item, { ...facts, skills: [{ name: asked.topic, years }] }, at));
+    return low && high && JSON.stringify([low.text, low.values]) === JSON.stringify([high.text, high.values]) ? low : null;
+  }
+
+  // How the pop-up shows a question: with which others it stands, what the person does there, and whether a later application can use it. Never what the answer is
+  //   group: company (about this one company), facts, words (their own), agree (a statement they say yes or no to). input: tap, number, text, long. picks: what a tap writes into a box to type in
+  const ABOUT = /\b(?:worked|employed|employee|employment|applied|interviewed|relatives?|related|family|friends?|know (?:anyone|someone)|refer\w*|recommend\w*|intern(?:ed)?|volunteer\w*|alum\w*)\b/, OURS = /@co|\b(?:this|our|the) (?:company|organization)\b|\bwith us\b|\bfor us\b|\bto us\b|\bour (?:team|employees)\b/;
+  const WORDS = /\b(?:why|describe|tell (?:us|me)|explain|example|share|walk (?:us|me)|elaborate|strategies|in your own words)\b|\bwhat (?:makes|interests|attracted|excites|motivates)\b/i;
+  function shape({ ask, kind, options }, company) {
+    const text = kind === 'text' || kind === 'long', { rule } = globalThis.applyQuestions?.classify({ ask, options: options || [], many: kind === 'many', kind: kind === 'long' ? 'textarea' : kind }, { company }) || {}, low = globalThis.applyQuestions?.tidy(ask, company).low || ask.toLowerCase();
+    const pledge = /\bdo you (?:understand|agree|acknowledge|consent|certify|waive|authorize|give (?:us )?(?:your )?(?:permission|consent))\b/i.test(ask), agree = pledge || ALWAYS_STOP.test(ask) || /^\W*(?:i (?:understand|have read|acknowledge|consent|agree|certify)|by (?:providing|submitting|applying|checking)|please read)\b/i.test(ask), plainFact = /\b(?:name|address|phone|e-?mail|languages?|references?|list|days|hours|years|rate|salary|pay|licen[sc]\w*|certif\w*|position|date|when)\b/;
+    const ours = rule?.here && rule.needs !== 'heard' || ABOUT.test(low) && OURS.test(low) && ask.length < 260 && !/sponsor|authori[sz]|\bvisa\b/.test(low);
+    const group = agree && (!text || pledge) ? 'agree' : ours ? 'company' : text && WORDS.test(ask) || kind === 'long' && !rule && !plainFact.test(low) && !/^(?:are|do|does|did|have|has|can|could|will|would|is) /.test(low) ? 'words' : 'facts';
+    const skill = skillOf(ask, company), extra = skill ? { remember: true } : {};
+    if (!text) return { group, input: 'tap', ...extra };
+    if (/\bhow many (?:total )?years\b|^years /.test(low) && !WORDS.test(ask) && !/\?.*\w/.test(low)) return { group, input: 'number', number: { min: 0, max: 60, unit: 'years' }, ...extra };
+    // a box to type in for a plain yes or no. Where they ask for more than that, it stays a box to type in
+    const more = /\?.*\w|\bany(?:thing|one|body|where)?\b|\b(?:something|someone|locations?|dates?|numbers?|links?|websites?|profiles?|portfolios?|expectations?|preferred|preferences?|questions?|vacations?|allergies|languages|skills|certifications|licenses|references|hobbies|interests|goals|comments|concerns|plans|requirements|restrictions|limitations|salary|username|handle|address|e-?mail|phone)\b/;
+    if (group !== 'agree' && !more.test(low) && /^(?:are|do|does|did|have|has|can|could|will|would|is) (?:you|your|this|that|our|the|there|any|anyone|someone)\b/.test(low) && !/\bif\b/i.test(ask) && !/\bany days\b|\bwhich\b|\bwhat\b|\bwhen\b|\bwho\b|\bhow\b|\blist\b|\bname\b|\bspecify\b|\bprovide\b|\bor (?!any\b|more\b|older\b|equivalent\b)/.test(low) && !WORDS.test(ask)) return { group, input: 'tap', picks: ['Yes', 'No'], ...extra };
+    return { group, input: group === 'words' ? 'long' : 'text', ...extra };
+  }
+  // about this company first, then facts, their own words, and what they agree to last. "If yes, ..." stays behind the question it belongs to
+  function inOrder(asks, company) {
+    let last = 'facts';
+    const all = asks.map((each) => { const how = shape(each, company); if (/^\W*if\b/i.test(each.ask)) how.group = last; last = how.group; return { ...each, ...how }; });
+    return ['company', 'facts', 'words', 'agree'].flatMap((group) => all.filter((each) => each.group === group));
+  }
   // given: [{ ask, answer, note }] the person's own words for this job, for exactly this question. facts: what they answered once in our settings.
   // here: what they answered about this one company. Returns match(item, items): what goes in, or null. items: everything on the page, or true when the same words are asked in two places
   function maker({ given = [], facts = {}, here = {}, company = '', country = '', state = '', city = '' } = {}) {
@@ -395,12 +454,13 @@ globalThis.applyAnswers = (() => {
       const said = fromFacts(item, mind, at) || (meaning(item.ask, company) ? null : fromSettings(item, mind, at));
       if (!said && JOINED.test(meaning(item.ask, company))) return fromJoined(item, own, at);
       if (said || meaning(item.ask, company)) return said;
-      return (own.length ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromLicence(item, own) : null) || fromAvail(item, facts) || notMine(item, others, at, match);
+      return (own.length ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromSkill(item, own, mind, at) || fromLicence(item, own) : null) || fromAvail(item, facts) || notMine(item, others, at, match);
     };
     // for a system's own file that reads its fields itself: the saved words, or null
     match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
+    match.company = company;
     match.any = own.length > 0 || Object.keys(facts).length > 0 || Object.keys(here).length > 0;
     return match;
   }
-  return { meaning, plain, maker, onPaper, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section) };
+  return { meaning, plain, maker, onPaper, inOrder, stops: (item) => ALWAYS_STOP.test(item.ask) || ALWAYS_STOP.test(item.section) };
 })();
