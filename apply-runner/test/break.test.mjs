@@ -50,6 +50,8 @@ const cases = {
       await w.call(ANN, 'PUT', 'consent', { all: true, version: CONSENT.version, words: CONSENT.words }); await w.call(ANN, 'DELETE', 'consent'); const got = await w.apply(ANN, 1006, old(1006)), now = await w.comes(ANN, 1006, w.END, 60000);
       t.ok(got.ok && now?.state === 'check' && !now.consent && !w.company.count(1006), 'off is off: an old page can\'t send without asking', [got.refused, seen(now), w.company.count(1006)]);
       const never = await w.apply(BEN, 1007, old(1007)), his = await w.comes(BEN, 1007, w.END, 60000); t.ok(never.ok && his?.state === 'check' && !his.consent && !w.company.count(1007), 'never switched on: a page that says so all the same is asked like any other', [never.refused, seen(his), w.company.count(1007)]);
+      await w.call(ANN, 'PUT', 'consent', { all: true, version: CONSENT.version, words: CONSENT.words }); await w.apply(ANN, 1008, { look: true }); const looked = await w.comes(ANN, 1008, w.END, 60000), sentNow = w.company.count(1008); await w.apply(ANN, 1009); const auto = await w.comes(ANN, 1009, w.END, 60000);
+      t.ok(looked?.state === 'check' && !looked.consent && !sentNow && auto?.state === 'sent' && w.company.count(1009) === 1, 'switched on elsewhere, and this page said nothing goes before Send: it waits. Without that word the setting counts', [seen(looked), sentNow, seen(auto)]);
     } finally { await w.shut(); }
   },
   async 'long and empty answers'() {
