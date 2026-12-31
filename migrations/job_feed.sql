@@ -18,22 +18,26 @@ create table if not exists public.job_feed_places (
 );
 create index if not exists job_feed_places_name on public.job_feed_places (lower(name) text_pattern_ops);
 
--- One open job. "needs" is our own short list of what it asks for; the match counts that. "lines" are the posting's requirement lines, handed over only
--- when a person presses Tailor; the page never shows them, it links to the employer's posting.
+-- One open job. "needs" is our own short list of what it asks for; the match counts that. "posting" is the employer's text, kept only so a
+-- person's resume can be tailored to that job: it is handed over when they press Tailor and never shown in this tab, which links to the employer's page.
 create table if not exists public.job_feed_jobs (
   id bigint primary key,                   -- 52 bits of the hash of the source's own id: the same job keeps its number from day to day
   mark int not null,                       -- hash of the row, so the daily load only sends what changed
-  title text not null, company text not null,
+  title text not null, company text not null, firm text not null default '',      -- firm: the company's name without Inc, LLC and spaces, to find it again
   city text not null default '', state text not null default '', lat real, lon real, remote boolean not null default false,
   pay_min real, pay_max real, pay_unit text check (pay_unit in ('hour', 'day', 'week', 'month', 'year')),
   family text,                             -- kind of work (supabase/functions/_shared/job-feed/family.mjs)
   system text not null default '',         -- the hiring system: greenhouse, workday, ...
   url text not null check (url ~ '^https://'),
   posted date,                             -- null: the employer gives no date
-  needs text not null default '', lines text not null default '',
+  needs text not null default '', posting text not null default '',
+  kind text, shift text,                   -- 'Full time', 'Nights': only when the posting says so
+  apply_url text,                          -- where the application really is, when the job page only points to it
   closed_at timestamptz, checked_at timestamptz      -- what we saw when a person opened it
 );
+alter table public.job_feed_jobs add column if not exists hard jsonb;       -- what the job will not bend on: years, degree, license (hard.mjs)
 create index if not exists job_feed_jobs_words on public.job_feed_jobs using gin (to_tsvector('english', title));
+create index if not exists job_feed_jobs_firm on public.job_feed_jobs (firm text_pattern_ops);
 create index if not exists job_feed_jobs_spot on public.job_feed_jobs (state, family, posted desc);
 
 create table if not exists public.job_feed_prefs (
@@ -45,6 +49,7 @@ create table if not exists public.job_feed_prefs (
   remote text not null default 'also' check (remote in ('no', 'also', 'only')),
   updated_at timestamptz not null default now()
 );
+alter table public.job_feed_prefs add column if not exists find jsonb;       -- what the typed title looks for, worked out by find.mjs: { words, must, near, near_families, level }
 
 -- The free limit: which jobs a person was shown on one day (US Central).
 create table if not exists public.job_feed_days (
@@ -61,6 +66,7 @@ create table if not exists public.job_feed_scores (
   have int not null, total int not null,
   primary key (user_id, job_id, resume_id)
 );
+alter table public.job_feed_scores add column if not exists part real not null default 0, add column if not exists whole real not null default 0;      -- the weighed sums behind the number
 create index if not exists job_feed_scores_job on public.job_feed_scores (job_id);
 
 do $$ declare t text; begin
@@ -88,34 +94,58 @@ $$;
 
 -- Every open job that fits what one person looks for: the words of the title they typed, or the same kind of work, near enough.
 -- Pay never hides a job that does not list it. The count and the list come from this one place, so they cannot disagree.
-create or replace function public.job_feed_fit(p_user uuid) returns table (id bigint, posted date)
-language plpgsql stable set search_path = public as $$
-declare p job_feed_prefs; want tsquery; near_states text[]; floor_year numeric; dlat real; dlon real;
+-- Fewer than 20: it widens by itself, one step at a time, until there are 20. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
+-- 3 and 4: the same two farther away, 5 to 8: farther still. The page says so on each job. Pay, "no remote" and "only remote" are never widened.
+-- p_not: the jobs this person applied to (job_feed_applied). They are out before anything is counted, so the widening, the counts, the pages and the free day all agree.
+drop function if exists public.job_feed_fit(uuid);
+create or replace function public.job_feed_fit(p_user uuid, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean)
+language plpgsql stable set search_path = public set plan_cache_mode = force_custom_plan as $$
+declare p job_feed_prefs; want tsquery; near tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; n int; got int := 0; now_step int; reach real; before real := -1;
 begin
   select * into p from job_feed_prefs where user_id = p_user; if not found then return; end if;
-  want := websearch_to_tsquery('english', regexp_replace(replace(p.title, '"', ' '), '\s*[,;/]\s*', ' or ', 'g'));
+  want := websearch_to_tsquery('english', coalesce(p.find->>'words', regexp_replace(replace(p.title, '"', ' '), '\s*[,;/]\s*', ' or ', 'g'))); must := p.find->>'must';
+  near := websearch_to_tsquery('english', coalesce(p.find->>'near', '')); near_fams := array(select jsonb_array_elements_text(coalesce(p.find->'near_families', '[]')));
   floor_year := case when p.pay_unit = 'hour' then p.pay * 2080 else p.pay end;
-  dlat := p.miles / 69.0; dlon := p.miles / (69.0 * greatest(0.2, cos(radians(coalesce(p.lat, 0)))));
-  select coalesce(array_agg(distinct s.state), '{}') into near_states from job_feed_places s where s.lat between p.lat - dlat and p.lat + dlat and s.lon between p.lon - dlon and p.lon + dlon;
-  return query
-    select j.id, j.posted from job_feed_jobs j
-    where j.closed_at is null and (to_tsvector('english', j.title) @@ want or j.family = any (p.families))
-      and ((p.remote <> 'no' and j.remote)
-        or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and j.state = any (near_states)
-          and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
-          and 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) <= p.miles))
-      and (floor_year is null or j.pay_unit is null
-        or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year);
+  for now_step in 1..8 loop
+    if now_step % 2 = 1 then
+      exit when now_step > 1 and (p.remote = 'only' or p.lat is null);
+      if now_step > 1 then before := reach; end if;
+      reach := case now_step when 1 then p.miles when 3 then greatest(p.miles * 2, 60) when 5 then greatest(p.miles * 4, 200) else 600 end;
+      dlat := reach / 69.0; dlon := reach / (69.0 * greatest(0.2, cos(radians(coalesce(p.lat, 0)))));
+      select coalesce(array_agg(distinct s.state), '{}') into near_states from job_feed_places s where s.lat between p.lat - dlat and p.lat + dlat and s.lon between p.lon - dlon and p.lon + dlon;
+    end if;
+    continue when now_step % 2 = 0 and numnode(near) = 0 and near_fams = '{}';
+    return query
+      select j.id, j.posted, now_step, j.remote from job_feed_jobs j
+      where j.closed_at is null and not (j.id = any (p_not))
+        and case when now_step % 2 = 1 then ((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or j.family = any (p.families)
+          else (to_tsvector('english', j.title) @@ near or j.family = any (near_fams))
+            and not (((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or coalesce(j.family = any (p.families), false)) end
+        and (to_tsvector('english', j.title) @@ case when now_step % 2 = 1 then want else near end or j.family = any (case when now_step % 2 = 1 then p.families else near_fams end) or must is not null)      -- the same again, plainly: this line is what the index can use
+        and ((now_step < 3 and p.remote <> 'no' and j.remote)
+          or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and (now_step < 3 or not j.remote) and j.state = any (near_states)
+            and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
+            and 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) <= reach
+            and (now_step < 3 or 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) > before)))
+        and (floor_year is null or j.pay_unit is null
+          or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year);
+    get diagnostics n = row_count; got := got + n; exit when got >= 20;
+  end loop;
 end $$;
-create or replace function public.job_feed_pool(p_user uuid, p_max int) returns jsonb language sql stable set search_path = public as $$
-  with f as materialized (select * from job_feed_fit(p_user))
-  select jsonb_build_object('total', (select count(*) from f),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(j) - 'lines' order by f.posted desc nulls last, f.id)
-      from (select * from f order by posted desc nulls last, id limit p_max) f join job_feed_jobs j on j.id = f.id), '[]'))
+drop function if exists public.job_feed_pool(uuid, int, int); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean);
+-- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
+create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  with a as materialized (select * from job_feed_fit(p_user, p_not)), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
+  select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
+    'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
+      from (select * from f order by step, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
-create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(to_jsonb(j) - 'lines' || jsonb_build_object('fits', exists (select 1 from job_feed_fit(p_user) f where f.id = j.id)) order by j.posted desc nulls last, j.id), '[]')
-  from job_feed_jobs j where j.id = any (p_ids)
+drop function if exists public.job_feed_jobs_by_id(uuid, bigint[]);
+create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[], p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  with f as materialized (select id, step from job_feed_fit(p_user, p_not))
+  select coalesce(jsonb_agg(to_jsonb(x) || jsonb_build_object('fits', exists (select 1 from f where f.id = j.id), 'step', coalesce((select f.step from f where f.id = j.id), 1)) order by j.posted desc nulls last, j.id), '[]')
+  from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
 $$;
 create or replace function public.job_feed_job(p_id bigint) returns jsonb language sql stable set search_path = public as $$
   select to_jsonb(j) from job_feed_jobs j where j.id = p_id
@@ -136,44 +166,98 @@ create or replace function public.job_feed_resume(p_user uuid, p_id uuid) return
   select jsonb_build_object('id', id, 'text', left(tailored_resume_text, 50000), 'stamp', md5(tailored_resume_text)) from resumes
   where user_id = p_user and id = p_id and length(trim(coalesce(tailored_resume_text, ''))) >= 50
 $$;
+-- The person's own applications. Which of them count is said once, in core.mjs (wentOut).
+create or replace function public.job_feed_applications(p_user uuid) returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(to_jsonb(a)), '[]') from (select left(company, 300) as company, left(role, 300) as role, left(source_url, 1500) as source_url, status, (status = 'applied' and notes like '%[Job details kept by ATSHack]%' || chr(10) || 'Stage: Saved%') as saved from applications where user_id = p_user order by created_at desc limit 1000) a
+$$;
 create or replace function public.job_feed_save_prefs(p_user uuid, p jsonb) returns void language sql set search_path = public as $$
-  insert into job_feed_prefs (user_id, title, families, place, lat, lon, state, miles, pay, pay_unit, remote)
-  values (p_user, p->>'title', array(select jsonb_array_elements_text(p->'families')), p->>'place', (p->>'lat')::real, (p->>'lon')::real, p->>'state', (p->>'miles')::int, (p->>'pay')::numeric, p->>'pay_unit', p->>'remote')
+  insert into job_feed_prefs (user_id, title, families, place, lat, lon, state, miles, pay, pay_unit, remote, find)
+  values (p_user, p->>'title', array(select jsonb_array_elements_text(p->'families')), p->>'place', (p->>'lat')::real, (p->>'lon')::real, p->>'state', (p->>'miles')::int, (p->>'pay')::numeric, p->>'pay_unit', p->>'remote', p->'find')
   on conflict (user_id) do update set title = excluded.title, families = excluded.families, place = excluded.place, lat = excluded.lat, lon = excluded.lon, state = excluded.state,
-    miles = excluded.miles, pay = excluded.pay, pay_unit = excluded.pay_unit, remote = excluded.remote, updated_at = now()
+    miles = excluded.miles, pay = excluded.pay, pay_unit = excluded.pay_unit, remote = excluded.remote, find = excluded.find, updated_at = now()
 $$;
 
+-- A saved search read again by a newer find.mjs. Only while it is still the same search: a person may be saving another one right now.
+create or replace function public.job_feed_find_again(p_user uuid, p_title text, p jsonb) returns void language sql set search_path = public as $$
+  update job_feed_prefs set find = p->'find', families = array(select jsonb_array_elements_text(p->'families')) where user_id = p_user and title = p_title
+$$;
 -- The free limit, in one locked step: two tabs at once still get the same few jobs. Answers today's jobs that are still open.
-create or replace function public.job_feed_take(p_user uuid, p_best bigint[], p_cap int) returns bigint[] language plpgsql set search_path = public as $$
-declare d date := (now() at time zone 'America/Chicago')::date; mine bigint[]; live bigint[]; more bigint[];
+-- p_not: applied to. Their place is given to the next job, for at most 3 of them a day: the person writes the applications table themselves, so without a limit it would be a way around the free limit.
+drop function if exists public.job_feed_take(uuid, bigint[], int);
+create or replace function public.job_feed_take(p_user uuid, p_best bigint[], p_cap int, p_not bigint[] default '{}') returns bigint[] language plpgsql set search_path = public as $$
+declare d date := (now() at time zone 'America/Chicago')::date; mine bigint[]; live bigint[]; more bigint[]; free int;
 begin
   insert into job_feed_days (user_id, day) values (p_user, d) on conflict do nothing;
   select job_ids into mine from job_feed_days where user_id = p_user and day = d for update;
   -- a job that closed since is not held against the person
   select coalesce(array_agg(m order by array_position(mine, m)), '{}') into live from unnest(mine) m
-    where exists (select 1 from job_feed_jobs j where j.id = m and j.closed_at is null);
-  if cardinality(live) < p_cap then
+    where not (m = any (p_not)) and exists (select 1 from job_feed_jobs j where j.id = m and j.closed_at is null);
+  free := p_cap - cardinality(live) - greatest(0, (select count(*) from unnest(mine) m where m = any (p_not))::int - 3);
+  if free > 0 then
     select coalesce(array_agg(b order by array_position(p_best, b)), '{}') into more from (
-      select b from unnest(p_best) b where not b = any (mine) order by array_position(p_best, b) limit p_cap - cardinality(live)) x;
+      select b from unnest(p_best) b where not b = any (mine) and not b = any (p_not) order by array_position(p_best, b) limit free) x;
     live := live || more;
     update job_feed_days set job_ids = mine || more where user_id = p_user and day = d;
   end if;
-  return live;
+  return live[1:p_cap];      -- an application taken back brings its job back; still no more than the day's number
 end $$;
 create or replace function public.job_feed_today(p_user uuid) returns bigint[] language sql stable set search_path = public as $$
   select coalesce((select job_ids from job_feed_days where user_id = p_user and day = (now() at time zone 'America/Chicago')::date), '{}')
 $$;
+-- The jobs this person was given in the last days (job_feed_days is kept for about 8).
+create or replace function public.job_feed_lately(p_user uuid) returns bigint[] language sql stable set search_path = public as $$
+  select coalesce(array_agg(distinct i), '{}') from job_feed_days d, unnest(d.job_ids) i where d.user_id = p_user
+$$;
 create or replace function public.job_feed_scores_get(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('job', job_id, 'resume', resume_id, 'stamp', stamp, 'have', have, 'total', total)), '[]') from job_feed_scores where user_id = p_user and job_id = any (p_ids)
+  select coalesce(jsonb_agg(jsonb_build_object('job', job_id, 'resume', resume_id, 'stamp', stamp, 'have', have, 'total', total, 'part', part, 'whole', whole)), '[]') from job_feed_scores where user_id = p_user and job_id = any (p_ids)
 $$;
 create or replace function public.job_feed_scores_put(p_user uuid, p jsonb) returns void language sql set search_path = public as $$
-  insert into job_feed_scores (user_id, job_id, resume_id, stamp, have, total)
-  select p_user, (x->>'job')::bigint, (x->>'resume')::uuid, x->>'stamp', (x->>'have')::int, (x->>'total')::int from jsonb_array_elements(p) x
-  on conflict (user_id, job_id, resume_id) do update set stamp = excluded.stamp, have = excluded.have, total = excluded.total
+  insert into job_feed_scores (user_id, job_id, resume_id, stamp, have, total, part, whole)
+  select p_user, (x->>'job')::bigint, (x->>'resume')::uuid, x->>'stamp', (x->>'have')::int, (x->>'total')::int, coalesce((x->>'part')::real, 0), coalesce((x->>'whole')::real, 0) from jsonb_array_elements(p) x
+  on conflict (user_id, job_id, resume_id) do update set stamp = excluded.stamp, have = excluded.have, total = excluded.total, part = excluded.part, whole = excluded.whole
 $$;
 -- The employer's page was asked: remembered, so the next person does not ask again for 6 hours.
-create or replace function public.job_feed_seen(p_id bigint, p_open boolean) returns void language sql set search_path = public as $$
-  update job_feed_jobs set checked_at = now(), closed_at = case when p_open then null else now() end where id = p_id
+create or replace function public.job_feed_seen(p_id bigint, p_open boolean, p_apply text default null) returns void language sql set search_path = public as $$
+  update job_feed_jobs set checked_at = case when p_open is null then checked_at else now() end, closed_at = case when p_open is null then closed_at when p_open then null else now() end, apply_url = coalesce(left(p_apply, 1500), apply_url) where id = p_id
+$$;
+
+create or replace function public.job_feed_plain(p text) returns text language sql immutable as $$ select translate(lower(coalesce(p, '')), ' -,.:;/|()[]&*!"''–—’' || chr(9) || chr(160), '') $$;
+-- One web address of a posting, written one way: no www, no last slash or /apply, no campaign words. Everything else stays as it is, capitals too: at one company in seven all jobs have
+-- the same address up to the "?" (ukg, adp, paycor), others name the job after a "#" or tell two jobs apart by a capital letter.
+create or replace function public.job_feed_link(p text) returns text language sql immutable set search_path = public as $$
+  select case when p ~* '^https?://[^/?#]+' then u.base || coalesce((select '?' || string_agg(q, '&' order by q) from unnest(string_to_array(split_part(split_part(p, '#', 1), '?', 2), '&')) q
+      where q <> '' and q !~* '^(utm_[a-z]+|gclid|fbclid)(=|$)' and not (split_part(q, '=', 2) ~ '^[0-9]{5,}$' and split_part(q, '=', 2) = any (string_to_array(u.base, '/')))), '')      -- a number that is a whole part of the path already is said twice
+      || case when split_part(p, '#', 2) ~ '[/=0-9]' then '#' || split_part(p, '#', 2) else '' end end
+  from (select lower(split_part(x, '/', 1)) || substr(x, length(split_part(x, '/', 1)) + 1) as base
+    from (select regexp_replace(regexp_replace(split_part(split_part(trim(p), '#', 1), '?', 1), '^https?://(www\.)?', '', 'i'), '(/(apply|application))?/*$', '') as x) y) u
+$$;
+-- The jobs of the list this person applied to. p: [{ url, firm, title }], from their own applications. A job nobody applied to must never go, so every doubt keeps it in the list:
+-- the address decides; one address for several jobs (a careers page) counts only for the one with the same title, and in one place. Company and title decide only when the row has no address
+-- of that company's site, and only if the company has one such job open. The same company, title and place under another address is the same job, so it goes too.
+create or replace function public.job_feed_applied(p_user uuid, p jsonb) returns bigint[] language sql stable set search_path = public as $$
+  with a as materialized (select row_number() over () as n, job_feed_link(x->>'url') as link, split_part(split_part(job_feed_link(x->>'url'), '#', 1), '?', 1) as base, coalesce(x->>'firm', '') as firm, job_feed_plain(x->>'title') as title from jsonb_array_elements(p) x),
+  -- a chain has up to 20,000 jobs: first the few that can be it, by plain comparing, then the exact look at those
+  way as materialized (select distinct 'http' || s || '://' || w || a.base || e as u from a, unnest(array['', 's']) s, unnest(array['', 'www.']) w, unnest(array['', '/', '/apply', '/apply/', '/application', '/application/']) e where a.base <> ''),
+  f as materialized (select j.id, j.title, split_part(split_part(trim(j.url), '#', 1), '?', 1) as u1, split_part(split_part(trim(j.apply_url), '#', 1), '?', 1) as u2 from job_feed_jobs j where j.firm = any (array(select distinct firm from a where length(firm) >= 2))),
+  few as materialized (select id, bool_or(met) as met from (select f.id, true as met from f join way on way.u = f.u1 union all select f.id, true from f join way on way.u = f.u2 where f.u2 is not null union all select f.id, false from f join (select distinct title from a where title <> '') t on t.title = job_feed_plain(f.title)) x group by id),
+  c as materialized (select j.id, j.firm, j.remote, j.closed_at, j.title as raw, job_feed_plain(j.title) as title, coalesce(j.city, '') || '|' || coalesce(j.state, '') || '|' || j.remote as place, case when few.met then job_feed_link(j.url) end as l1, case when few.met then job_feed_link(j.apply_url) end as l2, replace(lower(split_part(j.url, '/', 3)), 'www.', '') as h1, replace(lower(split_part(coalesce(j.apply_url, ''), '/', 3)), 'www.', '') as h2 from few join job_feed_jobs j on j.id = few.id),
+  met as materialized (select distinct a.n, a.title as said, a.link = c.l1 as own, c.id, c.firm, c.raw, c.title, c.place from a join c on a.link <> '' and (a.link = c.l1 or a.link = c.l2)),
+  near as materialized (select m.* from met m where m.own is true or not exists (select 1 from met x where x.n = m.n and x.own is true)),      -- the posting's own address before a shared page to apply on
+  same as materialized (select m.* from near m where m.title = m.said or (m.own is true and not exists (select 1 from near x where x.n = m.n and x.title <> m.title))),      -- a shared page always needs the same title
+  hit as materialized (select m.* from same m where not exists (select 1 from same x where x.n = m.n and x.place <> m.place)),
+  one as materialized (select c.id from a join c on c.firm = a.firm and c.title = a.title and c.title <> '' and c.closed_at is null where not exists (select 1 from met where met.n = a.n)
+    and (a.base is null or split_part(a.base, '/', 1) not in (c.h1, c.h2))
+    and (select count(*) from c d where d.firm = a.firm and d.title = a.title and d.closed_at is null) = 1)
+  select coalesce(array_agg(distinct x.id), '{}') from (select id from one union select id from hit
+    union select j.id from (select distinct firm, lower(raw) as low, place from hit) h join (select id, lower(title) as low from f) g on g.low = h.low join job_feed_jobs j on j.id = g.id and j.firm = h.firm and coalesce(j.city, '') || '|' || coalesce(j.state, '') || '|' || j.remote = h.place) x
+$$;
+
+-- The same job on the company's own site (supabase/functions/_shared/job-feed/same.mjs): that company's open jobs in that state, the likeliest titles first.
+create or replace function public.job_feed_firm(p_firms text[], p_state text, p_title text) returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(to_jsonb(j)), '[]') from (
+    select * from job_feed_jobs j where j.closed_at is null and length(p_firms[1]) >= 2
+      and (j.firm = any (p_firms) or (length(p_firms[1]) >= 6 and j.firm like replace(replace(p_firms[1], '\', ''), '%', '') || '%')) and (j.state = p_state or j.remote or p_state = '')
+    order by ts_rank(to_tsvector('english', j.title), to_tsquery('english', coalesce(nullif(regexp_replace(trim(regexp_replace(lower(p_title), '[^a-z0-9]+', ' ', 'g')), ' +', ' | ', 'g'), ''), 'x'))) desc, j.posted desc nulls last limit 60) j
 $$;
 
 -- ---------------------------------------------------------------- the daily load (scripts/job_feed, through the job-feed-load function)
@@ -182,11 +266,11 @@ create or replace function public.job_feed_marks(p_after bigint, p_max int) retu
 $$;
 create or replace function public.job_feed_put(p jsonb) returns int language sql set search_path = public as $$
   with x as (
-    insert into job_feed_jobs (id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, lines)
-    select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, coalesce(needs, ''), coalesce(lines, '')
-    from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text, lines text)
+    insert into job_feed_jobs (id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, needs, posting, kind, shift, firm, hard)
+    select id, mark, title, company, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family, system, url, posted, coalesce(needs, ''), coalesce(posting, ''), kind, shift, coalesce(firm, ''), hard
+    from jsonb_to_recordset(p) as r(id bigint, mark int, title text, company text, city text, state text, lat real, lon real, remote boolean, pay_min real, pay_max real, pay_unit text, family text, system text, url text, posted date, needs text, posting text, kind text, shift text, firm text, hard jsonb)
     on conflict (id) do update set mark = excluded.mark, title = excluded.title, company = excluded.company, city = excluded.city, state = excluded.state, lat = excluded.lat, lon = excluded.lon, remote = excluded.remote,
-      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, posted = excluded.posted, needs = excluded.needs, lines = excluded.lines
+      pay_min = excluded.pay_min, pay_max = excluded.pay_max, pay_unit = excluded.pay_unit, family = excluded.family, system = excluded.system, url = excluded.url, apply_url = case when job_feed_jobs.url = excluded.url then job_feed_jobs.apply_url end, posted = excluded.posted, needs = excluded.needs, posting = excluded.posting, kind = excluded.kind, shift = excluded.shift, firm = excluded.firm, hard = excluded.hard
     returning 1) select count(*)::int from x
 $$;
 create or replace function public.job_feed_drop(p_ids bigint[]) returns int language sql set search_path = public as $$

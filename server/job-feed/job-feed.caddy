@@ -1,0 +1,17 @@
+# /etc/caddy/job-feed.caddy (12-30): "Jobs for you" on api.atshack.com/job-feed. Read by one import line inside the api.atshack.com block.
+# Put here by `ctl.sh open`, taken away by `ctl.sh shut`. Everything else on the address goes to the API as before.
+@job_feed path /job-feed /job-feed/health
+handle @job_feed {
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy unix//run/job-feed/http.sock {
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up -Forwarded
+		header_up -X-Real-IP
+		transport http {
+			dial_timeout 2s
+			response_header_timeout 40s
+		}
+	}
+}
