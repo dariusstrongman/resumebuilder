@@ -28,7 +28,7 @@ const YOURS = ['question', 'sign', 'about-you', 'code', 'check', 'account', 'by-
 const NAMES = { greenhouse: 'Greenhouse', lever: 'Lever' };
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex'), text = (value, most) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
-const day = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(at);
+const HOME = 'America/Chicago', isZone = (tz) => { try { new Intl.DateTimeFormat('en-CA', { timeZone: tz }); return typeof tz === 'string' && tz.length < 60; } catch (_) { return false; } };
 const link = (url) => { try { const { protocol, hostname, pathname } = new URL(url); return protocol === 'https:' ? hostname.replace(/^www\./, '') + pathname.replace(/\/+$/, '') : ''; } catch (_) { return ''; } };
 
 const PERSONAL = ['riders', 'kits', 'consents', 'picks', 'outs', 'accounts'];
@@ -42,7 +42,7 @@ export function wipe(file, person) {
 // switchFile: { "on": true, "systems": { "greenhouse": true }, "people": [ids] }. No file, a broken one or a missing name = off. people: always needed, nobody else is on it, an empty list means nobody
 export class Autopilot {
   constructor({ file, box, queue, search, switchFile = '', maxDay = 3, now = Date.now, pace = PACE, error = () => {} }) {
-    Object.assign(this, { box, queue, search, switchFile, maxDay, now, pace, error, lines: new Map(), found: new Map(), counting: new Set() });
+    Object.assign(this, { box, queue, search, switchFile, maxDay, now, pace, error, lines: new Map(), found: new Map(), counting: new Set(), zones: new Map(), asked: new Map() });
     this.db = new DatabaseSync(file);
     this.db.exec(`pragma busy_timeout = 10000; pragma journal_mode = wal; pragma synchronous = full; pragma secure_delete = on;
       create table if not exists riders (person text primary key, state text not null default 'new', turn_at integer not null default 0, next_at integer not null default 0, what blob not null);
@@ -108,9 +108,12 @@ export class Autopilot {
     });
   }
   picks(person, ...steps) { return this.all(`select * from picks where person = ? and step in (${steps.map(() => '?').join()}) order by n`, person, ...steps).map((row) => this.pick(row)); }
+  // the person's own day, which turns at midnight where they live. The page says where (kit.tz)
+  dayOf(person) { const clock = new Intl.DateTimeFormat('en-CA', { timeZone: this.zone(person) }); return (at) => clock.format(at); }
+  zone(person) { if (!this.zones.has(person)) this.zones.set(person, this.kit(person)?.tz || HOME); return this.zones.get(person); }
   // what counts for today: what went out, what may have gone out, and what is on its way
-  used(person, but = '') { const today = day(this.now()); return this.all("select id, step, ended_at from picks where person = ? and id != ? and (step in ('new','line') or step in ('sent','unsure') and ended_at > ?)", person, but, this.now() - 2 * DAY).filter(({ step, ended_at }) => step === 'new' || step === 'line' || day(ended_at) === today).length; }
-  tried(person) { const today = day(this.now()); return this.all('select at from picks where person = ? and at > ?', person, this.now() - 2 * DAY).filter(({ at }) => day(at) === today).length; }
+  used(person, but = '') { const day = this.dayOf(person), today = day(this.now()); return this.all("select id, step, ended_at from picks where person = ? and id != ? and (step in ('new','line') or step in ('sent','unsure') and ended_at > ?)", person, but, this.now() - 2 * DAY).filter(({ step, ended_at }) => step === 'new' || step === 'line' || day(ended_at) === today).length; }
+  tried(person) { const day = this.dayOf(person), today = day(this.now()); return this.all("select at from picks where person = ? and at > ? and step != 'ask'", person, this.now() - 2 * DAY).filter(({ at }) => day(at) === today).length; }
 
   // ---- the account: is the plan still paid, is it locked, is the apply mark still there ----
   // The person is away and this server knows none of it, so the door brings it (autopilot-accounts.mjs), every few minutes for everybody who runs
@@ -158,7 +161,7 @@ export class Autopilot {
 
   // ---- what the page asks for ----
   state(person) {
-    const rider = this.rider(person) || {}, kit = this.kit(person), yes = this.consent(person), today = day(this.now()), ended = this.all("select step, ended_at from picks where person = ? and ended_at > ?", person, this.now() - 2 * DAY).filter(({ ended_at }) => day(ended_at) === today);
+    const rider = this.rider(person) || {}, kit = this.kit(person), yes = this.consent(person), day = this.dayOf(person), today = day(this.now()), ended = this.all("select step, ended_at from picks where person = ? and ended_at > ?", person, this.now() - 2 * DAY).filter(({ ended_at }) => day(ended_at) === today);
     const all = this.switches(), resting = Object.keys(all?.systems || {}).filter((name) => this.get('select 1 from rests where system = ?', name));
     return { ok: true, state: rider.state || 'new', rules: rider.rules || null, start: this.begin(person), maxDay: this.maxDay, kit: kit ? { resume: kit.resume.name, at: kit.at } : null, words: WORDS, version: VERSION, modes: MODES, agreed: yes ? { version: yes.version, at: yes.at, mode: yes.rules.mode, alone: yes.rules.alone, unsaid: yes.rules.unsaid } : null, agree: !!yes && !!rider.rules && (!this.agreed(person) || barOf(rider.rules) < barOf(yes.rules) || this.rulesNow(person, rider.rules) !== rider.rules),
       today: { asking: this.asks(person).filter(({ reason }) => !reason).length, sent: ended.filter(({ step }) => step === 'sent').length, waiting: this.get("select count(*) n from picks where person = ? and step in ('new','line')", person).n, skipped: ended.filter(({ step }) => step === 'skipped' || step === 'yours').length },
@@ -179,7 +182,7 @@ export class Autopilot {
       if (kit) this.run('insert into kits values (?, ?) on conflict (person) do update set what = excluded.what', person, this.seal(person, 'kit', kit));
       this.save(person, { ...rider, state, next_at: got.rules ? Math.min(next_at, this.now() + this.pace) : next_at, ...(got.rules ? { rules: got.rules } : {}), ...(applied ? { applied } : {}), note: state === 'running' ? '' : rider.note });
     });
-    this.found.delete(person);
+    this.found.delete(person); this.zones.delete(person); this.asked.delete(person);
     if (this.rider(person).state === 'running') await this.line(person, () => this.settle(person));   // what waits in the line is looked at under the new rules
     return { ok: true, state: this.rider(person)?.state || 'new' };
   }
@@ -239,7 +242,7 @@ export class Autopilot {
   // "Delete everything about me". After it there is no rule, no consent and no pick, so mayGo says no to whatever is still running
   // The caller empties the line after it (store.forget): by then nothing of ours is on its way there any more
   async forget(person) {
-    const all = () => { this.step(() => { for (const table of PERSONAL) this.run(`delete from ${table} where person = ?`, person); }); this.found.delete(person); };
+    const all = () => { this.step(() => { for (const table of PERSONAL) this.run(`delete from ${table} where person = ?`, person); }); for (const kept of [this.found, this.zones, this.asked]) kept.delete(person); };
     all(); await this.line(person, all); this.db.exec('pragma wal_checkpoint(truncate)');
   }
   async log(person, before = 0) {
@@ -309,39 +312,52 @@ export class Autopilot {
     // what they tapped goes first
     const tapped = () => due(true) && this.asks(person).find(({ reason, system }) => reason === 'yes' && this.open(person).includes(system));
     if (tapped()) return this.line(person, () => { const pick = tapped(); if (!pick) return; this.step(() => { this.run("update picks set step = 'new', reason = '', at = ? where id = ?", this.now(), pick.id); this.run('update riders set next_at = ? where person = ?', this.now() + this.pace, person); }); const row = this.pick(this.get('select * from picks where id = ?', pick.id)); this.file(row, 'new', '', { tap: this.now() }); return this.hand({ ...row, tap: this.now() }, true); });
-    if (!due()) return;
+    // questions are asked also when today's ceiling is used up: they can answer in the evening, and it goes out the next day
+    const curious = () => {
+      const rider = this.rider(person);
+      return rider?.state === 'running' && this.agreed(person) && !this.queue.halted && this.open(person).length && this.kit(person) && this.bar(person, rider.rules) > 0 && this.asks(person).length < ASKS && (this.asked.get(person) || 0) <= this.now() ? rider : null;
+    };
+    if (!due() && !curious()) return;
     await this.candidates(person);   // outside of the line: a slow search holds up nobody's pause
     await this.line(person, async () => {
-      const rider = due(), found = this.found.get(person); if (!rider || !found || found.key !== sha(this.rulesNow(person, rider.rules))) return;
-      const known = this.known(person), open = this.open(person), bar = this.bar(person, rider.rules), rules = this.rulesNow(person, rider.rules);
+      const found = this.found.get(person), now = this.rider(person); if (!found || !now?.rules || found.key !== sha(this.rulesNow(person, now.rules)) || !this.agreed(person)) return;
+      const known = this.known(person), open = this.open(person), bar = this.bar(person, now.rules), rules = this.rulesNow(person, now.rules), fine = (job) => open.includes(job.system) && !known(job) && !misses(rules, job, job.want), alone = (job) => goes(bar, job) && !silent(rules, job, job.want).length;
+      if (curious()) {
+        let room = ASKS - this.asks(person).length;
+        for (const job of found.list) if (room > 0 && !alone(job) && fine(job)) { this.note(person, job, now.rules, 'ask'); room--; }
+        this.asked.set(person, this.now() + (room ? AGAIN : HOUR / 2));
+      }
+      if (!due()) return;
       while (found.list.length) {
-        const job = found.list.shift();
-        if (!open.includes(job.system) || known(job) || misses(rules, job, job.want)) continue;
-        const alone = goes(bar, job) && !silent(rules, job, job.want).length; if (!alone && this.asks(person).length >= ASKS) continue;
-        const id = randomUUID(), { version } = this.agreed(person);
+        const job = found.list.shift(); if (!alone(job) || !fine(job)) continue;
         // on disk with its number before the line knows of it. After a crash the same number is asked for again, so it can never be there twice
-        this.step(() => {
-          this.run('delete from picks where person = ? and free = 1 and (job = ? or same = ?)', person, this.box.mark(person, 'job ' + job.feed), this.same(person, job));
-          this.run('insert into picks (id, person, job, same, system, step, at, what) values (?, ?, ?, ?, ?, ?, ?, ?)', id, person, this.box.mark(person, 'job ' + job.feed), this.same(person, job), job.system, alone ? 'new' : 'ask', this.now(), this.seal(person, 'pick|' + id, { job, rules: rider.rules, version }));
-          if (alone) this.run('update riders set next_at = ? where person = ?', this.now() + this.pace, person);
-        });
-        if (alone) return this.hand(this.pick(this.get('select * from picks where id = ?', id)));
+        return this.hand(this.note(person, job, now.rules, 'new'));
       }
       this.found.delete(person); this.run('update riders set next_at = ? where person = ?', this.now() + AGAIN, person);
     });
+  }
+  note(person, job, rules, step) {
+    const id = randomUUID(), { version } = this.agreed(person), feed = this.box.mark(person, 'job ' + job.feed), same = this.same(person, job);
+    this.step(() => {
+      this.run('delete from picks where person = ? and free = 1 and (job = ? or same = ?)', person, feed, same);
+      this.run('insert into picks (id, person, job, same, system, step, at, what) values (?, ?, ?, ?, ?, ?, ?, ?)', id, person, feed, same, job.system, step, this.now(), this.seal(person, 'pick|' + id, { job, rules, version }));
+      if (step === 'new') this.run('update riders set next_at = ? where person = ?', this.now() + this.pace, person);
+    });
+    return this.pick(this.get('select * from picks where id = ?', id));
   }
   async hand(pick, tap = false) {
     const { person, id, job, rules } = pick, no = this.mayGo(person, id), kit = this.kit(person), yes = this.agreed(person);
     if (no || !kit) { if (pick.stop === undefined) pick.stop = no || 'stopped'; return this.halt(pick, 'stopped'); }   // it never reached the line
     const { facts, answers, standing } = this.queue.kept(person);
-    const got = await this.queue.add(person, { id, url: job.url, title: job.title, company: job.company, profile: kit.profile, saved: kit.saved, country: kit.country, resume: kit.resume, resumeText: kit.resumeText, answers, approvedAt: this.now(), ...(Number.isFinite(job.pct) ? { match: job.pct } : {}), show: { feed: job.feed, place: job.place }, consent: { kind: 'rules', words: yes.words, version: yes.version, rules, ...(pick.tap ? { tap: pick.tap } : {}) } }, { facts, limit: this.maxDay, standing });
+    const got = await this.queue.add(person, { id, url: job.url, title: job.title, company: job.company, profile: kit.profile, saved: kit.saved, country: kit.country, resume: kit.resume, resumeText: kit.resumeText, answers, approvedAt: this.now(), ...(Number.isFinite(job.pct) ? { match: job.pct } : {}), show: { feed: job.feed, place: job.place }, consent: { kind: 'rules', words: yes.words, version: yes.version, rules, ...(pick.tap ? { tap: pick.tap } : {}) } }, { facts, limit: this.maxDay, standing, tz: this.zone(person) });
     const { reason } = got, drop = (wait) => { if (tap) this.run("update picks set step = 'ask', reason = 'yes' where id = ?", id); else this.run('delete from picks where id = ?', id); this.run('update riders set next_at = ? where person = ?', this.now() + wait, person); };
     if (got.ok || reason === 'busy') return this.file(pick, 'line');   // busy: the line has this number already, from before a crash
     if (/^(duplicate|twin)$/.test(reason)) return this.file(pick, 'skipped', 'before');
     if (/^(limit|daily)$/.test(reason)) return drop(HOUR);                              // their own presses used up the day
     if (/^(server-off|consent|off|review)$/.test(reason)) return drop(HOUR);            // a switch in the store is off. The job stays for later
+    if (reason === 'never-apply') return this.file(pick, 'skipped', 'rules');
     if (reason === 'chrome-only') return this.file(pick, 'yours', 'by-hand', { can: 'open' });
-    if (/^(resume|fields)$/.test(reason)) { this.file(pick, 'skipped', 'trouble'); this.change(person, { state: 'paused', note: 'Your resume or profile is missing something. Save it again, then go on.' }); return; }
+    if (reason === 'resume') { this.file(pick, 'skipped', 'trouble'); this.change(person, { state: 'paused', note: 'Your resume or profile is missing something. Save it again, then go on.' }); return; }
     this.file(pick, 'skipped', reason === 'closed' ? 'closed' : 'trouble');
   }
   // What became of the ones in the line. Everything is read from there, nothing is remembered: after a crash the same round simply runs again. -> the one that is being submitted right now
@@ -386,6 +402,10 @@ export function endOf(row) {
   if (state === 'check') {
     if ((row.asks || []).some(({ ask }) => aboutThem(ask))) return yours('about-you');
     if (row.asks?.length) return yours('question');
+    const why = String(row.consentStop || '');   // why nobody's look was not enough, in the words of apply-sends.mjs
+    if (/^The form asks about your/.test(why)) return yours('about-you');
+    if (/^One answer/.test(why)) return yours('question');
+    if (/signature|agree/.test(why)) return yours('sign');
     return yours(row.agrees?.length || row.later?.length ? 'sign' : 'look');
   }
   if (code === 'emailed' && row.step === 'submit') return [];   // it stands at the code step. Autopilot types none: the line ends it, or a pause does
@@ -417,6 +437,6 @@ function readKit(raw, now) {
   if (!plain(resume) || !text(resume.name, 200) || typeof resume.base64 !== 'string' || !resume.base64 || resume.base64.length > 7e6) return { field: 'resume' };
   if (typeof resumeText !== 'string' || resumeText.trim().length < 50 || resumeText.length > 50000) return { field: 'resumeText' };
   if (saved !== undefined && !(plain(saved) && JSON.stringify(saved).length < 20000)) return { field: 'saved' };
-  return { profile, resume: { name: text(resume.name, 200), type: text(resume.type, 100), base64: resume.base64 }, resumeText, ...(saved ? { saved } : {}), country: raw.country === 'US' ? 'US' : '', at: now };
+  return { profile, resume: { name: text(resume.name, 200), type: text(resume.type, 100), base64: resume.base64 }, resumeText, ...(saved ? { saved } : {}), country: raw.country === 'US' ? 'US' : '', tz: isZone(raw.tz) ? raw.tz : '', at: now };
 }
 const readApplied = (raw) => Array.isArray(raw) && raw.length <= 1000 && raw.every((each) => each && typeof each === 'object') ? raw.map(({ url, company, title }) => ({ url: text(url, 2000), company: text(company, 200), title: text(title, 200) })) : { field: 'applied' };

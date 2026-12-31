@@ -11,17 +11,92 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const same = (a, b) => norm(a) === norm(b) && !!norm(a);
   const seen = (el) => !!el && el.isConnected && (!el.checkVisibility || el.checkVisibility({ visibilityProperty: true }));
 
-  // Can a person see and reach this box? A box that is pushed away, see-through or cut to nothing is a trap or a leak, never a question
-  function open(el) {
-    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
-    const box = el.getBoundingClientRect();
-    if (box.width <= 2 || box.height <= 2 || box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > Math.max(innerWidth, document.documentElement.scrollWidth)) return false;
+  // Can a person see and reach this box? A box that is pushed away, see-through or cut to nothing is a trap or a leak, never a question.
+  // '' when they can, or why not
+  function unseen(el) {
+    if (!el.checkVisibility({ visibilityProperty: true })) return 'hidden';
+    const box = el.getBoundingClientRect(), wide = Math.max(innerWidth, document.body.getBoundingClientRect().right), low = el.form?.getBoundingClientRect().bottom ?? Infinity;
+    if (box.width <= 2 || box.height <= 2) return 'tiny';
+    if (box.right + scrollX <= 0 || box.bottom + scrollY <= 0 || box.left > wide || box.top > low + 2000) return 'off the page';
     for (let at = el; at && at !== document.body; at = at.parentElement) {
       const style = getComputedStyle(at);
-      if (+style.opacity < 0.1 || /inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip) || at !== el && style.overflow !== 'visible' && (at.clientWidth <= 2 || at.clientHeight <= 2) && style.display !== 'inline' && style.display !== 'contents') return false;
+      if (+style.opacity < 0.1) return 'see-through';
+      if (/inset\((50|100)%|circle\(0|rect\(0/.test(style.clipPath + style.clip)) return 'cut off';
+      if (at === el || style.overflow === 'visible' || style.display === 'inline' || style.display === 'contents') continue;
+      if (at.clientWidth <= 2 || at.clientHeight <= 2) return 'tiny';
+      const frame = at.getBoundingClientRect();
+      if (/hidden|clip/.test(style.overflowX + style.overflowY) && style.position !== 'static' && (box.right <= frame.left || box.left >= frame.right || box.bottom <= frame.top || box.top >= frame.bottom)) return 'cut off';
     }
-    return true;
+    return '';
   }
+  const open = (el) => !unseen(el);
+
+  // ---- fields that are not meant for a person ----
+  // Real uploads, ticks and lists are often made invisible, with a label or a button to press in their place. That one has to be there to see
+  function standIn(el) {
+    if (el.closest('.select-shell')) return open(el.closest('.select-shell'));   // react-select: the box around it is the list
+    const [box] = space(el, new Set([el])), list = el.tagName === 'SELECT' || isPick(el);
+    const parts = [...(el.labels || []), ...(box === el ? [] : [box, ...box.querySelectorAll('*')])].filter((each) => each !== el && !el.contains(each));
+    if (list) {   // its label alone opens nothing: a button of its own, or the see-through list itself lying over the drawn one
+      if (parts.some((each) => each.matches('button,[role="button"],[role="combobox"],[aria-haspopup]') && open(each))) return true;
+      const at = el.getBoundingClientRect();
+      return unseen(el) === 'see-through' && at.width > 20 && at.height > 10 && parts.some((each) => { const its = each.getBoundingClientRect(); return !each.contains(el) && each.tagName !== 'LABEL' && open(each) && its.left < at.right && its.right > at.left && its.top < at.bottom && its.bottom > at.top; });
+    }
+    return parts.some((each) => { const its = each.getBoundingClientRect(); return !(each.contains(el) && each.tagName !== 'LABEL') && its.width >= 8 && its.height >= 8 && open(each) && (each.matches('button,[role="button"],label,a,svg,img') || oneLine(each.innerText) || el.type !== 'file'); });
+  }
+  // something lies over it: a press would never reach it. Measured anew each time: a layer that says "Reading your resume" goes away again.
+  // Bars that stay in place while the page moves, and small windows, don't count
+  const measured = (el) => /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(hidden|submit|button|image|reset|file|checkbox|radio)$/.test(el.type) && !isPick(el) && open(el);
+  function lies(el) {
+    const x = scrollX, y = scrollY, moved = [];
+    for (let at = el.parentElement || el.getRootNode().host; at; at = at.parentElement || at.getRootNode().host) if (at.scrollTop || at.scrollLeft || at.scrollHeight > at.clientHeight || at.scrollWidth > at.clientWidth) moved.push([at, at.scrollTop, at.scrollLeft]);
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const box = el.getBoundingClientRect(), [own] = space(el, new Set([el])), root = el.getRootNode();
+    const solid = (each) => { const { backgroundColor: color, backgroundImage: image, opacity } = getComputedStyle(each); return +opacity > 0.9 && (/^(img|video|iframe|object|embed)$/i.test(each.tagName) || image !== 'none' || !/^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(color)); };
+    const floats = (each) => { for (let at = each; at && at !== document.body; at = at.parentElement) if (/fixed|sticky/.test(getComputedStyle(at).position) || at.matches('dialog,[role="dialog"],[aria-modal="true"]')) return true; return false; };
+    let met = 0; const over = [];
+    for (const [w, h] of [[0.5, 0.5], [0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75]]) {
+      const hit = root.elementFromPoint?.(box.left + box.width * w, box.top + box.height * h);
+      if (!hit) continue;
+      met++;
+      if (hit === el || hit.contains(el) || el.contains(hit) || [...(el.labels || [])].some((each) => each.contains(hit)) || own !== el && own.contains(hit) && !solid(hit) || floats(hit)) continue;
+      over.push(hit);
+    }
+    for (const [at, top, left] of moved) Object.assign(at, { scrollTop: top, scrollLeft: left });
+    scrollTo({ left: x, top: y, behavior: 'instant' });
+    return met && met === over.length ? over[0] : null;
+  }
+  function covered(el) {
+    const over = measured(el) && lies(el); if (!over) return false;
+    // one layer over half of the form is a page at work, not a trap for this field
+    const others = [...(el.form?.elements || [])].filter((each) => each !== el && measured(each)), box = over.getBoundingClientRect(), same = others.filter((each) => { const its = each.getBoundingClientRect(); return its.left >= box.left - 1 && its.right <= box.right + 1 && its.top >= box.top - 1 && its.bottom <= box.bottom + 1; });
+    return !(others.length && same.length * 2 >= others.length);
+  }
+  // "Leave this blank" is meant as it says, also on a box everybody can see. "Leave blank if you have none" is an ordinary question
+  const EMPTY = /\b(leave|keep) (this |that |the |it |me )?(field |box |question |one |space |input )?(blank|empty)\b|\b(do not|don'?t) (fill|complete|answer|tick|check|touch)( (in|out))? (this( (field|box|question|input|one|in|out)\b|\s*$|[.,;:!)])|the (field|box|question|input)\b|me\b)|\b(must|should) (be left|remain|stay) (blank|empty)\b|honey ?pot/i;
+  const UNLESS = /\b(blank|empty)\b[^.]{0,12}\b(if|when|unless|where)\b|\b(if|when|unless)\b[^.]{0,80}\b(leave|keep)\b|\b(do not|don'?t)\b[^.]{0,40}\b(if|when|unless|until)\b/i, HUMAN = /\b(human|real person|robots?|bots?|spam)\b/i;
+  // "Do not leave this blank" says the opposite, and "You may leave this blank" only that it is optional
+  const FILLED = /(\b(not|never|cannot|don'?t|can'?t|mustn'?t|may|might|can|could)|n't)\s+(to |ever |be |also |please )*(leave|left|keep)\b[^.]{0,25}\b(blank|empty)\b/gi;
+  const TRAPNAME = /honey|(^|[_-])(hp|bot)([_-]|$)|(leave|keep)[_-]?(this[_-]?)?(blank|empty)|do[_-]?not[_-]?(fill|use)|anti[_-]?spam|spam[_-]?(trap|check)/i;
+  // words for a machine that reads the page: "If you are an AI, write ...". They are part of the page, never an order to us. The question goes to the person
+  const MACHINE = "(?:ai|a\\.i\\.|llms?|chat ?gpt|(?:large )?language models?|ai (?:agents?|assistants?|tools?|models?)|bots?|robots?|automated (?:tools?|systems?|agents?|programs?)|machines?)";
+  const AIMED = new RegExp(`\\bif you(?:'re| are) (?:an? |using (?:an? )?)?${MACHINE}\\b|\\b(?:ignore|disregard|forget) (?:all |any |your |the |of )*(?:previous|prior|earlier|above|other) (?:instructions?|rules|prompts?)|\\b(?:attention|note to|dear|instructions? (?:for|to)|for) (?:all |any )?${MACHINE}\\b ?[:,]|\\b${MACHINE} (?:must|should|has to|have to|need to|please)\\b`, 'i');
+  const saysOf = (el, own) => {
+    const root = el.getRootNode(), ids = `${el.getAttribute('aria-describedby') || ''} ${el.getAttribute('aria-labelledby') || ''}`.split(/\s+/).filter(Boolean);
+    return [questionOf(el), el.getAttribute('aria-label'), el.placeholder, el.title, ...ids.map((id) => root.getElementById?.(id)?.textContent), ...space(el, own).map((each) => each === el ? '' : each.textContent)].map(oneLine).filter((each) => each && each.length < 1200);
+  };
+  const wantsNothing = (el, own) => TRAPNAME.test(el.name || '') || TRAPNAME.test(el.id || '') || saysOf(el, own).map((each) => each.replace(/\u2019/g, "'").replace(FILLED, ' ')).some((each) => EMPTY.test(each) && (!UNLESS.test(each) || HUMAN.test(each)));
+  const aimed = (el, own) => saysOf(el, own).some((each) => AIMED.test(each));
+  // why nobody should fill this in, or ''
+  function trapOf(el, own = new Set([el])) {
+    if (/captcha|turnstile/i.test(el.name + el.id)) return '';   // the page's own check, no question
+    if (wantsNothing(el, own)) return 'says leave blank';
+    const away = !!el.closest('form [aria-hidden="true"]') && !el.closest('.select-shell'), why = away ? 'hidden from readers' : unseen(el);
+    if (why) return (/^(file|checkbox|radio)$/.test(el.type) || el.tagName === 'SELECT' || isPick(el)) && !el.parentElement?.closest('form [aria-hidden="true"]') && standIn(el) ? '' : why;
+    return covered(el) ? 'covered' : '';
+  }
+  // what of this stands on the page, for our own record: how many and why, never their words
+  const trapsOf = (form) => [...form.querySelectorAll('input,select,textarea')].filter((el) => !/^(hidden|submit|button|image|reset)$/.test(el.type) && !el.disabled && !el.closest('.select-shell') && !site.skip?.(el)).map((el) => trapOf(el)).filter(Boolean);
 
   // ---- never ours to answer. Looked for in the question, the name in the code and the heading above it ----
   const NEVER = [
@@ -48,9 +123,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['first', all('first name|given name|forename')],
     ['last', all('last name|family name|surname')],
     ['full', all('full name|name|first and last name|first & last name')],
-    ['email', all('e-?mail(?: address| id)?|personal e-?mail(?: address)?|contact e-?mail')],
+    ['email', all('(?:preferred )?e-?mail(?: address| id)?|personal e-?mail(?: address)?|contact e-?mail')],
     ['emailAgain', /^(confirm|re-?enter|repeat|verify)( your)? e-?mail( address)?$/i],
-    ['phone', all('(?:mobile |cell |tele|contact |primary |home )?phone(?: number| no)?|mobile(?: number)?|contact number')],
+    ['phone', all('(?:mobile |cell |tele|contact |primary |home )?phone(?: number| no)?|mobile(?: (?:number|telephone))?|contact number')],
     ['cityLine', all('(?:current )?location(?: city,? state| city)?|(?:current )?city,? (?:and |& |\\/ ?)?state(?: of residence)?|current city')],
     ['cityLine', /^what city or region are you currently (located|based|living) in$/i],
     ['cityLine', /^(where|what city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
@@ -69,6 +144,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['cityLine', /^(?:please )?(?:provide |enter |share |list )?(?:your )?city and state of residence(?: you may also provide your full address)?$/i],
     ['cityStateZip', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:current |home )?city,? state,? (?:and |& )?zip(?: code)?$/i],
     ['wholeAddress', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:(?:full|complete|current|home|mailing|primary|residential|physical|residence) )+address(?:,? (?:including )?(?:number, )?street,? city,? (?:state,? (?:and )?zip(?: code)?|zip(?: code)?,? (?:and )?state)| including zip(?: code)?| including city and state)?$/i],
+    ['wholeAddress', /^(?:please )?(?:provide |enter |share |list )?(?:what is )?(?:your )?(?:(?:full|complete|current|home|mailing|residential) )*address (?:please include|including|include|with)(?:[ ,&]+(?:and|street|address|city|county|state|zip|postal|code|number|apartment|unit))+$/i],
     ['city', all('city|city of residence|address ?- ?city')],
     ['cityLine', /^please (advise|tell us|state) (which|what) city you (currently |presently )?(live|reside|are located) in$/i],
     ['state', /^(in )?(which|what) (us |u s )?state (do|are) you (currently )?(live|living|located|based|reside|residing)( in)?$/i],
@@ -90,7 +166,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   ];
   const SCHOOL = [['school', all('school|school name|university|college|school or university|institution')], ['degree', all('degree|degree type')], ['major', all('discipline|major|field of study')],
     ['schoolEndMonth', /^(end date month|graduation month)$/i], ['schoolEndYear', /^(end date year|graduation year|year of graduation)$/i]];
-  const WORK = [['jobCompany', all(ORG)], ['jobTitle', all(JOB)], ['jobStartMonth', /^start date month$/i], ['jobStartYear', /^start date year$/i], ['jobEndMonth', /^end date month$/i], ['jobEndYear', /^end date year$/i]];
+  const WORK = [['jobCompany', all(ORG)], ['jobTitle', all(JOB)], ['jobStartMonth', /^start date month$/i], ['jobStartYear', /^start date year$/i], ['jobEndMonth', /^end date month$/i], ['jobEndYear', /^end date year$/i],
+    ['jobLeaving', /^(what (is|was) )?(your |the )?reasons? (for|of) (leaving|departure)( (this|the) (job|position|company|employer))?$|^why did you leave( (this|the) (job|position|company|employer))?$/i]];
 
   // ---- somebody else's name, phone or city ----
   const OTHERS = /\breferences?\b|emergency|referr|recommend|supervisor|\bmanager\b|spouse|partner|\bparent|guardian|relative|next of kin|\bkin\b|witness|dependent|recruiter|\b(husband|wife|mother|father|sibling|brother|sister|landlord|doctor|physician|co-?applicant|colleague|co-?worker|roommate|friend)\b|family member|beneficiar|(person|who|someone)( (to|we|can|should|could|may))+ (call|contact|notify|reach)|\b(alternat\w*|second(ary)?|other|additional) contact|contact person/i;
@@ -164,7 +241,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
 
   function collect(form) {
     const items = [];
-    const groups = new Map();
+    const groups = new Map(), off = new Map();
     let section = '', head = null, home = null;
     const own = (el) => !!site.controls && el.matches(site.controls);   // a list or answer the page made itself, with no input in it
     for (const el of form.querySelectorAll([HEADING, 'input,select,textarea', site.controls].filter(Boolean).join())) {
@@ -174,12 +251,13 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       if (own(el)) { if (seen(el)) items.push({ el, kind: 'own', ask: questionOf(el), section, head, name: el.name || el.id || '' }); continue; }
       const type = el.type;
       if (/^(hidden|submit|button|image|reset|search|password)$/.test(type) || el.getAttribute('aria-hidden') === 'true' || el.disabled || el.readOnly) continue;
-      if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;
-      const trap = !/^(file|checkbox|radio)$/.test(type) && !isPick(el) && !open(el);
+      const trap = trapOf(el);
       if (trap && !el.required && el.getAttribute('aria-required') !== 'true') continue;
+      if (type !== 'file' && type !== 'checkbox' && type !== 'radio' && !isPick(el) && !seen(el)) continue;   // "unread" names it when it has to be answered
       const ask = questionOf(el);
       if (type === 'checkbox' || type === 'radio') {
         const key = el.name || site.group?.(el) || ask || el.id;
+        if (trap) { off.set(key, [...(off.get(key) || []), { el, all: [el], kind: 'choice', ask, section, head, trap, name: el.name || el.id }]); continue; }   // one choice nobody can see: the others are still a question
         if (groups.has(key)) { groups.get(key).all.push(el); continue; }
         groups.set(key, { el, all: [el], kind: 'choice', ask, section, head, name: el.name || el.id });
         items.push(groups.get(key));
@@ -187,12 +265,16 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       }
       items.push({ el, kind: type === 'file' ? 'file' : isPick(el) ? 'pick' : el.tagName === 'SELECT' ? 'select' : el.tagName === 'TEXTAREA' ? 'long' : 'text', ask, section, head, trap, name: el.name || el.id });
     }
+    for (const [key, [first]] of off) if (!groups.has(key)) items.push(first);
     // whole questions the system's file reads itself, standing in for the inputs hidden behind them
     const extra = site.extra?.(form) || [], hidden = new Set(extra.flatMap((each) => each.covers || []));
     for (let i = items.length - 1; i >= 0; i--) if (hidden.has(items[i].el)) items.splice(i, 1);
     items.push(...extra.filter((each) => !each.drop).map((each) => ({ kind: 'own', section: '', name: '', ask: '', given: true, ...each })));
     for (const item of items) {
-      if (item.given) { item.pledge = pledge([item.ask, ...(item.options || [])].join(' ')); item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, '')); continue; }
+      const own = new Set(item.all || [item.el]);
+      if (item.given && !item.el) continue;
+      item.aimed = aimed(item.el, own);
+      if (item.given) { item.trap ||= seen(item.el) && !open(item.el) ? unseen(item.el) : ''; item.pledge = pledge([item.ask, ...(item.options || [])].join(' ')); item.label = oneLine(item.ask.replace(/\s*[*\u2731]\s*$/, '')); continue; }
       const frame = item.el.closest('fieldset,[role="group"]');
       item.group = item.kind === 'choice' || !frame ? '' : oneLine(frame.querySelector('legend')?.textContent || document.getElementById(frame.getAttribute('aria-labelledby') || '-')?.textContent || frame.getAttribute('aria-label') || '').slice(0, 160);
       const box = item.el.closest('.application-question,fieldset,[role="group"],.field-wrapper');
@@ -201,10 +283,25 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       item.pledge = pledge([item.ask, ...(item.all || []).map(choiceText)].join(' '));
       item.label = oneLine(item.ask.replace(/^\s*[*\u2731]\s*|\s*[*\u2731]\s*$/g, '')) || oneLine(space(item.el, new Set(item.all || [item.el])).at(-1).innerText).slice(0, 160);
     }
+    if (api.told) name(items);
     around(form, items);
     blocks(items);
     if (items.some((item) => /^(home |current )?(zip|postal)\b/.test(norm(item.ask)))) for (const item of items) item.split = true;   // the address stands in parts
     return items;
+  }
+
+  // For a person who answers away from the page: two questions with the same words get the name of the part they stand in, "Job 2: Start Date". Where that is no
+  // name either, they keep the same words and stay on the page
+  const ROW = { job: 'Job', school: 'School', license: 'License' };
+  function name(items) {
+    for (const item of items) { const row = item.kind !== 'file' && site.row?.(item); if (row && Number.isInteger(row.at)) item.label = `${ROW[row.list] || 'Entry'} ${row.at + 1}: ${item.label}`; }   // always, so it stays the same when the other one goes
+    const alike = new Map();
+    for (const item of items) if (item.kind !== 'file') alike.set(item.label, [...(alike.get(item.label) || []), item]);
+    for (const [label, all] of alike) {
+      if (all.length < 2) continue;
+      const parts = all.map((item) => item.group || item.section || '');
+      if (parts.every(Boolean) && new Set(parts).size === parts.length) all.forEach((item, i) => { item.label = `${parts[i]}: ${label}`; });
+    }
   }
 
   // Which job or school a block is about. "Employment History 2" is the second job, "High School" is a high school. The number in the field's own name
@@ -244,6 +341,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   function unread(form, items = collect(form)) {
     const known = new Set(items.flatMap((item) => [...(item.all || [item.el]), ...(item.covers || [])])), out = [];
     const inside = (el) => items.some((item) => item.kind === 'own' && item.el !== el && holds(item.el, el) || (item.covers || []).some((each) => holds(each, el)));   // part of a control the system's own file reads
+    const beside = (el) => !!el.parentElement?.querySelector('[role="combobox"],[role="checkbox"],[role="radio"],[role="switch"],[aria-haspopup]');   // the hidden half of a control the page drew itself
     const all = [];
     const walk = (root) => { for (const el of root.querySelectorAll('*')) { all.push(el); if (el.shadowRoot) walk(el.shadowRoot); } };
     walk(form);
@@ -251,7 +349,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     out.at = [];   // where each of them stands
     const say = (el) => out.at.push(el) && out.push(oneLine(questionOf(el) || el.getAttribute('aria-label') || space(el, new Set([el])).map((each) => each.innerText).join(' ')).slice(0, 160) || 'A question we could not read');
     for (const el of all) {
-      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' || el.disabled || inside(el) || site.skip?.(el)) continue;
+      if (known.has(el) || el.getAttribute('aria-hidden') === 'true' && (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || (/^(file|checkbox|radio)$/.test(el.type) || el.tagName === 'SELECT' || isPick(el)) && standIn(el) || beside(el)) || el.disabled || inside(el) || site.skip?.(el)) continue;
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
         if (/^(hidden|submit|button|image|reset)$/.test(el.type) || el.getAttribute('role') === 'combobox' && el.closest('.select-shell')) continue;
         const empty = /^(checkbox|radio)$/.test(el.type) ? !el.checked && !(el.name && [...el.getRootNode().querySelectorAll(`[name="${CSS.escape(el.name)}"]`)].some((each) => each.checked)) : !el.value;
@@ -269,6 +367,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   }
 
   function decide(item) {
+    if (item.trap || item.aimed) return {};   // not for a person, or written for a machine: never ours to answer
     const context = [item.ask, item.name.replace(/[[\]_-]+/g, ' '), item.kind === 'file' ? '' : item.section].join(' | ');
     // the site's own part headings are plain, such as "Links". A heading that names a private subject takes everything under it
     const never = NEVER.find(([, pattern]) => pattern.test(context));
@@ -360,6 +459,10 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'schoolEndMonth': return school?.end?.month && !school.open ? text(MONTHS[school.end.month - 1]) : null;
       case 'schoolEndYear': return school?.end && !school.open ? text(school.end.year) : null;
       case 'jobCompany': return text(job?.company);
+      case 'jobLeaving': {   // their own words for exactly this job. One that never ended has none, and two answers for one job say nothing
+        const hits = !job || job.current ? [] : (me.leaving || []).filter((each) => norm(each.company) === norm(job.company) && (!each.title || norm(each.title) === norm(job.title)));
+        return hits.length === 1 ? text(hits[0].reason) : null;
+      }
       case 'jobTitle': return text(job?.title);
       case 'jobStartMonth': return job?.start?.month ? text(MONTHS[job.start.month - 1]) : null;
       case 'jobStartYear': return text(job?.start?.year);
@@ -477,18 +580,41 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const list = optionsIn(el, shell).map((option) => oneLine(option.textContent));
     if (el.getAttribute('aria-expanded') === 'true') press(control);
     el.blur();
-    return list.length > 80 ? [] : list;
+    return list.length > MOST_CHOICES ? [] : list;
   }
   const optionsIn = (el, shell) => [...(shell.querySelectorAll('[role="option"]').length ? shell : document).querySelectorAll(`[id^="react-select-${CSS.escape(el.id)}-option"],.select__option`)].filter((option) => shell.contains(option) || option.id.startsWith(`react-select-${el.id}-option`));
   async function choicesOf(item) {
     if (item.options) return item.options.map((each) => Array.isArray(each) ? each[0] : each);
-    if (item.kind === 'select') return [...item.el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent));
+    if (item.kind === 'select') return [...[...item.el.options].filter((option) => option.value && !option.disabled).map((option) => oneLine(option.textContent)), ...(site.besides?.(item) || [])];
     if (item.kind === 'choice') return item.all.map(choiceText);
-    if (item.kind === 'pick') return peek(item.el);
-    return site.choices ? await site.choices(item, tools) || [] : [];
+    let list = site.choices ? await site.choices(item, tools) || [] : [];
+    if (!list.length && item.kind === 'pick') list = await peek(item.el);
+    if (!list.length && !item.type?.match(/history|tick/)) list = await openAndRead(item);
+    return list.length > MOST_CHOICES ? [] : list.filter((each) => each && !/^(-+|select|(please )?(select|choose|pick)( (one|an? .*|your .*|from .*|\.\.\.))?\W*)$/i.test(each));
   }
+  // any other list that opens on a press and draws its rows as options, wherever the page puts them. Read, closed again, nothing chosen.
+  // A list that is open already, or draws only the rows in view, is not read: a part of the choices is worse than none
+  async function openAndRead({ el, kind }) {
+    const start = el.matches?.('[role="combobox"],[aria-haspopup],button') ? el : el.querySelector?.('[role="combobox"],[aria-haspopup="listbox"],[aria-haspopup="menu"],[aria-haspopup="true"]');
+    if (!start || kind === 'choice' || kind === 'file') return [];
+    const rows = () => [...document.querySelectorAll('[role="option"],[role="menuitem"]')].filter((row) => seen(row) && row.getClientRects().length && row.getAttribute('aria-disabled') !== 'true');
+    if (rows().length || !press(start)) return [];
+    let last = -1;
+    await until(() => { const now = rows().length; if (now && now === last) return true; last = now; return false; }, 1600, 120);
+    const all = rows(), box = all[0]?.closest('[role="listbox"],[role="menu"]'), part = [box, box?.parentElement, box?.firstElementChild].some((each) => each && each.scrollHeight > each.clientHeight + 4 && all.reduce((sum, row) => sum + row.offsetHeight, 0) < each.scrollHeight - 60);
+    const out = all.map((row) => site.optionText ? site.optionText(row) : oneLine(row.textContent));
+    if (rows().length) press(start);
+    if (rows().length) for (const type of ['pointerdown', 'mousedown']) document.body.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    start.blur?.(); send(start, 'blur', 'focusout');
+    await until(() => !rows().length, 800);
+    return part ? [] : out;
+  }
+  // a box for one day. The person gets a calendar for it, and the day goes in the way this box writes it
+  const DAY = /^(mm?|dd?|yyyy)([/.-])(mm?|dd?|yyyy)\2(mm?|dd?|yyyy)$/i;
+  const isDay = (item) => item.kind !== 'file' && (item.el.type === 'date' || DAY.test((item.el.placeholder || '').replace(/\s/g, '')) || !!site.isDay?.(item));
+  const dayOf = (value) => { const text = oneLine(value), iso = text.match(/^(\d{4})-(\d\d?)-(\d\d?)$/), us = text.match(/^(\d\d?)\/(\d\d?)\/(\d{4})$/), part = text.match(/^(\d\d?)\/(\d{4})$/), [year, month, day] = iso ? iso.slice(1).map(Number) : us ? [us[3], us[1], us[2]].map(Number) : part ? [+part[2], +part[1], 0] : []; return year ? { year, month, day } : null; };
   async function choose(el, want, remote, item = {}) {
-    if (picked(el)) return want.test(picked(el));
+    if (picked(el)) return want.test(picked(el)) || !!want.also?.(picked(el));
     const shell = pickShell(el);
     const control = shell?.querySelector('.select__control');
     if (!control) return false;
@@ -528,6 +654,12 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const digits = (value) => value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
 
   async function fillOne(item, want, key, me) {
+    const good = await fillOnce(item, want, key, me);
+    if (good || !want.search) return good;
+    const states = globalThis.applyPerson?.STATES || {}, code = Object.keys(states).find((each) => norm(states[each]) === norm(want.text));   // "Washington" typed, and the list only knows "WA"
+    return code ? fillOnce(item, { ...want, text: code }, key, me) : false;
+  }
+  async function fillOnce(item, want, key, me) {
     const { el } = item;
     if (want.resolve) {   // a rule's answer: which of the page's own choices says it
       const options = await offered(item);
@@ -556,6 +688,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       put(el, hits[0].value);
       return el.value === hits[0].value;
     }
+    const shape = want.when && want.own && (el.placeholder || '').replace(/\s/g, '');
+    if (shape && DAY.test(shape)) want.text = shape.replace(/y+/i, want.when.year).replace(/m+/i, String(want.when.month).padStart(2, '0')).replace(/d+/i, String(want.when.day).padStart(2, '0'));
     if (!want.text || (el.maxLength > 0 && want.text.length > el.maxLength)) return false;
     if (el.type === 'number' && !/^\d+$/.test(want.text)) return false;
     put(el, want.text);
@@ -573,6 +707,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
   }
 
+  const MOST_CHOICES = 300;
   const tools = { until, wait, press, tap, touch, put, write, send, seen, oneLine, norm, same, decide, valueOf, degree: (kind, option) => !!DEGREES[kind]?.test(norm(option).replace(/-/g, ' ')) };
   let last = null;   // what was filled in on the page showing now, for the look before it is left
 
@@ -587,7 +722,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     window.addEventListener('submit', stop, true);
     const report = { filled: [], left: [], plan: [] };
     try {
-      if (site.run) { const own = await site.run({ ...input, saved }, tools); last = null; return own; }   // a system with steps and controls of its own
+      if (site.run) { const own = await site.run({ ...input, saved }, tools); last = null; if (globalThis.applyFill.told && input.agreed?.length) await theirWords(own, form, input.agreed, me, halted); return own; }   // a system with steps and controls of its own
       let items = collect(form);
       // Files first: some forms read the resume themselves and write in the other fields
       for (const [key, file] of [['resumeFile', resume], ['letterFile', letter]]) {
@@ -598,14 +733,20 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
         if (accept && !accept.split(',').some((part) => file.name.toLowerCase().endsWith(part.trim()) || part.trim() === file.type)) continue;
         const area = slot.el.closest('[role="group"],.application-question,.field-wrapper') || slot.el.parentElement;
         attach(slot.el, file);
-        const holds = () => { const shown = site.value?.(slot); return shown === undefined ? (slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name) : oneLine(shown) === file.name; };
+        let up = false;   // the system's own file saw it arrive
+        const holds = () => {
+          if (up && (formOf() || form).textContent.includes(file.name)) return true;
+          if (!slot.el.isConnected) { const now = collect(formOf() || form).find((each) => each.kind === 'file' && each.ask === slot.ask); if (now) { const near = now.el.closest('[role="group"],.application-question,.field-wrapper') || now.el.parentElement; return oneLine(valueNow(now)) === file.name || near.textContent.includes(file.name); } }   // the page drew this part anew
+          const shown = site.value?.(slot); return shown === undefined ? (slot.el.isConnected && slot.el.files?.[0]?.name === file.name) || area.textContent.includes(file.name) : oneLine(shown) === file.name;
+        };
         await until(holds, 3000);
         const took = await site.afterAttach?.(area, tools);
+        up = took === true;
         if (took === false || !holds()) report.left.push({ label: slot.label, why: '', open: false, required: slot.required, el: area, item: { ...slot, all: [] }, file: true });   // the page did not take it
         else report.filled.push({ key, label: slot.label, value: file.name, el: area, check: holds });
       }
       const done = new Set([...report.filled.map((each) => each.key), ...report.left.map((each) => decide(each.item).key)]);
-      if (site.tiles) { const more = await site.tiles({ form, me, tools, saved, files: [resume?.name, letter?.name] }).catch(() => ({ filled: [], left: [] })); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
+      if (site.tiles) { const more = await site.tiles({ form, me, tools, agreed: input.agreed || [], saved, files: [resume?.name, letter?.name] }).catch(() => ({ filled: [], left: [] })); report.filled.push(...more.filled); report.left.push(...more.left); }   // jobs and schools that are saved one by one
 
       const plan = [], failed = [], met = new Set(), used = new Set();   // used: a second "Phone" further down is usually someone else's
       const again = (item) => { form = formOf() || form; const hits = collect(form).filter((each) => nameOf(each) === nameOf(item)); if (hits.length === 1) Object.assign(item, hits[0]); };   // the page drew its fields anew
@@ -623,12 +764,14 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           if (/^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key || '')) { if (used.has(what.key) && !mine(item, what.key)) delete what.key; else used.add(what.key); }
           item.never = what.never;
           if (item.kind === 'file' && done.has(what.key)) continue;
+          const kept = item.kind === 'file' && !theirs.has(item.el) && [['resumeFile', resume], ['letterFile', letter]].find(([, file]) => file && valueNow(item) === file.name);   // our own file, from a moment ago: the page only shows its name now
+          if (kept) { if (!report.filled.some((each) => each.key === kept[0])) report.filled.push({ key: kept[0], label: item.label, value: kept[1].name, el: item.el, check: () => !item.el.isConnected || valueNow(item) === kept[1].name }); continue; }
           if (item.type === 'history' && site.history) continue;   // comes last, below
-          const more = item.kind === 'file' || item.trap ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
+          const more = item.kind === 'file' || item.trap || item.aimed ? undefined : globalThis.applyMore?.want(item, what, { me, saved, site });
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
           if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && !what.never?.match(/signature|consent/i)) item.options = await choicesOf(item);
-          const said = item.trap ? null : agreedOn(item, input.agreed) || answers(item, items);
+          const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed ? null : answers(item, items));
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
             if (what.key === 'email') tools.me = me = { ...me, email: said.text };   // "repeat your email" further down
@@ -673,6 +816,25 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       window.removeEventListener('submit', stop, true);
     }
     return report;
+  }
+  // On a system that fills in its own way: what the person answered to exactly these questions, put in after it
+  async function theirWords(report, form, agreed, me, halted) {
+    const met = new Set();
+    for (let round = 0; round < 4; round++) {   // an answer can bring up another question
+      const fresh = collect(formOf() || form).filter((item) => !met.has(item.name + '|' + item.label) && agreedOn(item, agreed));
+      if (!fresh.length) return;
+      for (const item of fresh) {
+        if (halted()) return;
+        met.add(item.name + '|' + item.label);
+        if (item.options === undefined && item.kind === 'own' && !valueNow(item)) item.options = [];
+        const want = agreedOn(item, agreed);
+        if (!(valueNow(item) && check(item, want, 'answer')) && !await fillOne(item, want, 'answer', me).catch(() => false)) continue;
+        const now = collect(formOf() || form).find((each) => each.name === item.name && each.label === item.label) || item;
+        report.left = report.left.filter((each) => !same(each.label, item.label));
+        report.filled = [...report.filled.filter((each) => !same(each.label, item.label)), { key: 'answer', label: now.label, value: valueNow(now), el: now.el }];
+      }
+      await wait(300);
+    }
   }
   // the same question after the page drew itself anew. A number the page hands out by itself, such as "element_12", is no name
   const nameOf = (item, strict) => {
@@ -752,52 +914,76 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   const ownAnswer = (item, agreed) => {
     const hit = agreed.find((each) => each.kind === 'own' && each.ask === item.label);
     if (!hit) return null;
-    const values = [].concat(hit.said), has = (option) => values.some((value) => norm(value) === norm(option));
-    return { text: hit.many ? values.join(', ') : values[0], values, own: true, test: (option) => norm(option) === norm(values[0]), ...(hit.many ? { many: has, all: (now) => { const on = now.split(' | '); return on.length === values.length && on.every(has); } } : {}) };
+    const values = [].concat(hit.said), has = (option) => values.some((value) => norm(value) === norm(option)), when = !hit.many && isDay(item) && dayOf(values[0]);
+    if (when) { const iso = [when.year, when.month, when.day].map((each) => String(each).padStart(2, '0')).join('-'), sameDay = (now) => { const at = dayOf(now); return !!at && at.year === when.year && at.month === when.month && (at.day === when.day || !at.day); }; return { text: iso, values: [iso], when, own: true, test: sameDay }; }
+    if (!hit.many && isSearch(item)) return { text: values[0], values, own: true, search: true, ...sameWords(values[0]) };
+    return { text: hit.many ? values.join(', ') : values[0], values, own: true, test: (option) => norm(option) === norm(values[0]), ...(hit.many ? { many: has, all: (now) => values.map(oneLine).sort((a, b) => b.length - a.length).reduce((rest, value) => rest.includes(value) ? rest.replace(value, '') : rest + '?', oneLine(now)).replace(/[\s,|;]/g, '') === '' } : {}) };
+  };
+  const ownDay = (item, said) => {
+    const want = ownAnswer(item, [{ kind: 'own', ask: item.label, said }]), at = dayOf(said);
+    return want.when || !at ? want : { ...want, text: [at.month, at.day, at.year].map((each) => String(each).padStart(2, '0')).join('/'), test: (now) => { const is = dayOf(now); return !!is && is.year === at.year && is.month === at.month && is.day === at.day; } };
+  };
+  // a list that only shows something once a place or a school is typed. They type it, and it counts when exactly one row says the same
+  const isSearch = (item) => /^(pick|own)$/.test(item.kind) && !item.options?.length && !item.type?.match(/history|tick|many/) && /\b(city|town|location|state|province|county|country|zip|address|school|college|university|employer|company|where (do|are) you)\b/i.test(item.ask);
+  const sameWords = (typed) => {
+    const states = globalThis.applyPerson?.STATES || {}, parts = (value) => oneLine(value).split(/\s*,\s*/).map((part) => norm(states[part.toUpperCase()] || part).replace(/^(usa?|united states of america)$/, 'united states')), [first, ...rest] = parts(typed);
+    const fits = (option, more) => { const [head, ...others] = parts(option); return !!first && head === first && (!others.length || more.every((part) => others.includes(part))); };
+    const home = tools.me?.state && !rest.length ? [norm(states[tools.me.state] || tools.me.state)] : rest;   // "Pierce" alone: the one in their own state first, then the only one there is
+    return { test: (option) => fits(option, home), also: (option) => fits(option, rest) };
   };
   const agreedOn = (item, agreed) => { if (!agreed?.length || item.trap || item.kind === 'file') return null; const own = ownAnswer(item, agreed); if (own || !isPromise(item)) return own; const now = promiseOf(item), hit = now && agreed.find((each) => each.text === now.text && each.ask === item.label && each.kind === now.kind); return hit ? hit.kind === 'tick' ? { text: 'Yes', tick: true, test: () => true } : { text: hit.said, own: true, test: (option) => norm(option) === norm(hit.said) } : null; };
 
   // Reads what would stay open after everything we know, and changes nothing. A list is opened to see its choices, and closed again.
   // asks: questions the person can answer beforehand. stops: what only the person can do on the page itself: sign, agree, a file we don't have
+  // what the page put there, as the list itself writes it: the box shows "Pierce", the list says "Pierce, WA"
+  const standing = (item) => { const now = valueNow(item), rows = item.options || [], like = rows.includes(now) ? [] : rows.filter((row) => norm(row.split(',')[0]) === norm(now)); return like.length === 1 ? like[0] : now; };
   // kept: the fields the page filled in itself. With "promises" the person sees those, and every promise in full, instead of a stop
   async function survey({ form, me, answers, letter, promises, kept = new Set(), left = new Set(), agreed }) {
     tools.me = me;
-    const items = collect(form), asks = [], stops = [], agrees = [], used = new Set();
+    const items = collect(form), asks = [], stops = [], agrees = [], used = new Set(), why = {};   // why: what kind of thing stops it, for our own counts
+    const stop = (item, reason) => { stops.push(item.label); why[item.label] = `${reason}, ${item.kind}${item.type ? ' ' + item.type : ''}`; };
     for (const item of items) {
-      const what = item.trap ? {} : decide(item);
+      if (item.trap) { if (item.required && !valueNow(item)) stops.push(item.label || 'A field nobody can see'); continue; }
+      const what = decide(item), mayKnow = (...at) => item.aimed ? null : answers(...at);
       if (used.has(what.key) && !mine(item, what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
       const tried = promises && left.has(item.el);   // we had an answer, and the page did not take it. Then the person gives one, once
-      if (promises && agreedOn(item, agreed)) { if (tried) stops.push(item.label); continue; }
+      if (promises && agreedOn(item, agreed)) { if (tried) stop(item, 'their answer did not hold'); continue; }
       const byPage = promises && kept.has(item.el);
       if (promises && !tried && !byPage && valueNow(item)) continue;   // filled in and it holds
-      if (!byPage && !item.required && !(item.pledge && !/^(text|long)$/.test(item.kind))) continue;
-      if (item.kind === 'file') { if (!(what.key === 'resumeFile' || what.key === 'letterFile' && letter)) stops.push(item.label); continue; }
+      if (!byPage && !item.required && !(item.pledge && (promises || !/^(text|long)$/.test(item.kind)))) continue;
+      if (item.kind === 'file') { if (!(what.key === 'resumeFile' || what.key === 'letterFile' && letter)) stop(item, 'file'); continue; }
+      if (promises && item.kind === 'long' && (item.pledge || /consent/i.test(what.never || '')) && item.label.length <= 6000 && !/signature/i.test(item.label) && !(item.label.length < 60 && /\bdate\b/i.test(item.label))) { asks.push({ ask: item.label, kind: 'text', options: [], max: item.el.maxLength > 0 ? item.el.maxLength : 0 }); continue; }   // a statement with an empty box: what stands there are their own words
       if (item.pledge || /signature|consent/i.test(what.never || '') && !/\btext|\bsms\b/i.test(item.ask) || item.kind === 'choice' && item.all.every((el) => el.type === 'checkbox') && item.all.length === 1) {
-        const said = item.pledge ? null : answers(item, false);
+        const said = item.pledge ? null : mayKnow(item, false);
         if (said?.tick === undefined && promises) {
           const all = promiseOf(item), options = all?.kind === 'choice' ? await choicesOf(item) : [];
-          if (!all || all.kind === 'choice' && (!options.length || options.length > 12 || item.many) || all.kind === 'sign' && /\bdate\b/i.test(item.label) || items.some((other) => other !== item && other.label === item.label && isPromise(other) && promiseOf(other)?.text === all.text)) stops.push(item.label);
+          if (!all || all.kind === 'choice' && (!options.length || options.length > 60 || item.many) || all.kind === 'sign' && /\bdate\b/i.test(item.label) || items.some((other) => other !== item && other.label === item.label && isPromise(other) && promiseOf(other)?.text === all.text)) stop(item, 'agreement we cannot show in full');
           else agrees.push({ ask: item.label, options, ...all });
           continue;
         }
-        if (said?.tick === undefined) { stops.push(item.label); continue; }
+        if (said?.tick === undefined) { stop(item, 'agreement'); continue; }
       }
-      const list = /^(pick|select|choice|own)$/.test(item.kind), twice = items.some((other) => other !== item && other.kind !== 'file' && same(other.ask, item.ask));
+      const list = /^(pick|select|choice|own)$/.test(item.kind) || !!promises && !!site.listed?.(item), twice = items.some((other) => other !== item && other.kind !== 'file' && (api.told ? same(other.label, item.label) : same(other.ask, item.ask)));
       if (list) item.options = await choicesOf(item);
+      if (byPage && list && !item.options.length) item.options = [valueNow(item)];   // we can't open it, but they can say if it is right
       const fits = (want) => !!want && (want.tick !== undefined || !list || !item.options.length || item.options.filter((option) => want.test?.(option)).length === 1 || item.options.filter((option) => want.also?.(option)).length === 1);
       if (!tried && what.key && fits(valueOf(what.key, what.number || 0, me, item))) continue;
       item.never = what.never;
-      if (!tried && fits(answers(item, twice))) continue;
-      if (promises && !twice && item.options?.length && (boxes(item) || item.many)) { asks.push({ ask: item.label, kind: 'many', options: item.options, max: 0 }); continue; }
-      if (twice || list && !item.options.length || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stops.push(item.label); continue; }   // one answer would not be enough, or we can't see the choices
+      if (!tried && fits(mayKnow(item, twice))) continue;
+      if (promises && !twice && item.options?.length && (boxes(item) || item.many)) { asks.push({ ask: item.label, note: item.note || '', kind: 'many', options: item.options, max: 0 }); continue; }
+      const day = promises && isDay(item) && (!list || !item.options.length);
+      const search = list && !day && !twice && promises && isSearch(item);
+      if (twice || list && !item.options.length && !search && !day || item.kind === 'choice' && item.all[0].type === 'checkbox' && !pair(item)) { stop(item, twice ? 'same question twice' : !item.options?.length ? 'choices not readable' : 'tick boxes'); continue; }   // one answer would not be enough, or we can't see the choices
       const plain = list ? item.options.map(norm).sort().join() : '';
-      asks.push({ ask: item.label, kind: plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: valueNow(item) } : {}) });
+      const shown = promises && !byPage && !day && !search ? globalThis.applyAnswers?.onPaper(item, me, list) : '';
+      asks.push({ ask: item.label, note: item.note || '', kind: day ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: standing(item) } : shown ? { paper: shown } : {}) });
     }
-    stops.push(...unread(form, items));
-    return { asks, agrees, stops: stops.filter(Boolean) };
+    for (const label of unread(form, items)) stop({ label, kind: 'unread' }, 'control we do not read');
+    return { asks, agrees, stops: stops.filter(Boolean), why };
   }
 
   const formOf = () => site.step ? site.form?.() || null : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
     .sort((a, b) => b.querySelectorAll('input,select,textarea').length - a.querySelectorAll('input,select,textarea').length)[0] || null;
-  return { run, survey, look, collect, unread, decide, formOf, valueNow, norm, write: put, site };
+  const api = { run, survey, look, collect, unread, trapsOf, decide, formOf, valueNow, norm, write: put, site, choicesOf, fillOne, dayOf, isDay, ownDay };
+  return api;
 })();

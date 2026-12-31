@@ -25,12 +25,12 @@ for (const id of ['taleo', 'paycor', 'icims', 'successfactors']) { add(`second s
 for (const id of ['taleo', 'paycor', 'icims', 'successfactors', 'adpmyjobs']) add(`second flow ${id}`, 'second-row/flow.test.cjs', [id], { slow: 4 });
 add('second pages', 'second-row/pages.test.cjs', [], { slow: 3 });
 add('score greenhouse', 'score.cjs', ['greenhouse'], { slow: 4 }); add('score lever', 'score.cjs', ['lever'], { slow: 4 });
-add('look-alikes', 'proof.test.cjs'); add('breaker', 'breaker.test.cjs', [], { slow: 5 }); add('flow', 'flow.test.cjs', [], { screen: true, slow: 3 });
+add('look-alikes', 'proof.test.cjs'); add('breaker', 'breaker.test.cjs', [], { slow: 5 }); add('fields nobody can see', 'hidden-fields.test.cjs', [], { slow: 5 }); add('flow', 'flow.test.cjs', [], { screen: true, slow: 3 });
 // mistakes put in on purpose: each of these has to fail, or its score proves nothing
 for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) add(`planted mistake ${id}`, 'modern/run.cjs', [id, 'first', '--break', '--who=robin'], { fails: true });
 for (const [id, fault] of [['taleo', 'order'], ['paycor', 'part'], ['icims', 'gate'], ['icims', 'proof'], ['successfactors', 'send']]) add(`planted mistake ${id} ${fault}`, 'second-row/score.cjs', [id, '--fault=' + fault], { fails: true, slow: 3 });
 for (const fault of ['index', 'first', 'pill', 'entry', 'own']) add(`planted mistake workday ${fault}`, 'workday/score.cjs', ['--break=' + fault, `--part=${fault === 'pill' ? 2 : 1}/2`], { fails: true, slow: 3 });
-add('questions rules', 'questions/rules.test.cjs'); add('questions score', 'questions/score.cjs');
+add('near misses', 'near-misses.test.cjs', [], { slow: 3 }); add('questions rules', 'questions/rules.test.cjs'); add('questions score', 'questions/score.cjs');
 for (const file of fs.readdirSync(__dirname).filter((each) => /^one-.*\.test\.cjs$/.test(each))) add(file.replace(/\.test\.cjs$/, ''), file, [], { screen: true });
 for (const n of [1, 2, 3, 4]) add(`unseen ${n}`, 'unseen/score-unseen.cjs', ['--part', `${n}/4`, '--out', path.join(out, `unseen-${n}.json`)], { slow: 9 });
 add('unseen opened', 'unseen/score-unseen.cjs', ['--set', 'opened.json', '--out', path.join(out, 'unseen-opened.json')], { slow: 3 });

@@ -50,7 +50,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 
 **Switching:** `PUT` with the new mode; nothing pauses. A freer mode (review < hybrid < auto, and also a lower `alone` or `unsaid: apply`) needs the consent again: `PUT` answers ok, and `GET autopilot` says `agree: true`. Until the person ticks the words again (`start`, no new list of five needed) it works as they agreed before. Show that, do not hide it. Stricter needs nothing and counts at once: a job in the line that would now wait goes back to `asks`.
 
-**What waits for a tap** stands in `asks` of the log's first page: `[{ id, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours, pct, url, at, till, yes, unsaid: ['pay'], why }]`. `why` is the sentence to show: "They do not say the pay." or "70% match, below your 85%." At most 10 at once, each for a week. `yes: true`: tapped, on its turn.
+**What waits for a tap** stands in `asks` of the log's first page: `[{ id, title, company, place, miles, remote, pay_min, pay_max, pay_unit, shift, hours, pct, url, at, till, yes, unsaid: ['pay'], why }]`. `why` is the sentence to show: "They do not say the pay." or "70% match, below your 85%." At most 10 at once, each for a week. They are filled up also when the day's ceiling is used; what is tapped then goes out the next day. `yes: true`: tapped, on its turn.
 
 | Call | Answer |
 |---|---|
@@ -80,7 +80,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 
 ### kit
 
-What an application is made of, because nobody is there to press: `{ "profile": {...}, "resume": {...}, "resumeText": "...", "saved": {...}, "country": "US" }`: the fields of the same name you put into an application for `POST jobs`. Facts and saved answers are the ones the setup keeps (`PUT me`, `PUT answers`); do not send them again. Send the kit before `first` and again when the resume changes.
+What an application is made of, because nobody is there to press: `{ "profile": {...}, "resume": {...}, "resumeText": "...", "saved": {...}, "country": "US", "tz": "America/Chicago" }`: the fields of the same name you put into an application for `POST jobs`. `tz` is the browser's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`): the day and its ceiling turn at midnight there; without it at midnight Central. Facts and saved answers are the ones the setup keeps (`PUT me`, `PUT answers`); do not send them again. Send the kit before `first` and again when the resume changes.
 
 ### applied
 

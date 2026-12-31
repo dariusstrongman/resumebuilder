@@ -216,7 +216,7 @@
     for (const [name, entries] of Object.entries(more?.entries || {})) for (const each of entries) { const n = addEntry(name); for (const [part, v] of Object.entries(each)) S.values[`${LISTS[name]}-${n}--${part}`] = v; }
   }
   function submit() {
-    S.sent++;
+    S.sent++; window.sent = (window.sent || 0) + 1;
     later(200, () => { S.at = 'sent'; render(); });
   }
   const login = (...more) => h('div', { ...auto('signInContent') }, h('h2', {}, 'Create Account'), h('form', { onsubmit: (e) => e.preventDefault() }, h('label', { for: 'em' }, 'Email Address*'), h('input', { id: 'em', type: 'text', ...auto('email'), oninput: () => S.authTyped++ }), h('label', { for: 'pw' }, 'Password*'), h('input', { id: 'pw', type: 'password', ...auto('password'), oninput: () => S.authTyped++ }), h('label', { for: 'pw2' }, 'Verify New Password*'), h('input', { id: 'pw2', type: 'password', ...auto('verifyPassword'), oninput: () => S.authTyped++ }), h('input', { type: 'text', name: 'website', ...auto('beecatcher'), style: 'display:none', oninput: () => S.authTyped++ }),

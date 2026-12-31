@@ -77,17 +77,18 @@ async function start() {
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   return Object.assign(company, { port: server.address().port, ENGINE, stop: () => { server.closeAllConnections(); server.close(); } });
 }
-// Greenhouse's code step: the form stays, eight single boxes come up, and only the right code sends it. plan.code: the right one. codeReload: the page loads anew after a wrong one. codeAgain: it offers a new code
-const codeStep = ({ code, codeReload = false, codeAgain = false, codeSlow = 0 }) => `<script>(() => {
+// Greenhouse's code step: the form stays, eight single boxes come up, and only the right code sends it. plan.code: the right one. codeReload: the page loads anew after a wrong one. codeAgain: it offers a new code. codeHold: the company has it at once, its page moves on only after that many ms. codeSelf: it sends by itself after the last box. codeLost: the line is cut right after the submit, and the page only says that something went wrong
+const codeStep = ({ code, codeReload = false, codeAgain = false, codeSlow = 0, codeHold = 0, codeSelf = false, codeLost = false }) => `<script>(() => {
   const boxes = () => [...document.querySelectorAll('[id^="security-input-"]')];
   const show = (error) => { const form = document.querySelector('form'), button = form.querySelector('button[type=submit]'); document.getElementById('email-verification')?.remove();
     button.insertAdjacentHTML('beforebegin', '<fieldset id="email-verification"><legend>Security code</legend><p>A verification code was sent to your email. Enter the 8-character code to confirm you are a human.</p>' + Array.from({ length: 8 }, (_, i) => '<input id="security-input-' + i + '" maxlength="1" aria-label="Security code character ' + (i + 1) + '" style="width:30px;height:36px">').join('') + (error ? '<p class="helper-text--error" id="email-verification-error">' + error + '</p>' : '') + ${JSON.stringify(codeAgain ? '<button type="button" id="resend">Resend code</button>' : '')} + '</fieldset>');
-    boxes().forEach((box, i) => box.addEventListener('input', () => { if (box.value) boxes()[i + 1]?.focus(); })); document.getElementById('resend')?.addEventListener('click', () => { window.resent = (window.resent || 0) + 1; }); };
-  addEventListener('submit', async (event) => { event.preventDefault(); event.stopImmediatePropagation();
+    boxes().forEach((box, i) => box.addEventListener('input', () => { if (box.value) boxes()[i + 1]?.focus(); if (${codeSelf} && i === 7 && box.value) void go(); })); document.getElementById('resend')?.addEventListener('click', () => { window.resent = (window.resent || 0) + 1; }); };
+  addEventListener('submit', (event) => { event.preventDefault(); event.stopImmediatePropagation(); void go(); }, true);
+  const go = async () => {
     if (!boxes().length) { sessionStorage.truth = JSON.stringify(window.truth()); return setTimeout(show, 400); }
     const said = boxes().map((box) => box.value).join(''); await new Promise((done) => setTimeout(done, 300 + ${codeSlow}));
-    if (said !== ${JSON.stringify(code)}) { if (${codeReload}) { sessionStorage.wrong = '1'; return location.reload(); } return show('The security code is incorrect. Please try again.'); }
-    await fetch(location.pathname + '/submit', { method: 'POST', body: sessionStorage.truth }); location.href = location.pathname + '/confirmation'; }, true);
+    if (said !== ${JSON.stringify(code)}) { await new Promise((done) => setTimeout(done, ${codeHold})); if (${codeReload}) { sessionStorage.wrong = '1'; return location.reload(); } return show('The security code is incorrect. Please try again.'); }
+    await fetch(location.pathname + '/submit', { method: 'POST', body: sessionStorage.truth }); if (${codeLost}) return show('Something went wrong. Please try again.'); await new Promise((done) => setTimeout(done, ${codeHold})); location.href = location.pathname + '/confirmation'; };
   if (sessionStorage.wrong) addEventListener('load', () => setTimeout(() => show('The security code is incorrect. Please try again.'), 300));
 })();</script>`;
 // jobs 900000 to 999999 ask the long shift question of a real data center job, the first half in a field of many lines, the rest in a field of one line

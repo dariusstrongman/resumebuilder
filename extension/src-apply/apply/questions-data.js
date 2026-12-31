@@ -38,7 +38,9 @@ globalThis.applyQuestionData = (() => {
     { id: 'lift', ask: 'How much can you lift, in pounds?', options: { 0: 'I should not lift', 25: '25', 50: '50', 75: '75', 100: '100' } },
     { id: 'drugtest', ask: 'Is a drug test fine with you?', options: { yes: 'Yes', no: 'No' } },
     { id: 'skills', ask: 'Your skills, with years for each', years: true },
-    { id: 'stand', ask: 'Can you stand and walk for a whole shift?', options: { yes: 'Yes', no: 'No' } }
+    { id: 'stand', ask: 'Can you stand and walk for a whole shift?', options: { yes: 'Yes', no: 'No' } },
+    { id: 'leaving', ask: 'Why did you leave each job?', perJob: true, hint: 'In your own words, one line for each job. Leave out the one you still have' },   // [{ company, title, reason }]
+    { id: 'neverApply', ask: 'Companies we never apply to', names: true, hint: 'For example the one you work for now. We stop before we open their page' }   // ["Harbor Co"]
   ];
   // Asked per company when the application starts, because the true answer changes with each one. Kept with that application, never as a standing answer.
   const PER_COMPANY = [
@@ -89,5 +91,19 @@ globalThis.applyQuestionData = (() => {
     ['(?:es|eres) ' + YOU + '(?:un |una )?(?:veterano|veterana|veterano/a)(?: de las fuerzas armadas)?(?: de ' + USA + ')?', 'Are you a veteran?'],
     ['(?:tiene|tienes) ' + YOU + '(?:una |alguna )?discapacidad', 'Do you have a disability?']
   ];
-  return { SETTINGS, PER_COMPANY, CERTS, LANGUAGES, SPANISH };
+  // ---- the one-time setup screen: which settings it asks, in this order ----
+  // asked: in how many of 100 real applications a required question is about it (255 US applications, 223 employers, December 2026, sorted by word patterns: plus or
+  // minus a few). prefill: may the resume suggest the answer? The person confirms it in any case. false: never, the box starts empty.
+  // Resume facts say nothing sure about permits, sponsors, pay, age, records and clearances, so those are never suggested.
+  const SETUP = [
+    { id: 'workUS', asked: 54, prefill: false }, { id: 'sponsor', asked: 58, prefill: false }, { id: 'anyEmployer', asked: 3, prefill: false, after: 'workUS' },
+    { id: 'age', asked: 38, prefill: false }, { id: 'pay', asked: 43, prefill: false }, { id: 'shifts', asked: 25, prefill: false }, { id: 'hours', asked: 9, prefill: false },
+    { id: 'start', asked: 14, prefill: false }, { id: 'sms', asked: 20, prefill: false }, { id: 'transport', asked: 9, prefill: false }, { id: 'driver', asked: 9, prefill: false },
+    { id: 'relocate', asked: 9, prefill: false }, { id: 'site', asked: 15, prefill: false }, { id: 'certs', asked: 19, prefill: true }, { id: 'skills', asked: 26, prefill: true },
+    { id: 'lift', asked: 8, prefill: false }, { id: 'stand', asked: 19, prefill: false }, { id: 'education', asked: 11, prefill: true }, { id: 'employed', asked: 4, prefill: true },
+    { id: 'contactBoss', asked: 1, prefill: false }, { id: 'leaving', asked: 2, prefill: false }, { id: 'noncompete', asked: 6, prefill: false }, { id: 'background', asked: 19, prefill: false },
+    { id: 'drugtest', asked: 11, prefill: false }, { id: 'travel', asked: 9, prefill: false }, { id: 'languages', asked: 9, prefill: true }, { id: 'crime', asked: 13, prefill: false },
+    { id: 'status', asked: 8, prefill: false }, { id: 'clearance', asked: 2, prefill: false }, { id: 'neverApply', asked: 0, prefill: false }
+  ];
+  return { SETTINGS, SETUP, PER_COMPANY, CERTS, LANGUAGES, SPANISH };
 })();

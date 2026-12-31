@@ -15,6 +15,7 @@ const WORLD = 'apply', LOCK = 'https://way-out.invalid/runner-lock';
 // The browser gets no proxy and no key from us. A proxy in the environment beats --no-proxy-server on some machines, and then it would leave this one
 const bare = (temp) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy|runner|key|token|secret/i.test(name))), TMPDIR: temp, HOME: temp });
 // our bridge (see extension/src-apply/apply/bridge.js). It lives in a world of its own next to the page: the page's scripts can't see or call it
+const TRAPS = ['says leave blank', 'hidden from readers', 'hidden', 'see-through', 'tiny', 'cut off', 'off the page', 'covered'];   // fill.js, trapOf
 const BRIDGE = `globalThis.applyBridge = (() => { let n = 0; const open = new Map(), ears = [];
   return { say: (message) => new Promise((done) => { open.set(++n, done); applySay(JSON.stringify({ n, message })); }), hear: (work) => { ears.push(work); },
     answer: (at, value) => { open.get(at)?.(value); open.delete(at); }, tell: (message) => { for (const work of ears) work(message); } }; })();`;
@@ -91,8 +92,12 @@ class Session {
       if (this.store.known(this.held)) return this.end('needs', 'duplicate');
       if (this.store.twin(this.held)) return this.end('needs', 'twin');
       if (runner.ways) {
-        for (const end = Date.now() + 9000; !(this.way = runner.ways(job.id)) && Date.now() < end && !this.gone; ) await sleep(300);   // after a restart of ours the door brings the way again
-        if (!this.way || this.way.until < Date.now() + 5000) return this.end('needs', 'late');
+        // the door brings the way when it sees that this job is being worked on. It also says when there is none for it
+        const start = Date.now(), bring = () => { const got = runner.ways(job.id); return got && !(got.at < start) && (got.none || got.until > Date.now() + 5000) ? got : null; };   // one from before belongs to a page that is closed
+        for (let way; !(way = bring()) && Date.now() < start + 15000 && !this.gone || (this.way = way, false); ) await sleep(150);
+        if (this.gone) return;
+        if (this.way?.none) { this.way = null; return this.end('needs', 'server-off'); }
+        if (!this.way) { runner.rest(); return this.store.back('', this.held); }   // the door is away. Nothing was opened: it goes back to its place in the line
         this.withheld = !this.packet.give;   // the file stays here until they have seen everything else and pressed Send
       }
       for (;;) {
@@ -139,6 +144,11 @@ class Session {
       const page = this.page = await context.newPage(), cdp = this.cdp = await context.newCDPSession(page);
       this.browser.on('disconnected', () => this.leave('cut'));
       page.on('crash', () => this.leave('crash'));
+      // what the page is sending to the company right now, and when it last did. A code box on the screen proves nothing while something is on its way
+      this.posts = new Set(); this.posted = 0; const site = (url) => { try { return new URL(url).hostname.split('.').slice(-2).join('.'); } catch (_) { return ''; } };
+      page.on('request', (request) => { if (request.method() === 'POST' && request.resourceType() !== 'ping' && site(request.url()) === site('https://' + job.site.host)) { this.posts.add(request); this.posted = Date.now(); } });
+      page.on('response', async (response) => { if (response.request().method() === 'POST' && this.posts.has(response.request()) && [400, 401, 422, 428].includes(response.status())) { const said = await response.json().catch(() => null); if (/^(invalid|expired)-security-code$|^security-code-error$/.test(said?.code)) this.turnedDown = String(said.message || 'The code was not accepted.'); } });   // Greenhouse's three words for it
+      for (const over of ['requestfinished', 'requestfailed']) page.on(over, (request) => this.posts.delete(request));
       page.on('dialog', (dialog) => dialog.dismiss().catch(() => {}));
       page.on('response', (response) => { if (response.request().isNavigationRequest() && response.frame() === page.mainFrame() && refusedStatus(response.status()) || response.request().method() === 'POST' && new URL(response.url()).host === job.site.host && [403, 429].includes(response.status())) this.refused(); });
       // The lock of the prototype: a name that can't exist has to be answered by the fake company server. If anything else answers, or nothing, no page is opened
@@ -211,7 +221,7 @@ class Session {
     let n, message;
     try { ({ n, message } = JSON.parse(payload)); } catch (_) { return; }
     const work = Object.hasOwn(PAGE, message?.type) && PAGE[message.type];
-    const slow = message?.type === 'auto.wait' || message?.type === 'auto.ready';   // these two keep their own order
+    const slow = message?.type === 'auto.wait' || message?.type === 'auto.ready' || message?.type === 'auto.answers';   // these keep their own order
     const value = work ? await (slow ? work.call(this, message) : this.inTurn(() => work.call(this, message))).catch((error) => { if (error.message === 'lost') this.drop('lost'); else this.runner.hooks.error?.(error); return null; }) : null;
     if (this.world === world) this.cdp?.send('Runtime.evaluate', { contextId: world, expression: `applyBridge.answer(${+n}, ${JSON.stringify(value ?? null)})` }).catch(() => {});
   }
@@ -223,11 +233,12 @@ class Session {
   look() { return this.ask('applyFill.look2()').catch(() => null); }
   async applies() {
     const { job, engine } = this;
-    if (!job.press || !this.store.applySends) return false;
+    if (!(job.press && this.store.applySends) && !(job.consent && this.store.lane(job.site.id))) return false;
     await this.runner.hooks.looking?.(this);
     const still = await Promise.race([this.ask(`applyFill.still(${JSON.stringify(job.site.form)})`).catch(() => null), sleep(8000)]);
     if (still) still.same = engine.sameJob(still.url, job.site);
     this.no = doubt({ job, looks: [...this.looks, await this.look()], still });   // the form itself last: nothing slow comes between this look and the gate
+    if (job.consent) job.consentStop = this.no;
     return !this.no;
   }
   copy(plan) {
@@ -307,7 +318,7 @@ class Session {
     if (this.unsaved) { try { this.unsaved(); } catch (error) { if (error.message === 'lost') this.drop('lost'); } return; }
     const row = this.holding && job.step !== 'held' && this.store.get('select stop, go from jobs where id = ?', job.id);
     if (row?.stop && job.step !== 'SUBMITTING') return void this.inTurn(async () => { if (!this.holding || job.step === 'SUBMITTING') return; await this.release('Stopped.'); this.end('needs', 'stopped'); this.asked?.(false); }).catch(() => {});
-    if (row?.stop && job.code === 'code' && !this.trying) return void this.inTurn(async () => { if (this.holding && job.step === 'SUBMITTING') await this.codeOver(); }).catch(() => {});   // stopped or taken out while the code is asked: nothing was sent
+    if (row?.stop && job.code === 'code' && (!this.trying || Date.now() - this.triedAt > 20000)) return void this.inTurn(async () => { if (this.holding && job.step === 'SUBMITTING') await this.codeOver(); }).catch(() => {});   // stopped or taken out while the code is asked: nothing was sent
     if (row?.go && this.asked) { this.holding = 0; return this.asked(true); }
     if (this.holding && this.way && Date.now() > this.way.until && job.code === 'code' && job.step === 'SUBMITTING') return void this.inTurn(async () => this.codeOver()).catch(() => {});
     if (this.holding && this.way && Date.now() > this.way.until) return void this.inTurn(async () => { this.live?.stop('The time for this page is over.'); this.park(); }).catch(() => {});
@@ -329,6 +340,7 @@ class Session {
   hold(code) {
     const { runner } = this, waiting = [...runner.sessions.values()].filter((each) => each !== this && each.holding).length;
     this.holding = Date.now();
+    if (this.job.consent?.kind === 'rules' && !this.held.row.go && !this.job.by) { this.job.code = code; return this.park(); }   // Autopilot: nobody sits there. No page is kept open for them, it opens again when they come
     if (waiting >= runner.mostWaiting && !this.live && this.job.step !== 'held' && this.job.step !== 'SUBMITTING') { this.job.code = code; return this.park(); }   // no memory for one more. It opens again when they come
     this.live = this.live || new Live(this.page, this.cdp);
     this.job.code = code;
@@ -348,9 +360,14 @@ class Session {
   // Review: everything is filled in and read back, and now the person decides. Where they already helped on the page (a check, a sign-in), or where it can't be
   // opened a second time, the page stays open for a while and Send goes out at once. Otherwise it is closed, and filled in again when they come: that costs no memory
   async askSend(plan) {
-    const { job, runner } = this, others = [...runner.sessions.values()].filter((each) => each !== this && each.holding).length;
     this.card = { plan, asks: [], agreements: [], stops: [] };
-    if (!this.touched && this.store.mayRestart(job) || others >= runner.mostWaiting) { this.end('needs', 'review', this.no ? { why: `${this.no} Look at it and press Send.` } : undefined); return false; }
+    if (!this.staysOpen()) { this.end('needs', 'review', this.no ? { why: `${this.no} Look at it and press Send.` } : undefined); return false; }
+    return this.askCard();
+  }
+  staysOpen() { const { runner } = this; return (this.touched || !this.store.mayRestart(this.job)) && [...runner.sessions.values()].filter((each) => each !== this && each.holding).length < runner.mostWaiting; }
+  // the card as it is now, with the page open behind it. True when the person pressed Send on it
+  async askCard() {
+    const { job } = this;
     Object.assign(job, { card: this.card, code: 'review' });
     this.holding = Date.now();
     const said = new Promise((done) => { this.asked = done; });
@@ -401,21 +418,32 @@ class Session {
     this.end('sent', '', { why: '', proof, proofUrl: url });
   }
   // the page still asks for the code. Only this, or a record without any code, proves that the company turned everything down so far
-  async stillAsked() { return await Promise.race([this.page.evaluate(() => { const box = document.querySelector('fieldset#email-verification, #security-input-0'); return !!box && box.checkVisibility(); }).catch(() => null), sleep(3000).then(() => null)]) === true; }
-  noCode() { this.holding = 0; this.store.takeBack(this.held); this.held.copy = null; this.held.copied = false; this.job.clickedAt = 0; this.end('needs', 'nocode'); }
+  // After a code has left us, or a hand was at the page, it also needs the company's new words that the code was wrong. Slow, silent or cut off is not an answer
+  async stillAsked() {
+    const { job } = this;
+    if (this.posts?.size) return false;
+    if (!codeOpen(job)) { const said = await this.refusal(); if (this.posts.size || !this.store.codeRefused(this.held, said)) return false; }
+    return await Promise.race([this.page.evaluate(() => { const box = document.querySelector('fieldset#email-verification, #security-input-0'); return !!box && box.checkVisibility(); }).catch(() => null), sleep(3000).then(() => null)]) === true && codeOpen(job) && !this.posts.size;
+  }
+  // the company's own words that the last code was wrong, if they came after it was sent. From its answer, or from its page
+  async refusal() { return this.turnedDown || await Promise.race([this.page.evaluate(CODE_WORDS).then(() => this.page.evaluate(() => window.__codeWords(false))).catch(() => ''), sleep(3000).then(() => '')]); }
+  // what the page says now is old from here on: a code is about to go in, or the person's hand is at the page
+  async codeMark() { this.turnedDown = ''; await Promise.race([this.page.evaluate(CODE_WORDS).then(() => this.page.evaluate(() => window.__codeWords(true))).catch(() => false), sleep(1500)]); }
+  noCode() { if (!this.store.takeBack(this.held)) return this.unconfirmed('noproof'); this.held.copy = null; this.held.copied = false; this.job.clickedAt = 0; this.holding = 0; this.end('needs', 'nocode'); }
   // the time for the code is over
   async codeOver() {
     const { job } = this, asked = !this.trying && await this.stillAsked();
     if (!this.holding || job.step !== 'SUBMITTING') return;
     await this.live?.stop('The time for this page is over.');
-    if (asked || codeOpen(job)) return this.noCode();
-    this.holding = 0; this.unconfirmed('noproof');
+    this.holding = 0;
+    if (asked || !this.trying && codeOpen(job)) return this.noCode();   // the store has the last word on it
+    this.unconfirmed('noproof');
   }
   // "Send me a new code": Greenhouse has no button for it. The same application is filled in and submitted afresh, and that brings a new code. Only on their press, and only while the page still asks
   async newCode() {
     const { job } = this;
     if (!this.holding || job.code !== 'code' || job.step !== 'SUBMITTING') return { ok: false, reason: 'closed' };
-    if (this.trying) return { ok: false, reason: 'busy' };
+    if (this.trying || job.codeStep?.trying) return { ok: false, reason: 'busy' };
     if ((job.codes || 0) >= 3) return { ok: false, reason: 'closed' };
     this.trying = true;
     try { if (!await this.stillAsked()) return { ok: false, reason: 'busy' }; await this.inTurn(async () => { if (this.holding && job.step === 'SUBMITTING') this.noCode(); }); } finally { this.trying = false; }
@@ -427,45 +455,54 @@ class Session {
   // ---- the code the company sent by email. The person types it on our page, we put it into the box and press the company's button, once each time ----
   async codeAsked() {
     const { job, page } = this, seen = await page.evaluate(() => { const boxes = [...document.querySelectorAll('[id^="security-input-"]')], one = boxes[0], more = document.querySelector('#email-verification')?.innerText.match(/from ([^\s<>()]+@[^\s<>()]+\.[a-z]+)/i)?.[1] || ''; return { length: boxes.length > 1 ? boxes.length : one?.maxLength > 0 ? one.maxLength : 0, letters: !(one?.inputMode === 'numeric' || one?.type === 'number'), from: more }; }).catch(() => ({ length: 0, letters: true, from: '' }));
-    job.codeStep = { ...job.codeStep, tries: job.codeStep?.tries || 0, till: this.way?.until || Date.now() + this.runner.holdMs, to: String((job.plan || []).find(([ask, value]) => /e-?mail/i.test(ask) && /^\S+@\S+$/.test(value))?.[1] || this.packet?.profile?.email || '').slice(0, 200), kind: { length: seen.length, letters: seen.letters }, from: seen.from, says: '', trying: !!job.codeStep?.trying && this.trying };
+    job.codeStep = { ...job.codeStep, tries: job.codeStep?.tries || 0, till: this.way?.until || Date.now() + this.runner.holdMs, to: String((job.plan || []).find(([ask, value]) => /e-?mail/i.test(ask) && /^\S+@\S+$/.test(value))?.[1] || this.packet?.profile?.email || '').slice(0, 200), kind: { length: seen.length, letters: seen.letters }, from: seen.from, says: '', trying: !!job.codeStep?.trying };
   }
   code({ code }) {
     const { job } = this, text = String(code ?? '').replace(/[\s-]/g, '');
     if (!this.holding || job.code !== 'code' || job.step !== 'SUBMITTING') return { ok: false, reason: 'closed' };
     if (job.codeStep?.till < Date.now()) return { ok: false, reason: 'late' };
-    if (this.trying) return { ok: false, reason: 'busy' };
+    if (this.trying || job.codeStep?.trying || this.posts.size) return { ok: false, reason: 'busy' };
     if (!/^[a-z0-9]{1,20}$/i.test(text) || job.codeStep.kind.length && text.length !== job.codeStep.kind.length) return { ok: false, reason: 'fields' };
     const row = this.store.get('select stop from jobs where id = ?', job.id); if (row?.stop) return { ok: false, reason: 'closed' };
-    this.trying = true;
+    this.trying = true; this.triedAt = Date.now();
     Object.assign(job.codeStep, { trying: true, says: '' }); this.save({ wait: 'live', live: this.runner.address });   // on disk before the first letter goes in
     this.tryCode(text).catch(() => false).finally(() => { this.trying = false; });
     return { ok: true };
   }
   async tryCode(text) {
-    const { job, page } = this, still = () => page.evaluate(() => !!document.querySelector('fieldset#email-verification, #security-input-0')).catch(() => null);   // null: on its way to another page
-    const wrong = (said = '') => { if (!this.holding || job.step !== 'SUBMITTING' || !job.codeStep) return; job.codeStep.tries += 1; job.codeStep.says = said; job.codeStep.trying = false; this.save({ wait: 'live', live: this.runner.address }); };
+    const { job, page } = this, here = () => this.holding && job.step === 'SUBMITTING' && job.codeStep, still = () => page.evaluate(() => !!document.querySelector('fieldset#email-verification, #security-input-0')).catch(() => null);   // null: on its way to another page
+    const wrong = (said = '', tries = 1) => { if (!here()) return; job.codeStep.tries += tries; job.codeStep.says = said; job.codeStep.trying = false; this.posted = 0; this.save({ wait: 'live', live: this.runner.address }); };
+    const start = Date.now(); let typed = false;
     try {
+      await this.codeMark();
       const boxes = page.locator('[id^="security-input-"]'), count = await boxes.count();
-      if (count > 1) { await boxes.first().waitFor({ timeout: 4000 }); for (let i = 0; i < count; i++) { await boxes.nth(i).fill('', { timeout: 2000 }); } for (let i = 0; i < Math.min(count, text.length); i++) { await boxes.nth(i).focus({ timeout: 2000 }); await page.keyboard.type(text[i]); } }
-      else { await boxes.first().fill('', { timeout: 4000 }); await boxes.first().pressSequentially(text, { timeout: 4000 }); }
-      await sleep(150);
-      if (await still()) {
+      if (count > 1) { await boxes.first().waitFor({ timeout: 4000 }); for (let i = 0; i < count; i++) { await boxes.nth(i).fill('', { timeout: 2000 }); } for (let i = 0; i < Math.min(count, text.length); i++) { await boxes.nth(i).focus({ timeout: 2000 }); typed = i === Math.min(count, text.length) - 1; await page.keyboard.type(text[i]); } }
+      else { await boxes.first().fill('', { timeout: 4000 }); typed = true; await boxes.first().pressSequentially(text, { timeout: 4000 }); }
+      // some pages send by themselves after the last letter. We press only if nothing has left within a second
+      for (const end = Date.now() + 1000; Date.now() < end && this.posted < start; ) await sleep(50);
+      if (this.posted < start && await still() && !await page.evaluate(() => window.__codeSent)) {
         const button = await page.evaluateHandle(() => { const box = document.querySelector('fieldset#email-verification, #security-input-0'), form = box?.closest('form'), all = [...(box?.querySelectorAll('button') || []), ...(form?.querySelectorAll('button[type="submit"],input[type="submit"]') || [])]; return all.find((each) => each.checkVisibility() && /submit|verify|confirm|continue|send application/i.test(each.innerText || each.value) && !/re-?send|again/i.test(each.innerText)) || null; });
-        if (!button.asElement()) return wrong();
-        await button.asElement().click({ timeout: 5000 });
+        if (button.asElement()) await button.asElement().click({ timeout: 5000 });
       }
-    } catch (_) { if (await still() !== false) return wrong(); }
-    // the box is gone: the reader on the page says how it ended. It is still there with an error, or after a while: that code was not taken
-    for (const start = Date.now(); Date.now() - start < 12000 && this.holding; await sleep(300)) {
-      const here = await still(); if (here === false) return;
-      const said = here && Date.now() - start > 1200 ? await page.evaluate(() => { const near = document.querySelector('fieldset#email-verification')?.parentElement, own = document.getElementById('email-verification-error'), texts = [own, ...document.querySelectorAll('#submit-error, .helper-text--error, [role="alert"]')].filter((each) => each?.checkVisibility()).map((each) => each.textContent.trim()).filter(Boolean); return texts[0] || near?.innerText.match(/[^.\n]*\b(incorrect|invalid|wrong|expired|does not match|didn.t match)\b[^.\n]*/i)?.[0] || ''; }).catch(() => '') : '';
-      if (said) return wrong(said.replace(/\s+/g, ' ').slice(0, 200));
+    } catch (_) { if (!typed && this.posted < start) return wrong('', 0); }   // it never got as far as the last letter
+    // Only the company's own words, new since this try, say that the code was wrong. No answer is no answer: we go on looking until there is one, or until the time is over, and then nobody knows
+    for (; here(); await sleep(300)) {
+      if (this.posts.size) continue;
+      const said = await this.refusal();
+      if (said && !this.posts.size && this.store.codeRefused(this.held, said)) return wrong(said.replace(/\s+/g, ' ').slice(0, 200));
     }
-    if (this.holding && await still()) wrong();
   }
   // "I am done" on the phone, for a page we can't read an end from
   finishLive() { return this.inTurn(async () => { if (!this.holding || !/^(held|needs)$/.test(this.job.step) && this.job.by !== 'person') return false; this.park(); return true; }); }
 }
+
+// In the page: what it says about the code. __codeWords(true) before a try: what stands there now is old. After it, only words that are new, or that went away and came back
+const CODE_WORDS = `(() => { if (window.__codeWords) return;
+  const old = new Map(), all = () => [...document.querySelectorAll('#email-verification-error, #submit-error, .helper-text--error, [role="alert"], fieldset#email-verification p, fieldset#email-verification div, fieldset#email-verification span')].filter((each) => each.checkVisibility()).map((each) => [each, each.textContent.trim()]).filter(([each, text]) => text.length < 400 && text && !/something went wrong/i.test(text) && (each.id === 'email-verification-error' || /\\bcode\\b/i.test(text) && /\\b(incorrect|invalid|wrong|expired|not match|n.t match|too many|exceeded|not valid|not correct)\\b/i.test(text)));
+  new MutationObserver(() => { const now = new Map(all()); for (const [each, text] of old) if (now.get(each) !== text) old.delete(each); }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+  addEventListener('submit', () => { window.__codeSent = true; }, true);
+  window.__codeWords = (before) => { if (before) { old.clear(); window.__codeSent = false; for (const [each, text] of all()) old.set(each, text); return ''; } return all().find(([each, text]) => old.get(each) !== text)?.[1] || ''; };
+})()`;
 
 // What the page's scripts may say. The same names as pageMessages in the extension's auto-worker.js
 const PAGE = {
@@ -483,10 +520,11 @@ const PAGE = {
     if (this.way && !this.withheld && !job.fileOut) { job.fileOut = Date.now(); this.save(); }   // from here on the file is in the page's hands: both systems take it the moment it is attached
     const { facts, agreed = [], give, standing, ...packet } = this.packet;
     if (this.withheld) { delete packet.resume; delete packet.letter; }   // only their answers go to the filler. Ticks and signatures are page-more.js's, word for word
-    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
+    return { ...place(), mode: 'fill', resumeIn: !!job.resumeIn, fileAsked: !!job.fileAsked, packet: { ...packet, facts, agreed: agreed.filter((each) => each.kind === 'own') } };
   },
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
   async 'auto.files'({ files }) { for (const each of files || []) this.files?.add(String(each)); },
+  async 'auto.hidden'({ traps }) { const n = new Map(); for (const each of Array.isArray(traps) ? traps.slice(0, 200) : []) if (TRAPS.includes(each)) n.set(each, (n.get(each) || 0) + 1); if (n.size) this.store.effort(this.held.row.person, this.job.id, { stop: 'left:' + [...n].map(([why, count]) => `${count}-${why.replace(/ /g, '-')}`).join(',') }); },   // fields nobody can see, left as they were
   async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
   async 'auto.form'() { if (this.job.turning && this.job.step === 'filling') { this.job.turning = false; this.save(); } },   // page-more.js: the form goes on
   async 'auto.here'(message) { if (this.mine(message)) { Object.assign(this.job, { moving: false, at: Date.now() }); this.save(); } },
@@ -516,14 +554,30 @@ const PAGE = {
     return second?.press ? second : { press: false };
   },
   async 'auto.detail'(message) {
+    this.runner.hooks.detail?.(this, message);
     // Some questions stop every time, whatever was answered before. The person does those on the page itself. "I filled this in myself" is one of them: we did, and a tick from here would not be true
     const { agreed = [] } = this.packet, told = new Set(agreed.filter((each) => each.kind === 'own').map((each) => each.ask)), asks = message.asks || [], again = asks.filter((each) => told.has(each.ask)).map((each) => each.ask);
     const ticked = (each) => asksAboutUs(each.ask) || asksAboutUs(each.text) || agreed.some((one) => one.ask === each.ask && one.text === each.text), agreements = message.agreements || [];
     const short = (text, most = 300) => String(text).slice(0, most);
     this.card = { plan: [...(this.job.earlier || []), ...(message.plan || message.rows || [])].map(([ask, value]) => [String(ask), String(value)]).slice(0, 400),
-      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, kind, options, max, now }) => ({ ...(now ? { now: short(now, 2000) } : {}), ask: short(ask, 2000), kind, options: (options || []).slice(0, 80).map((each) => short(each)), max: max > 0 ? max : 0 })),
+      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, note, kind, options, max, now, paper }) => ({ ...(now ? { now: short(now, 2000) } : {}), ...(paper ? { paper: short(paper, 300) } : {}), ...(note ? { note: short(note, 2000) } : {}), ask: short(ask, 6000), kind, options: (options || []).slice(0, 300).map((each) => short(each)), max: max > 0 ? max : 0 })),
       agreements: agreements.filter((each) => !ticked(each)).slice(0, 20),
+      ...(message.more === true ? { more: true } : {}),
       stops: [...again, ...agreements.filter(ticked).map((each) => each.ask), ...(message.stops || [])].slice(0, 40).map((each) => short(each)) };
+  },
+  // Questions on a later page. That page can't be opened a second time, so it stays open while they answer, and is filled in again where it stands
+  async 'auto.answers'(message) {
+    const { job, card } = this;
+    if (!(await this.inTurn(async () => this.mine(message) && job.step === 'filling' && card && card.asks.length + card.agreements.length > 0 && this.staysOpen()))) return null;
+    if (!(await this.askCard())) return null;
+    return this.inTurn(async () => {
+      this.packet = this.store.one(job.id)?.packet();   // what they pressed Send on, written down in the same step as their Send
+      if (!this.packet) return null;
+      job.approved = await this.engine.approvalOf(this.packet, Date.now());
+      this.save();
+      const { given, facts, agreed = [] } = this.packet;
+      return { packet: { given, facts, agreed: agreed.filter((each) => each.kind === 'own') }, agreed: agreed.filter((each) => each.kind !== 'own') };
+    });
   },
   async 'auto.end'(message) {
     const { job } = this;

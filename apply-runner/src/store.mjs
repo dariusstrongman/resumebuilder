@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { fresh, isOn, pressOf } from './apply-sends.mjs';
+import { consentOf, laneOf, fresh, isOn, pressOf } from './apply-sends.mjs';
 import { alone, covered, modeOf } from './modes.mjs';
 import { WHY } from './rules-server.mjs';
 import { KEEP, Replies } from './replies.mjs';
@@ -11,17 +11,23 @@ import { DAYS, dayOf, endOf } from './track.mjs';
 // In the clear: the system, the step, times, counts. Locked: names, links, answers, resume, proof (box.mjs).
 const LEASE_MS = 30000;                              // a runner that says nothing for this long has lost its jobs
 export const KEEP_MS = 7 * 24 * 60 * 60 * 1000;      // what was sent and its proof, and a job that waits for the person
-// it stands at the company's code step, and the record proves that nobody put a code in: not we (trying is on disk before the first letter), not the person's own hand in the live view
+// The one rule for the emailed code: once a code has left us, or the person's own hand typed in the live view, the application is "maybe sent". Only the company's own words
+// that the code was wrong open it again (codeRefused). codeOpen is the only thing that says "not sent", and takeBack, the only way to give up a claim, asks it. So a new code,
+// start again, a restart, a second tab, the queue and whatever comes later can never send twice: while the claim is there, the database refuses a second Submit
 export const codeOpen = (job) => job.code === 'code' && !!job.codeStep && !job.codeStep.trying && !job.codeStep.byHand;
+// "/acme/jobs/1" and "/acme/jobs/2" are one company. An address without such a corner of its own stands for itself
+const boardOf = (form) => { const parts = new URL(form).pathname.split('/').filter(Boolean); return parts.length > 1 ? '/' + parts[0].toLowerCase() : new URL(form).pathname; };
 const SPOTS = ['questions', 'review', 'code', 'live'], LIVE = "('opening','filling','SUBMITTING')", DAY = 86400000, MOST_CUTS = 5;
 export const ours = (error) => [5, 10, 13].includes(error?.errcode & 255);   // busy, disk trouble, disk full: our own problem, never the job's
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 
 // What the company's field will hold: one of one line takes no line breaks, one of many has its own kind. What they approve has to be what goes out, or Send comes back to them for ever
 const asField = (kind, text) => String(text ?? '').trim().replace(kind === 'text' ? /\s*[\r\n\u2028\u2029]+\s*/g : /\r\n?/g, kind === 'text' ? ' ' : '\n');
+const ORDER = `(select count(*) from jobs b where b.person = j.person and b.step in ${LIVE} and b.wait = ''), (j.go is null), j.queued_at, j.rowid`, QUICK = 0.5, SLOW = 2;   // minutes for one application, measured on practice pages and the first real one
+
 export class Store {
-  constructor(file, box, engine, { switches = {}, modes = {}, now = Date.now, lease = LEASE_MS, stopFile = '', applyFile = '' } = {}) {
-    Object.assign(this, { box, engine, now, lease, modes, stopFile, applyFile, systems: switches });
+  constructor(file, box, engine, { switches = {}, modes = {}, now = Date.now, lease = LEASE_MS, stopFile = '', applyFile = '', laneFile = '', gaps = { company: 0, system: 0 } } = {}) {
+    Object.assign(this, { box, engine, now, lease, modes, stopFile, applyFile, laneFile, gaps, systems: switches });
     this.db = new DatabaseSync(file);
     this.db.exec(`pragma busy_timeout = 10000; pragma foreign_keys = on; pragma journal_mode = wal; pragma synchronous = full; pragma secure_delete = on;
       create table if not exists people (id text primary key, tz text not null default 'America/New_York', day_limit integer not null default 10, skip blob, link text, link_until integer, mode text not null default 'review');
@@ -39,6 +45,9 @@ export class Store {
       create table if not exists switches (name text primary key, state text not null, why text not null, at integer not null);
       create table if not exists events (at integer not null, job text not null, what text not null);`);
     this.replies = new Replies(this);
+    const own = new Set(this.all('select name from pragma_table_info(?)', 'jobs').map(({ name }) => name));   // board: the company's own corner of the system, as a mark. began: when its page was last asked for
+    for (const each of ["board text not null default ''", 'began integer not null default 0', 'consent integer not null default 0']) if (!own.has(each.split(' ')[0])) this.db.exec('alter table jobs add column ' + each);
+    this.db.exec('create index if not exists jobs_board on jobs (board)');
     const has = new Set(this.all('select name from pragma_table_info(?)', 'efforts').map(({ name }) => name));   // records from before keep what they have
     for (const each of ["steps text not null default '[]'", "spots text not null default '{}'", "ended text not null default ''", "why text not null default ''", 'asked integer', 'known integer', 'checks integer not null default 0', 'cpu real not null default 0', 'mb integer not null default 0', 'kb integer not null default 0']) if (!has.has(each.split(' ')[0])) this.db.exec('alter table efforts add column ' + each);
     for (const [name, { server, why }] of Object.entries(switches)) {
@@ -60,6 +69,8 @@ export class Store {
   get halted() { return !!this.stopFile && fs.existsSync(this.stopFile); }
 
   // Is a press on Apply enough to send? Off unless the owner's file says on (apply-sends.mjs)
+  // the consent without Check and Send: on for these systems only
+  lane(system) { return !!this.laneFile && laneOf(this.laneFile).includes(system); }
   get applySends() { return isOn(this.applyFile); }
 
   // ---- people ----
@@ -86,10 +97,11 @@ export class Store {
   open() { return this.all("select name from switches where state = 'on' and name not like 'host:%'").map(({ name }) => name); }
   setSwitch(name, state, why) { this.run('insert into switches values (?, ?, ?, ?) on conflict (name) do update set state = excluded.state, why = excluded.why, at = excluded.at', name, state, why, this.now()); }
   // raw: the application as the dashboard hands it to the extension (HANDOVER-DASHBOARD.md), with "approvedAt" and the standing answers in "facts"
-  async add(person, raw, { facts = {}, limit = 0, standing = false } = {}) {
+  async add(person, raw, { facts = {}, limit = 0, standing = false, own = false } = {}) {
     const packet = this.engine.packetOf(raw);
     if (packet.reason) return { ok: false, reason: packet.reason };
     if (!(raw.approvedAt > this.now() - DAY && raw.approvedAt <= this.now() + 60000)) return { ok: false, reason: 'approval' };
+    if (this.never(person, facts, packet.company, raw.url || packet.site.url)) return { ok: false, reason: 'never-apply' };
     const site = { ...packet.site }, { state } = this.switchOf(site.id, site.host);
     if (state !== 'on') return { ok: false, reason: state === 'chrome' ? 'chrome-only' : 'server-off' };
     const { key, wrapped } = this.box.newJob(person, packet.id);
@@ -98,17 +110,31 @@ export class Store {
     // A press made while the switch is off was made under other words, whatever it says. It does not wake up later
     const { press, reason = '' } = this.applySends ? pressOf(raw, this.now()) : { reason: 'off' };
     if (press) job.press = press;
+    const consent = raw.consent ? consentOf(raw.consent, { company: job.company, own }) : null;
+    if (raw.consent && !consent) return { ok: false, reason: 'fields' };
+    if (consent && !this.lane(site.id)) return { ok: false, reason: 'off' };
+    if (consent) { job.consent = { kind: consent.kind, version: consent.version, at: this.now() }; packet.give = true; }   // the file goes in with the answers: nobody looks in between
     if (/^[\w-]{1,40}$/.test(String(raw.show?.feed ?? ''))) job.feed = raw.show.feed;
     delete packet.site;
     try {
       this.step(() => {
       if (press) this.run('insert into presses values (?, ?, ?, ?, ?, ?, ?, null)', packet.id, person, this.keyOf(person, job), press.at, this.now(), press.words, this.box.seal(this.box.key('press', person), 'press|' + packet.id, { title: job.title, company: job.company, url: raw.url }));
-      this.run('insert into jobs (id, person, system, host, step, wrapped, packet, state, queued_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)', packet.id, person, site.id, this.box.mark('', site.host), 'queued', wrapped,
-        this.box.seal(key, 'packet|' + packet.id, { ...packet, facts, ...(standing ? { standing } : {}) }), this.box.seal(key, 'state|' + packet.id, job), this.now());
+      if (consent && !press) this.run('insert into presses values (?, ?, ?, ?, ?, ?, ?, null)', packet.id, person, this.keyOf(person, job), job.consent.at, this.now(), consent.words, this.box.seal(this.box.key('press', person), 'press|' + packet.id, { title: job.title, company: job.company, url: raw.url, consent }));
+      this.run('insert into jobs (id, person, system, host, step, wrapped, packet, state, queued_at, board, consent) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', packet.id, person, site.id, this.box.mark('', site.host), 'queued', wrapped,
+        this.box.seal(key, 'packet|' + packet.id, { ...packet, facts, ...(standing ? { standing } : {}) }), this.box.seal(key, 'state|' + packet.id, job), this.now(), this.box.mark('', site.host + boardOf(site.form)), consent ? 1 : 0);
       this.track({ id: packet.id, person, system: site.id }, 'queued');
       });
     } catch (error) { if (/UNIQUE/.test(error.message)) return { ok: false, reason: 'busy' }; throw error; }
     return { ok: true, id: packet.id, applies: !!press, ...(reason ? { applyReason: reason } : {}) };
+  }
+  // The companies they never want to apply to, from their setup or their account. Looked at before anything is opened, and rather one too many:
+  // "Harbor" also stops "Harbor Foods LLC" and harborfoods' own page, because an employer that hears of a job hunt can't be made to forget it
+  never(person, facts, company, url) {
+    const row = this.get('select skip from people where id = ?', person), skip = row?.skip ? this.box.open(this.box.key('person', person), 'skip|' + person, row.skip) : [];
+    const words = (text) => String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const bare = (text) => words(text).replace(/^the /, '').replace(/( (inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|lp|llp))+$/, '');
+    const here = bare(company), parts = String(url || '').toLowerCase().split(/[^a-z0-9]+/);
+    return [...skip, ...(Array.isArray(facts?.neverApply) ? facts.neverApply : [])].map(bare).filter(Boolean).some((name) => ` ${here} `.includes(` ${name} `) || !!here && here.length > 3 && ` ${name} `.includes(` ${here} `) || name.length > 3 && parts.some((part) => part === name.replace(/ /g, '')));
   }
   keyOf(person, job) { return this.engine.keyOf({ system: job.site.id, jobKey: this.box.mark(person, job.site.key), place: this.engine.placeOf(job.site) && this.box.mark(person, this.engine.placeOf(job.site)) }); }
   // who pressed Apply, when, on which job and under which words. Kept as long as the list of sent jobs
@@ -119,23 +145,37 @@ export class Store {
   }
   one(id, person) { const row = this.get('select * from jobs where id = ?' + (person === undefined ? '' : ' and person = ?'), ...(person === undefined ? [id] : [id, person])); return row ? this.read(row) : null; }
 
+  // ---- the line ----
   // One job for this runner. Two runners can ask at the same moment: the write lock lets one of them look first.
-  // One at a time per person, and no more than perHost at once on one address of a job site
+  // In the order of the presses, but whoever has less running goes first, so that ten jobs of one person never keep another person waiting. Never two at once at one company,
+  // no more than perHost at once at one system, and a little time between two pages of the same company or system. A job somebody pressed Send on goes before one that is still to be filled in
   take(runner, perHost = 2) {
     if (this.halted) return null;
     return this.step(() => {
-      const row = this.get(`select j.id from jobs j where j.step = 'queued' and j.stop = 0
-        and not exists (select 1 from jobs b where b.person = j.person and b.wait = '' and b.step in ${LIVE})
-        and (select count(*) from jobs b where b.host = j.host and b.step in ${LIVE}) < ?
-        order by j.queued_at, j.rowid limit 1`, perHost);
+      const now = this.now(), row = this.get(`select j.id from jobs j where ${this.free} order by ${ORDER} limit 1`, ...this.pace(now, perHost));
       if (!row) return null;
       // A name of its own for every take. A runner that slept through its time, and even took the same job again since, can't write with the old one
       const owner = `${runner}:${randomBytes(8).toString('hex')}`;
-      this.run("update jobs set step = 'opening', runner = ?, lease = ?, wait = '', live = '' where id = ?", owner, this.now() + this.lease, row.id);
+      this.run("update jobs set step = 'opening', runner = ?, lease = ?, wait = '', live = '', began = ? where id = ?", owner, now + this.lease, now, row.id);
       this.event(row.id, 'opening'); this.track(this.get('select id, person, system from jobs where id = ?', row.id), 'opening');
       return Object.assign(this.one(row.id), { owner });
     });
   }
+  // what may start now. The four numbers come from pace()
+  get free() { return `j.step = 'queued' and j.stop = 0
+        and not exists (select 1 from jobs b where b.board != '' and b.board = j.board and b.id != j.id and (b.step in ${LIVE} or b.live != '' or b.began > ?))
+        and (select count(*) from jobs b where b.host = j.host and b.step in ${LIVE} and b.wait = '') < ?
+        and not exists (select 1 from jobs b where b.host = j.host and b.id != j.id and b.began > ?)`; }
+  pace(now, perHost) { return [now - this.gaps.company, perHost, now - this.gaps.system]; }
+  // Where a job stands and about how long it takes, in whole minutes. Honest means wide: from "everybody before it is quick" to "everybody is slow"
+  place(person, id, slots = 1) {
+    const all = this.all(`select j.id, j.board from jobs j where j.step = 'queued' and j.stop = 0 order by ${ORDER}`), at = all.findIndex((each) => each.id === id);
+    if (at < 0) return null;
+    const mine = all[at], running = this.get(`select count(*) n from jobs where step in ${LIVE} and wait = ''`).n, company = !!mine.board && !!this.get(`select 1 from jobs where board = ? and id != ? and (step in ${LIVE} or live != '')`, mine.board, id);
+    const before = Math.max(0, at + running - slots + 1);
+    return { line: at + 1, waits: company ? 'company' : 'turn', waitFrom: Math.floor(before / slots * QUICK), waitTo: Math.max(1, Math.ceil(before / slots * SLOW) + (company ? 2 : 0)) };
+  }
+  waiting(person) { return this.get("select count(*) n from jobs where person = ? and step = 'queued'", person).n; }
   beat(all) { return all.filter(({ job, owner }) => this.run('update jobs set lease = ? where id = ? and runner = ? and lease > ?', this.now() + this.lease, job.id, owner, this.now()).changes === 1); }
   // Every step goes through here. A runner that lost the job writes nothing any more. Answers and the resume are gone the moment nobody needs them
   write(runner, held, { wait = '', live = '', free = false } = {}) {
@@ -195,7 +235,7 @@ export class Store {
     const asked = await engine.question(job, packet, message, engine.placeOf(job.site), versions), mark = (text) => text && box.mark(row.person, text);
     const ask = { ...asked, jobKey: mark(asked.jobKey), place: mark(asked.place), company: mark(engine.flat(asked.company)) };
     return this.step(() => {
-      const now = this.now(), mine = this.get("select stop, go from jobs where id = ? and runner = ? and lease > ? and step = 'filling'", job.id, held.owner, now);
+      const now = this.now(), mine = this.get("select stop, go, consent from jobs where id = ? and runner = ? and lease > ? and step = 'filling'", job.id, held.owner, now);
       if (!mine) return { ok: false, reason: 'lost' };
       if (this.halted) return { ok: false, reason: 'off' };
       const { state } = this.switchOf(job.site.id, job.site.host), person = this.get('select * from people where id = ?', row.person);
@@ -205,7 +245,10 @@ export class Store {
       const claims = this.all('select key, company, at, by from claims where person = ?', row.person).map((each) => ({ ...each, v: 2 }));
       const reason = engine.decide({ claims, limit: person.day_limit, switches: { companies: skip.map((name) => mark(engine.flat(name))) } }, { state: mine.stop ? 'stopped' : 'running', limit: job.limit }, job, ask, now, (a, b) => day(a) === day(b));
       if (reason) return { ok: false, reason };
-      if (!covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && !alone(modeOf(person.mode, this.modes), job.match)
+      // nobody pressed Send, but there is a consent for this one, it still holds, and the runner found nothing on the form that is the person's
+      const lane = !mine.go && mine.consent === 1 && job.consent && this.lane(job.site.id), noted = lane && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.consent.at);
+      if (lane && job.consent.kind === 'rules' && (this.mayGo ? this.mayGo(row.person, job.id) : 'off')) return { ok: false, reason: 'stopped' };   // Autopilot is asked at the last moment. Nobody there to ask is a no
+      if (!(applies && noted) && !covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && !alone(modeOf(person.mode, this.modes), job.match)
         && !(applies && !mine.go && this.applySends && fresh(job.press, now) && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.press.at))) return { ok: false, reason: 'review' };
       this.run('insert into claims values (?, ?, ?, ?, ?)', row.person, engine.keyOf(ask), ask.company, now, 'runner'); job.claimedAt = now;   // the primary key is the last word: a second one is refused by the database itself
       engine.submitting(job, message);
@@ -260,7 +303,7 @@ export class Store {
       for (const row of lost) {
         const held = this.read(row), { job } = held, runner = 'recover';
         this.run('update jobs set runner = ?, lease = ? where id = ?', runner, this.now() + this.lease, row.id);
-        if (row.step === 'SUBMITTING' && codeOpen(job)) { this.takeBack(held); this.engine.finish(job, 'needs', 'nocode', { why: WHY.nocode }); this.write(runner, held, { wait: 'again' }); }   // it waited for the emailed code, and none ever went in
+        if (row.step === 'SUBMITTING' && this.takeBack(held)) { this.engine.finish(job, 'needs', 'nocode', { why: WHY.nocode }); this.write(runner, held, { wait: 'again' }); }   // it waited for the emailed code, and none ever went in
         else if (row.step === 'SUBMITTING') { this.engine.finish(job, 'unconfirmed', 'cut'); this.write(runner, held); this.holdBack(held); }
         else if (this.engine.DONE.has(row.step)) { this.run("update jobs set live = '', runner = '' where id = ?", row.id); this.event(row.id, 'live view gone'); }
         else if (!this.mayRestart(job)) { this.note(held, 'next'); this.engine.finish(job, 'unconfirmed', 'turned', { why: WHY.turned }); this.write(runner, held); this.holdBack(held); }
@@ -304,16 +347,16 @@ export class Store {
       if (kind === 'many') { const on = Array.isArray(answers?.[ask]) ? answers[ask] : []; return { ask, many: true, answer: on.length && on.every((each) => options.includes(each)) ? options.filter((each) => on.includes(each)) : '' }; }
       const said = asField(kind, answers?.[ask]).slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said };
     });
-    const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : String(said ?? '').trim().slice(0, 200) }; });
+    const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : each.kind === 'day' ? /^\d{4}-\d\d-\d\d$/.test(said) ? said : '' : String(said ?? '').trim().slice(0, 200) }; });
     const left = [...given, ...signed].filter(({ answer }) => !answer).map(({ ask }) => ask);
     if (left.length) return { ok: false, reason: 'questions', left };
     const go = { at: this.now(), shown: [...card.plan.filter(([ask]) => !given.some((each) => each.ask === ask)), ...given.map(({ ask, answer }) => [ask, answer]), ...signed.filter(({ kind }) => kind !== 'tick').map(({ ask, answer }) => [ask, answer])], agreed: [...(packet.agreed || []), ...signed].filter(({ kind }) => kind === 'tick').map(({ ask }) => ask) };
-    // the page is still open and only waits for this
-    if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), id).changes === 1 };
     packet.give = true;   // they have seen everything and pressed Send: from now on the file may go to the page
     packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given.map(({ ask, answer }) => ({ ask, answer: [].concat(answer).join(', ') }))];
     // kind "own": their answer to exactly this question, given while they looked at it. It also counts where a saved answer would not
     packet.agreed = [...(packet.agreed || []).filter((each) => each.kind === 'own' ? !given.some(({ ask }) => ask === each.ask) : !signed.some(({ ask, text }) => ask === each.ask && text === each.text)), ...signed, ...given.map(({ ask, answer, many }) => ({ ask, kind: 'own', said: answer, ...(many ? { many } : {}) }))];
+    // the page is still open and only waits for this
+    if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ?, packet = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), this.box.seal(held.key, 'packet|' + id, packet), id).changes === 1 };
     return this.again(held, packet, go);
   }
   // One answer, kept with the job the moment it is given: a closed page or a locked phone loses nothing. Nothing is sent by it, and it can be given again
@@ -332,9 +375,15 @@ export class Store {
     });
   }
   // The company turned the form down until a code comes, and none went in: then it does not have the application (Greenhouse posts all of it a second time, with the code). The mark "sent" goes, as if nobody had pressed
-  takeBack({ job, row }) { this.run("delete from claims where person = ? and key = ? and at = ? and by = 'runner'", row.person, this.keyOf(row.person, job), job.claimedAt); this.run('update presses set sent_at = null where job = ?', job.id); this.run('update jobs set copy = null where id = ?', job.id); }
+  takeBack({ job, row }) {
+    if (!codeOpen(job)) return false;
+    this.run("delete from claims where person = ? and key = ? and at = ? and by = 'runner'", row.person, this.keyOf(row.person, job), job.claimedAt); this.run('update presses set sent_at = null where job = ?', job.id); this.run('update jobs set copy = null where id = ?', job.id);
+    return true;
+  }
+  // the company said in its own words that the code was wrong: what was sent with it was turned down
+  codeRefused({ job }, said) { if (!said || !job.codeStep) return false; Object.assign(job.codeStep, { trying: false, byHand: false }); return true; }
   // the same job once more, with every answer and the Send as they were. Only from an end that says so: no code was entered, or our time ran out before Submit
-  canAgain({ row, job }) { return row.step === 'needs' && row.wait === 'again' && !!row.packet && (job.codes || 0) < 6; }
+  canAgain(held) { const { row, job } = held; return row.step === 'needs' && row.wait === 'again' && !!row.packet && (job.codes || 0) < 6 && !this.get('select 1 from claims where person = ? and key = ?', row.person, this.keyOf(row.person, job)); }   // a claim that is still there means: maybe sent
   async restart(person, id, press = true) {
     const held = this.one(id, person); if (!held || !this.canAgain(held)) return { ok: false, reason: 'closed' };
     const go = held.row.go && this.box.open(held.key, 'go|' + id, held.row.go); if (go && press) go.at = this.now();
@@ -344,23 +393,37 @@ export class Store {
   // the page is opened again, for something the person does on it
   reopen(person, id) { const held = this.one(id, person), packet = held?.packet(); return packet && held.row.step === 'needs' && held.row.wait === 'live' && !held.row.live ? this.again(held, packet) : { ok: false, reason: 'closed' }; }
   async again({ row, key, job }, packet, go = null) {
-    const { id, title, company, site, limit, match, pay, place, nexted, turning, press, feed, fileOut, codes } = job;
+    const { id, title, company, site, limit, match, pay, place, nexted, turning, press, feed, fileOut, codes, consent } = job;
     // once they had the card, only what they saw there counts, never the press from before
-    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(feed === undefined ? {} : { feed }), ...(fileOut ? { fileOut } : {}), ...(codes ? { codes } : {}), ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
+    const next = { id, title, company, site, limit, match, pay, place, nexted, turning, ...(feed === undefined ? {} : { feed }), ...(fileOut ? { fileOut } : {}), ...(codes ? { codes } : {}), ...(consent ? { consent } : {}), ...(press && !go ? { press } : {}), step: 'queued', code: '', tries: 0, approved: await this.engine.approvalOf(packet, this.now()) };
     const done = this.run("update jobs set step = 'queued', code = '', wait = '', live = '', runner = '', stop = 0, ended_at = null, purge_at = null, tries = 0, packet = ?, state = ?, go = ?, queued_at = ? where id = ? and step = 'needs' and packet is not null",
       this.box.seal(key, 'packet|' + row.id, packet), this.box.seal(key, 'state|' + row.id, next), go && this.box.seal(key, 'go|' + row.id, go), row.queued_at, row.id);
     if (done.changes) this.track(row, go ? 'send' : 'opened again', { ended: '' });
     return done.changes ? { ok: true } : { ok: false, reason: 'closed' };
   }
-  stopAll(person) {
-    this.step(() => {
-      this.run(`update jobs set stop = max(stop, 1) where person = ? and (step in ${LIVE} or step = 'needs' and live != '')`, person);
-      for (const row of this.all("select * from jobs where person = ? and step = 'queued'", person)) {
+  // one, or all of them. What stands in the line ends now; what is open ends within seconds, and after Submit it is not stopped any more
+  // the consent is taken back: for one, or for all that the setting or Autopilot brought. From now on it needs Check and Send. Once Submit is pressed there is nothing to take back
+  consentOff(person, id = null) {
+    return this.step(() => {
+      const row = id && this.get('select step, consent from jobs where person = ? and id = ?', person, id);
+      if (id && (!row || row.step === 'SUBMITTING' || this.engine.DONE.has(row.step) && row.step !== 'needs')) return { ok: false, reason: 'closed' };
+      this.run("update jobs set consent = 2 where person = ? and consent = 1 and (? is null or id = ?) and step in ('queued','opening','filling','needs')", person, id, id);
+      return { ok: true };
+    });
+  }
+  stopAll(person) { this.stop(person); return { ok: true }; }
+  stop(person, id = null) {
+    return this.step(() => {
+      const now = id && this.get('select step, live from jobs where person = ? and id = ?', person, id);
+      if (id && (!now || !/^(queued|opening|filling|SUBMITTING)$/.test(now.step) && !(now.step === 'needs' && now.live))) return { ok: false, reason: 'closed' };
+      this.run(`update jobs set stop = max(stop, 1) where person = ? and (? is null or id = ?) and (step in ${LIVE} or step = 'needs' and live != '')`, person, id, id);
+      for (const row of this.all("select * from jobs where person = ? and (? is null or id = ?) and step = 'queued'", person, id, id)) {
         const held = this.read(row);
         this.run("update jobs set runner = 'stop', lease = ? where id = ?", this.now() + this.lease, row.id);
         this.engine.finish(held.job, 'needs', 'stopped');
         this.write('stop', held);
       }
+      return { ok: true, state: this.get('select step from jobs where person = ? and id = ?', person, id || '')?.step || '' };
     });
   }
   remove(person, id) {

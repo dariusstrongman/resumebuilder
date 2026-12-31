@@ -5,40 +5,73 @@
 (() => {
   if (!globalThis.applyFill || applyFill.more) return;
   applyFill.more = true;
-  const { run, survey, collect, decide, valueNow, write, formOf } = applyFill, MOST = 30000;
-  const CONTROL = 'input:not([type="hidden"]):not([type="submit"]):not([type="button"]),select,textarea,canvas,[contenteditable="true"],[role="checkbox"],[role="textbox"],[role="combobox"]';
+  const { run, survey, collect, decide, valueNow, write, formOf, choicesOf, fillOne, norm } = applyFill, MOST = 30000;
+  const CONTROL = 'input:not([type="hidden"]):not([type="submit"]):not([type="button"]),select,textarea,canvas,[contenteditable="true"],[role="checkbox"],[role="radiogroup"],[role="textbox"],[role="combobox"]';
+  // some systems draw everything inside web components. These see through the open ones, the way the person does
+  const above = (el) => el.parentElement || el.getRootNode().host || null;
+  const holds = (box, el) => { for (let at = el; at; at = above(at)) if (at === box) return true; return false; };
+  const within = (box, css) => { const out = []; const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (el.matches(css)) out.push(el); if (el.shadowRoot) walk(el.shadowRoot); } }; walk(box); if (box.shadowRoot) walk(box.shadowRoot); return out; };
+  const drawn = (box) => !!box.shadowRoot || box.getRootNode() !== document || [...box.querySelectorAll('*')].some((el) => el.shadowRoot);
+  const BLOCK = /^(block|flex|grid|list-item|table|table-row)$/;
+  // the words of a box with web components inside: only what can be seen, or all there is, also what is not placed anywhere
+  const through = (node, all) => {
+    if (node.nodeType === 3) return node.data;
+    if (node.nodeType !== 1 || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test(node.tagName)) return '';
+    if (!all && node.tagName !== 'SLOT' && !(node.checkVisibility?.({ visibilityProperty: true }) ?? true)) return '';
+    const slotted = node.tagName === 'SLOT' && node.getRootNode() !== document ? node.assignedNodes() : [];
+    const words = [...(node.shadowRoot ? node.shadowRoot.childNodes : slotted.length ? slotted : node.childNodes)].map((each) => through(each, all)).join('') + (all && node.shadowRoot ? [...node.childNodes].filter((each) => !each.assignedSlot && each.nodeType !== 8).map((each) => through(each, all)).join('') : '');
+    return node.tagName === 'BR' ? '\n' : BLOCK.test(getComputedStyle(node).display) ? `\n${words}\n` : words;
+  };
   const clean = (text) => String(text || '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n\s*/g, '\n').trim();
-  const boxes = (item) => item.all || [item.el];
+  const boxes = (item) => [...(item.all || [item.el]), ...(item.covers || [])];
   const options = (item) => item.all.map((el) => clean(el.labels?.[0]?.innerText || el.getAttribute('aria-label') || el.value));
+  const LIST = '.select-shell,[role="listbox"],select';   // an answer drawn as a list: its rows and what it shows now are no part of the agreement
   const kindOf = (item) => {
-    if (!item.el || item.trap || item.given || !item.el.isConnected || !(item.pledge || /signature|consent/i.test(decide(item).never || ''))) return '';
+    if (!item.el || item.trap || item.kind === 'file' || !item.el.isConnected || !(item.pledge || /signature|consent/i.test(decide(item).never || ''))) return '';
     if (item.kind === 'choice') return item.all.length === 1 && item.all[0].type === 'checkbox' ? 'tick' : item.all.every((el) => el.type === 'radio') && options(item).every(Boolean) ? 'pick' : '';
-    return item.kind === 'text' && /signature|\bsign\b/i.test(item.ask) ? 'sign' : '';
+    if (item.kind === 'text' || item.kind === 'pick' && applyFill.isDay(item)) return applyFill.isDay(item) || /\bdate\b/i.test(item.ask) ? 'day' : /signature|\bsign\b|\b(full |your |legal |print(ed)? )*name\b/i.test(item.ask) ? 'sign' : '';   // a signature line, and the name and the day that go with it
+    if (item.type === 'tick') return 'tick';
+    const single = item.many && item.options?.length === 1 && item.kind === 'own';   // "tick all that apply" with one box: that box is the promise. Some have no words of their own
+    if (single && ![].concat(item.options[0])[0]) return 'tick';
+    if (single) return 'pick';
+    return /^(pick|select|own)$/.test(item.kind) && !item.many && !/history|list-many/.test(item.type || '') ? 'pick' : '';
   };
   // everything the page says around this one box, up to the next question. '' when we can't be sure that it is all of it
   function whole(item) {
-    const own = new Set(boxes(item)), strange = (el) => el.matches(CONTROL) && !own.has(el) || [...el.querySelectorAll(CONTROL)].some((each) => !own.has(each));
+    const deep = drawn(item.el) || item.el.getRootNode() !== document;
+    const around = item.kind === 'own' && clean(item.el.innerText).includes(clean(item.label).slice(0, 40));   // the whole question, and not only its list
+    const list = item.kind !== 'choice' && item.kind !== 'text' && item.type !== 'tick' && (item.el.closest('.select-shell') || (around ? item.el.querySelector('[role="combobox"],[aria-haspopup],button') : item.el)), own = new Set(boxes(item));
+    const mine = (el) => own.has(el) || !!list && holds(list, el) || (item.kind === 'own' || item.type === 'tick') && holds(item.el, el), strange = (el) => el.matches(CONTROL) && !mine(el) || within(el, CONTROL).some((each) => !mine(each));
     let at = item.el;
-    while (at.parentElement && !/^(FORM|BODY|MAIN)$/.test(at.parentElement.tagName) && !strange(at.parentElement)) at = at.parentElement;
+    for (let up = above(at); up && !/^(FORM|BODY|MAIN)$/.test(up.tagName) && !strange(up); up = above(up)) at = up;
     const parts = [at];
     if (at !== item.el && at.labels) parts.push(...at.labels);
-    for (const label of item.el.labels || []) if (!at.contains(label)) parts.push(label);
+    for (const label of item.el.labels || []) if (!holds(at, label)) parts.push(label);
     for (let up = at.previousElementSibling; up && !strange(up) && !/^(SCRIPT|STYLE)$/.test(up.tagName); up = up.previousElementSibling) if (!parts.some((each) => up.contains(each))) parts.unshift(up);
-    if (parts.some((part) => part.matches('iframe,object,embed') || part.querySelector('iframe,object,embed'))) return null;   // words we can't read
-    const text = clean(parts.map((part) => part.innerText).join('\n')), all = clean(parts.map((part) => { const copy = part.cloneNode(true); copy.querySelectorAll('script,style,noscript,option').forEach((each) => each.remove()); return copy.textContent; }).join('\n'));
+    if (parts.some((part) => part.matches('iframe,object,embed') || within(part, 'iframe,object,embed').length)) return { no: 'words in a frame' };   // words we can't read
+    const shown = (part) => { let words = deep || drawn(part) ? through(part, false) : part.innerText; for (const each of list ? [list, ...part.querySelectorAll(LIST)] : []) if (each.innerText?.trim()) words = words.replace(each.innerText.trim(), ''); return words; };
+    const every = (part) => { if (deep || drawn(part)) return through(part, true); let words = ''; const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); for (let at = walk.nextNode(); at; at = walk.nextNode()) if (!at.parentElement.closest('script,style,noscript,option') && !(list && (list.contains(at) || at.parentElement.closest(LIST)))) words += at.data; return words; };
+    let text = clean(parts.map(shown).join('\n')); const all = clean(parts.map(every).join('\n'));
+    if (!text && !all && item.kind === 'text') text = clean(item.label);   // a line with no words around it, only its own name
     const plain = (words) => words.replace(/\s+/g, '').toLowerCase();
-    if (!text || text.length > MOST || plain(all).length > plain(text).length + 20) return null;   // a part is folded away. They have to see it on the page itself
-    const links = parts.flatMap((part) => [...(part.matches('a[href]') ? [part] : []), ...part.querySelectorAll('a[href]')]).filter((a) => /^https?:$/.test(a.protocol)).map((a) => ({ text: clean(a.innerText).slice(0, 200) || a.host, href: a.href.slice(0, 1000) }));
+    if (!text || text.length > MOST || plain(all).length > plain(text).length + 20) return { no: text.length > MOST ? 'too long' : text ? 'a part is folded away' : 'no words' };   // a part is folded away. They have to see it on the page itself
+    const links = parts.flatMap((part) => [...(part.matches('a[href]') ? [part] : []), ...within(part, 'a[href]')]).filter((a) => /^https?:$/.test(a.protocol)).map((a) => ({ text: clean(a.innerText).slice(0, 200) || a.host, href: a.href.slice(0, 1000) }));
     return { text, links: links.slice(0, 10) };
   }
-  const read = (item) => { const kind = kindOf(item), said = kind && whole(item); return said ? { ask: item.label, kind, ...said, options: kind === 'pick' ? options(item) : [] } : null; };
+  const read = async (item) => {
+    const kind = kindOf(item), said = kind && whole(item);
+    if (!said || said.no) { applyFill.unshown = said ? said.no : 'kind ' + item.kind + ' ' + (item.type || ''); return null; }
+    const list = kind !== 'pick' ? [] : item.kind === 'choice' ? options(item) : await choicesOf(item);
+    return kind === 'pick' && !(list.length > 0 && list.length <= 60) ? null : { ask: item.label, kind, ...said, options: list };
+  };
   const where = (each) => each.links.map(({ href }) => href.replace(/[?#].*/, '')).join();   // a link may carry a new session number every time
   const same = (a, b) => a.ask === b.ask && a.kind === b.kind && a.text === b.text && where(a) === where(b) && JSON.stringify(a.options) === JSON.stringify(b.options);
 
   applyFill.survey = async (input) => {
     const out = await survey(input), items = collect(input.form), stops = [...out.stops, ...(out.agrees || []).map((each) => each.ask)], agreements = [];   // the filler has its own, looser way to read a promise. Here only the strict one counts: no folded text, the same links
     for (const item of items) {
-      const said = !valueNow(item) && read(item), at = said ? stops.indexOf(item.label) : -1;
+      const said = !valueNow(item) && stops.includes(item.label) && await read(item), at = said ? stops.indexOf(item.label) : -1;
+      if (stops.includes(item.label) && !valueNow(item) && !said) { const old = (out.why ||= {})[item.label]; if (!old || /^agreement/.test(old)) out.why[item.label] = 'agreement not shown, ' + applyFill.unshown; }
       if (at >= 0) { stops.splice(at, 1); agreements.push(said); }
     }
     return { ...out, stops, agreements, plan: items.map((item) => [item.label, valueNow(item)]).filter(([, value]) => value) };
@@ -47,12 +80,17 @@
     await applyBridge.say({ type: 'auto.form' });   // there is a form to fill in, so the "Next" before it did not send the application
     const report = applyFill.report = await run(input), agreed = globalThis.applyAgreed || [];
     await applyBridge.say({ type: 'auto.files', files: (report.filled || []).filter(({ key }) => /File$/.test(key)).map(({ value }) => value) });
+    const traps = applyFill.trapsOf(formOf() || input.form);   // fields nobody can see stay as they were. Only how many, and why
+    if (traps.length) await applyBridge.say({ type: 'auto.hidden', traps });
     if (!agreed.length) return report;
     for (const item of collect(formOf() || input.form)) {
       if (input.halted?.() || valueNow(item)) continue;
-      const said = read(item), hit = said && agreed.find((each) => same(each, said));
+      if (!agreed.some((each) => each.ask === item.label)) continue;
+      const said = await read(item), hit = said && agreed.find((each) => same(each, said));
       if (!hit) continue;
-      if (hit.kind === 'tick') item.el.click(); else if (hit.kind === 'pick') item.all[said.options.indexOf(hit.answer)]?.click(); else write(item.el, hit.answer);
+      if (hit.kind === 'day') await fillOne(item, applyFill.ownDay(item, hit.answer), 'agreed', {}).catch(() => false);
+      else if (item.kind !== 'choice' && hit.kind !== 'sign') await fillOne(item, hit.kind === 'tick' ? { text: 'Yes', tick: undefined, test: () => true } : { text: hit.answer, own: true, test: (option) => norm(option) === norm(hit.answer) }, 'agreed', {}).catch(() => false);
+      else if (hit.kind === 'tick') item.el.click(); else if (hit.kind === 'pick') item.all[said.options.indexOf(hit.answer)]?.click(); else write(item.el, hit.answer);
       await new Promise((done) => setTimeout(done, 150));
       const value = valueNow(item);
       if (!value) continue;
