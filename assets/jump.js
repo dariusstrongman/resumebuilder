@@ -2,7 +2,7 @@
  * The keys and the button are heard by account.html from the first paint on; this file is fetched once the page is quiet, or at the first press.
  *
  * var box = ATSJump.mount(o)    o = { host: #jumpHost, can(name) -> may this person open it (feed, jobs, auto, resumes, plan, answers, api, settings, search),
- *   jobs() -> [{ id, title, company, match }] the jobs loaded in the list, total() -> how many fit in all, applications() -> [{ id, title, company, stage }], resumes() -> [{ id, name }],
+ *   jobs() -> [{ id, title, company, pct }] the jobs loaded in the list, total() -> how many fit in all, applications() -> [{ id, title, company, stage }], resumes() -> [{ id, name }],
  *   go(hash), resume(id), search(): open Change search }
  * box.open()    opens it, or closes it when it is open
  * Nothing is asked from a server here: what is not loaded is not found, and the line over the jobs says how many of them are.
@@ -21,7 +21,7 @@
       var out = PAGES.filter(function (p) { return o.can(p[0]); }).map(function (p) { return { group: 'Go to', name: p[1], note: p[2], press: function () { o.go(p[3]); } }; });
       if (o.can('search')) out.push({ group: 'Do', name: 'Change search', note: '', press: o.search });
       var jobs = o.can('feed') ? o.jobs() : [], total = Math.max(jobs.length, o.total() || 0), word = q && total > jobs.length ? 'Jobs, the first ' + jobs.length + ' of ' + total.toLocaleString('en-US') : 'Jobs';
-      (q ? jobs : jobs.slice(0, 4)).forEach(function (j) { out.push({ group: word, name: j.title || 'Job', note: [j.company, j.match > 0 ? Math.round(j.match) + '%' : ''].filter(Boolean).join(', '), press: function () { o.go('#feed/' + j.id); } }); });
+      (q ? jobs : jobs.slice(0, 4)).forEach(function (j) { out.push({ group: word, name: j.title || 'Job', note: [j.company, j.pct > 0 ? Math.round(j.pct) + '%' : ''].filter(Boolean).join(', '), press: function () { o.go('#feed/' + j.id); } }); });
       if (!q) return out;      // these two only when somebody looks for them
       o.applications().forEach(function (j) { out.push({ group: 'Applications', name: j.title || j.company || 'Job', note: [j.title ? j.company : '', STAGE[j.stage] || ''].filter(Boolean).join(', '), press: function () { o.go('#job/' + encodeURIComponent(j.id)); } }); });
       o.resumes().forEach(function (r) { out.push({ group: 'Resumes', name: r.name, note: r.note || '', press: function () { o.resume(r.id); } }); });
