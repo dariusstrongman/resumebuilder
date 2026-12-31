@@ -313,7 +313,7 @@
     function needs(j) { var d = jobs[j.id]; return d.words ? Promise.resolve(d.words) : ask({ action: 'needs', id: j.id }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in My jobs, made once
       var have = saved(url); if (have) return have.id;
-      if (jobs[j.id].row) return jobs[j.id].row;
+      if (jobs[j.id].row && o.store.get(jobs[j.id].row)) return jobs[j.id].row;      // taken out again (Undo, or in My jobs): a new row
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
       await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
     }

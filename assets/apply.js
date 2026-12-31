@@ -67,7 +67,8 @@
     function heard(t) { t = String(t); var at = t.search(/thank(s| you)\b|(your )?(application|submission) (has been|was|is) (received|submitted|sent)/i), two = ((at < 0 ? t : t.slice(at)).match(/[^.!?]+[.!?]*/g) || [t]).slice(0, 2).join('').trim(); return two.length > 220 ? two.slice(0, 220).replace(/\s+\S*$/, '') + '\u2026' : two; }      // the two sentences that say it, not the whole page around them
     function late(x) { return x.state === 'needs you' && x.code === 'nocode'; }      // no code went in: proven, so the company does not have it
     function state(x) { return busy[x.id] === 'code' ? 'checking' : wants(x) ? 'code' : busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
-    function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : WORDS[state(x)]; }
+    function inLine(x) { return x.state === 'sending' && !x.live && (x.line > 0 || x.waits === 'company'); }      // Send was pressed, and it waits for a free place
+    function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : inLine(x) ? ['In line to send', 'run'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
     function todo(x) { if (['queued', 'working', 'check'].indexOf(state(x)) < 0) return []; var d = draft(x); return (x.asks || []).filter(function (q) { return !d.done[q.ask]; }).map(function (q) { return { q: q }; }).concat((x.agrees || []).filter(function (a) { return !d.done[a.id + a.text]; }).map(function (a) { return { a: a }; })); }
     // mines: handed over right now, our server does not have them yet. Everything else is a card of the server
@@ -88,7 +89,9 @@
       clearTimeout(timer);
       try {
         var a = await o.calls.jobs(); if (!a || !Array.isArray(a.jobs)) throw new Error('server');
-        jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; allow = a.consent && a.consent.on === true && a.consent.version && /<company>/.test(a.consent.words || '') ? a.consent : null;      // sending without asking again: only while our server allows it trouble = ''; signedOut = false; missed = 0; loaded = true;
+        jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state]; }); if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; 
+        allow = a.consent && a.consent.on === true && a.consent.version && /<company>/.test(a.consent.words || '') ? a.consent : null;      // sending without asking again: only while our server allows it
+        trouble = ''; signedOut = false; missed = 0; loaded = true;
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); delete mines[x.id]; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); letGo();
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
@@ -146,14 +149,16 @@
       if (tell) try { root.localStorage.setItem('atshack:notice', 'asked'); } catch (e) {}      // once, never again
     }
     function asked() { try { return !!root.localStorage.getItem('atshack:notice'); } catch (e) { return true; } }
-    async function undo(p) {
+    var undoing = null;      // the same job pressed again right after Undo waits until it is really out
+    function undo(p) { var u = undoing = takeOut(p).then(function () { if (undoing === u) undoing = null; }); return u; }
+    async function takeOut(p) {
       var x = card(p.id); delete mines[p.id]; busy[p.id] = 'out'; paint();
-      try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); delete busy[p.id]; paint(); if (p.job.fresh) o.store.drop(p.id).catch(function () {}); o.say('Taken out. Nothing was sent.'); }
+      try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); if (p.job.fresh) await Promise.resolve(o.store.drop(p.id)).catch(function () {}); delete busy[p.id]; paint(); o.say('Taken out. Nothing was sent.'); }
       catch (e) { delete busy[p.id]; paint(); look(); o.say('Undo did not reach our server. Stop it in the list.', [['Open the list', function () { go('#jobs'); }]], true); }
     }
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
-      var id; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
+      var id; if (undoing) await undoing; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
       if (openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) return true;      // pressed twice: it already runs
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {} }; job.id = id; delete drafts[id];
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: allow.version, words: allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
@@ -194,7 +199,7 @@
     function facts() { var f = Object.assign({}, me && me.facts); PRIVATE.forEach(function (k) { f[k] = f[k] || 'decline'; }); return f; }
     function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } if (parts.length > 1 && !g.lastName) { g.firstName = parts[0]; g.lastName = parts.slice(1).join(' '); } g.email = g.email || w.email || ''; return g; }
     async function stop(b, one) {
-      var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending', y_; delete mines[id];
+      var home = !one; b.disabled = true; b.textContent = 'Stopping'; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_; delete mines[id];
       try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say('Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
@@ -220,7 +225,7 @@
 
     // ================================================================ #applying: every application that is not over, in one list
     function waitsFor(x) {
-      if (x.state !== 'queued' || !card(x.id)) return ''; var t = x.waitTo > 0 ? x.waitFrom > 0 && x.waitFrom < x.waitTo ? 'about ' + x.waitFrom + ' to ' + n(x.waitTo, 'minute') : 'about ' + n(x.waitTo, 'minute') : '';
+      if (x.state !== 'queued' && !inLine(x) || !card(x.id)) return ''; var t = x.waitTo > 0 ? x.waitFrom > 0 && x.waitFrom < x.waitTo ? 'about ' + x.waitFrom + ' to ' + n(x.waitTo, 'minute') : 'about ' + n(x.waitTo, 'minute') : '';
       return [x.waits === 'company' ? 'After your other one at this company' : x.line === 1 ? 'Next in line' : x.line > 1 ? 'Number ' + x.line + ' in line' : '', t].filter(Boolean).join(', ');
     }
     function untilDay(x) { if (state(x) !== 'check' || !(x.until > Date.now())) return ''; return 'We keep it ready until ' + new Date(x.until).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }); }
@@ -356,8 +361,8 @@
       } else if (s === 'ask') {
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); add(c, more(x.id), el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
-        var going = s === 'sending'; words(going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
-        add(c, h, facts, steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', going ? 'This takes up to a minute.' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
+        var going = s === 'sending', held = going && x && inLine(x); words(held ? 'In line to send to ' + co : going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
+        add(c, h, facts, steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
       } else if (s === 'refused') {
         words('It did not start'); add(c, h, facts, el('p', '', p.why), add(acts, button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { delete mines[p.id]; paint(); leave(); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
