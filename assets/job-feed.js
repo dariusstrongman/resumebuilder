@@ -37,7 +37,10 @@
     var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status'); host.replaceChildren(head, body, live);
     var phone = function () { return wide.matches; };
     var KEEP = 'atsJobSide:' + (o.me || ''), side = 'all'; try { var kept = root.localStorage.getItem(KEEP); if (kept === 'near' || kept === 'remote') side = kept; } catch (e) {}      // All, Near you or Remote, as this person left it
-    function query(page) { var q = { action: 'list', sort: sort }; if (side !== 'all') q.where = side; if (page) q.page = page; return q; }
+    function query(page) { var q = { action: 'list', sort: sort }; if (side !== 'all') q.where = side; if (page) q.page = page; var busy_ = underWay(); if (busy_.length) q.not = busy_; return q; }
+    // jobs they are applying to right now: the server leaves them out of the list and every number, like applied ones, for as long as it goes on
+    function underWay() { var ap = o.apply && o.apply(); return ap && ap.feeds ? ap.feeds().sort(function (a, b) { return a - b; }) : []; }
+    var wayWas = '';
     function sideOf(l) { return sides(l) && (l.where === 'near' || l.where === 'remote') ? l.where : 'all'; }
 
     async function ask(body) {
@@ -60,7 +63,7 @@
       body.replaceChildren(box('The jobs did not load', off ? 'You are offline. Connect to the internet, then try again.' : e.why === 'often' ? 'That was a lot of searches in a short time. Wait half a minute, then try again.' : e.why === 'slow' || e.why === 'busy' ? 'The job list is very busy right now. Try again in a minute.' : 'The job list is not answering right now. The rest of your dashboard works. Try again in a few minutes.', [button('submit-btn submit-btn--inline', 'Try again', function () { load(); })]));
     }
     async function load(calm) {      // calm: only the order changes, so everything stays on the page until the new list is here
-      var mine = ++turn; seen = true; behind = false; body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && !!host.querySelector('.jf-side');
+      var mine = ++turn; seen = true; behind = false; wayWas = underWay().join(); body.setAttribute('aria-busy', 'true'); calm = calm === true && !!list && !!host.querySelector('.jf-side');
       if (!calm) host.classList.remove('is-job'); if (!calm) head.replaceChildren(el('h1', '', 'Jobs for you'), el('p', '', 'Looking for jobs that fit')); if (!calm) body.replaceChildren(bones());
       var late = setTimeout(function () { if (!calm && mine === turn && head.lastChild.tagName === 'P') head.lastChild.textContent = live.textContent = 'Still looking. Your first search can take some seconds, because every job is checked against your resume.'; }, 2500);
       try {
@@ -84,7 +87,7 @@
     // ================================================================ a job they applied to leaves this list, and comes back when that is undone
     var out_ = {}, behind = false, instead = {}, left = [];      // out_: rows of My jobs that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
     function past() { var now = {}, open_ = {}; if (!o.store) return now; o.store.unsaved().forEach(function (id) { open_[id] = 1; }); o.store.jobs().forEach(function (x) { if (open_[x.id] ? out_[x.id] : x.stage !== 'saved') now[x.id] = x; }); Object.keys(out_).forEach(function (id) { if (o.store.isLeaving(id)) now[id] = out_[id]; }); return now; }
-    function moved() { var now = past(), a = Object.keys(now).sort().join(), same = a === Object.keys(out_).sort().join(); out_ = now; if (!same && list) { behind = true; renew(); } else if (list && !editing) marks(); }
+    function moved() { var now = past(), a = Object.keys(now).sort().join(), same = a === Object.keys(out_).sort().join(), way = underWay().join(); out_ = now; if (way !== wayWas) { wayWas = way; same = false; } if (!same && list) { behind = true; renew(); } else if (list && !editing) marks(); }
     function has(l, id) { return l.jobs.some(function (j) { return j.id === id; }); }
     function low(t) { return String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
     function rowFor(j, all, sure) { var d = jobs[j.id], url = link(j.url || '') || d && d.data && link(d.data.job.url); return all.filter(function (x) { return d && d.row === x.id || (url && x.url ? link(x.url) === url : !sure && low(x.company) === low(j.company) && low(x.title) === low(j.title)); })[0]; }
@@ -96,7 +99,7 @@
           if (!next) next = r; else { r.jobs.forEach(function (j) { if (!has(next, j.id)) next.jobs.push(j); }); next.page = r.page; next.more = r.more; } p++; if (!(r.more > 0)) break;
         }
         next.sorted = sort; next.asked = side; var gone = old.jobs.filter(function (j) { return !has(next, j.id); }), went = Object.keys(out_).map(function (id) { return out_[id]; });
-        gone.forEach(function (j, i) { var row = rowFor(j, went); if (!row) return; left.push(row); for (var k = old.jobs.indexOf(j) + 1; k < old.jobs.length && !has(next, old.jobs[k].id); k++); instead[j.id] = k < old.jobs.length ? old.jobs[k].id : next.jobs.length ? next.jobs[next.jobs.length - 1].id : 0; });
+        gone.forEach(function (j, i) { var row = rowFor(j, went); if (row) left.push(row); else if (underWay().indexOf(j.id) < 0) return; for (var k = old.jobs.indexOf(j) + 1; k < old.jobs.length && !has(next, old.jobs[k].id); k++); instead[j.id] = k < old.jobs.length ? old.jobs[k].id : next.jobs.length ? next.jobs[next.jobs.length - 1].id : 0; });
         var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (to && to !== open) { await Promise.race([fetchJob(to), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
         var held = document.activeElement, at = held && host.contains(held) ? (held.closest('.jf-job') || { dataset: {} }).dataset.id || 'one' : '', moved_ = to !== open; list = next; o.on(true, sides(next) ? next.counts.all : next.total);
         if (moved_) { open = to; if (/^#feed\/\d/.test(root.location.hash)) root.history.replaceState(root.history.state, '', to ? '#feed/' + to : '#feed'); }
@@ -351,7 +354,7 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       moved: moved,
-      paint: function () { if (!list || editing) return; marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = !!ap + (how ? how.word : '') + (have ? have.stage : ''); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
+      paint: function () { if (!list || editing) return; if (underWay().join() !== wayWas) moved(); marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = !!ap + (how ? how.word : '') + (have ? have.stage : ''); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
       stale: function () { seen = false; }
     };
   }

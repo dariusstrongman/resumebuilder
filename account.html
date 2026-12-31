@@ -35,7 +35,7 @@
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
       var feed = false; try { var mine = localStorage.getItem('atsJobFeed'); if (mine) { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t.currentSession || t; feed = t.user.id === mine; } } catch (e) {}   // "Jobs for you" was on at this member's last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
-      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^(feed(\/|$)|apply\/|answers$|applying$)/.test(h)) ? 'feed' : 'jobs');
+      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : feed && (!h || /^(feed(\/|$)|apply\/|answers$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
       try {
@@ -66,7 +66,7 @@
                 // Tabs work from the first paint, before any account data. The address (#jobs, #resumes, #plan, #settings) says which tab is open; #job/... is the page of one job, and #api the API part of Settings.
                 (function () {
                   var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all;
-                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^(feed(\/|$)|apply\/|answers$|applying$)/.test(h)) ? 'feed' : 'jobs'; }
+                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^(feed(\/|$)|apply\/|answers$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     tabs.forEach(function (t) { var on = t.dataset.tabName === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
@@ -83,7 +83,7 @@
                     var t = e.target.closest('[role="tab"]');
                     if (!t || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    if (t.getAttribute('aria-selected') === 'true' && !/^#((job|feed|edit|apply)\/|answers$|applying$)/.test(location.hash)) return;   // from one job, Jobs goes back to the list
+                    if (t.getAttribute('aria-selected') === 'true' && !/^#((job|feed|edit|apply)\/|answers$)/.test(location.hash)) return;   // from one job, Jobs goes back to the list
                     location.hash = t.getAttribute('href');
                   });
                   list.addEventListener('keydown', function (e) {
@@ -95,7 +95,7 @@
                   });
                   // Back, Forward, the Account menu and links in the page.
                   window.addEventListener('hashchange', function (e) {
-                    var job = /^#((job|feed|edit|apply)\/|answers$|applying$)/.test(location.hash), back = /#((edit|apply)\/|answers$|applying$)/.test(e.oldURL) || /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
+                    var job = /^#((job|feed|edit|apply)\/|answers$)/.test(location.hash), back = /#((edit|apply)\/|answers$)/.test(e.oldURL) || /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
                     show(fromHash());
                     if (job) return;
                     if (window.scrollY > 0 && !root.hasAttribute('data-job') && !back) window.scrollTo(0, 0);
@@ -153,6 +153,7 @@
             <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
                 <div class="account-section first-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
                 <div class="jobs-home" id="jobsHome">
+                <section class="account-section ap-top" id="applyTop" aria-label="Your applications" hidden></section>
                 <section class="account-section part today" id="todayPart" data-part="today" aria-labelledby="todayTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
                     <div class="part__real"><h2 id="todayTitle" tabindex="-1">Today</h2><ul class="due-list" id="todayList"></ul><button type="button" class="jobs-more" id="todayMore" hidden></button></div>
                 </section>
@@ -1373,8 +1374,9 @@
     var jobStore = ATSJobs.createStore({ sb: sb, user: user, rows: jobsR && jobsR.rows, error: jobsR && jobsR.error });
     function lastResume() { return store.rows[0] || null; }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
-    var applying = null, applyWaits = [];
+    var applying = null, applyWaits = [], apartWas = '';
     jobsPage = ATSJobsPage.mount({
+        apart: function(id) { return !!applying && applying.isOpen(id); },
         applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
@@ -1401,7 +1403,7 @@
                 try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', '/extension/src-apply/apply/questions-data.js?v=1230s'), part('script', '/extension/src-apply/apply/person.js?v=1230s'), part('link', '/assets/apply-setup.css?v=1230c')]); await part('script', '/assets/apply-setup.js?v=1230c'); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
                 ATSApplySetupScreen.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); } }));
             } };
-            applying = ATSApply.mount({ only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); },
+            applying = ATSApply.mount({ quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, list: document.getElementById('applyTop'), paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (!applying) return; var now = jobStore.jobs().filter(function(j) { return applying.isOpen(j.id); }).map(function(j) { return j.id; }).sort().join(); if (now !== apartWas) { apartWas = now; jobsPage.draw(); } },
                 resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                 file: async function(id) {
                     var d = await getFiles(id), names = ATSFileNames.forOrder(d).resume;

@@ -102,7 +102,7 @@
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
       var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length]; }), trouble, day]); if (s === shown) return; shown = s;
-      line(); slots = slots.filter(function (z) { return z.node.isConnected; }); slots.forEach(function (z) { fillSlot(z); }); o.paint(); if (view === 'apply') { page(false); hint(); } if (view === 'applying') { listAll(false); hint(); }
+      line(); slots = slots.filter(function (z) { return z.node.isConnected; }); slots.forEach(function (z) { fillSlot(z); }); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
     }
     function hint() { var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
     // it was sent: the job moves to Applied and what was sent is written into its notes, once
@@ -138,7 +138,7 @@
     async function undo(p) {
       var x = card(p.id); delete mines[p.id]; busy[p.id] = 'out'; paint();
       try { if (x) { var a = await o.calls.stopOne(p.id); if (!a.ok && a.reason !== 'closed') throw new Error('server'); await o.calls.remove(p.id); } jobs = jobs.filter(function (z) { return z.id !== p.id; }); delete busy[p.id]; paint(); if (p.job.fresh) o.store.drop(p.id).catch(function () {}); o.say('Taken out. Nothing was sent.'); }
-      catch (e) { delete busy[p.id]; paint(); look(); o.say('Undo did not reach our server. Stop it in the list.', [['Open the list', function () { go('#applying'); }]], true); }
+      catch (e) { delete busy[p.id]; paint(); look(); o.say('Undo did not reach our server. Stop it in the list.', [['Open the list', function () { go('#jobs'); }]], true); }
     }
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
@@ -194,10 +194,10 @@
 
     // ================================================================ the short line over the list, and the button on a saved job
     // One bar at the bottom of every page of the dashboard: how many run, how many need the person. With a code on its way it says which company and how long
-    var barGo = button('jf-second', '', function () { var l = openOnes(), k = l.filter(wants)[0]; if (k) open(k.id); else if (l.length === 1) open(l[0].id); else go('#applying'); }, 'bar'), barWords = el('p', 'ap-bar__w'), barBox = el('div', 'ap-bar'), titleWas = ''; barBox.hidden = true; barBox.setAttribute('role', 'region'); barBox.setAttribute('aria-label', 'Your applications'); barWords.setAttribute('role', 'status'); barBox.append(add(el('div', 'ap-bar__in'), el('i', 'ap-bar__dot'), barWords, barGo)); document.body.append(barBox);
+    var barGo = button('jf-second', '', function () { var l = openOnes(), k = l.filter(wants)[0]; if (k) open(k.id); else if (l.length === 1) open(l[0].id); else go('#jobs'); }, 'bar'), barWords = el('p', 'ap-bar__w'), barBox = el('div', 'ap-bar'), titleWas = ''; barBox.hidden = true; barBox.setAttribute('role', 'region'); barBox.setAttribute('aria-label', 'Your applications'); barWords.setAttribute('role', 'status'); barBox.append(add(el('div', 'ap-bar__in'), el('i', 'ap-bar__dot'), barWords, barGo)); document.body.append(barBox);
     function line() {
       var list = openOnes(), code = list.filter(wants)[0], c = { you: 0, ask: 0, bad: 0, wait: 0, run: 0 }; list.forEach(function (x) { c[wordOf(x)[1]]++; });
-      title(code); var off = !list.length || view === 'apply' || view === 'applying' || view === 'answers'; barBox.hidden = off; html.toggleAttribute('data-applying', !off); if (off) { line.was = ''; return; }
+      title(code); var home = html.getAttribute('data-tab') === 'jobs' && !/^#(job|autopilot)\b/.test(root.location.hash), off = !list.length || html.hasAttribute('data-view') || home && !code; barBox.hidden = off; html.toggleAttribute('data-applying', !off); if (off) { line.was = ''; return; }
       var said = code ? [(code.company || 'The company') + ' emailed you a code', minutes(code)] : [[c.run && c.run + ' applying', c.you && c.you + (c.you === 1 ? ' needs you' : ' need you'), c.ask && c.ask + ' not confirmed', c.bad + c.wait && c.bad + c.wait + ' not sent'].filter(Boolean).join(', '), ''], go_ = code ? 'Type the code' : c.you ? 'Finish' : 'See';
       var same = [said.join('|'), go_, !!code].join('|'); if (same === line.was) return; line.was = same;      // the button stays the same one, so it is never swapped under a finger
       barBox.className = 'ap-bar' + (code ? ' ap-bar--code' : c.you ? ' ap-bar--you' : '');
@@ -211,19 +211,33 @@
       return [x.waits === 'company' ? 'After your other one at this company' : x.line === 1 ? 'Next in line' : x.line > 1 ? 'Number ' + x.line + ' in line' : '', t].filter(Boolean).join(', ');
     }
     function untilDay(x) { if (state(x) !== 'check' || !(x.until > Date.now())) return ''; return 'We keep it ready until ' + new Date(x.until).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }); }
-    function listAll(top) {
-      var list = openOnes(), up = nextUp(), run_ = list.filter(function (x) { return wordOf(x)[1] === 'run'; }), key = JSON.stringify([list.map(function (x) { return [x.id, wordOf(x), waitsFor(x), untilDay(x), wants(x) && minutes(x)]; }), day, loaded, trouble]); if (!top && listAll.was === key && o.view.querySelector('.ap-all_')) return; listAll.was = key;
-      var held = !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key, y_ = root.scrollY, c = el('section', 'ck__card ap-all_'), h = el('h1', '', list.length ? up.length ? n(up.length, 'application') + (up.length === 1 ? ' needs you' : ' need you') : 'Nothing needs you right now' : loaded ? 'No open applications' : trouble ? 'This did not load' : 'One moment'); h.tabIndex = -1;
-      add(c, h, day && el('p', 'ck__empty', day.used >= day.limit ? 'You used all ' + day.limit + ' applications for today. New ones start tomorrow.' : (day.limit - day.used) + ' of ' + n(day.limit, 'application') + ' left today.'));
-      if (up.length) c.append(add(el('div', 'jf-acts'), button('submit-btn', up.length === 1 ? 'Finish it' : 'Finish them, one by one', function () { open(nextUp()[0].id); }, 'all')));
-      if (!list.length) c.append(el('p', '', loaded ? 'Press Apply for me on a job. It shows here until it is sent.' : trouble || 'Looking up your applications.'));
-      var ul = el('ul', 'ap-list'); list.forEach(function (x) { var w = wordOf(x), more = wants(x) ? minutes(x) : waitsFor(x) || untilDay(x) || (w[1] === 'bad' || w[1] === 'ask' ? x.why : ''), going = w[1] === 'run' && state(x) !== 'checking';
-        ul.append(add(el('li'), add(el('div', 'ap-list__w'), el('b', '', x.title || 'Your application'), el('span', '', x.company), more && el('small', '', more)), el('span', 'ap__state ap__state--' + w[1], w[0]), add(el('div', 'ap-list__b'), button(w[1] === 'you' ? 'submit-btn' : 'jf-second', wants(x) ? 'Type the code' : w[1] === 'you' ? 'Finish it' : 'Look', function () { open(x.id); }, 'o' + x.id), going && button('jf-plain', 'Stop', function (b) { stop(b, x.id); }, 's' + x.id)))); });
-      if (list.length) c.append(ul); if (run_.length > 1) c.append(add(el('div', 'jf-acts'), button('jf-second', 'Stop all ' + run_.length, stopAll, 'stopall'))); if (moving()) c.append(el('p', 'ck__empty', 'You can close this page. We go on, and nothing is sent before you press Send.'));
-      var t = el('p', 'ap-trouble ck__empty', trouble); t.hidden = !trouble; o.view.dataset.key = ''; o.view.replaceChildren(bar('Your applications'), add(el('div', 'ck'), c, t)); if (top) { h.focus({ preventScroll: true }); return; } root.scrollTo({ top: y_, left: 0, behavior: 'instant' }); if (held) { var f = o.view.querySelector('[data-key="' + held + '"]') || h; f.focus({ preventScroll: true }); }
+    // One row for every place that shows applications: the part on top of My jobs, and Autopilot's page (assets/autopilot-page.js) with rows(node, filter, more).
+    //   filter(card) -> shown or not; without it everything that is not over      more: { extra(card) -> [words, press] a second button, empty: words, changed(count) }
+    function auto(x) { return !!(x.consent && x.consent.kind === 'rules'); }
+    function doIt(x) { if (auto(x) && !wants(x)) go('#autopilot/do/' + x.id); else open(x.id); }
+    var kept_ = [];
+    function rows(node, filter, more) { kept_ = kept_.filter(function (r) { return r.node !== node && r.node.isConnected; }); var r = { node: node, filter: filter, more: more || {}, key: '' }; kept_.push(r); drawRows(r); return { stop: function () { kept_ = kept_.filter(function (z) { return z !== r; }); } }; }
+    function drawRows(r) {
+      var list = r.filter ? openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).filter(r.filter) : openOnes(), P = root.ATSAutopilotPage, key;
+      var said = list.map(function (x) { var w = wordOf(x), you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', time = need && P.time && x.secs ? P.time(x.secs) : '', extra = r.more.extra && r.more.extra(x);
+        return { x: x, w: w, go: need || (wants(x) ? 'Type the code' : you ? 'Finish it' : 'Look'), more: wants(x) ? minutes(x) : time || waitsFor(x) || untilDay(x) || (w[1] === 'bad' || w[1] === 'ask' ? x.why : ''), going: w[1] === 'run' && state(x) !== 'checking', extra: extra }; });
+      key = JSON.stringify(said.map(function (z) { return [z.x.id, z.x.title, z.x.company, z.w, z.go, z.more, z.going, auto(z.x), z.extra && z.extra[0]]; })); if (key === r.key) return; r.key = key;
+      var held = r.node.contains(document.activeElement) && document.activeElement.dataset.key, ul = el('ul', 'ap-list');
+      said.forEach(function (z) { var x = z.x; ul.append(add(el('li'), add(el('div', 'ap-list__w'), el('b', '', x.title || 'Your application'), el('span', '', x.company + (auto(x) ? ', by Autopilot' : '')), z.more && el('small', '', z.more)), el('span', 'ap__state ap__state--' + z.w[1], z.w[0]), add(el('div', 'ap-list__b'), button(z.w[1] === 'you' ? 'submit-btn' : 'jf-second', z.go, function () { doIt(x); }, 'o' + x.id), z.going && button('jf-plain', 'Stop', function (b) { stop(b, x.id); }, 's' + x.id), z.extra && button('jf-plain', z.extra[0], function () { z.extra[1](x); }, 'e' + x.id)))); });
+      r.node.replaceChildren(said.length || !r.more.empty ? ul : el('p', 'ck__empty', r.more.empty)); if (r.more.changed) r.more.changed(said.length);
+      if (held) { var f = r.node.querySelector('[data-key="' + held + '"]') || r.node.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+    }
+    // on top of My jobs: how many need them, one button for all of these, then the rows. Sent ones are the usual rows of My jobs below
+    var topHead = el('h2'), topDay = el('p', 'ck__empty'), topAll = button('submit-btn', '', function () { doIt(nextUp()[0]); }, 'all'), topRows = el('div'), topStop = button('jf-second', '', stopAll, 'stopall'), topNote = el('p', 'ck__empty', 'You can close this page. We go on, and nothing is sent before you press Send.'), topTrouble = el('p', 'ap-trouble ck__empty'); topHead.tabIndex = -1;
+    if (o.list) { o.list.replaceChildren(topHead, topDay, topAll, topRows, topStop, topNote, topTrouble); rows(topRows); }
+    function top_() {
+      if (!o.list) return; var list = openOnes(), up = nextUp(), run_ = list.filter(function (x) { return wordOf(x)[1] === 'run'; }); o.list.hidden = !list.length; if (!list.length) return;
+      function set(node, words, on) { if (node.textContent !== words) node.textContent = words; node.hidden = !on; }
+      set(topHead, up.length ? n(up.length, 'application') + (up.length === 1 ? ' needs you' : ' need you') : run_.length ? 'Applying now' : 'Your applications', true); set(topAll, 'Finish them, one by one', up.length > 1);
+      set(topDay, !day ? '' : day.used >= day.limit ? 'You used all ' + day.limit + ' applications for today. New ones start tomorrow.' : (day.limit - day.used) + ' of ' + n(day.limit, 'application') + ' left today.', !!day); if (!topStop.disabled) set(topStop, 'Stop all ' + run_.length, run_.length > 1); topNote.hidden = !moving(); set(topTrouble, trouble, !!trouble);
     }
     async function stopAll(b) {
-      b.disabled = true; b.textContent = 'Stopping'; mines = {}; try { var a = await o.calls.stop(); if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { b.disabled = false; b.textContent = 'Stop all'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
+      b.disabled = true; b.textContent = 'Stopping'; mines = {}; try { var a = await o.calls.stop(); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { b.disabled = false; top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
     function slot(node, j) { if (!takes(j.url)) return; var z = { node: node, j: j, use: '' }; slots.push(z); fillSlot(z); }
     function fillSlot(z) {
@@ -237,10 +251,10 @@
     function go(hash) { came = true; root.location.hash = hash; }
     function open(id) { go('#apply/' + id); }
     function route() {
-      var h = root.location.hash, m = /^#apply\/([\w-]+)$/.exec(h), to = m ? 'apply' : h === '#answers' ? 'answers' : h === '#applying' ? 'applying' : ''; if (to === view && (!m || m[1] === now)) return;
+      var h = root.location.hash, m = /^#apply\/([\w-]+)$/.exec(h), to = m ? 'apply' : h === '#answers' ? 'answers' : ''; if (to === view && (!m || m[1] === now)) return;
       report(); if (to && !view) { y = root.scrollY; focusBack = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key; }
-      if (to) { view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; root.scrollTo(0, 0); paint(); return to === 'answers' ? answers(true) : to === 'applying' ? listAll(true) : page(true); }
-      view = ''; now = ''; form = null; if (/^(apply|answers|applying)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#feed|^$/.test(h)) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
+      if (to) { view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; root.scrollTo(0, 0); line(); if (o.quiet) o.quiet(/^Added: /); return to === 'answers' ? answers(true) : page(true); }
+      view = ''; now = ''; form = null; if (/^(apply|answers)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#feed|^$/.test(h)) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
       var b = focusBack && document.querySelector('[data-key="' + focusBack + '"]'); if (b) b.focus({ preventScroll: true });
     }
     function leave() { if (came) root.history.back(); else root.location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }
@@ -429,7 +443,7 @@
     function stepOf(x) { var t = todo(x)[0]; return t ? t.q ? 'ask' : 'agree' : wants(x) ? 'code' : 'check'; }
     function touch(taps) { seenAt = Date.now(); if (taps && counting()) spent.taps += taps; }
     function report() { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check' }).catch(function () {}); }
-    setInterval(function () { if (jobs.some(wants)) { line(); if (view === 'applying') listAll(false); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
+    setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: what we remember, to see and to change
     function answers(top) {
@@ -477,8 +491,11 @@
     function takes(url) { return greenhouse(url) && (!o.only || place(url) === place(o.only)) && (!sites || sites.indexOf('greenhouse') >= 0); }
     function stand(id) { if (!id) return null; if (mines[id] && !card(id)) { var q = wordOf(mines[id]); return { word: q[0], kind: q[1], id: id }; } var x = card(id); if (!x || busy[x.id] === 'out') return null; var w = word(x); return { word: w[0], kind: w[1], id: id }; }
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
-    look().then(route); if (/^#(apply\/|answers$|applying$)/.test(root.location.hash)) route();
-    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, open_: openOnes };
+    new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
+    look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
+    return { look: look, press: press, stand: stand, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, rows: rows, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+      // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
+      isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
   root.ATSApply = { mount: mount };
 })(window);
