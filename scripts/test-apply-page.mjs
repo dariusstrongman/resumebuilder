@@ -200,7 +200,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
     await h.press('Finish it here'); await t.until("document.querySelector('.ap-live iframe')"); await t.js("history.back()"); await wait(300); ok(N + 'and with Back', !(await t.js("!!document.querySelector('.ap-live')")));
   });
   await part('stop after send', { kinds: ['plain'] }, async (h) => {
-    const { t, S } = h; await green(h); await h.press('Apply', '.jf-main'); await h.h1('Ready to send'); S.hold = true; await h.press('Send'); await h.press('Stop'); await wait(700); const said = await t.js("document.body.innerText"); ok(N + 'never "Nothing was sent" after Send in the message', /Stop came after Send/.test(said) && !/Stopped\. Nothing/.test(said));
+    const { t, S } = h; await green(h); await h.press('Apply', '.jf-main'); await h.h1('Ready to send'); S.hold = true; await h.press('Send'); await t.until("/^Sending it to /.test(document.querySelector('#applyHost h1').textContent)"); for (let i = 0; i < 100 && [...S.jobs.values()][0].state !== 'sending'; i++) await wait(30); await wait(500); await h.press('Stop'); await wait(700); const said = await t.js("document.body.innerText"); ok(N + 'never "Nothing was sent" after Send in the message', /Stop came after Send/.test(said) && !/Stopped\. Nothing/.test(said));
   });
   await part('stop with the resume out', { kinds: ['full'] }, async (h) => {
     const { t, S } = h; await green(h); S.hold = true; await h.press('Apply', '.jf-main'); await t.until("document.querySelector('#applyHost .ap-steps')"); for (let i = 0; i < 100 && !S.jobs.size; i++) await wait(50); await wait(300); [...S.jobs.values()][0].fileOut = Date.now(); await h.press('Stop'); await h.h1('You stopped this one'); await wait(300);
