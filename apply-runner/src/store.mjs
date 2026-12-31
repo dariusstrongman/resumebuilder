@@ -163,7 +163,7 @@ export class Store {
   }
   // what may start now. The four numbers come from pace()
   get free() { return `j.step = 'queued' and j.stop = 0
-        and not exists (select 1 from jobs b where b.board != '' and b.board = j.board and b.id != j.id and (b.step in ${LIVE} or b.live != '' or b.began > ?))
+        and not exists (select 1 from jobs b where ${this.gaps.company ? "b.board != ''" : '0'} and b.board = j.board and b.id != j.id and (b.step in ${LIVE} or b.live != '' or b.began > ?))
         and (select count(*) from jobs b where b.host = j.host and b.step in ${LIVE} and b.wait = '') < ?
         and not exists (select 1 from jobs b where b.host = j.host and b.id != j.id and b.began > ?)`; }
   pace(now, perHost) { return [now - this.gaps.company, perHost, now - this.gaps.system]; }
@@ -171,7 +171,7 @@ export class Store {
   place(person, id, slots = 1) {
     const all = this.all(`select j.id, j.board from jobs j where j.step = 'queued' and j.stop = 0 order by ${ORDER}`), at = all.findIndex((each) => each.id === id);
     if (at < 0) return null;
-    const mine = all[at], running = this.get(`select count(*) n from jobs where step in ${LIVE} and wait = ''`).n, company = !!mine.board && !!this.get(`select 1 from jobs where board = ? and id != ? and (step in ${LIVE} or live != '')`, mine.board, id);
+    const mine = all[at], running = this.get(`select count(*) n from jobs where step in ${LIVE} and wait = ''`).n, company = !!this.gaps.company && !!mine.board && !!this.get(`select 1 from jobs where board = ? and id != ? and (step in ${LIVE} or live != '')`, mine.board, id);
     const before = Math.max(0, at + running - slots + 1);
     return { line: at + 1, waits: company ? 'company' : 'turn', waitFrom: Math.floor(before / slots * QUICK), waitTo: Math.max(1, Math.ceil(before / slots * SLOW) + (company ? 2 : 0)) };
   }

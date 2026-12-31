@@ -44,6 +44,9 @@ export function aboutThem(words) {
 const flat = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const CLOSED = /no longer (accepting|available|open|active)|(position|job|role|posting|requisition)( is| has been| was)? (now )?(filled|closed|expired|removed)|not accepting applications|applications (are|have) closed/i;
 // looks: one per page of the form, as page-more.js read it. still: the job's page, asked for once more. '' means: Apply is enough
+// Under the consent the voluntary questions (gender, veteran, disability and so on) are no stop when the answer is the person's own setting, "decline" included, or when they may stay empty.
+// Convictions, checks, health beyond that and everything that is signed stay the person's, always
+const VOLUNTARY = /disab|gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|armed forces/i, BEYOND = /accommodat|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|\bage\b|birth|citizen|national origin|social security|\bssn\b|passport/i;
 export function doubt({ job, looks, still }) {
   if (!looks.length || looks.some((each) => !each)) return 'We could not read the whole form.';
   for (const { fields, unread, promises, sign, byClick } of looks) {
@@ -53,7 +56,8 @@ export function doubt({ job, looks, still }) {
     if (unread.length) return 'There is something on the form we could not read.';
     for (const { ask, words, value, required, source } of fields) {
       const about = aboutThem(words);
-      if (about) return `The form asks about your ${about}.`;
+      const settled = job.consent && about !== 'background' && VOLUNTARY.test(words) && !BEYOND.test(words) && (value ? !!source : !required);
+      if (about && !settled) return `The form asks about your ${about}.`;
       if (required && !value) return `One answer is missing: ${ask}`;
       if (value && !source) return `One answer is not from you or your resume: ${ask}`;
     }
