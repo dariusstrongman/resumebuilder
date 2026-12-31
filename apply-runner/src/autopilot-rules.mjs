@@ -2,7 +2,7 @@
 // The one principle: nobody looks at the job before it goes out. So what we are not told is a no. Only for pay, hours and shift, which most postings leave out,
 // the person decides once for all three (unsaid): 'skip' = leave it out, 'ask' = wait for their tap, and in Auto, where nobody is asked, leave it out. 'apply' = apply anyway. A stated value that breaks a rule is always a no.
 export const LEVELS = { any: null, intern: [0], entry: [1], lead: [2], manager: [3], director: [4, 5] };
-const SHIFTS = ['day', 'evening', 'night', 'weekend'], HOURS = ['full', 'part'], MILES = [10, 25, 50, 100], REMOTE = ['no', 'also', 'only'];
+const SHIFTS = ['day', 'evening', 'night', 'weekend'], HOURS = ['full', 'part'], FAR = 250, REMOTE = ['no', 'also', 'only'];
 const YEAR = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
 const line = (value, most) => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 export const flat = (text) => String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -60,7 +60,7 @@ export function readRules(raw, maxDay = 3) {
   const remote = raw.remote ?? 'also', place = line(raw.place, 120), miles = raw.miles ?? 25, pay = raw.pay ?? null, pay_unit = raw.pay_unit ?? 'year';
   if (!REMOTE.includes(remote)) return no('remote');
   if (!place && remote !== 'only') return no('place');
-  if (!MILES.includes(miles)) return no('miles');
+  if (!(Number.isInteger(miles) && miles >= 1 && miles <= FAR)) return no('miles');
   if (!['hour', 'year'].includes(pay_unit)) return no('pay_unit');
   if (pay !== null && !(Number.isFinite(pay) && pay > 0 && pay < (pay_unit === 'hour' ? 1000 : 2e6))) return no('pay');
   const shifts = list(raw.shifts ?? [], SHIFTS), hours = list(raw.hours ?? [], HOURS), match = raw.match ?? 0, mode = raw.mode ?? 'hybrid', alone = raw.alone ?? Math.max(85, Number.isInteger(match) ? match : 0), most = raw.most ?? 1;
