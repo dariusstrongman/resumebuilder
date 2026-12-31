@@ -123,20 +123,33 @@
     var menu = document.createElement('div');
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
     var inside = /^\/account(\.html)?$/.test(location.pathname);
-    menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="#api">API</a><a class="acct__item" href="/help.html">Help</a>' +
+    menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#answers" data-can="answers" hidden>My answers<span class="acct__n" hidden></span></a><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#search" data-can="search" hidden>Job search</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="#api">API</a><a class="acct__item" href="/help.html">Help</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>' : '<a class="acct__item" href="/account.html">Dashboard</a>' +
       '<a class="acct__item" href="/account.html#api">API</a>' +
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>';
     wrap.appendChild(menu);
-    // in the dashboard: who is signed in, as soon as the account is read (account.html, iAm)
-    function who() { var p = menu.querySelector('.acct__who'), me = window.ATSMe; if (!p || !me) return; p.firstChild.textContent = me.name || me.email; p.lastChild.textContent = me.name ? me.email : ''; p.lastChild.hidden = !me.name; p.hidden = false; }
-    if (inside) { who(); document.addEventListener('atshack:me', who, options); }
+    // in the dashboard: who is signed in and what is left of the plan, as soon as the account is read (account.html: ATSMe, __atsPlan), and only what this person can open (ATSDash.can)
+    function left() {
+      var p = window.__atsPlan; if (!p) return []; if (p.late) return ['Pro is paused'].concat(p.packCredits ? pack(p.packCredits) : []);
+      return p.pro ? [p.proLeft + ' of 50 resumes left'].concat(p.packCredits ? p.packCredits + ' more in your 10-pack' : []) : p.packCredits ? [pack(p.packCredits)] : ['No plan'];
+    }
+    function pack(n) { return n + (n === 1 ? ' resume left' : ' resumes left'); }
+    function who() {
+      var p = menu.querySelector('.acct__who'), me = window.ATSMe, lines = left(), s = p.lastChild; if (!me) return;
+      p.firstChild.textContent = me.name || me.email; p.title = me.email; s.replaceChildren(); lines.forEach(function (t, i) { if (i) s.append(document.createElement('br')); s.append(t); }); s.hidden = !lines.length; p.hidden = false;
+    }
+    function can() {
+      var d = window.ATSDash; if (!d) return; menu.querySelectorAll('[data-can]').forEach(function (a) { a.hidden = !d.can(a.getAttribute('data-can')); });
+      var n = d.missing(), c = menu.querySelector('.acct__n'); c.hidden = !(n > 0); c.textContent = n > 0 ? n : ''; c.parentNode.setAttribute('aria-label', 'My answers' + (n > 0 ? ', ' + n + ' missing' : ''));
+    }
+    if (inside) { who(); can(); document.addEventListener('atshack:me', who, options); document.addEventListener('atshack:plan', who, options); document.addEventListener('atshack:can', can, options); }
+    function opened() { if (inside) { can(); document.dispatchEvent(new CustomEvent('atshack:menu')); } }
     // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the dashboard.
     // Inside the dashboard there is nowhere to go: the first press after the hover leaves the menu open, the next one closes it.
     // Touch and keyboard have no hover, so there the press opens the menu.
     var timer, mouse = false, hovered = false;
-    function show() { if (menu.hidden) hovered = true; clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
+    function show() { if (menu.hidden) { hovered = true; opened(); } clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
     wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && link.getAttribute('data-auth') === 'in') show(); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') timer = setTimeout(function () { close(menu, link); }, 160); });
     link.setAttribute('aria-haspopup', 'true'); link.setAttribute('aria-expanded', 'false'); link.setAttribute('aria-controls', 'acctMenu');
@@ -144,8 +157,8 @@
       if (link.getAttribute('data-auth') !== 'in') return;   // signed out: plain Sign in link
       var byMouse = mouse && e.detail > 0, first = hovered; if (byMouse && (!inside || e.ctrlKey || e.metaKey || e.shiftKey)) { link.href = '/account.html'; return; }
       e.preventDefault(); hovered = false; if (byMouse && first && !menu.hidden) return;
-      var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open && !byMouse) { var f = menu.querySelector('.acct__item'); if (f) f.focus(); }
+      var open = menu.hidden; menu.hidden = !open; link.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) opened();
+      if (open && !byMouse) { var f = menu.querySelector('.acct__item:not([hidden])'); if (f) f.focus(); }
     }, options);
     menu.querySelectorAll('a.acct__item').forEach(function (a) { a.addEventListener('click', function () { close(menu, link); }); });
     menu.querySelector('#logoutBtnNav').addEventListener('click', signOut);

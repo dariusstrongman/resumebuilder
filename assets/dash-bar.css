@@ -3,19 +3,22 @@
    The markup and the tab script stand in account.html, the menu under the picture in assets/account-menu.js, the jump box in assets/jump.js. --glide is the one easing of the whole look.
    --bar is the height of the bar, --tabs-h the height of the tabs at the bottom of a phone (0 on a computer, and while one job, one application or the editor has the screen): whatever stands at the bottom of the screen stands on it. */
 :root{--glide:cubic-bezier(.32,.72,0,1);--soft-card:0 0 0 1px #10182812,0 1px 2px #1018280d}
-html{--bar:60px;--tabs-h:0px;--g-wrap:1280px;--g-side:48px}
+html{--bar:60px;--tabs-h:0px;--au-top:22px;--g-wrap:1280px;--g-side:48px}
 .bar{position:sticky;top:0;z-index:40;background:#0A1A33}
+/* the page's own type, as in the master: 15px, figures that all take the same room. scrollbar-gutter: a window that stops the page from scrolling never moves it sideways */
+body.dash--account{font-size:15px;line-height:1.5;letter-spacing:-.006em;font-variant-numeric:tabular-nums}.dash--account ::selection{background:#FFDF9E}html{scrollbar-gutter:stable}
 /* No band any more: the navy is only the bar. It is drawn by the page itself too, so it is there at the first paint. A page puts its title in .page-h (or .jf-head). */
 html{background:linear-gradient(#0A1A33,#0A1A33) 0 0/100% var(--bar) no-repeat,#F6F7F9}
 .dash .bar .bar__in{display:flex;align-items:center;gap:26px;width:min(var(--g-wrap),100% - var(--g-side));height:var(--bar)}.dash .acc-body,.dash .hi__in{width:min(var(--g-wrap),100% - var(--g-side))}
 .dash .bar a.bar__logo{display:flex;align-items:center;gap:9px;padding:0;border-radius:7px;color:#fff;font:750 18px/27px var(--f-text);letter-spacing:-.03em;transition:none}.bar__logo svg{flex:none;width:27px;height:27px}
-.dash .acc-body{padding-top:18px}
+.dash .acc-body{padding-top:var(--au-top)}.dash .au-home{width:min(var(--g-wrap),100% - var(--g-side))}      /* the title of every tab stands 90px from the top, 80px on a phone */
+.dash .view{height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar))}.dash .view.view--check{height:auto;min-height:calc(100dvh - var(--bar))}
 .jf-head+.au-row{margin:0}
 .dash :is(.page-h,.jf-head) h1{color:var(--ink)}
 /* the title of every tab: the same letters in the same place, whatever stands beside or under it. Only here, no page has its own */
 .dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:640 28px/1.25 var(--f-disp);letter-spacing:-.024em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:3px 0 0;font-size:15px;line-height:1.5}
 .dash.dash .page-h h1:is(:focus,:focus-visible){outline:0}      /* it only takes the focus so that a screen reader starts there */
-@media (max-width:900px){.dash.dash :is(.page-h,.jf-head){padding:4px 4px 0}.dash.dash :is(.page-h,.jf-head) h1{font-size:24px}}
+@media (max-width:900px){.dash.dash :is(.page-h,.jf-head){padding:0}.dash.dash :is(.page-h,.jf-head) h1{font-size:24px}}
 .dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:var(--g-soft)}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:var(--g-kick)}
 .settings-view>.set{padding:26px 28px;border:0;border-radius:var(--r-lg);background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* each part is a card: what it is about on the left, the thing itself on the right, no card in the card */
 .settings-view>.set>.set__c{padding:0;border-radius:0;background:none;box-shadow:none}.settings-view>.set>.set__t{padding-top:17px}.dash .settings-view .api-part summary{padding-inline:0}.settings-view .set .api-part .api-body{padding-inline:0}.settings-view .set .api-part .api-note{margin-inline:0}
@@ -53,7 +56,7 @@ html:not([data-auto]) #tabAuto{display:none!important}
 
 /* the menu under the picture (assets/account-menu.js), as the master draws it */
 .dash .acct::after{height:16px;width:250px}
-.dash .acct__menu{top:calc(100% + 4px);right:4px;width:250px;padding:12px 10px 10px;border:0;border-radius:12px;box-shadow:var(--g-over);letter-spacing:0;transform-origin:top right}
+.dash .acct__menu{top:calc(100% + 12px);right:4px;width:250px;padding:12px 10px 10px;border:0;border-radius:12px;box-shadow:var(--g-over);letter-spacing:0;transform-origin:top right}
 .dash .acct__who{width:auto;margin:0 0 6px;padding:4px 10px 10px;border-bottom:1px solid var(--line);color:var(--g-soft);font:400 15px/1.5 var(--f-text)}.dash .acct__who b{color:var(--ink);font-size:15px;font-weight:700}
 .dash .acct__item{min-height:44px;margin:0;padding:0 10px;border:0;border-radius:6px;font:600 15px/1.5 var(--f-text)}.dash .acct__item--out{color:var(--ink)!important}
 .dash .acct__item:is(:hover,:focus-visible){background:var(--tint)}.dash .acct__item:focus-visible{outline:2px solid var(--g-blue);outline-offset:-2px}
@@ -73,7 +76,7 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
 
 @media (max-width:1180px) and (min-width:901px){.dash .bar .bar__in{gap:16px}.dash .bar__act{gap:24px}.bar__jump{width:180px}.bar__jump kbd{display:none}}
 @media (max-width:900px){
-  html{--g-side:32px;--tabs-h:calc(64px + env(safe-area-inset-bottom,0px))}
+  html{--g-side:32px;--au-top:20px;--tabs-h:calc(64px + env(safe-area-inset-bottom,0px))}
   html:is([data-job],[data-view=edit],[data-view=apply],[data-view=panel],[data-do]){--tabs-h:0px}
   .dash .bar .bar__in{gap:10px}.dash .bar__act{gap:18px}
   .page-h>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -87,7 +90,6 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   .tab-n{position:absolute;top:1px;left:calc(50% + 5px);min-width:17px;margin:0;padding:0 5px;border-radius:9px;background:#2F6FE4;color:#fff;font-size:11px;line-height:16.5px;box-shadow:0 0 0 2px #fff}.tab-n:empty:not(.is-due),.tab-n.is-due{height:16.5px;opacity:0}
   /* what stands at the bottom of a page or of the screen stands on the tabs */
   body.dash--account{padding-bottom:var(--tabs-h)}.dash .toast{bottom:calc(var(--tabs-h) + 20px)}.dash .ap-bar{bottom:var(--tabs-h)}.dash .ck__foot{bottom:var(--tabs-h)}.dash .svr-bar{bottom:calc(var(--tabs-h) + 12px)}.dash .svr-toast{bottom:calc(var(--tabs-h) + 20px)}
-  .dash .acc-body{padding-top:16px}
 }
 @media (max-width:900px) and (max-height:480px){html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus){--tabs-h:0px}html:has(:is(input:not([type=radio],[type=checkbox],[type=range]),textarea):focus) .acc-tabs{display:none}}
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
