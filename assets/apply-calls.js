@@ -12,23 +12,27 @@
         if (r.status === 401) throw new Error('signed-out');
         if (r.status >= 500) throw new Error('server');
         if (r.ok && !/json/.test(r.headers.get('Content-Type') || '')) return await r.blob();
-        if (r.status === 404 && method === 'DELETE' && /^jobs/.test(path)) return { ok: true };      // it is gone already
+        if (r.status === 404 && (method === 'DELETE' && /^jobs/.test(path) || /^jobs\/.+\/stop$/.test(path))) return { ok: true };      // it is gone already
         return await r.json();
       } finally { clearTimeout(t); }
     }
+    function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined; } catch (e) { return undefined; } }      // whose day it is: the limit counts by theirs
     async function sure(answer) { var a = await answer; if (!a || a.ok !== true) throw new Error('server'); return a; }       // "Deleted" is only said when it is
     function one(id, part) { return 'jobs/' + encodeURIComponent(id) + (part ? '/' + part : ''); }
     return {
       origin: new URL(o.base, root.location.href).origin,
       status: function () { return call('GET', 'status'); },
       jobs: function () { return call('GET', 'jobs'); },
-      hand: function (application, facts) { return call('POST', 'jobs', { facts: facts || {}, applications: [application] }, 60000); },
-      send: function (id, said) { return call('POST', one(id, 'send'), said); },
+      hand: function (application, facts, tomorrow, picked) { return call('POST', 'jobs', { facts: facts || {}, applications: [application], tz: tz(), tomorrow: tomorrow || undefined, picked: picked === true || undefined }, 60000); },
+      send: function (id, said) { return call('POST', one(id, 'send'), Object.assign({ tz: tz() }, said)); },
       answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
       code: function (id, said) { return call('POST', one(id, 'code'), said); },
+      stopOne: function (id) { return call('POST', one(id, 'stop'), {}); },
+      unconsent: function (id) { return call('DELETE', id ? one(id, 'consent') : 'consent'); },
+      consentAll: function (said) { return call('PUT', 'consent', said); },
       again: function (id) { return call('POST', one(id, 'again'), {}); },
       later: function (id) { return call('POST', one(id, 'later')); },
-      remove: function (id) { return sure(call('DELETE', one(id))); },
+      remove: async function (id) { var a = await call('DELETE', one(id)); if (!a || a.ok !== true) throw new Error(a && a.reason === 'closing' ? 'closing' : 'server'); return a; },
       resume: async function (id) { var file = await call('GET', one(id, 'resume')), text = '', b; if (!(file instanceof Blob)) throw new Error('no file'); if (!/pdf/.test(file.type)) return { file: file }; b = new Uint8Array(await file.arrayBuffer()); for (var i = 0; i < b.length; i += 8192) text += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return { pdf: root.btoa(text) }; },
       picture: async function (id) { var b = await call('GET', one(id, 'picture')); if (!(b instanceof Blob)) throw new Error('no file'); return b; },
       copy: function (id) { return call('GET', one(id, 'copy')); },
