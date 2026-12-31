@@ -181,7 +181,8 @@
         if (why === 'often' || why === 'busy' || why === 'slow') { paint(null, 'Counting'); side.setAttribute('aria-busy', 'true'); clearTimeout(timer); timer = setTimeout(ask, later); return; }      // the server has its hands full: it is asked again when it said so (e.after, seconds), however often that takes. No error, no zero, no old number
         settle(); paint(null, 'The count is not answering right now. You can still save.');
       }
-      function label(total) { go.textContent = saving ? 'Saving' : typeof total === 'number' ? total ? 'Show ' + many(total, 'job') : 'Nothing fits yet' : had && !uses('count') ? 'Save and show jobs' : 'Show my jobs'; go.disabled = saving || total === 0; }
+      function label(total) { if (total === 0 && wanted.value.trim()) total = null;      // a job is typed but not a tag yet: the button takes it along
+        go.textContent = saving ? 'Saving' : typeof total === 'number' ? total ? 'Show ' + many(total, 'job') : 'Nothing fits yet' : had && !uses('count') ? 'Save and show jobs' : 'Show my jobs'; go.disabled = saving || total === 0; }
       function roll(to) {      // the number runs to its new value, once
         var was = shown && typeof shown.total === 'number' ? shown.total : null, t0 = root.performance.now(), my = roll.n = (roll.n || 0) + 1; sum(to); number.textContent = n(to); if (was === null || was === to || still.matches || document.hidden) return; number.textContent = n(was);
         root.requestAnimationFrame(function f(t) { if (roll.n !== my || !number.isConnected) return; var p = Math.max(0, Math.min(1, (t - t0) / 400)); number.textContent = n(Math.round(was + (to - was) * (1 - Math.pow(1 - p, 3)))); if (p < 1) root.requestAnimationFrame(f); });
