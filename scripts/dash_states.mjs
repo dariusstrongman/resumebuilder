@@ -18,6 +18,8 @@ const LONG = 'Maximiliana-Theodora Featherstonehaugh-W';
 export const STATES = {
   'free-new': { name: 'Free, brand new', t: { ...who('Riley', null) } },
   'free-pack': { name: 'Free with a 10-pack', t: { ...who('Riley'), ...PACK } },
+  'free-one': { name: 'Bought one resume', t: { ...who('Riley'), ...used(1) } },
+  'pack-low': { name: '10-pack, 1 left', t: { ...who('Riley'), ...used(9), resumego_packs: PACK.resumego_packs.map((p) => ({ ...p, uses_remaining: 1 })) } },
   'pro-fresh': { name: 'Pro monthly, just started', t: { ...who('Riley'), ...sub({ current_period_start: at(-.02), current_period_end: at(30), created_at: at(-.02) }) } },
   'pro-busy': { name: 'Pro, many jobs', t: { ...who('Riley'), ...sub(), ...used(19), ...cvs(8), applications: manyJobs(46), ...PACK } },
   'pro-limit': { name: 'Pro, 2 left', t: { ...who('Riley'), ...sub(), ...used(48), ...cvs(6), applications: manyJobs(9) } },
