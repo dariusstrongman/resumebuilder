@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/account.css?v=20261230u">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230e">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230p"><link rel="stylesheet" href="/assets/glide.css"><link rel="stylesheet" href="/assets/glide-resumes.css?v=20261230a">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -203,7 +203,7 @@
                 <section class="account-section part last" id="lastPart" aria-labelledby="lastTitle"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
                     <div class="part__real">
                         <div class="last__text"><p class="last__k">Your last resume</p><h2 id="lastTitle"></h2><p class="last__sub" id="lastSub"></p></div>
-                        <div class="last__do"><button type="button" class="job-btn job-btn--main" id="lastTailor" data-pay="covered">Tailor it to another job</button><button type="button" class="job-btn" id="lastSecond">Open it</button><p class="last__cost" id="lastCost"></p></div>
+                        <div class="last__do"><button type="button" class="job-btn job-btn--main" id="lastTailor" data-pay="covered">Use for another job</button><button type="button" class="job-btn" id="lastSecond">Open it</button><p class="last__cost" id="lastCost"></p></div>
                     </div>
                 </section>
                 <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i class="sk sk--h"></i><i class="sk-row"></i><i class="sk-row"></i><i class="sk-row"></i></div></section>
@@ -415,7 +415,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=20261230words"></script>
+<script src="/assets/saved-resumes.js?v=20261230cards"></script>
 <script src="/assets/jobs.js?v=20261230v"></script>
 <script src="/assets/jobs-page.js?v=20261230aq"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
@@ -1157,7 +1157,7 @@
             (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
         }
     }
-    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], renamed: ATSSavedResumes.byBuilder(r, builderNames) ? false : undefined }); }
+    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], waiting: !(r.id in words), renamed: ATSSavedResumes.byBuilder(r, builderNames) ? false : undefined }); }
     // The words of the rows that carry one of our own labels, for their names. Only those rows, after the page is on the screen. A read that fails settles them too.
     var namesRead = Promise.resolve();
     function learnNames() {
@@ -1209,7 +1209,7 @@
     async function resumeEdited(id) {
         delete filesOf[id]; delete words[id]; delete letterWords[id];
         try { await readTexts([id]); if (id in words && ATSSavedResumes.learned(id)) ATSSavedResumes.learn([{ id: id, tailored_resume_text: words[id] }]); } catch (e) {}
-        if (jobsPage) jobsPage.changed(id); paintResumes();
+        if (jobsPage) jobsPage.changed(id); if (resumeList) resumeList.update({ edited: id }); paintResumes();
     }
 
     // The list and its window (assets/saved-resumes.js), made when the Resumes tab is first opened.
@@ -1221,7 +1221,7 @@
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
-                open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
+                lead: document.getElementById('lastPart'), page: getFiles, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
                 rename: async function(id, name) {
                     var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
                     if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
