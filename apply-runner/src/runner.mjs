@@ -32,7 +32,7 @@ export class Runner {
   // ways: instead of "local", the way to one real job at a time: ways(job id) -> { port or socket, until, system, path } or null (door.mjs opens them). Exactly one of the two
   constructor({ store, engine, chromium, local, ways = null, trust = false, name = `runner-${process.pid}`, slots = 4, perHost = 2, holdMs = 10 * 60000, mostWaiting = slots, address = '', temp, notify = () => {}, sandbox = true, robots = true, args = [], hooks = {} }) {
     if (ways ? local !== undefined || typeof ways !== 'function' : !Number.isInteger(local) || local < 1) throw new Error('This prototype only runs against the fake company server on this machine');
-    Object.assign(this, { store, engine, chromium, local, ways, trust, name, slots, perHost, holdMs, mostWaiting, address, temp, notify, sandbox, robots, args, hooks, sessions: new Map(), robotsSeen: new Map(), done: 0, tired: 0, restUntil: 0 });
+    Object.assign(this, { store, engine, chromium, local, ways, trust, name, slots, perHost, holdMs, mostWaiting, address, temp, notify, sandbox, robots, args, hooks, sessions: new Map(), looking: new Map(), robotsSeen: new Map(), done: 0, tired: 0, restUntil: 0 });
     this.folder = path.join(temp, `${name}-${randomBytes(4).toString('hex')}`);   // two of the same name, such as an old one that is still shutting down, never share a folder
     this.sweep();
     fs.rmSync(this.folder, { recursive: true, force: true });
@@ -68,7 +68,7 @@ export class Runner {
   async slot() {
     while (this.going) {
       let held = null;
-      if (Date.now() >= this.restUntil && [...this.sessions.values()].filter((each) => !each.holding).length < this.places) try { held = this.store.take(this.name, this.perHost); } catch (error) { this.hooks.error?.(error); this.rest(); }
+      if (Date.now() >= this.restUntil && [...this.sessions.values()].filter((each) => !each.holding).length + this.looking.size < this.places) try { held = this.store.take(this.name, this.perHost); } catch (error) { this.hooks.error?.(error); this.rest(); }
       if (!held) { await sleep(300); continue; }
       const session = new Session(this, held);
       this.sessions.set(held.job.id, session);
@@ -77,9 +77,28 @@ export class Runner {
       if (session.opened) this.tired = 0;
     }
   }
+  // one browser of its own, whose only way out is this one
+  launch(way, temp) {
+    return this.chromium.launch({ headless: true, chromiumSandbox: this.sandbox, env: bare(temp),
+        ...(way?.socket ? { company: way.socket } : {}),
+        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${way ? way.port || 8443 : this.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...(way ? ['--disable-blink-features=SharedWorker,FetchLaterAPI'] : []), ...this.args], timeout: 60000 });
+  }
   // Something of our own is broken: no disk, no browser. The line waits, longer each time, and nobody's job is handed back for it
   rest() { this.tired = Math.min(this.tired + 1, 6); this.restUntil = Date.now() + 500 * 2 ** this.tired; }
   async stop() { this.going = false; clearInterval(this.beat); await Promise.all([...this.sessions.values()].map((each) => each.drop('stopping'))); await Promise.all(this.line || []); fs.rmSync(this.folder, { recursive: true, force: true }); }
+}
+
+export async function robotsFine(runner, site, page) {
+  const { origin } = new URL(site.form);
+  if (!runner.robots) return true;
+  let kept = runner.robotsSeen.get(origin);
+  if (!kept || Date.now() - kept.at > 86400000) {
+    const reply = await page.goto(origin + '/robots.txt', { timeout: 20000 }).catch(() => null);
+    if (reply && refusedStatus(reply.status())) return false;
+    kept = { at: Date.now(), text: reply?.ok() ? await reply.text().catch(() => '') : '' };
+    runner.robotsSeen.set(origin, kept);
+  }
+  return robotsAllow(kept.text, site.form);
 }
 
 class Session {
@@ -146,9 +165,7 @@ class Session {
     this.temp = temp;
     const ended = new Promise((done) => { this.leave = done; });
     try {
-      this.browser = await runner.chromium.launch({ headless: true, chromiumSandbox: runner.sandbox, env: bare(temp),
-        ...(this.way?.socket ? { company: this.way.socket } : {}),
-        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${this.way ? this.way.port || 8443 : runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...(this.way ? ['--disable-blink-features=SharedWorker,FetchLaterAPI'] : []), ...runner.args], timeout: 60000 });
+      this.browser = await runner.launch(this.way, temp);
       runner.hooks.browser?.(this);
       const plain = await this.browser.newContext();
       const agent = await plain.newPage().then((page) => page.evaluate(() => navigator.userAgent));
@@ -256,18 +273,7 @@ class Session {
   async drop(why) { this.gone = why; this.finished(false); this.leave?.('drop'); await this.close(); }   // no goodbye to the database: the next runner's recover() decides
 
   // robots.txt, once per address and day
-  async allowed(page) {
-    const { runner, job } = this, { origin } = new URL(job.site.form);
-    if (!runner.robots) return true;
-    let kept = runner.robotsSeen.get(origin);
-    if (!kept || Date.now() - kept.at > 86400000) {
-      const reply = await page.goto(origin + '/robots.txt', { timeout: 20000 }).catch(() => null);
-      if (reply && refusedStatus(reply.status())) return false;
-      kept = { at: Date.now(), text: reply?.ok() ? await reply.text().catch(() => '') : '' };
-      runner.robotsSeen.set(origin, kept);
-    }
-    return robotsAllow(kept.text, job.site.form);
-  }
+  allowed(page) { return robotsFine(this.runner, this.job.site, page); }
   async inject(fresh) {
     if (new URL(this.link).hostname !== this.job.site.host) return;   // a sign-in at somebody else's address is no place for our scripts
     const { frameTree } = await this.cdp.send('Page.getFrameTree');

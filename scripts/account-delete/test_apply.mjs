@@ -13,7 +13,7 @@ const socket = process.platform === 'win32' ? '\\\\.\\pipe\\gone-' + process.pid
 const both = !!store.get("select 1 from sqlite_master where name = 'applied'"), beside = both ? open('practice.db') : null, more = both ? { applied: 2 } : {};
 const session = (person) => ({ held: { row: { person } }, drop: async (why) => dropped.push([person, why]) });
 // the server with Autopilot: rules, resume and consent of both people, in its two files
-const auto = fs.existsSync(path.join(from, 'src/autopilot.mjs')) ? await load('autopilot') : null, pilots = [];
+const ORDERS = fs.existsSync(path.join(from, 'src/autopilot-maker.mjs')), auto = fs.existsSync(path.join(from, 'src/autopilot.mjs')) ? await load('autopilot') : null, pilots = [];
 if (auto) for (const name of ['autopilot.db', 'autopilot-practice.db']) {
   fs.writeFileSync(at('on.json'), '{"on":true,"systems":{"greenhouse":true},"people":["' + HERS + '","' + HIS + '"]}');
   const pilot = new auto.Autopilot({ file: at(name), box, switchFile: at('on.json'), search: async () => ({ ok: true, jobs: [] }), queue: { list: async () => [], kept: () => ({}), applied: () => [] } }); pilots.push(pilot);
@@ -21,6 +21,7 @@ if (auto) for (const name of ['autopilot.db', 'autopilot-practice.db']) {
     pilot.account?.(who, { plan: true, locked: false, mark: true });   // what the door told it about the plan: one row per person, so "delete me" has to take it too
     await pilot.put(who, { rules: { titles: ['cook'], place: 'Dallas, TX' }, kit: { profile: {}, resume: { name: 'a.pdf', type: 'application/pdf', base64: 'JVBE' }, resumeText: 'x'.repeat(80) } }); await pilot.first(who, { out: ['12'] }); pilot.start(who, { words: auto.WORDS, version: auto.VERSION });
     pilot.run("insert into picks (id, person, job, same, system, step, at, ended_at, what) values (?, ?, 'j', 's', 'greenhouse', 'sent', 1, 1, ?)", who, who, Buffer.from('x'));
+    if (ORDERS) pilot.run("insert into orders values (?, ?, 'j', 's', 'ready', 1, ?)", who, who, Buffer.from('x'));   // a resume made for one job
   }
 }
 const web = dashboard({ store, beside, pilot: pilots[0] || null, forgetMore: (person) => { if (auto) for (const name of ['autopilot.db', 'autopilot-practice.db']) auto.wipe(at(name), person); }, runner: { sessions: new Map([['a', session(HERS)], ['b', session(HIS)]]) }, secret: SECRET }); await web.listen(socket);
@@ -57,7 +58,7 @@ try {
   else { store.db.exec(`vacuum into '${at('practice.db').replace(/'/g, "''")}'`); const r = await ask(HIS, true); ok('an older server leaves the second queue: that is reported', r.code === 0 && r.v.jobs === 0 && r.v['beside jobs'] === 3 && r.v['beside efforts'] === 3 && r.v.now.both === false, r); }
   { const r = await ask(HIS, false, { RUNNER_DB: at('practice.db') }); ok('in practice mode the two change places', r.code === 0 && 'beside jobs' in r.v, r); }
   if (auto) {
-    const count = (v, word) => Object.entries(v || {}).filter(([k]) => k.startsWith(word)).reduce((a, [, n]) => a + n, 0), mine = (await ask(HIS, false)).v, all = auto.Autopilot.prototype.account ? 12 : 10;   // six tables with a person in them (five before "accounts" came), in two files, one row each
+    const count = (v, word) => Object.entries(v || {}).filter(([k]) => k.startsWith(word)).reduce((a, [, n]) => a + n, 0), mine = (await ask(HIS, false)).v, all = (auto.Autopilot.prototype.account ? 12 : 10) + (ORDERS ? 2 : 0);   // seven tables with a person in them (six before "orders" came, five before "accounts"), in two files, one row each
     ok('Autopilot, both files: counted, and hers gone with "delete me"', count(hers.v, 'autopilot') === all && count(gone.v, 'autopilot') === 0 && Object.keys(gone.v).filter((k) => k.startsWith('autopilot')).length === all && count(mine, 'autopilot') === all && pilots.every((each) => each.state(HERS).state === 'new' && each.state(HIS).state === 'running'), [hers.v, gone.v, mine]);
   }
   fs.writeFileSync(at('mail.db'), ''); { const r = await ask(HIS, false); ok('a second database, such as the mailbox: it stops', r.code === 5, r); } fs.rmSync(at('mail.db'));

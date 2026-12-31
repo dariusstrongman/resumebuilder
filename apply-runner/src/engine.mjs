@@ -16,5 +16,7 @@ export async function loadEngine(dir) {
     }
     return cache.get(id);
   };
-  return { ...sites, ...rules, ...gate, ...packet, scripts };
+  // only what reads a form: nothing in it fills in or sends by itself (form-look.mjs)
+  const reader = (id) => sites.engineFiles(id).map((file) => fs.readFileSync(path.join(dir, file), 'utf8') + `\n//# sourceURL=${file}`);
+  return { ...sites, ...rules, ...gate, ...packet, scripts, reader };
 }

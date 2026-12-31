@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fake, application, OPEN } from './kit.mjs';
 import { Autopilot, VERSION, WORDS } from '../src/autopilot.mjs';
+import { madeUp } from '../src/autopilot-maker.mjs';
 import { queueOf } from '../src/autopilot-queue.mjs';
 import { Box } from '../src/box.mjs';
 import { dashboard } from '../src/dashboard.mjs';
@@ -19,11 +20,11 @@ const parts = {}, part = (name, work) => { parts[name] = work; }, { resume, resu
 const real = (n, more = {}) => job(n, { id: 760000 + n, url: `https://job-boards.greenhouse.io/acme${n}/jobs/${760000 + n}`, ...more });
 
 function place({ jobs, modes = { review: { open: true } }, rulesDaily = 25, start = Date.now() }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-line-')), file = (name) => path.join(dir, name), box = new Box(randomBytes(32).toString('hex')), w = { dir, at: start, jobs, arrived: [], errors: [] };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-line-')), file = (name) => path.join(dir, name), box = new Box(randomBytes(32).toString('hex')), w = { dir, at: start, jobs, arrived: [], errors: [], maker: madeUp() };
   w.switch = (on) => fs.writeFileSync(file('autopilot.json'), JSON.stringify({ on, systems: { greenhouse: true }, people: PEOPLE })); w.lane = (systems) => fs.writeFileSync(file('lane.json'), JSON.stringify({ systems })); w.stop = (on) => on ? fs.writeFileSync(file('STOP'), '') : fs.rmSync(file('STOP'), { force: true }); w.switch(true); w.lane(['greenhouse']);
   w.server = () => {
     const s = { name: 'r' + randomBytes(3).toString('hex') }, now = () => w.at; s.store = new Store(file('queue.db'), box, engine, { switches: { greenhouse: { server: 'on', why: 'practice' } }, modes, now, stopFile: file('STOP'), laneFile: file('lane.json'), lease: 30000, rulesDaily });
-    s.pilot = new Autopilot({ file: file('autopilot.db'), box, queue: queueOf(s.store, null, (person) => s.web.cards(person)), search: async (ask) => w.answer?.(ask) || { ok: true, jobs: ask.page ? [] : w.jobs, more: false }, switchFile: file('autopilot.json'), maxDay: 25, now, error: (error) => w.errors.push(error.message) }); s.store.mayGo = (person, id) => s.pilot.mayGo(person, id);
+    s.pilot = new Autopilot({ file: file('autopilot.db'), box, queue: queueOf(s.store, null, (person) => s.web.cards(person)), form: async () => ({ ok: true, letter: '' }), maker: w.maker, search: async (ask) => w.answer?.(ask) || { ok: true, jobs: ask.page ? [] : w.jobs, more: false }, switchFile: file('autopilot.json'), maxDay: 25, now, error: (error) => w.errors.push(error.message) }); s.store.mayGo = (person, id) => s.pilot.mayGo(person, id);
     s.web = dashboard({ store: s.store, pilot: s.pilot, runner: { sessions: new Map() }, secret: 's'.repeat(40) }); s.close = () => { s.pilot.db.close(); s.store.db.close(); }; return s;
   };
   // the runner's own order: take, fill in, the gate, one look back, the click, the receipt. at(moment) may change anything, or end the server by throwing

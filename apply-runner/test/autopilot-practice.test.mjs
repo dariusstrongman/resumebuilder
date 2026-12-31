@@ -77,6 +77,7 @@ const cases = {
   'truth box one': () => truths(0), 'truth box two': () => truths(1), 'truth box three': () => truths(2),   // three parts, so they can run side by side
   async 'real line'() {   // what the stand-in could hide
     const w = await practice({ every: 0, slots: 1 }); try {
+      w.look = async () => ({ ok: true, letter: '' });   // this part is about the line. The look at the form has parts of its own (autopilot-needs.test.mjs)
       w.jobs(rows([1])); await w.begin(ANN); const later = () => w.pilot.run('update riders set next_at = 0'), line = () => w.store.all('select id, step, code from jobs where person = ?', ANN);
       // a. rule-made jobs in the line, and a restart without Autopilot
       w.runner.restUntil = Date.now() + 3000; await w.pilot.tick(); await w.kill({ autopilot: false }); await until(() => line().every(({ step }) => !['queued', 'opening', 'filling'].includes(step)), 60000); t.ok(line().length === 1 && line()[0].code === 'rules-off' && !w.got(1) && !w.company.log.some(({ path }) => /\/jobs\//.test(path)), 'a restart without Autopilot: what it had put in the line does not go out, and the company\'s page was never opened', [line(), w.company.log.length]);   // "rules-off" since the line of 1a2bf5fc, which keeps "stopped" for the person's own Stop

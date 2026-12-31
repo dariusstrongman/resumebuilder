@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { madeUp } from '../src/autopilot-maker.mjs';
 import { Autopilot, VERSION, WORDS } from '../src/autopilot.mjs';
 import { Box } from '../src/box.mjs';
 
@@ -59,12 +60,12 @@ export const job = (n, more = {}) => ({ id: 1000 + n, title: 'Data Center Techni
 
 export function world({ dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-')), key, jobs = [], maxDay = 25, crash, start = Date.parse('2026-12-30T15:00:00Z') } = {}) {
   const keyFile = path.join(dir, 'key'); if (!fs.existsSync(keyFile)) fs.writeFileSync(keyFile, key || randomBytes(32).toString('hex'));
-  const w = { dir, at: start, jobs, asked: [], errors: [], switchFile: path.join(dir, 'autopilot.json') };
+  const w = { dir, at: start, jobs, asked: [], errors: [], opened: [], maker: madeUp(), form: async () => ({ ok: true, letter: '' }), switchFile: path.join(dir, 'autopilot.json') };
   w.switch = (said) => fs.writeFileSync(w.switchFile, typeof said === 'string' ? said : JSON.stringify(said));
   if (!fs.existsSync(w.switchFile)) w.switch({ on: true, systems: { greenhouse: true, lever: true }, people: PEOPLE });
   w.q = line(path.join(dir, 'line.db'), { crash });
   w.search = async (ask) => { w.asked.push(ask); await w.slow?.(ask); return w.answer?.(ask) || { ok: true, jobs: w.jobs.slice(ask.page * 50, ask.page * 50 + 50), more: w.jobs.length > ask.page * 50 + 50 }; };
-  w.make = () => { w.p = new Autopilot({ file: path.join(dir, 'autopilot.db'), box: new Box(fs.readFileSync(keyFile, 'utf8')), queue: w.q, search: (ask) => w.search(ask), switchFile: w.switchFile, maxDay, now: () => w.at, error: (error) => w.errors.push(error.message) }); w.q.mayGo = (person, id) => w.p.mayGo(person, id); return w.p; };
+  w.make = () => { w.p = new Autopilot({ file: path.join(dir, 'autopilot.db'), box: new Box(fs.readFileSync(keyFile, 'utf8')), queue: w.q, search: (ask) => w.search(ask), form: async (ask) => { w.opened.push(ask); return w.form(ask); }, maker: w.maker && { order: (ask) => w.maker.order(ask), look: (ask) => w.maker.look(ask) }, switchFile: w.switchFile, maxDay, now: () => w.at, error: (error) => w.errors.push(error.message) }); w.q.mayGo = (person, id) => w.p.mayGo(person, id); return w.p; };
   w.make();
   w.later = (ms) => { w.at += ms; };
   // what the door brings every few minutes. A test that wants something else sets w.accounts

@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { Autopilot, wipe } from './autopilot.mjs';
+import { madeUp } from './autopilot-maker.mjs';
+import { formLook } from './form-look.mjs';
 import { queueOf } from './autopilot-queue.mjs';
 import { searchList, searchOver } from './autopilot-search.mjs';
 import { Box } from './box.mjs';
@@ -41,7 +43,8 @@ const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => w
 // file of its own: a yes given in practice is no yes for real jobs. "Delete everything" empties both files, also when Autopilot does not run
 const oops = (error) => console.error(JSON.stringify({ error: 'autopilot: ' + String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 120) }));
 const pilots = ['autopilot.db', 'autopilot-practice.db'].map((name) => path.join(path.dirname(env.RUNNER_DB), name)), rulesDaily = +env.RUNNER_DAILY_RULES || 3;
-const pilot = env.RUNNER_AUTOPILOT === 'yes' ? new Autopilot({ file: pilots[real ? 0 : 1], box, queue: queueOf(store, beside, (person) => web.cards(person)), search: real ? searchOver(env.RUNNER_SEARCH) : searchList(env.RUNNER_AUTOPILOT_JOBS), switchFile: env.RUNNER_AUTOPILOT_ON || '', maxDay: rulesDaily, error: oops }) : null;
+// maker: nobody makes real resumes for it yet. Until there is one, a real job waits in the queue and nothing is sent. Practice gets a made-up one
+const pilot = env.RUNNER_AUTOPILOT === 'yes' ? new Autopilot({ file: pilots[real ? 0 : 1], box, queue: queueOf(store, beside, (person) => web.cards(person)), search: real ? searchOver(env.RUNNER_SEARCH) : searchList(env.RUNNER_AUTOPILOT_JOBS), form: formLook(runner), maker: real ? null : madeUp(), switchFile: env.RUNNER_AUTOPILOT_ON || '', maxDay: rulesDaily, error: oops }) : null;
 if (pilot) store.mayGo = (person, id) => pilot.mayGo(person, id);
 const web = dashboard({ limit: +env.RUNNER_DAILY || 10, store, beside, pilot, forgetMore: (person) => { for (const file of pilots) if (fs.existsSync(file)) wipe(file, person); }, runner, secret, ways, systems, real });
 fs.rmSync(env.RUNNER_SOCKET, { force: true });

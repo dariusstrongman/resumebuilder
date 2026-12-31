@@ -17,7 +17,7 @@ export const KEEP_MS = 7 * 24 * 60 * 60 * 1000;      // what was sent and its pr
 // start again, a restart, a second tab, the queue and whatever comes later can never send twice: while the claim is there, the database refuses a second Submit
 export const codeOpen = (job) => job.code === 'code' && !!job.codeStep && !job.codeStep.trying && !job.codeStep.byHand;
 // "/acme/jobs/1" and "/acme/jobs/2" are one company. An address without such a corner of its own stands for itself
-const boardOf = (form) => { const parts = new URL(form).pathname.split('/').filter(Boolean); return parts.length > 1 ? '/' + parts[0].toLowerCase() : new URL(form).pathname; };
+export const boardOf = (form) => { const parts = new URL(form).pathname.split('/').filter(Boolean); return parts.length > 1 ? '/' + parts[0].toLowerCase() : new URL(form).pathname; };
 const INPUTS = ['tap', 'number', 'text', 'long'];
 const SPOTS = ['questions', 'review', 'code', 'live'], LIVE = "('opening','filling','SUBMITTING')", DAY = 86400000, MOST_CUTS = 5;
 export const ours = (error) => [5, 10, 13].includes(error?.errcode & 255);   // busy, disk trouble, disk full: our own problem, never the job's

@@ -96,15 +96,15 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       if (what === 'used' && method === 'POST') { const { id: job, kb } = await body(request, 500), one = store.get('select person from jobs where id = ?', String(job)); if (one) store.effort(one.person, String(job), { kb: Math.min(1e6, +kb || 0) }); return reply(200, { ok: true }); }
       if (what === 'numbers' && method === 'GET') return reply(200, { real, ...numbers(store) });
       if (what === 'going' && method === 'GET') {
-        const ids = [...new Set([...runner.sessions.keys(), ...store.all('select id from jobs where ' + LOOK).map((each) => each.id)])];
+        const looks = [...runner.looking?.values() || []], ids = [...new Set([...runner.sessions.keys(), ...looks.map((each) => each.id), ...store.all('select id from jobs where ' + LOOK).map((each) => each.id)])];
         for (const [old, each] of ways || []) if (Date.now() - each.at > 20000 && !ids.includes(old)) ways.delete(old);
         return reply(200, { ids,
         // the runner took these out of the line and waits for their way. file: they pressed Send, or gave their consent, so the place for files may open too
-        need: ways ? store.all("select * from jobs where step = 'opening'").filter((row) => runner.sessions.has(row.id) && !runner.sessions.get(row.id).way).map((row) => { const { job } = store.read(row); return { id: row.id, person: row.person, link: job.site.form, file: row.go !== null || !!job.fileOut || store.holds({ job, row }) }; }) : [] });
+        need: ways ? store.all("select * from jobs where step = 'opening'").filter((row) => runner.sessions.has(row.id) && !runner.sessions.get(row.id).way).map((row) => { const { job } = store.read(row); return { id: row.id, person: row.person, link: job.site.form, file: row.go !== null || !!job.fileOut || store.holds({ job, row }) }; }).concat(looks.filter((each) => !each.way).map(({ id: look, person, link }) => ({ id: look, person, link, file: false }))) : [] });   // Autopilot's look at a form (form-look.mjs): a way of its own, never with a place for files
       }
       if (what === 'autopilot-riders' && method === 'GET') return reply(200, { people: pilot?.riders() || [] });
       if (what === 'autopilot-accounts' && method === 'POST') { const { people = {} } = await body(request, 200000); for (const [id, each] of Object.entries(people)) if (UUID.test(id) && each && typeof each === 'object') pilot?.account(id, each); return reply(200, { ok: true }); }
-      if (what === 'way' && method === 'POST') { const { id: job, none } = await body(request, 500); if (store.get('select 1 from jobs where id = ?', String(job))) { if (none === true) ways?.set(String(job), { none: true, at: Date.now() }); else way(String(job), request.headers['x-way']); } return reply(200, { ok: true }); }   // after a restart of ours the door says it again
+      if (what === 'way' && method === 'POST') { const { id: job, none } = await body(request, 500); if (runner.looking?.has(String(job)) || store.get('select 1 from jobs where id = ?', String(job))) { if (none === true) ways?.set(String(job), { none: true, at: Date.now() }); else way(String(job), request.headers['x-way']); } return reply(200, { ok: true }); }   // after a restart of ours the door says it again
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
       store.person(person, { limit, mode: 'review' });

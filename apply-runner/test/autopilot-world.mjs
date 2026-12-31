@@ -7,6 +7,8 @@ import path from 'node:path';
 import { chromium, fake, application, FACTS, sleep, until } from './kit.mjs';
 import { aboutThem } from '../src/apply-sends.mjs';
 import { Autopilot, VERSION, WORDS } from '../src/autopilot.mjs';
+import { madeUp } from '../src/autopilot-maker.mjs';
+import { formLook } from '../src/form-look.mjs';
 import { queueOf } from '../src/autopilot-queue.mjs';
 import { searchList } from '../src/autopilot-search.mjs';
 import { browsers } from '../src/boxes.mjs';
@@ -55,7 +57,10 @@ export const MORES = {
   80: [88, {}, add(`<label><input type=checkbox id=bx required checked> ${TRUE}*</label><p>By ticking it you also agree to arbitration.</p>`, { at: 'part' }), 'ticked by the page itself, with more behind it'], 81: [87, {}, box(TRUE, { more: 'b.textContent = "Agree to arbitration and submit";' }), 'a button that says more'],
   82: [86, {}, add(`<style>.zz::after{content:" and I agree to arbitration"}</style><label class=zz><input type=checkbox id=bx required> ${TRUE}*</label>`, { at: 'part' }), 'words of the style sheet'], 83: [85, {}, add(`<label><input type=checkbox id=bx required> ${TRUE}*</label><button type=button>Read all of it</button>`, { at: 'part' }), 'a button that opens more'],
   84: [84, {}, add(`<label><input type=checkbox id=bx required aria-describedby=fine> ${TRUE}*</label>`, { at: 'part', more: 'document.body.insertAdjacentHTML("beforeend", "<p id=fine>You agree to arbitration.</p>");' }), 'its description somewhere else on the page'] };
-export const rows = (only = Object.keys(JOBS)) => only.map(Number).map((i) => { const [pct, more = {}] = JOBS[i] || RULED[i] || TRUTHS[i] || MORES[i]; return { id: N(i), title: 'Dispatch Coordinator', company: 'Harbor Co ' + i, place: 'Tacoma, WA', remote: false, miles: 5, pay_min: 24, pay_max: 29, pay_unit: 'hour', kind: 'Full time', shift: 'Days', pct, system: 'greenhouse', step: 1, url: `https://job-boards.greenhouse.io/acme${i}/jobs/${N(i)}`, ...more }; });
+// where a form takes a cover letter: a file (Greenhouse's own), a field to type in, nowhere
+const place = (kind) => ({ letter: kind });
+export const LETTERS = { 90: [98, {}, place('file')], 91: [97, {}, place('text')], 92: [96, {}, place('')] };
+export const rows = (only = Object.keys(JOBS)) => only.map(Number).map((i) => { const [pct, more = {}] = JOBS[i] || RULED[i] || LETTERS[i] || TRUTHS[i] || MORES[i]; return { id: N(i), title: 'Dispatch Coordinator', company: 'Harbor Co ' + i, place: 'Tacoma, WA', remote: false, miles: 5, pay_min: 24, pay_max: 29, pay_unit: 'hour', kind: 'Full time', shift: 'Days', pct, system: 'greenhouse', step: 1, url: `https://job-boards.greenhouse.io/acme${i}/jobs/${N(i)}`, ...more }; });
 export const RULES = { titles: [{ title: 'dispatch coordinator', level: 'entry' }], place: 'Tacoma, WA', miles: 25, remote: 'also', pay: 20, pay_unit: 'hour', shifts: ['day'], hours: ['full'], skip: ['Badger Freight'], match: 60, mode: 'auto', most: 20 };
 
 export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700, port = 0, who, whole = true } = {}) {
@@ -66,13 +71,15 @@ export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700
   // two more questions about the person, as Greenhouse asks them in the US
   const private_ = [['race', 'Please identify your race', ['Asian', 'White', 'Two or More Races', 'Decline To Self Identify']], ['disability_status', 'Disability Status', ['Yes, I have a disability, or have had one in the past', 'No, I do not have a disability and have not had one in the past', 'I do not want to answer']]].map(([id, label, options]) => ({ kind: 'pick', id, label, required: false, options: options.map((each, n) => [each, String(n + 1)]), multi: false, section: 'Voluntary Self-Identification' }));
   for (const [i, [, , { must = [], extra = false, ...plan } = {}]] of Object.entries({ ...RULED, ...TRUTHS, ...MORES })) { const all = JSON.parse(JSON.stringify(standard)); if (extra) { all.fields.push(...JSON.parse(JSON.stringify(private_))); all.fields.find(({ id }) => id === "hispanic_ethnicity").options = [["Yes", "1"], ["No", "2"], ["Decline To Self Identify", "3"]]; } for (const each of all.fields) if (must.includes(each.id)) each.required = true; company.plan[N(i)] = { shape: all, ...plan }; }
+  for (const [i, [, , { letter }]] of Object.entries(LETTERS)) { const all = JSON.parse(JSON.stringify(shape)); if (letter !== 'file') all.fields = all.fields.filter(({ id }) => id !== 'cover_letter'); if (letter === 'text') all.fields.push({ kind: 'textarea', id: 'question_letter', label: 'Cover Letter', required: false, section: '' }); company.plan[N(i)] = { shape: all }; }
   const w = { company, dir, errors, notes, accounts: { plan: true, locked: false, mark: true }, jobs: (list) => fs.writeFileSync(at('jobs.json'), JSON.stringify(list)), switch: (said) => fs.writeFileSync(at('autopilot.json'), JSON.stringify(said)), lane: (systems) => fs.writeFileSync(at('lane.json'), JSON.stringify({ systems })) };
   w.jobs(rows()); w.switch({ on: true, systems: { greenhouse: true }, people: [ANN, BEN, CAT] }); w.lane(['greenhouse']);
   const open = (name) => new Store(at(name), box, engine, { switches: { greenhouse: { server: 'on', why: 'practice' } }, modes: { review: { open: true } }, stopFile: at('STOP'), laneFile: at('lane.json'), lease: 6000, rulesDaily: maxDay });
   w.store = open('practice.db'); w.other = open('queue.db');
   const inner = path.join(os.tmpdir(), `in-${randomBytes(4).toString('hex')}.sock`), oops = (error) => errors.push(String(error.stack || error));
+  w.maker = madeUp();
   w.boot = async ({ autopilot = true } = {}) => {
-    const mine = new Map(); w.ways = mine; w.pilot = autopilot ? new Autopilot({ file: at('autopilot-practice.db'), box, queue: queueOf(w.store, w.other, (person) => w.web.cards(person)), search: searchList(at('jobs.json')), switchFile: at('autopilot.json'), maxDay, pace, error: oops }) : null;
+    const mine = new Map(); w.ways = mine; w.pilot = autopilot ? new Autopilot({ file: at('autopilot-practice.db'), box, queue: queueOf(w.store, w.other, (person) => w.web.cards(person)), search: searchList(at('jobs.json')), form: (ask) => (w.look || formLook(w.runner))(ask), ...(every ? {} : { patience: 60000 }), maker: { order: (ask) => w.maker.order(ask), look: (ask) => w.maker.look(ask) }, switchFile: at('autopilot.json'), maxDay, pace, error: oops }) : null;
     w.store.mayGo = autopilot ? (person, id) => w.pilot.mayGo(person, id) : undefined;
     w.runner = new Runner({ store: w.store, engine, chromium: browsers() || chromium, ways: (id) => mine.get(id) || null, trust: 'fake', name: 'dash', slots, perHost: slots, mostWaiting: 2, holdMs: 45000, temp: at('temp'), sandbox: process.getuid?.() !== 0, hooks: { error: oops } });
     w.web = dashboard({ store: w.store, beside: w.other, pilot: w.pilot, runner: w.runner, secret, ways: mine, limit: maxDay }); fs.rmSync(inner, { force: true }); await w.web.listen(inner); w.runner.start(); if (every) w.pilot?.begins(every);
