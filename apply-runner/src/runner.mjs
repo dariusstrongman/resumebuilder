@@ -181,7 +181,7 @@ class Session {
       this.clock = setInterval(() => this.glance(), 1000);
       const why = await ended;
       if (why === 'crash' || why === 'cut') this.crashed(why);
-    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':') + (this.heldBack ? ' held-back:' + this.heldBack : ''), outside: this.outside }); const { browser } = this; await this.close(); if (runner.ways) browser?.used?.().then((used) => used && this.store.effort(this.held.row.person, job.id, used)).catch(() => {}); }
+    } finally { clearInterval(this.clock); if (runner.ways) this.store.effort(this.held.row.person, job.id, { ours: (Date.now() - job.startedAt) / 1000, stop: [job.step, job.code].filter(Boolean).join(':') + (this.heldBack ? ' held-back:' + this.heldBack : '') + (this.doubled ? ' doubled:' + this.doubled : ''), outside: this.outside }); const { browser } = this; await this.close(); if (runner.ways) browser?.used?.().then((used) => used && this.store.effort(this.held.row.person, job.id, used)).catch(() => {}); }
   }
   async close() {
     clearInterval(this.clock);
@@ -202,15 +202,30 @@ class Session {
       // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click (or the person's hand, or a "Next") nothing is posted to
       // this job's own address, so nothing can arrive that nobody pressed Send on, and no second try can bring it a second time
       if (this.sends(request)) { const { job } = this; if (job.step !== 'SUBMITTING' && !(this.holding && this.live) && !job.turning) { this.heldBack = (this.heldBack || 0) + 1; return route.abort('blockedbyclient').catch(() => {}); } }
-      if (Date.now() < way.until && mayGo(way, request.url(), main)) return route.continue().catch(() => {});
+      if (Date.now() < way.until && mayGo(way, request.url(), main)) return this.job.step === 'SUBMITTING' && !(this.holding && this.live) && !this.job.turning && this.sends(request) ? this.once(route, request) : route.continue().catch(() => {});
       let name = 'other'; try { name = new URL(request.url()).hostname; } catch (_) { /* no address */ }
       if (Object.keys(refused).length < 60) refused[name] = (refused[name] || 0) + 1;
       return route.abort('blockedbyclient').catch(() => {});
     });
-    page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !mayGo(way, frame.url(), true) && !this.engine.DONE.has(this.job.step) && this.job.step !== 'SUBMITTING') this.inTurn(async () => { if (!this.engine.DONE.has(this.job.step)) this.end('needs', 'lost'); }).catch(() => {}); });
+    page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !mayGo(way, frame.url(), true) && !this.engine.DONE.has(this.job.step) && this.job.step !== 'SUBMITTING') this.inTurn(async () => { if (!this.engine.DONE.has(this.job.step)) { if (!this.landed && /^chrome-error:/.test(frame.url())) this.end('needs', 'stuck', { why: 'We could not reach the company\u2019s page. Nothing was sent. Try again in a few minutes.' }); else this.end('needs', 'lost'); } }).catch(() => {}); else if (frame === page.mainFrame() && mayGo(way, frame.url(), true)) this.landed = true; });
   }
   // a POST to the job's own page: that is how these forms send
   sends(request) { try { const url = new URL(request.url()), { path: at } = this.way; return request.method() === 'POST' && url.hostname.split('.').slice(-2).join('.') === this.job.site.host.split('.').slice(-2).join('.') && (url.pathname + '/').startsWith(at + '/'); } catch (_) { return false; } }
+  // One press, one post. A form whose own script posts the same thing twice gets the company's one answer twice, and the company gets one application. Another post to the same address goes out only
+  // after the company turned the first one down (400 to 499), or for a code that was typed since. The person's own hand in the live view is theirs
+  async once(route, request) {
+    const { codeStep } = this.job, key = new URL(request.url()).pathname + '|' + (codeStep ? `${codeStep.tries || 0} ${!!codeStep.trying}` : ''), went = this.went ||= new Map(), first = went.get(key);
+    if (!first) {
+      const answer = request.response().catch(() => null); went.set(key, answer);
+      void answer.then((reply) => { if (reply && reply.status() >= 400 && reply.status() < 500) went.delete(key); });
+      return route.continue().catch(() => {});
+    }
+    this.doubled = (this.doubled || 0) + 1;
+    const reply = await first, body = reply && await reply.body().catch(() => null);
+    if (!body) return route.abort('blockedbyclient').catch(() => {});
+    const { 'content-encoding': packed, 'content-length': size, 'transfer-encoding': parts, ...headers } = reply.headers();
+    return route.fulfill({ status: reply.status(), headers, body }).catch(() => {});
+  }
   async drop(why) { this.gone = why; this.finished(false); this.leave?.('drop'); await this.close(); }   // no goodbye to the database: the next runner's recover() decides
 
   // robots.txt, once per address and day

@@ -67,6 +67,7 @@ async function start() {
     }
     if (request.method === 'POST' && company.onReach) await company.onReach(job);
     if (plan.wait && request.method === 'POST') await wait(plan.wait);
+    if (plan.turnDown && request.method === 'POST' && /submit$/.test(url.pathname)) { delete company.plan[job].turnDown; return say('{"code":"try-again"}', 422, { 'Content-Type': 'application/json' }); }   // the first post is turned down, the next one counts
     // the forms of the extension's own tests answer through Playwright's "route" there. Here the same code answers real requests
     let answered = false; const had = company.onArrive && request.method === 'POST' ? { ...Object.fromEntries(Object.entries(company.got).map(([job, all]) => [job, all.length])) } : null;
     await company.serve({ request: () => ({ url: () => url.href, method: () => request.method, postData: () => body }), fulfill: async ({ status = 200, contentType, body: text }) => { answered = true; if (/greenhouse/.test(url.hostname) && /html/.test(contentType || '')) text += UPLOAD + (plan.code && !/confirmation/.test(url.pathname) ? codeStep(plan) : '') + (plan.tail || ''); say(text, status, { 'Content-Type': contentType }); } });

@@ -145,8 +145,10 @@ const cases = {
     const w = await setup(); try { const { now } = await w.whole(ANN, 1220); await w.apply(ANN, 1220, { id: uuid(91220), url: 'https://boards.greenhouse.io/acme/jobs/1220?gh_src=x#app' }); const more = await w.comes(ANN, 91220, w.END); t.ok(now?.state === 'sent' && more?.code === 'duplicate' && w.company.count(1220) === 1, 'known under its older address too', [seen(now), seen(more)]); } finally { await w.shut(); }
   },
   // ---- known and left as they are: these fail. They only run when they are named (reports/break-apply-1230/README.md) ----
-  async 'open: a form that sends twice'() {
-    const w = await setup(); try { w.company.plan[1190] = { tail: `<script>const go = window.fetch; window.fetch = (...all) => { if (/submit$/.test(String(all[0]))) go(...all); return go(...all); };</script>` }; const { now } = await w.whole(ANN, 1190); t.ok(w.company.count(1190) === 1, 'one press, one application, also when the company\'s own script posts it twice', [w.company.count(1190), seen(now)]); } finally { await w.shut(); }
+  async 'a form that sends twice'() {   // the company's own script posts one press twice: it gets one, and its page the one answer
+    const w = await setup(); try { w.company.plan[1190] = { tail: `<script>const go = window.fetch; window.fetch = (...all) => { if (/submit$/.test(String(all[0]))) go(...all); return go(...all); };</script>` }; const { now } = await w.whole(ANN, 1190); t.ok(w.company.count(1190) === 1, 'one press, one application, also when the company\'s own script posts it twice', [w.company.count(1190), seen(now)]); t.ok(now?.state === 'sent', 'and its page goes on to the thank-you', seen(now));
+      // turned down first (422), and its script tries once more by itself: that one may go, and only that one
+      w.company.plan[1194] = { turnDown: true, tail: `<script>{ const go = window.fetch; window.fetch = async (...all) => { if (!/submit$/.test(String(all[0]))) return go(...all); const one = await go(...all); return one.status === 422 ? go(...all) : one; }; }</script>` }; const { now: two } = await w.whole(ANN, 1194); t.ok(w.company.count(1194) === 1 && two?.state === 'sent' && w.company.log.filter((x) => x.method === 'POST' && /1194.*submit$/.test(x.path)).length === 2, 'the company turned the first one down: the second goes out, and one arrives', [w.company.count(1194), seen(two)]); } finally { await w.shut(); }
   },
   async 'open: sends another way before Send'() {
     const w = await setup(); try { w.company.plan[1191] = { tail: self('true', '', "'/acme/quick/jobs/1191'") }; await w.apply(ANN, 1191); await w.comes(ANN, 1191, w.END); t.ok(!w.company.count(1191), 'nothing arrives before Send, by whatever address', w.company.count(1191)); } finally { await w.shut(); }
@@ -154,7 +156,7 @@ const cases = {
   async 'open: deleted and applied again'() {
     const w = await setup(); try { await w.whole(ANN, 1192); await w.call(ANN, 'DELETE', 'me'); const { now } = await w.whole(ANN, 1192, { id: uuid(91192) }).then(async () => ({ now: await w.comes(ANN, 91192, w.END) })); if (now.state === 'check') { await w.send(ANN, 91192); await w.comes(ANN, 91192, ['sent']); } t.ok(w.company.count(1192) === 1, 'after "delete everything" the same job does not go a second time', [w.company.count(1192), seen(now)]); } finally { await w.shut(); }
   },
-  async 'open: the line is gone'() {
+  async 'the line is gone'() {
     const w = await setup(); try { w.dial = async () => { throw new Error('no line'); }; await w.apply(ANN, 1193); const now = await w.comes(ANN, 1193, w.END); t.ok(!/went somewhere else/.test(now?.why), 'our own line is gone: it does not say that the company\'s page went away', seen(now)); } finally { await w.shut(); }
   },
   async 'two people'() {   // at the same job at the same moment. Nobody sees or moves anything of the other
