@@ -118,6 +118,20 @@ STATEC
 
 Good: I tried to trick the two new rules. "Are you bound by a non-compete agreement?" is a plain question now, and "... and do you agree to our terms?" behind it still stops. "Sign in to your account to view and complete your application" still does not count as sent. A "Next" that sent by itself now says "Not confirmed", which is the honest one.
 
+## cloud/break-apply-1230: FIX (one gap), 8
+
+It is `apply-line-1230` plus `apply-bg-1230` and main, so the difference to its start is 860 files. I reviewed the 14 files changed after that merge.
+
+**Run by me:** BREAKTEST
+
+| # | Fault | Where | Repeat | Fix |
+|---|---|---|---|---|
+| 1 | **Somebody from abroad is still made an American in the setup screen.** The fix put "I live outside the US" on the apply page only. The setup, which comes first at the first Apply, still needs a US state and a 5-digit ZIP to finish. Whoever picks one to get through is then handed over with `country: 'US'`. Its tests don't see it, because they all start with a person who is through the setup | `assets/apply-setup.js:15` (`MUST`), `:155` (state list); `assets/apply.js:206` (country from state) | Read in the code: new person, resume from Manila, press Apply: state and ZIP stay "missing". Only "Skip for now" gets round it | The same "I live outside the US" there; with it, state and ZIP are no must and no country is sent. A test with `approved: 0` |
+| 2 | A number from abroad written with 00 is not seen as one | `assets/apply.js:55`, `far` | Resume top "Munich, DE", "0049 89 5550136": city Munich, state DE (Delaware) | `/(?:\+|\b00)(?!1)\d.../` |
+| 3 | Known and left open by its author, and right to be named: a form that sends by itself to an unknown address reaches the company before Send; after "Delete everything" the same job can go twice | its report, `open:` tests | `break.test.mjs "open: ..."` | Needs one look at a real Greenhouse form by a person, and the owner's word on the second. Do the first before launch |
+
+Good: nothing is posted to the job's own address before Send. A lost answer no longer says "Nothing was sent". Another person's sign-in in a second tab stops the page. No old test was changed.
+
 ## cloud/break-autopilot-1230: FIX (one list), 8
 
 **Run by me:** all its tests, same numbers as reported: 320 of 320, 292 of 292 with random lives, 21 of 21 trick forms in a real browser. The runner's part 3 was green; `autopilot-web` failed once with "fetch failed" while my machine was busy and passed 3 of 3 alone. No old test was changed. No switch was changed.
@@ -127,6 +141,32 @@ Good: I tried to trick the two new rules. "Are you bound by a non-compete agreem
 | 1 | **Agreements in other words still go out with a saved "Yes".** Held: "Do you agree to our terms?" Goes out: "Do you understand and agree to our terms?", "Have you read and accepted our privacy policy?", "Are you willing to agree to binding arbitration?", "Please confirm you agree to the terms (type YES)" | `apply-runner/src/apply-sends.mjs`, `PLEDGE` | Give `doubt()` one field with that question, `source: 'answer'`, value "Yes": it returns '' | Stop on any `agree|accept|consent|acknowledg|certif|attest|arbitration` together with a yes, and take known plain ones out ("agree on a schedule") |
 | 2 | **Record and health in other words too**, with a saved "No": found to have broken the law, been to court for theft, pending legal matters, let go from a job, a condition that limits lifting, in recovery | the same file, `BACKGROUND`, `HEALTH` | the same way | Add: `broken the law`, `legal (matters?|action|proceeding)`, `\bcourt\b(?! (filing|report))`, `let go`, `condition`, `recovery` |
 | 3 | Its open fault A is real and needs the owner: without the database it goes on for up to 24 hours, also after a plan ended or an account was locked | `autopilot.mjs`, `barred()` | in its report | I agree with its advice: an answer counts for 30 minutes, then wait. Do this before Autopilot is switched on |
-| 4 | Small. Lever's European address (`jobs.eu.lever.co`) and the normal one count as two jobs | `autopilot.mjs`, `link()` | same id at both addresses: different marks | Drop `eu.` as for Greenhouse |
 
 Good: a changed place or title now stops a job on its way, "Wal-Mart" is "Walmart", and the plan is asked about once more right before the click.
+
+## Joining the five glide branches
+
+Order: account, resumes, jobs, panel, autopilot, on a throwaway branch on this machine (never pushed). **Git finds no conflict at all.** Two real clashes are not seen by git:
+
+| # | Clash | What you see | Solve it |
+|---|---|---|---|
+| 1 | `glide.css` is loaded three times: by account (with a version), by resumes (without), and once more at the end by autopilot's loader. The last one wins over `glide-account.css` | On Plan the plan name lies on the big number, at 1440 and 390: "Pay as you go" on "$1", "Pro, monthly" on "31". Measured: the gap is 14px in the account branch and 0 after joining | Keep one link, account's, in the head before all page styles. Remove the link in `account.html:30` and `part('link', '/assets/glide.css?v=1230a')` in the Autopilot loader. I added the file once more to the account branch alone and got the same overlap, so this is the cause |
+| 2 | Three lists of tile colours | The same company has another colour on Jobs, Autopilot and in the panel | See "One product?" |
+
+JOINTESTS
+
+**With glide-speed on top:** two conflicts in `account.html`, both in the loaders. Keep speed's code (`await when([...])`, the check for an existing link) with jobs' versions (`20261230glide`), keep jobs' `offer:` line and autopilot's `ATSAutopilotEarly.off()`. Then change the versions in speed's early part by hand; git does not mark that place (speed, fault 1).
+
+**With break-apply on top:** conflicts in `account.html`, `assets/apply-calls.js` and `assets/apply.js` (11 places in all). In `apply-calls.js` keep both: the `/stop` 404 of glide and `gone: true` of break-apply. In `account.html` keep `who: user.id` and `ATSAutopilotEarly.off()`. **Do not lose `who`: it is what keeps one person's resume out of another's account.**
+
+**The systems branches with each other:** a and b conflict in `fill.js` (keep both conditions on the two lines), `more.js` (b's `endYearNotHigh`, a's `graduated`), `rules.js` (see systems-b, fault 2), and in `run.sh`: all three call their new part "5"; name them 5, 6 and 7. a and c conflict only in `run.sh`. break-apply joins cleanly with a, b, c and break-autopilot.
+
+## One product?
+
+I opened the picked look (choice 1) and every page at 1440 and 390.
+
+- **PLAN.md now says something else:** its first lines (7:35 PM) say the owner picked look 3, "Bold top", built by applications-2. This review measures against look 1, as asked. Under the band the pages are the same in both. Autopilot's title inside its own dark card will need care on a dark band.
+- **Titles:** Plan and Settings 44px / 33px, Resumes 34px / 30px, and they start 10px apart in height. Autopilot's is inside the card. Give all of them `g-head`.
+- **Tile colours:** "Harbor & Pine" is teal on Jobs and in the panel, blue on Autopilot. "Copper Lane" is purple on Jobs, orange on Autopilot. "Sundry Lane" is pink and dark red. Six colours and another sum there, eight on the others. One function in one shared file.
+- **Tabs:** still the old bar with Plan and Settings as tabs, and "Jobs for you". With Autopilot there are six on a phone, in small letters. That is the bar lane's work; the look is not reached before it lands.
+- **Buttons:** Jobs, Plan, Settings, Resumes and the panel share one shape. Autopilot still uses older buttons (`submit-btn`, `jf-second`) with a dark outline.
