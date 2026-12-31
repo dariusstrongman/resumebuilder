@@ -1,0 +1,56 @@
+/* assets/glide-account.css (12-30): the Plan and Settings tabs of account.html in the Glide look. After glide.css, which holds the shared names (g-...); here is only what these two pages have to themselves.
+   One dark card on Plan: what you have. Everything else is white and quiet. One amber button a page. */
+.plan-real{display:flex;flex-direction:column;gap:20px}.plan-failed .plan-real{display:none}#planView .acc-problem{border:0}:is(#planView,#settingsView) .page-h{padding:10px 0 6px}
+
+/* what you have */
+.have{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:end;gap:24px 72px;padding:38px 40px 40px}.have__note{grid-column:1/-1}
+.have__plan{margin:0;font-weight:700;font-size:17px;color:var(--g-ondark)}.have__big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:14px}.have__big.is-words strong{font-size:40px;line-height:1.15;letter-spacing:-.018em}
+.have__bar{max-width:460px;margin-top:16px}.have__when{margin:14px 0 0;max-width:56ch;color:var(--g-ondark);font-size:16.5px;line-height:1.5}
+.have__do{display:flex;flex-direction:column;gap:14px}.have__do .btn{width:100%;min-height:52px;white-space:nowrap}.have__next{margin:0;text-wrap:balance;font-weight:600;line-height:1.45}
+
+/* which one costs least */
+.pick{padding:28px 32px 28px}.pick__row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px 48px;margin-top:14px}
+.pick__set{display:flex;align-items:center;gap:16px}.pick__set output{flex:none;min-width:2ch;font:560 38px/1 var(--f-disp);font-variant-numeric:tabular-nums lining-nums;text-align:right}.pick__line{flex:1;min-width:0}
+.dash .pick__set input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;border-radius:99px;background:none;box-shadow:none;cursor:pointer;--fill:calc(22px + (100% - 44px)*var(--at,.18))}
+.dash .pick__set input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--g-navy) var(--fill),#c9d1e2 var(--fill))}
+.dash .pick__set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-18px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 6px,var(--g-navy) 6.6px 15px,#0b1f3a00 15.7px);box-shadow:none}
+.dash .pick__set input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--g-navy) var(--fill),#c9d1e2 var(--fill))}
+.dash .pick__set input[type=range]::-moz-range-thumb{width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(circle,#fff 0 6px,var(--g-navy) 6.6px 15px,#0b1f3a00 15.7px)}
+.pick__marks{position:relative;height:22px;color:var(--g-soft);font-size:14.5px;font-variant-numeric:tabular-nums}.pick__marks span{position:absolute;top:0;left:calc(22px + (100% - 44px)*var(--at));transform:translateX(-50%)}
+.pick__say{min-height:3em;margin:0;font-size:17px;line-height:1.5}.pick__say strong{display:block}
+
+/* the two things you can buy */
+.buys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.buy{display:flex;flex-direction:column;align-items:flex-start;padding:28px 32px 30px}.buy.is-best{box-shadow:0 0 0 2px var(--g-navy),0 14px 34px -18px #0b1f3a40}
+.dash :is(.buy.is-best :is(#planCta,#buyPackBtn),#planAgain){background:var(--g-navy);box-shadow:none;color:#fff}.dash :is(.buy.is-best :is(#planCta,#buyPackBtn),#planAgain):hover{background:#16315a}#planAgain{min-height:46px;border-radius:12px;font-size:16px}
+#planCta,#buyPackBtn{transition:transform .18s var(--g-ease),box-shadow .18s}
+.buy__top{display:flex;align-items:center;gap:12px;min-height:32px}.buy__tag{padding:5px 12px;border-radius:9px;background:var(--g-okb);color:var(--g-ok);font-weight:600;font-size:15px;line-height:1.3}
+.buy__price{margin:10px 0 0;font-size:16.5px;color:var(--g-soft)}.buy__price strong{margin-right:6px;font:560 34px/1.2 var(--f-disp);color:var(--ink)}
+.buy__list{display:grid;gap:9px;margin:16px 0 0;padding:0;list-style:none;line-height:1.45}.buy__list li{position:relative;padding-left:28px}.buy__list li::before,.incl li::before{content:"";position:absolute;left:4px;top:.28em;width:6px;height:11px;border:solid var(--g-ok);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.buy__p{margin:12px 0 0;color:var(--g-soft);line-height:1.5}.buy__do{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:auto;padding-top:22px}
+.bill{width:100%;margin:10px 0 0}.bill div{padding:14px 0;border-top:1px solid var(--g-line)}.bill div:first-child{border-top:0}.bill dt{color:var(--g-soft);font-size:15.5px}.bill dd{margin:2px 0 0;font-size:19px;font-weight:600}
+.code{width:100%;margin-top:18px;padding-top:20px;border-top:1px solid var(--g-line)}.code label{display:block;margin-bottom:7px;font-weight:700}.code__row{display:flex;gap:10px}.code__row input{flex:1 1 0;min-width:0}.code__row .g-btn{min-height:50px}.code__msg{margin:8px 0 0;color:var(--g-soft);font-size:15px}.code__msg.is-err{color:var(--g-bad);font-weight:600}
+#planView .trust-line{margin:0;padding:0 4px}
+
+/* Pro: what is included beside the bill, the codes under both */
+.incl{padding:28px 32px 20px}.incl h2{line-height:32px}.incl__list{margin:12px 0 0;padding:0;list-style:none}.incl li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px 24px;min-height:78px;padding:12px 0 12px 32px;border-top:1px solid var(--g-line)}.incl li:first-child{border-top:0}.incl li::before{top:17px}.incl b{display:block}.incl li p{margin:2px 0 0;color:var(--g-soft);font-size:15.5px;line-height:1.45}.incl .g-link{flex:none}
+.is-bill{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)}.is-bill .incl[hidden]~.buy,.is-bill #packCard{grid-column:1/-1}
+.is-bill .incl[hidden]~#planCard .bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.is-bill .incl[hidden]~#planCard .bill div{border-top:0}.is-bill #planCard .buy__p{margin-top:4px;font-size:15.5px}.is-bill .incl:not([hidden])~#planCard .buy__do{width:100%}.is-bill .incl:not([hidden])~#planCard .buy__do>*{flex:1 1 100%}
+.is-bill #packCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 32px;align-items:center}.is-bill #packCard :is(.buy__top,.buy__price,.buy__p){grid-column:1;margin-top:0}.is-bill #packCard .buy__do{grid-column:2;grid-row:1/4;margin:0;padding:0}.is-bill #packCard .buy__price strong{font-size:24px}.is-bill #packCard .code{grid-column:1/-1;margin-top:22px}
+
+/* Settings: what it is about on the left, the thing itself on the right */
+.set{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px 48px;padding:4px 0}.set__t{padding-top:22px}.dash .set__t h2{font-size:23px}.set__t p{margin:6px 0 0;color:var(--g-soft);font-size:15.5px;line-height:1.5}
+.set__c{padding:6px 28px}.line{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:80px;padding:17px 0}.line+.line:not([hidden]),.line+.fold,.set__c>div+.line,#setJobs>.line{border-top:1px solid var(--g-line)}.line>div{min-width:0}.line b,.line>label{font-weight:700}.line b{display:block}.line p{margin:2px 0 0;color:var(--g-soft);font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}.line .g-btn{flex:none}
+.line--in{display:block;padding-bottom:10px}.line--in>label{display:block;margin-bottom:7px}.line__say{display:grid;align-items:center;min-height:28px;padding-top:4px}.line__say>*{grid-area:1/1;margin:0}.saved:not(:empty)+p{visibility:hidden}.saved .linky{min-height:0;padding:8px 6px;margin:-8px 0;font-size:15px}
+.line__who{display:flex;align-items:center;gap:14px}.fold{padding:18px 0 20px}.fold label{display:block;margin-bottom:7px;font-weight:700}.fold__row{display:flex;gap:10px}.fold__row input{flex:1 1 0;min-width:0}.fold__row .g-btn{min-height:50px}.fold__msg{margin:8px 0 0;color:var(--g-soft);font-size:15px}.fold__msg.is-err{color:var(--g-bad);font-weight:600}
+.gone{margin:4px 0 22px;padding:20px 22px;border-radius:14px;background:var(--g-badb)}.gone p{margin:0;font-weight:700}.gone ul{margin:8px 0 0;padding-left:20px;line-height:1.55}.gone__do{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.gone small{display:block;margin-top:12px;font-size:15px;color:#4A546B}
+.dash a.btn--bad,.btn--bad{background:var(--g-bad);color:#fff}.dash .set .api-part summary h2{font:700 17px/1.4 var(--f-text)}.set .api-part summary{padding:14px 28px;min-height:76px}.set .api-part .api-body{padding:4px 28px 22px}.set .api-part .api-note{margin:0 28px}
+
+/* while it loads: the same boxes, empty */
+.is-loading .have>*,.is-loading .set__c>*,.is-loading .set .api-part>*{visibility:hidden}.is-loading .have{min-height:266px}.is-loading .buys,.is-loading .pick,.is-loading #planTrust{display:none}.is-loading #planView,.is-loading #settingsView{min-height:100vh}.is-loading .set~.set{visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){#planCta,#buyPackBtn{transition:none}}
+@media (max-width:1100px){.is-bill{grid-template-columns:minmax(0,1fr)}.is-bill .bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.is-bill .bill div{border-top:0}.is-bill .incl:not([hidden])~#planCard .buy__do>.g-btn{flex:0 0 auto}.have{gap:24px 40px}.set{grid-template-columns:230px minmax(0,1fr);gap:12px 32px}}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr);padding:8px 0}.set__t{padding:0 4px}.have{grid-template-columns:minmax(0,1fr)}.pick__row{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.buys,.is-bill #packCard{grid-template-columns:minmax(0,1fr)}.buy.is-best{order:-1}.is-bill #packCard .buy__do{grid-column:1;grid-row:auto;padding-top:18px}.plan-real{gap:14px}}
+@media (max-width:640px){:is(#planView,#settingsView) .page-h{padding:6px 4px 2px}.have{padding:26px 22px 24px}.have__big.is-words strong{font-size:32px}.pick,.buy,.incl{padding:22px 20px 24px}.incl{padding-bottom:12px}.buy__do{width:100%}.dash .buy__do .g-btn,.dash .is-bill .incl~#planCard .buy__do>*.g-btn{flex:1 1 100%}.set__c{padding:4px 20px}.set .api-part summary{padding:14px 20px}.set .api-part .api-body{padding:4px 20px 20px}
+  .incl li{flex-wrap:wrap}.incl li>div{flex:1 1 100%}.line--stack{flex-wrap:wrap}.line--stack>div{flex:1 1 100%}.fold__row,.code__row{flex-wrap:wrap}.fold__row input,.code__row input{flex:1 1 100%}.fold__row .g-btn,.code__row .g-btn,.gone__do>*{flex:1 1 100%}}

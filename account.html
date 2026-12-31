@@ -24,7 +24,8 @@
     <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=20261230u">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230e">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230g">
+    <link rel="stylesheet" href="/assets/glide.css?v=20261230a"><link rel="stylesheet" href="/assets/glide-account.css?v=20261230a">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
@@ -211,37 +212,46 @@
             </div>
 
             <!-- PLAN TAB -->
-            <div class="acc-panel" id="planView" role="tabpanel" aria-labelledby="tabPlan" tabindex="-1">
-                <header class="page-h"><h1>Plan</h1><p>What you have, what is left and what you pay.</p></header>
-                <div class="acc-problem" role="alert"><p><strong>We could not load your plan.</strong> Nothing has changed on your account. Check your connection and try again.</p><button type="button" class="submit-btn submit-btn--inline submit-btn--light" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
+            <div class="acc-panel g-focus" id="planView" role="tabpanel" aria-labelledby="tabPlan" tabindex="-1">
+                <header class="page-h g-head"><h1>Your plan</h1><p>What you have, what is left and what you pay.</p></header>
+                <div class="acc-problem g-card" role="alert"><p><strong>We could not load your plan.</strong> Nothing has changed on your account. Check your connection and try again.</p><button type="button" class="g-btn" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
                 <div class="plan-real">
-                <section class="have" id="packCreditsCard" aria-label="What you have">
-                    <p class="have__note" id="haveNote" hidden></p>
+                <section class="have g-dark" id="packCreditsCard" aria-label="What you have">
+                    <p class="have__note g-note" id="haveNote" hidden></p>
                     <div>
                         <p class="have__plan" id="planValue"></p>
-                        <p class="have__big" id="haveBig"><strong id="haveNum"></strong> <span id="haveOf"></span></p>
-                        <div class="have__bar" id="haveBar" role="progressbar" aria-labelledby="haveBig" aria-valuemin="0" hidden><i id="haveFill"></i></div>
+                        <p class="have__big g-big" id="haveBig"><strong id="haveNum"></strong> <span id="haveOf"></span></p>
+                        <div class="have__bar g-bar" id="haveBar" role="progressbar" aria-labelledby="haveBig" aria-valuemin="0" hidden><i id="haveFill"></i></div>
                         <p class="have__when" id="haveWhen"></p>
                     </div>
-                    <div class="have__do"><button type="button" class="btn btn--main" id="payFix" hidden>Fix my payment</button><a class="btn btn--main" id="haveGo" href="/tailor/" data-pay="covered">Tailor my resume</a></div>
+                    <div class="have__do"><p class="have__next" id="haveNext"></p><button type="button" class="btn btn--main g-btn g-btn--go" id="payFix" hidden>Fix my payment</button><a class="btn btn--main g-btn g-btn--go" id="haveGo" href="/tailor/" data-pay="covered">Tailor my resume</a></div>
                 </section>
-                <section class="account-section pick" id="pickPart" aria-labelledby="pickH" hidden>
-                    <h2 id="pickH"><label for="pickN">How many resumes will you tailor this month?</label></h2>
+                <section class="pick g-card" id="pickPart" aria-labelledby="pickH" hidden>
+                    <h2 class="g-h2" id="pickH"><label for="pickN">How many resumes will you tailor this month?</label></h2>
                     <div class="pick__row"><div class="pick__set"><output id="pickOut" for="pickN">10</output><div class="pick__line"><input type="range" id="pickN" min="1" max="50" step="1" value="10"><div class="pick__marks" aria-hidden="true"><span style="--at:0">1</span><span style="--at:.1837">10</span><span style="--at:1">50</span></div></div></div><p class="pick__say" id="pickSay" aria-live="polite"></p></div>
                 </section>
                 <div class="buys" id="buys">
-                    <section class="account-section buy" id="planCard" aria-labelledby="planCardH">
-                        <div class="buy__top"><h2 id="planCardH">Pro</h2><span class="buy__tag" id="proBest" hidden>Costs least</span></div>
+                    <section class="incl g-card" id="inclCard" aria-labelledby="inclH" hidden>
+                        <h2 class="g-h2" id="inclH">What your Pro includes</h2>
+                        <ul class="incl__list">
+                            <li><div><b>A resume tailored to each job</b><p>Give us the posting and we rewrite your resume for that job. 50 a month, as PDF and Word.</p></div><a class="g-link" href="/tailor/" data-pay="covered">Tailor one</a></li>
+                            <li><div><b>A cover letter with each one</b><p>Tick the box when you tailor. It is included.</p></div></li>
+                            <li><div><b>Every resume saved</b><p>Read it, change it or download it again.</p></div><a class="g-link" href="#resumes">My resumes</a></li>
+                            <li><div><b>One list for all your jobs</b><p>With its resume, its stage and a day to follow up.</p></div><a class="g-link" href="#jobs">My applications</a></li>
+                        </ul>
+                    </section>
+                    <section class="buy g-card" id="planCard" aria-labelledby="planCardH">
+                        <div class="buy__top"><h2 class="g-h2" id="planCardH">Pro</h2><span class="buy__tag" id="proBest" hidden>Costs least</span></div>
                         <div id="proSell">
                             <p class="buy__price"><strong>$15</strong>a month, or $99 a year</p>
                             <ul class="buy__list"><li>50 tailored resumes a month, with a cover letter for each</li><li>Every resume saved here, ready to edit or send again</li><li>One list for all your jobs, with a reminder to follow up</li></ul>
                         </div>
                         <dl class="bill" id="bill" hidden><div><dt>You pay</dt><dd id="planDetail"></dd></div><div><dt id="billNextL">Next payment</dt><dd id="billNext"></dd></div></dl>
                         <p class="buy__p" id="planMore" hidden></p>
-                        <div class="buy__do"><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="planCta">Upgrade to Pro</button></div>
+                        <div class="buy__do"><button type="button" class="g-btn" id="planCta">Upgrade to Pro</button></div>
                     </section>
-                    <section class="account-section buy" id="packCard" aria-labelledby="packCardH">
-                        <div class="buy__top"><h2 id="packCardH">10-pack</h2><span class="buy__tag" id="packBest" hidden>Costs least</span></div>
+                    <section class="buy g-card" id="packCard" aria-labelledby="packCardH">
+                        <div class="buy__top"><h2 class="g-h2" id="packCardH">10-pack</h2><span class="buy__tag" id="packBest" hidden>Costs least</span></div>
                         <p class="buy__price" id="packHave" hidden><strong id="packCredits">0</strong><span id="packOf">of <span id="packTotal">10</span> credits left</span></p>
                         <div id="packSell">
                             <p class="buy__price"><strong>$5</strong>once, 50¢ a resume</p>
@@ -249,13 +259,13 @@
                         </div>
                         <p class="buy__p" id="packDetail" hidden></p>
                         <div class="buy__do">
-                            <button data-pay="covered" type="button" class="submit-btn submit-btn--inline submit-btn--light" id="buyPackBtn">Buy a 10-pack code · $5</button>
-                            <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="packCreditsView" hidden>Show my code</button>
-                            <button type="button" class="linky" id="codeOpen" aria-expanded="false" aria-controls="settingsClaimForm">I have a code</button>
+                            <button data-pay="covered" type="button" class="g-btn" id="buyPackBtn">Buy a 10-pack code · $5</button>
+                            <button type="button" class="g-btn" id="packCreditsView" hidden>Show my code</button>
+                            <button type="button" class="linky g-link" id="codeOpen" aria-expanded="false" aria-controls="settingsClaimForm">I have a code</button>
                         </div>
                         <form class="code" id="settingsClaimForm" hidden>
                             <label for="claimCode">10-pack code</label>
-                            <div class="code__row"><input type="text" id="claimCode" class="email-input" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX" aria-describedby="claimMsg"><button type="submit" class="submit-btn submit-btn--inline submit-btn--light" id="claimPackBtn"><span class="submit-btn__label">Add code</span></button></div>
+                            <div class="code__row"><input type="text" id="claimCode" class="email-input g-field" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX" aria-describedby="claimMsg"><button type="submit" class="g-btn" id="claimPackBtn"><span class="submit-btn__label">Add code</span></button></div>
                             <p class="code__msg" id="claimMsg" aria-live="polite">It is in your receipt email. The credits then belong to this account.</p>
                         </form>
                     </section>
@@ -265,42 +275,47 @@
             </div>
 
             <!-- SETTINGS TAB -->
-            <div class="acc-panel settings-view" id="settingsView" role="tabpanel" aria-labelledby="tabSettings" tabindex="-1">
-                <header class="page-h"><h1>Settings</h1><p>Changes save by themselves.</p></header>
+            <div class="acc-panel settings-view g-focus" id="settingsView" role="tabpanel" aria-labelledby="tabSettings" tabindex="-1">
+                <header class="page-h g-head"><h1>Settings</h1><p>Changes save by themselves.</p></header>
                 <section class="set" aria-labelledby="setProfileH">
-                    <div class="set__t"><h2 id="setProfileH">About you</h2><p>How we greet you, and the job you are after.</p></div>
-                    <div class="set__c">
-                        <div class="line line--in"><div class="line__h"><label for="settingsNameInput">Name</label><span class="saved" id="settingsNameSaved" role="status"></span></div><input type="text" id="settingsNameInput" class="email-input" maxlength="40" autocomplete="given-name" placeholder="Your name"></div>
-                        <div class="line line--in"><div class="line__h"><label for="settingsRoleInput">Job you want</label><span class="saved" id="settingsRoleSaved" role="status"></span></div><input type="text" id="settingsRoleInput" class="email-input" maxlength="80" autocomplete="off" placeholder="Senior Backend Engineer" aria-describedby="settingsRoleHint"><p id="settingsRoleHint">We start your job searches with it.</p></div>
-                        <div class="line"><div class="line__who"><span class="profile-avatar profile-avatar--sm" id="settingsAvatar" aria-hidden="true">?</span><div><b>Picture</b><p>Only you see it.</p></div></div><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="settingsAvatarBtn"><span class="submit-btn__label">Change</span></button></div>
+                    <div class="set__t"><h2 class="g-h2" id="setProfileH">About you</h2><p>How we greet you.</p></div>
+                    <div class="set__c g-card">
+                        <div class="line line--in"><label for="settingsNameInput">Name</label><input type="text" id="settingsNameInput" class="email-input g-field" maxlength="40" autocomplete="given-name" placeholder="Your name"><div class="line__say"><span class="saved g-say" id="settingsNameSaved" role="status"></span></div></div>
+                        <div class="line"><div class="line__who"><span class="profile-avatar profile-avatar--sm" id="settingsAvatar" aria-hidden="true">?</span><div><b>Picture</b><p>Only you see it.</p></div></div><button type="button" class="g-btn" id="settingsAvatarBtn"><span class="submit-btn__label">Change</span></button></div>
                     </div>
                 </section>
-                <section class="set" id="setJobs" aria-labelledby="setJobsH" hidden>
-                    <div class="set__t"><h2 id="setJobsH">Finding jobs</h2><p>What we look for, and what we fill in for you.</p></div>
-                    <div class="set__c">
-                        <div class="line line--stack" id="setFeed" hidden><div><b>Your job search</b><p id="setFeedSay" role="status">Loading your search.</p></div><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="setFeedGo">Change my search</button></div>
-                        <div class="line line--stack" id="setApply" hidden><div><b>Your answers for applications</b><p>Contact details and the questions companies ask, like when you can start.</p></div><a class="submit-btn submit-btn--inline submit-btn--light" href="#answers">Open my answers</a></div>
+                <section class="set" aria-labelledby="setJobsH">
+                    <div class="set__t"><h2 class="g-h2" id="setJobsH">Finding jobs</h2><p>What we look for.</p></div>
+                    <div class="set__c g-card">
+                        <div class="line line--in"><label for="settingsRoleInput">Job you want</label><input type="text" id="settingsRoleInput" class="email-input g-field" maxlength="80" autocomplete="off" placeholder="Senior Backend Engineer" aria-describedby="settingsRoleHint"><div class="line__say"><span class="saved g-say" id="settingsRoleSaved" role="status"></span><p id="settingsRoleHint">We start your job searches with it.</p></div></div>
+                        <div id="setJobs" hidden><div class="line line--stack" id="setFeed" hidden><div><b>Your job search</b><p id="setFeedSay" role="status">Loading your search.</p></div><button type="button" class="g-btn" id="setFeedGo">Change my search</button></div></div>
+                    </div>
+                </section>
+                <section class="set" id="setApply" aria-labelledby="setApplyH" hidden>
+                    <div class="set__t"><h2 class="g-h2" id="setApplyH">My answers for applications</h2><p>What we fill in for you.</p></div>
+                    <div class="set__c g-card">
+                        <div class="line line--stack"><div><b>Your answers for applications</b><p>Contact details and the questions companies ask, like when you can start.</p></div><a class="g-btn" href="#answers">Open my answers</a></div>
                     </div>
                 </section>
                 <section class="set" id="setSecCard" aria-labelledby="setSecH">
-                    <div class="set__t"><h2 id="setSecH">Signing in</h2><p>The email and password for this account.</p></div>
-                    <div class="set__c">
+                    <div class="set__t"><h2 class="g-h2" id="setSecH">Email</h2><p>The email and password for this account.</p></div>
+                    <div class="set__c g-card">
                         <div class="line"><div><b>Email</b><p id="userEmail">--</p></div></div>
-                        <div class="line"><div><b>Password</b><p id="pwDone" role="status" hidden></p></div><button type="button" id="changePasswordBtn" class="submit-btn submit-btn--inline submit-btn--light" aria-expanded="false" aria-controls="pwForm"><span class="submit-btn__label">Change password</span></button></div>
-                        <form class="fold" id="pwForm" hidden><input type="text" autocomplete="username" id="pwUser" hidden><label for="pwNew">New password</label><div class="fold__row"><input type="password" id="pwNew" class="email-input" autocomplete="new-password" aria-describedby="pwMsg"><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="pwShow" aria-pressed="false">Show</button><button type="submit" class="submit-btn submit-btn--inline submit-btn--light" id="pwSave">Save password</button></div><p class="fold__msg" id="pwMsg" role="status">Use at least 8 characters.</p></form>
+                        <div class="line"><div><b>Password</b><p id="pwDone" role="status" hidden></p></div><button type="button" id="changePasswordBtn" class="g-btn" aria-expanded="false" aria-controls="pwForm"><span class="submit-btn__label">Change password</span></button></div>
+                        <form class="fold" id="pwForm" hidden><input type="text" autocomplete="username" id="pwUser" hidden><label for="pwNew">New password</label><div class="fold__row"><input type="password" id="pwNew" class="email-input g-field" autocomplete="new-password" aria-describedby="pwMsg"><button type="button" class="g-btn" id="pwShow" aria-pressed="false">Show</button><button type="submit" class="g-btn" id="pwSave">Save password</button></div><p class="fold__msg" id="pwMsg" role="status">Use at least 8 characters.</p></form>
                     </div>
                 </section>
                 <section class="set" aria-labelledby="setDataH">
-                    <div class="set__t"><h2 id="setDataH">Your data</h2><p>Your resume text and postings are never used to train an AI model. <a href="/privacy.html">Privacy policy</a></p></div>
-                    <div class="set__c">
-                        <div class="line line--stack"><div><b>Your files</b><p>Download or delete any resume, one by one.</p></div><a class="submit-btn submit-btn--inline submit-btn--light" href="#resumes">Open my resumes</a></div>
-                        <div class="line line--stack"><div><b>Delete my account</b><p>Your account and what you saved in it. See what goes and what stays first.</p></div><button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="goneOpen" aria-expanded="false" aria-controls="gonePart">Delete my account</button></div>
-                        <div class="gone" id="gonePart" hidden><p id="goneQ" tabindex="-1">Do you want your account deleted for good?</p><ul><li>Your sign-in, resumes, cover letters and jobs are deleted. Nobody can bring them back.</li><li id="goneFeed" hidden></li><li id="goneCredits" hidden></li><li id="gonePro" hidden></li><li>What stays: the record of your payments, with your email, for about 12 months. We need it for accounting and refunds.</li><li>Nothing is deleted until you send the email. A person then does it within 30 days.</li></ul><div class="gone__do"><a class="btn btn--bad" id="goneSend">Write the email</a><button type="button" class="submit-btn submit-btn--light" id="goneNo">Keep my account</button></div><small>No email opens? Write to contact@atshack.com from <span id="goneFrom"></span> with the subject “delete account”.</small></div>
+                    <div class="set__t"><h2 class="g-h2" id="setDataH">Privacy and data</h2><p>Your resume text and postings are never used to train an AI model. <a href="/privacy.html">Privacy policy</a></p></div>
+                    <div class="set__c g-card">
+                        <div class="line line--stack"><div><b>Your files</b><p>Download or delete any resume, one by one.</p></div><a class="g-btn" href="#resumes">Open my resumes</a></div>
+                        <div class="line line--stack"><div><b>Delete my account</b><p>Your account and what you saved in it. See what goes and what stays first.</p></div><button type="button" class="g-btn" id="goneOpen" aria-expanded="false" aria-controls="gonePart">Delete my account</button></div>
+                        <div class="gone" id="gonePart" hidden><p id="goneQ" tabindex="-1">Do you want your account deleted for good?</p><ul><li>Your sign-in, resumes, cover letters and jobs are deleted. Nobody can bring them back.</li><li id="goneFeed" hidden></li><li id="goneCredits" hidden></li><li id="gonePro" hidden></li><li>What stays: the record of your payments, with your email, for about 12 months. We need it for accounting and refunds.</li><li>Nothing is deleted until you send the email. A person then does it within 30 days.</li></ul><div class="gone__do"><a class="btn btn--bad" id="goneSend">Write the email</a><button type="button" class="g-btn" id="goneNo">Keep my account</button></div><small>No email opens? Write to contact@atshack.com from <span id="goneFrom"></span> with the subject “delete account”.</small></div>
                     </div>
                 </section>
                 <!-- the API, for people who build things: closed until asked for, open when an address (#api, ?view=api) leads here. Filled by /assets/account-api.js -->
-                <section class="set" aria-labelledby="setApiH"><div class="set__t"><h2 id="setApiH">For developers</h2><p>Only if you build software.</p></div>
-                <details class="account-section api-part" id="apiPart">
+                <section class="set" aria-labelledby="setApiH"><div class="set__t"><h2 class="g-h2" id="setApiH">For developers</h2><p>Only if you build software.</p></div>
+                <details class="g-card api-part" id="apiPart">
                     <summary><h2 class="settings-card__h">API</h2><span class="api-part__what">Use ATSHack from your own app</span><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
                     <p class="api-note" id="apiNote" role="status"></p>
                     <div class="api-body" id="apiBody" data-never-kept><div class="api-wait"><div class="account-section sk-api" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i><i class="sk sk--btn"></i></div><p class="api-wait__msg" id="apiWaitMsg" role="status"></p></div></div>
@@ -795,17 +810,19 @@
 
     // Settings > Profile (12-11 frozen review 4.2/4.3): name, target role and picture in one place.
     (function() {
+        // Why it was not saved, as far as we know it: no answer, signed out, or neither.
+        function notSaved(e) { var words = ATSFriendlyError(e, 'save'); return /signed-out|jwt/i.test(e.message || e) ? 'Not saved. Sign in again.' : /connection/.test(words) ? 'Not saved. Check your connection.' : 'Not saved.'; }
         // A field saves itself: a moment after the last key, on Enter, and when it is left. Its own line says how that went; a save that failed keeps the words and can be tried again.
         function auto(field, key, max, taken) {
             var input = document.getElementById('settings' + field + 'Input'), mark = document.getElementById('settings' + field + 'Saved'), timer = 0, busy = false, kept = String(profile[key] || '').trim();
-            function say(cls, words, again) { mark.className = 'saved' + (cls ? ' ' + cls : ''); mark.textContent = words; if (again) { var b = document.createElement('button'); b.type = 'button'; b.className = 'linky'; b.textContent = 'Try again'; b.addEventListener('click', go); mark.append(' ', b); } }
+            function say(cls, words, again) { mark.className = 'saved g-say' + (cls ? ' ' + cls : ''); mark.textContent = words; if (again) { var b = document.createElement('button'); b.type = 'button'; b.className = 'linky g-link'; b.textContent = 'Try again'; b.addEventListener('click', go); mark.append(' ', b); } }
             async function go() {
                 clearTimeout(timer); if (busy) return; var v = input.value.trim().slice(0, max);
                 if (key === 'display_name' && !v) return say('is-err', 'Type a name to save it.');
-                if (v === kept) { if (mark.className !== 'saved is-ok') say('', ''); return; }
+                if (v === kept) { if (!mark.classList.contains('is-ok')) say('', ''); return; }
                 busy = true; say('', 'Saving'); var res;
                 try { res = await quietly(sb.from('profiles').upsert(Object.assign({ id: user.id, email: user.email }, key === 'display_name' ? { display_name: v } : { target_role: v || null })).select().single()); } catch (e) { res = { error: e }; } busy = false;
-                if (res.error) return say('is-err', 'Not saved. Check your connection.', true);
+                if (res.error) return say('is-err', notSaved(res.error), true);
                 kept = v; profile[key] = v; taken(v); if (input.value.trim().slice(0, max) !== v) return go(); say('is-ok', 'Saved');
             }
             input.value = kept;
@@ -813,7 +830,7 @@
             input.addEventListener('change', go); input.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
             window.addEventListener('pagehide', function() { if (input.value.trim() !== kept) go(); });
             document.addEventListener('atshack:tab', function(e) {
-                if (e.detail === 'settings') { if (mark.className === 'saved is-ok') say('', ''); return; }
+                if (e.detail === 'settings') { if (mark.classList.contains('is-ok')) say('', ''); return; }
                 if (key === 'display_name' && !input.value.trim()) { input.value = kept; say('', ''); } else if (input.value.trim() !== kept) go();
             });
         }
@@ -1089,20 +1106,21 @@
             var from = new Date(getCapWindowStart(sub.current_period_start, sub.plan)), next = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, new Date(sub.current_period_start).getUTCDate(), from.getUTCHours(), from.getUTCMinutes()));
             if (next < new Date(sub.current_period_end)) back = fmtDate(next);
         }
-        var soon = back ? back.replace(/, \d{4}$/, '') : 'your next billing month', stops = ends && back === renew, each = hasPack ? '1 credit' : '$1', note = '', num, of, when, plan;
+        var soon = back ? back.replace(/, \d{4}$/, '') : 'your next billing month', stops = ends && back === renew, each = hasPack ? '1 credit' : '$1', note = '', num, of, when, plan, next;
         // what you have
         if (isPro) {
             plan = yearly ? 'Pro, yearly' : 'Pro, monthly'; num = proLeft; of = 'of 50 resumes left';
             when = (proLeft === 50 ? 'None used yet.' : (50 - proLeft) + ' used.') + (stops ? '' : back ? ' You get 50 new ones on ' + back + '.' : ' You get 50 new ones each billing month.');
             if (ends) note = 'You canceled. Pro stays on until ' + (renew || 'your paid time is over') + ', and you won\u2019t be charged again.';
             else if (proLeft === 0) note = 'You used all 50. Until ' + soon + ', each extra resume is ' + each + '.';
-            else if (proLeft <= 5) note = proLeft + ' left. If you use ' + (proLeft === 1 ? 'it' : 'them') + ' up before ' + soon + ', each extra resume is ' + each + '.';
+            next = ends ? (proLeft > 0 ? 'What is left is yours to use' + (renew ? ' until ' + renew.replace(/, \d{4}$/, '') : '') + '.' : '') : proLeft > 0 ? 'Found a job? Tailor your resume for it. It is included.' : '';
+            if (!ends && proLeft > 0 && proLeft <= 5) note = proLeft + ' left. If you use ' + (proLeft === 1 ? 'it' : 'them') + ' up before ' + soon + ', each extra resume is ' + each + '.';
         } else if (payFailed) {
             plan = 'Pro, paused'; num = 'Your last payment didn\u2019t go through'; of = ''; when = 'Update your card and pay the open bill on Stripe\u2019s page. Pro comes back once it is paid.' + (hasPack ? ' Your ' + totalCredits + ' 10-pack credits still work.' : '');
-        } else if (hasPack) { plan = packName; num = totalCredits; of = 'of ' + packTotalUses + ' credits left'; when = 'One credit is one tailored resume, with a cover letter if you want one. Credits never expire.'; }
-        else { plan = 'Pay as you go'; num = '$1'; of = 'for each tailored resume'; when = 'You have no plan, so nothing renews. Your PDF and Word file come by email.'; }
+        } else if (hasPack) { plan = packName; num = totalCredits; of = 'of ' + packTotalUses + ' credits left'; when = 'One credit is one tailored resume, with a cover letter if you want one. Credits never expire and nothing renews.'; next = totalCredits <= 2 ? 'Nearly used up. Use ' + (totalCredits === 1 ? 'it' : 'them') + ' when you find a job you like.' : 'Found a job? Use a credit on it.'; }
+        else { plan = 'Pay as you go'; num = '$1'; of = 'for each tailored resume'; next = lifetimeCount ? 'Found another job? Tailor your resume for that one too.' : 'Start with one job you want.'; when = (lifetimeCount ? 'You have tailored ' + lifetimeCount + (lifetimeCount === 1 ? ' resume' : ' resumes') + ' so far. ' : '') + 'You have no plan, so nothing renews. Your PDF and Word file come by email.'; }
         $('planValue').textContent = plan; $('haveNum').textContent = num; $('haveOf').textContent = of; $('haveWhen').textContent = when; $('haveBig').classList.toggle('is-words', payFailed);
-        $('haveNote').textContent = note; show('haveNote', !!note);
+        $('haveNote').textContent = note; show('haveNote', !!note); $('haveNext').textContent = next || ''; show('haveNext', !!next); show('inclCard', isPro);
         var full = isPro ? 50 : packTotalUses, has = (isPro ? proLeft : totalCredits) || 0, bar = $('haveBar'); show('haveBar', isPro || hasPack && !payFailed); bar.setAttribute('aria-valuemax', full); bar.setAttribute('aria-valuenow', has); $('haveFill').style.width = Math.round(has / full * 100) + '%';
         show('payFix', payFailed); show('haveGo', !payFailed); $('haveGo').textContent = 'Tailor my resume' + (isPro && proLeft > 0 ? '' : hasPack ? '\u00a0· 1 credit' : '\u00a0· $1');
         // Pro: what it adds, or its bill
