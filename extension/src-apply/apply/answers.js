@@ -45,6 +45,8 @@ globalThis.applyAnswers = (() => {
     if (list && !item.options?.length || item.options?.length === 1) return null;
     const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, facts, at);
     if (said.do !== 'fill' || NOT_HERE.has(said.topic)) return null;
+    // when they can work is no answer to when they can talk, and without a word about work nobody can tell which one is asked
+    if (said.topic === 'availability' && (/interview|screen|\bcall\b|\bphone\b|schedule an?\b|schedule your|meeting|reference|volunteer|appointment/i.test([item.ask, item.section, item.note].join(' ')) || !/\bwork|\bshift|\bjob\b|\bschedule availability|\bweekly\b/i.test([item.ask, item.section].join(' ')))) return null;
     if (/^(background|drugtest)$/.test(said.topic) && !plainCheck(item.ask)) return null;
     if (/driv|licen|transport/.test(said.topic) && (said.topic === 'drive' ? /\bor\b/i : /\b(and|or)\b/i).test(item.ask.replace(/\bto and from\b/gi, ' '))) return null;   // a car and a license are two questions. The rule for driving reads both
     if (!list) return said.text ? { text: said.text, topic: said.topic, test: (now) => plain(now) === plain(said.text) } : null;
@@ -256,7 +258,7 @@ globalThis.applyAnswers = (() => {
        left[rule.needs]?.before && !/pre-?employment|\b(?:hiring process|prior to|before)\b/i.test(item.ask)) return null;
     const open = [rule.needs, ...WITH[rule.needs] || []].filter((key) => left[key] && unset(facts[key]));
     if (!open.length) return null;
-    const softer = /^(?:shifts|hours|travel)$/.test(rule.needs) && /\b(?:occasional|as needed|if needed|when needed|if necessary|sometimes|at times|once|rare)/i.test(item.ask);   // no nights is not yet no to one now and then
+    const softer = /^(?:shifts|hours|travel)$/.test(rule.needs) && /\b(?:occasional|as needed|if needed|when needed|if necessary|(?:if|when|as) required|(?:if|when) (?:the |this )?(?:job|role|position) requires|from time to time|now and then|sometimes|at times|once|rare|up to (?:[1-9]|10) ?(?:%|percent))/i.test(item.ask);   // no nights is not yet no to one now and then
     let one = null;
     for (const some of open.reduce((all, key) => all.flatMap((each) => left[key].map((value) => ({ ...each, [key]: value }))), [{}])) {
       const said = fromSettings(item, { ...facts, ...some }, at);
@@ -343,7 +345,7 @@ globalThis.applyAnswers = (() => {
   // name for "legal name". It stands ready in the pop-up for one tap, and is never filled in by itself. What the resume does not show stays empty: no 0, no No
   function onPaper(item, me, list) {
     const legal = plain(item.ask).match(/^(?:what(?: i|')?s |please (?:enter|provide|list|give) )?(?:your |you )?(?:full legal|legal(?: (first|last|full))?|legal first (?:and |& )?last) name(?: as it appears on .*)?$/);
-    if (legal) return list ? '' : legal[1] === 'first' ? me.first : legal[1] === 'last' ? me.last : [me.first, me.last].filter(Boolean).join(' ');
+    if (legal) return list || /spouse|emergency|reference|parent|guardian|partner|supervisor|\bmanager/i.test([item.ask, item.section].join(' ')) || item.others ? '' : legal[1] === 'first' ? me.first : legal[1] === 'last' ? me.last : [me.first, me.last].filter(Boolean).join(' ');
     const topic = globalThis.applyQuestions?.yearsOf?.(item.ask), words = topic ? topic.split(' ') : [];
     if (!words.length) return '';
     const today = new Date(), months = new Set();
