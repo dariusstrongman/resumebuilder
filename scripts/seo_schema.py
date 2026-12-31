@@ -638,7 +638,9 @@ def page_schema(page, root, logo, offers, unmanaged):
             article = named_page(page, "Article")
             if page.h1 or page.label:
                 article["headline"] = page.h1 or page.label
-            article.update(mainEntityOfPage=page.url, publisher=organization(logo))
+            article.update(mainEntityOfPage=page.url, publisher=organization(logo),
+                           author={"@type": "Organization", "@id": HOME + "#organization", "name": "ATSHack",
+                                   "url": HOME + "about.html"})
             dates = page.dates()
             if "dateModified" in dates:
                 article["dateModified"] = dates["dateModified"]

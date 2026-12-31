@@ -79,7 +79,7 @@ export function Landing({
           </div>
           <figure className="hero-resume">
             <figcaption>Sample</figcaption>
-            <SamplePage look="atshack" accent="#0B1F3A" />
+            <SamplePage look="atshack" accent="#0B1F3A" still />
           </figure>
         </div>
         <ol className="landing-steps">
@@ -111,7 +111,7 @@ export function Landing({
                 aria-label={`Build with ${look.name}`}
                 onClick={() => void startLook(look.id)}
               >
-                <SamplePage look={look.id} accent="#0B1F3A" />
+                <SamplePage look={look.id} accent="#0B1F3A" still />
               </button>
               <figcaption>
                 {look.name}

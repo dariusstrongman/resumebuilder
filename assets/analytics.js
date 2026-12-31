@@ -9,10 +9,19 @@
       page_location: location.origin + location.pathname,
       page_referrer: document.referrer ? new URL(document.referrer).origin : ''
     });
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(tag);
-    document.head.append(script);
+    // The Google tag comes after the page has loaded, as on the pages with the data-ga-tag line, so it never competes with it; earlier events
+    // wait in dataLayer. A page that only sends you on is left at load, so it still gets the tag before that.
+    let added = false;
+    const add = () => {
+      if (added) return;
+      added = true;
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(tag);
+      document.head.append(script);
+    };
+    addEventListener('load', () => setTimeout(add, 1));
+    document.addEventListener('DOMContentLoaded', () => { if (document.querySelector('meta[http-equiv="refresh" i]')) add(); });
   }
 
   const started = new Set();
