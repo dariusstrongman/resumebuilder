@@ -131,6 +131,7 @@
     wrap.appendChild(menu);
     // in the dashboard: who is signed in and what is left of the plan, as soon as the account is read (account.html: ATSMe, __atsPlan), and only what this person can open (ATSDash.can)
     function left() {
+      var said = (document.getElementById('planTag') || { dataset: {} }).dataset.say; if (said) return said.split('\n');      // assets/plan-page.js says it in the same words as the plan's own page
       var p = window.__atsPlan; if (!p) return []; if (p.late) return ['Pro is paused'].concat(p.packCredits ? pack(p.packCredits) : []);
       return p.pro ? [p.proLeft + ' of 50 resumes left'].concat(p.packCredits ? p.packCredits + ' more in your 10-pack' : []) : p.packCredits ? [pack(p.packCredits)] : ['No plan'];
     }
