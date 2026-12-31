@@ -7,6 +7,8 @@
 
 # Dashboard, one look (12-30)
 
+**LOOK, wins over every older look note (12-30, Darius: "looks vibe coded, less professional"):** calm and flat. A thin solid navy bar with the tabs, page title in dark text on a light page. Figtree only, no serif in the dashboard. White cards, 10px corners, one thin line, no shadows. No gradients, glows, pulsing dots, coloured letter tiles, drawings, pretend maps, card stacks or giant numbers. Yellow only on the one main button, green only for done or a good match, amber only for "needs you". Autopilot rules are plain dropdowns. The green circle on the Apply button stays.
+
 **Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
 - Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
 - Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
