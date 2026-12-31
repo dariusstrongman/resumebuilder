@@ -27,6 +27,8 @@
       answer: function (id, said) { return call('POST', one(id, 'answer'), said); },
       code: function (id, said) { return call('POST', one(id, 'code'), said); },
       stopOne: function (id) { return call('POST', one(id, 'stop'), {}); },
+      unconsent: function (id) { return call('DELETE', id ? one(id, 'consent') : 'consent'); },
+      consentAll: function (said) { return call('PUT', 'consent', said); },
       again: function (id) { return call('POST', one(id, 'again'), {}); },
       later: function (id) { return call('POST', one(id, 'later')); },
       remove: function (id) { return sure(call('DELETE', one(id))); },

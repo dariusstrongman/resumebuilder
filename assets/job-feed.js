@@ -317,6 +317,7 @@
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
       await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
     }
+    function nowOf(ap, how, have) { return !!ap + (how ? how.word : '') + (have ? have.stage : '') + (ap && ap.allowed ? ap.allowed() : 0); }
     function actions(j, r, url, resume) {
       var bar = el('div', 'jf-bar'), main = el('div', 'jf-acts'), under = el('div', 'jf-under'), have = saved(url);
       function busy(b, words, f) { return async function () { var was = b.textContent; b.disabled = true; b.textContent = words; try { await f(); } catch (e) { o.say('That did not work. Try again.'); } b.disabled = false; b.textContent = was; }; }
@@ -326,13 +327,13 @@
       }));
       // applying from here (assets/apply.js): only for accounts that can, and only where our server fills in the form
       var ap = o.apply && o.apply(), at = ap && url && ap.takes(url) && o.store ? url : '', how = at && have && ap.stand(have.id), start = null;
-      if (at && !how && (!have || have.stage === 'saved') && resume) { start = button('submit-btn', 'Apply for me'); tailor.className = 'jf-second'; start.addEventListener('click', busy(start, 'Adding', async function () { var after = function () { onto(j.id); }; if (await ap.press({ fresh: !have, after: after, feed: j.id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }) === true) after(); })); var own = el('a', '', 'My answers'); own.href = '#answers'; under.append(add(el('p', 'jf-small jf-kept', 'We fill in the form with your resume and '), own, '. You press Send.')); }
+      if (at && !how && (!have || have.stage === 'saved') && resume) { start = button('submit-btn', 'Apply for me'); tailor.className = 'jf-second'; var agree = ap.agree && ap.agree({ company: j.company }); start.addEventListener('click', busy(start, 'Adding', async function () { var after = function () { onto(j.id); }; if (await ap.press({ agree: agree, fresh: !have, after: after, feed: j.id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }) === true) after(); })); var own = el('a', '', 'My answers'); own.href = '#answers'; under.append(add(el('p', 'jf-small jf-kept', 'We fill in the form with your resume and '), own, agree ? '.' : '. You press Send.')); if (agree) under.prepend(agree); }
       if (how) { start = button('submit-btn', how.kind === 'you' ? 'Finish applying' : 'See how it stands', function () { ap.open(have.id); }); tailor = null; under.append(add(el('p', 'jf-small'), 'Your application: ', el('b', '', how.word))); }
       if (save) save.addEventListener('click', busy(save, 'Saving', async function () { await keep(j, url, resume); draw(); var a = host.querySelector('.jf-kept a'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to My jobs.'; }));
       add(main, start, tailor, save, url ? out('jf-second', 'Open the company\u2019s page', url) : null);
       if (have) { var a = el('a', '', 'See it there'); a.href = '#job/' + encodeURIComponent(have.id); under.append(add(el('p', 'jf-small jf-kept', 'This job is in My jobs. '), a)); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. The company\u2019s page says so.'));
-      bar.dataset.now = !!ap + (how ? how.word : '') + (have ? have.stage : ''); return add(bar, main, under);
+      bar.dataset.now = nowOf(ap, how, have); return add(bar, main, under);
     }
     // after "Apply for me": the job stays in the list with how it stands, and the next one opens
     function onto(id) {
@@ -354,7 +355,7 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       moved: moved,
-      paint: function () { if (!list || editing) return; if (underWay().join() !== wayWas) moved(); marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = !!ap + (how ? how.word : '') + (have ? have.stage : ''); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
+      paint: function () { if (!list || editing) return; if (underWay().join() !== wayWas) moved(); marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = nowOf(ap, how, have); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
       stale: function () { seen = false; }
     };
   }
