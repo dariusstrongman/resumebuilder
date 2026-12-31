@@ -124,6 +124,7 @@
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
     var inside = /^\/account(\.html)?$/.test(location.pathname);
     menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#answers" data-can="answers" hidden>My answers<span class="acct__n" hidden></span></a><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#search" data-can="search" hidden>Job search</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="#api">API</a><a class="acct__item" href="/help.html">Help</a>' +
+      '<a class="acct__item" href="/">Back to atshack.com</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>' : '<a class="acct__item" href="/account.html">Dashboard</a>' +
       '<a class="acct__item" href="/account.html#api">API</a>' +
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
