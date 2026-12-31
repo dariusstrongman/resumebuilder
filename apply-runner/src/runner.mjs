@@ -23,6 +23,10 @@ const BRIDGE = `globalThis.applyBridge = (() => { let n = 0; const open = new Ma
   return { say: (message) => new Promise((done) => { open.set(++n, done); applySay(JSON.stringify({ n, message })); }), hear: (work) => { ears.push(work); },
     answer: (at, value) => { open.get(at)?.(value); open.delete(at); }, tell: (message) => { for (const work of ears) work(message); } }; })();`;
 
+// Before Send nothing is posted to the company's system, at any of its names and whatever the path (fence). Only these may, by name: the form can't be filled in without them, and none of them takes an application
+const HELPERS = [/^api-geocode-earth-proxy\.greenhouse\.io\//, /^email-address-validator\.us\.greenhouse\.io\//, /^jobs\.lever\.co\/parseResume$/];   // the place, the email address, Lever's reader of the file
+const HELD = 'The company\u2019s page tried to send something by itself, before we pressed its button. We held it back. Nothing was sent.';
+
 export class Runner {
   // local: the port of the fake company server. This prototype has no other way out: without it nothing starts, and every name leads there
   // ways: instead of "local", the way to one real job at a time: ways(job id) -> { port or socket, until, system, path } or null (door.mjs opens them). Exactly one of the two
@@ -144,7 +148,7 @@ class Session {
     try {
       this.browser = await runner.chromium.launch({ headless: true, chromiumSandbox: runner.sandbox, env: bare(temp),
         ...(this.way?.socket ? { company: this.way.socket } : {}),
-        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${this.way ? this.way.port || 8443 : runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...runner.args], timeout: 60000 });
+        args: ['--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${this.way ? this.way.port || 8443 : runner.local}`, '--disable-dev-shm-usage', '--renderer-process-limit=2', '--disk-cache-size=1', ...(this.way ? ['--disable-blink-features=SharedWorker,FetchLaterAPI'] : []), ...runner.args], timeout: 60000 });
       runner.hooks.browser?.(this);
       const plain = await this.browser.newContext();
       const agent = await plain.newPage().then((page) => page.evaluate(() => navigator.userAgent));
@@ -196,18 +200,41 @@ class Session {
   async fence(context, page) {
     const { way } = this, refused = this.outside = {};
     context.on('page', (other) => { if (other !== page) other.close().catch(() => {}); });
-    await context.routeWebSocket(/.*/, (socket) => mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close());
-    await context.route(() => true, (route) => {
+    await context.routeWebSocket(/.*/, (socket) => { const early = this.job.step !== 'SUBMITTING' && this.ownSystem(socket.url()); if (early) refused['held socket'] = (refused['held socket'] || 0) + 1; return !early && mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close(); });
+    await context.route(() => true, async (route) => {
       const request = route.request(), main = request.isNavigationRequest() && request.frame() === page.mainFrame();
-      // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click (or the person's hand, or a "Next") nothing is posted to
-      // this job's own address, so nothing can arrive that nobody pressed Send on, and no second try can bring it a second time
-      if (this.sends(request)) { const { job } = this; if (job.step !== 'SUBMITTING' && !(this.holding && this.live) && !job.turning) { this.heldBack = (this.heldBack || 0) + 1; return route.abort('blockedbyclient').catch(() => {}); } }
-      if (Date.now() < way.until && mayGo(way, request.url(), main)) return this.job.step === 'SUBMITTING' && !(this.holding && this.live) && !this.job.turning && this.sends(request) ? this.once(route, request) : route.continue().catch(() => {});
+      // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click, or the person's own press on Submit in the live view (auto.byhand, on disk by then), nothing is posted to
+      // the company's system, at whatever address of it, so nothing can arrive that nobody pressed Send on, and no second try can bring it a second time. While everything is halted nothing goes at all
+      const posts = this.toCompany(request);
+      if (posts && this.job.step !== 'SUBMITTING' && this.byHandNow()) for (const end = Date.now() + 400; this.job.step !== 'SUBMITTING' && Date.now() < end; ) await sleep(10);   // the page's word that they pressed Submit is on its way, next to the post itself
+      if (posts && (this.store.halted || this.codeShut || this.job.step !== 'SUBMITTING')) {
+        this.heldBack = (this.heldBack || 0) + 1; this.early ||= !this.store.halted && this.job.step !== 'SUBMITTING'; this.wanted('held', request);
+        // a script is told that the line failed, never that it was sent. A form that posts by going to another page stays where it is (204)
+        return (request.isNavigationRequest() ? route.fulfill({ status: 204 }) : route.abort('blockedbyclient')).catch(() => {});
+      }
+      if (!posts && this.writes(request) && this.ownSystem(request.url())) this.wanted('helper', request);
+      if (Date.now() < way.until && mayGo(way, request.url(), main)) return this.job.step === 'SUBMITTING' && !(this.holding && this.live) && !this.job.turning && this.sends(request) ? this.once(route, request) : this.letOut(route, request);
       let name = 'other'; try { name = new URL(request.url()).hostname; } catch (_) { /* no address */ }
       if (Object.keys(refused).length < 60) refused[name] = (refused[name] || 0) + 1;
       return route.abort('blockedbyclient').catch(() => {});
     });
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame() && !mayGo(way, frame.url(), true) && !this.engine.DONE.has(this.job.step) && this.job.step !== 'SUBMITTING') this.inTurn(async () => { if (!this.engine.DONE.has(this.job.step)) { if (!this.landed && /^chrome-error:/.test(frame.url())) this.end('needs', 'stuck', { why: 'We could not reach the company\u2019s page. Nothing was sent. Try again in a few minutes.' }); else this.end('needs', 'lost'); } }).catch(() => {}); else if (frame === page.mainFrame() && mayGo(way, frame.url(), true)) this.landed = true; });
+  }
+  // did the person tap, or press Enter, in the live view just now?
+  byHandNow() { const hand = this.holding && this.live?.hand; return !!hand && Date.now() - hand < 3000; }
+  writes(request) { return !/^(GET|HEAD|OPTIONS)$/.test(request.method()); }
+  ownSystem(link) { try { return new URL(link).hostname.split('.').slice(-2).join('.') === this.job.site.host.split('.').slice(-2).join('.'); } catch (_) { return false; } }
+  // a post to the company's system that could be an application
+  toCompany(request) { if (!this.writes(request) || !this.ownSystem(request.url())) return false; const url = new URL(request.url()); return !HELPERS.some((each) => each.test(url.hostname + url.pathname)); }
+  // Every such post that did leave, and if the company turned it down in plain numbers. 408 and 409 are no plain no: it may have it
+  letOut(route, request) {
+    if (this.toCompany(request)) { const one = { no: false }; one.answer = request.response().then((reply) => { one.no = !!reply && reply.status() >= 400 && reply.status() < 500 && ![408, 409].includes(reply.status()); }, () => {}); (this.out ||= []).push(one); }
+    return route.continue().catch(() => {});
+  }
+  // For our own record of the job: which address the form wanted. Never what was in it, and nothing that says whose or which job it is
+  wanted(what, request) {
+    const url = new URL(request.url()), company = this.way.path.split('/')[1], theirs = Object.values(this.packet?.profile || {}).map((each) => String(each).toLowerCase()).filter((each) => each.length > 1), at = url.pathname.split('/').map((part) => part === company ? '{company}' : /^\d+$/.test(part) ? '#' : /^[a-z_.-]{0,30}$/i.test(part) && !theirs.some((each) => part.toLowerCase().includes(each)) ? part : '*').join('/');
+    const name = `${what} ${request.method()} ${(url.hostname + at).slice(0, 90)}`, log = this.outside; if (log[name] || Object.keys(log).filter((each) => / /.test(each)).length < 12) log[name] = (log[name] || 0) + 1;
   }
   // a POST to the job's own page: that is how these forms send
   sends(request) { try { const url = new URL(request.url()), { path: at } = this.way; return request.method() === 'POST' && url.hostname.split('.').slice(-2).join('.') === this.job.site.host.split('.').slice(-2).join('.') && (url.pathname + '/').startsWith(at + '/'); } catch (_) { return false; } }
@@ -218,7 +245,7 @@ class Session {
     if (!first) {
       const answer = request.response().catch(() => null); went.set(key, answer);
       void answer.then((reply) => { if (reply && reply.status() >= 400 && reply.status() < 500) went.delete(key); });
-      return route.continue().catch(() => {});
+      return this.letOut(route, request);
     }
     this.doubled = (this.doubled || 0) + 1;
     const reply = await first, body = reply && await reply.body().catch(() => null);
@@ -313,6 +340,8 @@ class Session {
     if (code === 'question' && card && !card.asks.length && !card.agreements.length && !card.stops.length) card.stops = (more?.asks || []).slice(0, 40);   // the page did not take an answer, and nobody can say more from here
     this.engine.finish(job, step, code, more);
     if (WHY[code] && !more?.why) job.why = WHY[code];
+    if (code === 'duplicate' && !this.surelySent()) job.why = this.engine.WHY.maybe;
+    if (step === 'needs' && this.early && !this.out?.length && /^(stuck|slow|no-form|gone|lost|restarted|resume)$/.test(code)) job.why = `${(job.why || '').replace(/ ?Nothing was sent\./, '')} ${HELD}`.trim();
     // After their Send, but before the click on Submit: "submitting" is on disk before that click, so here we know. The file may be with the company, the form takes it when it is attached
     if (step === 'needs' && (this.packet?.give || job.fileOut) && !job.clickedAt && !/^(duplicate|twin|question|review|nocode)$/.test(code)) job.why = `${(job.why || '').replace(/ ?Nothing was sent\./, '')} ${UNSENT}`.trim();
     if (/^(sent|held|unconfirmed)$/.test(step) && !this.held.copy) this.held.copy = this.copy(job.plan || job.earlier || card?.plan || []);   // a "Next" that sent, or their own hand
@@ -331,6 +360,8 @@ class Session {
     if (wait && !store.mayRestart(job)) { wait = ''; this.engine.finish(job, 'needs', 'once', { why: WHY.once }); }
     this.put({ wait }, () => { if (step === 'needs' || step === 'sent') this.runner.notify(this.held.row.person, job.id, code); this.leave?.('end'); });
   }
+  // is there a receipt for this very job? Without one the mark only says that it may have gone out
+  surelySent() { const { store, held: { row }, job } = this; return store.all("select * from jobs where person = ? and system = ? and step = 'sent'", row.person, row.system).some((each) => { const { site } = store.read(each).job; return site.key === job.site.key && this.engine.placeOf(site) === this.engine.placeOf(job.site); }); }
   // How it ended has to reach the disk, also when the disk is full right now: the receipt of a sent application is worth waiting for
   put(more, then) {
     const again = () => { try { this.save(more); } catch (error) { if (!ours(error)) throw error; this.runner.hooks.error?.(error); this.unsaved = again; return; } this.unsaved = null; then?.(); };
@@ -509,7 +540,8 @@ class Session {
     if (this.trying || job.codeStep?.trying || this.posts.size) return { ok: false, reason: 'busy' };
     if (!/^[a-z0-9]{1,20}$/i.test(text) || job.codeStep.kind.length && text.length !== job.codeStep.kind.length) return { ok: false, reason: 'fields' };
     const row = this.store.get('select stop from jobs where id = ?', job.id); if (row?.stop) return { ok: false, reason: 'closed' };
-    this.trying = true; this.triedAt = Date.now();
+    if (this.store.halted) return { ok: false, reason: 'off' };   // stopped for everybody: the code is not used, and the page goes on waiting for it
+    this.trying = true; this.triedAt = Date.now(); this.codeShut = false;
     Object.assign(job.codeStep, { trying: true, says: '' }); this.save({ wait: 'live', live: this.runner.address });   // on disk before the first letter goes in
     this.tryCode(text).catch(() => false).finally(() => { this.trying = false; });
     return { ok: true };
@@ -517,21 +549,23 @@ class Session {
   async tryCode(text) {
     const { job, page } = this, here = () => this.holding && job.step === 'SUBMITTING' && job.codeStep, still = () => page.evaluate(() => !!document.querySelector('fieldset#email-verification, #security-input-0')).catch(() => null);   // null: on its way to another page
     const wrong = (said = '', tries = 1) => { if (!here()) return; job.codeStep.tries += tries; job.codeStep.says = said; job.codeStep.trying = false; this.posted = 0; this.save({ wait: 'live', live: this.runner.address }); };
-    const start = Date.now(); let typed = false;
+    const start = Date.now(), had = this.out?.length || 0; let typed = false;
+    const halted = () => this.store.halted, left = () => this.way ? (this.out?.length || 0) > had : this.posted >= start;
     try {
       await this.codeMark();
       const boxes = page.locator('[id^="security-input-"]'), count = await boxes.count();
-      if (count > 1) { await boxes.first().waitFor({ timeout: 4000 }); for (let i = 0; i < count; i++) { await boxes.nth(i).fill('', { timeout: 2000 }); } for (let i = 0; i < Math.min(count, text.length); i++) { await boxes.nth(i).focus({ timeout: 2000 }); typed = i === Math.min(count, text.length) - 1; await page.keyboard.type(text[i]); } }
-      else { await boxes.first().fill('', { timeout: 4000 }); typed = true; await boxes.first().pressSequentially(text, { timeout: 4000 }); }
+      if (count > 1) { await boxes.first().waitFor({ timeout: 4000 }); for (let i = 0; i < count; i++) { await boxes.nth(i).fill('', { timeout: 2000 }); } for (let i = 0; i < Math.min(count, text.length); i++) { await boxes.nth(i).focus({ timeout: 2000 }); if (halted()) return wrong('', 0); typed = i === Math.min(count, text.length) - 1; await page.keyboard.type(text[i]); } }
+      else { await boxes.first().fill('', { timeout: 4000 }); if (text.length > 1) await boxes.first().pressSequentially(text.slice(0, -1), { timeout: 4000 }); if (halted()) return wrong('', 0); typed = true; await boxes.first().pressSequentially(text.at(-1), { timeout: 4000 }); }
       // some pages send by themselves after the last letter. We press only if nothing has left within a second
       for (const end = Date.now() + 1000; Date.now() < end && this.posted < start; ) await sleep(50);
       if (this.posted < start && await still() && !await page.evaluate(() => window.__codeSent)) {
         const button = await page.evaluateHandle(() => { const box = document.querySelector('fieldset#email-verification, #security-input-0'), form = box?.closest('form'), all = [...(box?.querySelectorAll('button') || []), ...(form?.querySelectorAll('button[type="submit"],input[type="submit"]') || [])]; return all.find((each) => each.checkVisibility() && /submit|verify|confirm|continue|send application/i.test(each.innerText || each.value) && !/re-?send|again/i.test(each.innerText)) || null; });
-        if (button.asElement()) await button.asElement().click({ timeout: 5000 });
+        if (button.asElement() && !halted()) await button.asElement().click({ timeout: 5000 });
       }
     } catch (_) { if (!typed && this.posted < start) return wrong('', 0); }   // it never got as far as the last letter
     // Only the company's own words, new since this try, say that the code was wrong. No answer is no answer: we go on looking until there is one, or until the time is over, and then nobody knows
     for (; here(); await sleep(300)) {
+      if (halted() && !left()) { this.codeShut = true; return wrong('', 0); }   // halted after the last letter, and nothing has left: nothing of this try leaves any more either (fence)
       if (this.posts.size) continue;
       const said = await this.refusal();
       if (said && !this.posts.size && this.store.codeRefused(this.held, said)) return wrong(said.replace(/\s+/g, ' ').slice(0, 200));
@@ -573,7 +607,7 @@ const PAGE = {
   async 'auto.alive'(message) { if (this.mine(message)) this.job.at = Date.now(); },
   async 'auto.files'({ files }) { for (const each of files || []) this.files?.add(String(each)); },
   async 'auto.hidden'({ traps }) { const n = new Map(); for (const each of Array.isArray(traps) ? traps.slice(0, 200) : []) if (TRAPS.includes(each)) n.set(each, (n.get(each) || 0) + 1); if (n.size) this.store.effort(this.held.row.person, this.job.id, { stop: 'left:' + [...n].map(([why, count]) => `${count}-${why.replace(/ /g, '-')}`).join(',') }); },   // fields nobody can see, left as they were
-  async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
+  async 'auto.page'(message) { if (this.mine(message) && this.job.press) this.looks[this.job.pages || 0] = await this.look(); if (this.mine(message) && this.store.halted) { this.end('needs', 'off'); return { go: false }; } if (!this.mine(message) || !this.engine.turnPage(this.job, message)) return { go: false }; Object.assign(this.job, { turning: true, nexted: true }); this.save(); await this.runner.hooks.turning?.(this); return { go: true }; },
   async 'auto.form'() { if (this.job.turning && this.job.step === 'filling') { this.job.turning = false; this.save(); } },   // page-more.js: the form goes on
   async 'auto.here'(message) { if (this.mine(message)) { Object.assign(this.job, { moving: false, at: Date.now() }); this.save(); } },
   async 'auto.seen'() { return { ok: true }; },   // the filler asks before the send button if they have seen it all. That is decided in one place only: the gate, right below
@@ -633,8 +667,6 @@ const PAGE = {
     if (this.withheld && message.end === 'needs' && /^(question|resume)$/.test(message.code)) { await this.preview(); return { ok: true }; }
     // The form is gone and its page says thank you, before we pressed anything: it sent by itself, in a way we did not see. Nobody knows what arrived, so it is never opened again
     if (message.code === 'no-form' && this.way && job.step !== 'SUBMITTING' && (await this.pageSays()).proof) { this.store.note(this.held, 'next'); this.unconfirmed('early', { why: WHY.early }); return { ok: true }; }
-    // "Not pressed", and this page posted nothing to the company's site at all, not even on its own: the company has nothing, for certain. Then the mark "sent" goes, or this job would say "You already applied" for ever
-    if (message.end === 'notpressed' && job.step === 'SUBMITTING' && this.way && !this.posted && !job.by) this.store.unpressed(this.held);
     if (message.code === 'no-form' && refusedWords(await this.page.evaluate(() => document.body?.innerText || '').catch(() => ''))) { this.chromeOnly('its page says no to programs'); return null; }
     const said = this.engine.ending(job, message, this.link);
     if (said?.note) this.store.note(this.held, 'next');
@@ -643,6 +675,11 @@ const PAGE = {
     if (job.by === 'person' && said.step !== 'sent' && said.step !== 'held') { this.hold(said.step === 'needs' ? 'sign' : 'look'); return { ok: true }; }
     if (job.step === 'SUBMITTING') await this.lastPicture();
     if (this.holding) await this.release(said.step === 'sent' ? 'Sent. You can close this page.' : 'We go on from here.');
+    // "Not pressed", or the page did not take it, and every post that left for the company's system was turned down, or none left at all: the company has nothing, for certain. Then the mark "sent" goes, or this job
+    // would say "You already applied" for ever. Right before the end: from there on nothing is let out any more
+    // What Autopilot started by itself keeps the mark after a refusal: nobody would have read this before the next try
+    if (message.end === 'refused' && said.more && this.way && this.out?.length) said.more.why = `${said.more.why} It may have arrived anyway. Check your email before you send it again.`.trim();
+    if (/^(notpressed|refused)$/.test(message.end) && job.step === 'SUBMITTING' && this.way && !job.by && !(message.end === 'refused' && job.consent?.kind === 'rules')) { await Promise.race([Promise.all((this.out || []).map((each) => each.answer)), sleep(2000)]); if (job.step === 'SUBMITTING' && (this.out || []).every((each) => each.no)) this.store.unpressed(this.held); }
     if (said.step === 'unconfirmed') this.unconfirmed(said.code, said.more); else this.end(said.step, said.code, said.more);
     return { ok: true };
   },
@@ -658,10 +695,13 @@ const PAGE = {
   async 'auto.wait'(message) { await sleep(Math.min(5000, Math.max(0, +message.ms || 0))); return true; },
   async 'auto.takeover'(message) { if (this.mine(message) && this.job.step !== 'SUBMITTING') this.end('needs', 'takeover'); },
   // the person pressed the company's own Submit in the live view. It counts as sent from now on, whatever the page says
-  async 'auto.byhand'() {
+  // A form that sends itself once a check is done is no press: only a real click on the button counts (Enter in a field makes one too), right after their tap or their Enter
+  async 'auto.byhand'({ how }) {
     const { job } = this;
+    if (how !== 'click' || !this.byHandNow() || this.store.halted) return;
     if (!this.holding || Date.now() - (this.pressedAt || 0) < 1500) return;
     this.pressedAt = Date.now();
+    // the mark "sent" is on disk first. Only then does the fence see SUBMITTING and let the post go
     this.store.note(this.held, 'person');
     Object.assign(job, { step: 'SUBMITTING', by: 'person', clickedAt: Date.now(), endedAt: 0, nonce: job.nonce || crypto.randomUUID() });
     this.save({ wait: 'live', live: this.runner.address });

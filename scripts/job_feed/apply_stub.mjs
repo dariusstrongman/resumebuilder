@@ -17,11 +17,11 @@ export const KINDS = {
   unsure: { asks: [], agrees: [], end: { state: 'not confirmed', why: 'We pressed Submit, but the page showed no confirmation.' } },
   signin: { stop: { state: 'needs you', code: 'signin', why: 'The company asks you to sign in to its own site first.' } }, broken: { stop: { state: 'failed', code: 'page', why: 'The company\u2019s page did not load.' } }
 };
-export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'code', 'unsure'], me = null } = {}) {
+export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'code', 'unsure'], me = null, practice = false } = {}) {
   const jobs = new Map(), kept = new Map(), S = { log: [], jobs, kept, hold: false, change: false, get me() { return me; } }; let count = 0;
   // as our server does it since apply-line-2: the yes taken back stops what is on its way, and one more call (again) fills it in for a look
   const halt = (j) => { if (!j.consent || !/queued|working/.test(j.state)) { j.consent = undefined; return; } Object.assign(j, { consent: undefined, state: 'needs you', code: 'stopped', canAgain: true, line: 0, waits: '', why: 'You want to look before it is sent, so we stopped. Nothing was sent. Start again, and we show you everything first.' }); };
-  const card = ({ made, sentAt, kind, packet, facts, ...c }) => c, text = (v) => (Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : String(v)), again = (j) => (j.seen = 's' + ++count);
+  const card = ({ made, sentAt, kind, packet, facts, ...c }) => practice ? { ...c, practice } : c, text = (v) => (Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : String(v)), again = (j) => (j.seen = 's' + ++count);
   function ready(j) {
     const k = KINDS[j.kind], p = j.packet.profile, know = (q) => (q === PERMIT && j.facts.workUS ? (j.facts.workUS === 'yes' ? 'Yes' : 'No') : q === SPONSOR && j.facts.sponsor === 'never' ? 'No' : kept.get(q.ask)?.answer);
     j.rows = [['First name', p.firstName], ['Last name', p.lastName], ['Email', p.email], ['Phone', p.phone], ['City', [p.city, p.state].filter(Boolean).join(', ')], ['LinkedIn', p.linkedin || ''], ['Gender', 'Decline to answer'], ['Race', 'Decline to answer'], ['Resume', j.resume]];

@@ -9,6 +9,8 @@ User=ubuntu
 Slice=apply.slice
 RuntimeDirectory=apply-door
 RuntimeDirectoryMode=0755
+# who may come in while it is practice, or real for named people only (dash.sh testers). Read anew each time
+Environment=APPLY_TESTERS=/etc/apply-dash/testers
 EnvironmentFile=/etc/apply-dash/door.env
 LoadCredential=secret:/etc/apply-dash/secret
 ExecStart=/opt/job-feed/node/bin/node --max-old-space-size=256 /opt/apply-dash/apply-runner/src/door.mjs

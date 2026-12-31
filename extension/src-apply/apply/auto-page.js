@@ -92,7 +92,7 @@
   const byHand = (event) => {
     if (!event.isTrusted || sending || !(over || stopped || holding)) return;
     const button = site.submit?.(applyFill.formOf() || document.createElement('form'));
-    if (button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target))) say('auto.byhand');
+    if (button && (event.type === 'submit' ? button.form === event.target && (!event.submitter || event.submitter === button) : button.contains(event.target))) say('auto.byhand', { how: event.type });
   };
   for (const type of ['submit', 'click']) window.addEventListener(type, byHand, true);
   const limit = (work, ms) => Promise.race([work, wait(ms).then(() => 'slow')]);
