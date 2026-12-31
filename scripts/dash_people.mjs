@@ -25,11 +25,30 @@ export const FIVE = {
   go: { name: 'Pro, tailoring helps, Apply runs through to Sent', apply: true, plain: true, who: { ...PEOPLE.pro, id: id('05'), resumes: own('5', PEOPLE.pro.resumes.slice(0, 1).map(unclear)) }, seed: (t) => { t.resumego_sessions = Array.from({ length: 4 }, (_, i) => ({ id: 'ses-' + i, user_id: 'x', status: 'complete', stripe_session_id: 'PRO:' + i, created_at: now() })); t.applications = some(4); } },
   pro: { ...FOUR.pro, name: 'Pro, many applications, Autopilot on' }, new: FOUR.new, pack: FOUR.pack, none: FOUR.none
 };
-/** one plain page with the words of this very resume, so the picture on Resumes is of the same person as the page */
+// how wide each letter of Helvetica and Helvetica-Bold is, from the space to the tilde, in thousandths
+const WIDE = ['278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584', '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'].map((t) => t.split(' ').map(Number));
+/** one page with the words of this very resume, so the picture on Resumes is of the same person as the page. It looks like a resume of ours: name and job title in the middle, ruled headings, the page
+    filled to its edges. The measures are the ones of the page's own drawing (.svr-sheet), so the words and the file lie on each other; letters get smaller until everything fits on the page */
 export function paper(text) {
-  const out = [], esc = (t) => t.replace(/[^\x20-\x7e]/g, '-').replace(/[\\()]/g, '\\$&'), wrap = (t, n) => t.split(' ').reduce((l, w) => { if ((l[l.length - 1] + ' ' + w).length > n) l.push(w); else l[l.length - 1] = (l[l.length - 1] + ' ' + w).trim(); return l; }, ['']); let y = 736;
-  text.split('\n').forEach((raw, i) => { const bold = /\*\*/.test(raw) || /^[A-Z ]{5,}$/.test(raw), size = i === 0 ? 18 : 10; for (const l of wrap(raw.replace(/\*\*/g, ''), i === 0 ? 50 : 98)) { if (y > 48) out.push(`BT /${bold ? 'B' : 'R'} ${size} Tf 54 ${y} Td (${esc(l)}) Tj ET`); y -= size + 5; } });
-  const body = out.join('\n'), parts = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /R 5 0 R /B 6 0 R >> >> >>', `<< /Length ${body.length} >>\nstream\n${body}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+  const X = 45.9, IN = 612 - 2 * X, plain = (t) => t.replace(/[\u2018\u2019]/g, "'").replace(/[^\x20-\x7e]/g, '-'), wide = (t, z, b) => [...t].reduce((n, c) => n + WIDE[b ? 1 : 0][c.charCodeAt(0) - 32], 0) * z / 1000;
+  const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean); let out = [];
+  for (const z of [14.38, 13.7, 13, 12.35, 11.7, 11, 10.4, 9.6, 8.8]) {
+    const L = z * 1.42; let y = 42.8, top = true, after = false; out = [];
+    const put = (t, x, size, b, h, dark = '0.106') => { out.push(`${dark} g BT /${b ? 'B' : 'R'} ${size.toFixed(2)} Tf ${x.toFixed(2)} ${(792 - y - h / 2 - size * .345).toFixed(2)} Td (${t.replace(/[\\()]/g, '\\$&')}) Tj ET`); y += h; };
+    const wrap = (t, b, x = X, first = x) => { let l = '', at = first; for (const w of t.split(' ')) { if (l && at + wide(l + ' ' + w, z, b) > X + IN) { put(l, at, z, b, L); at = x; l = w; } else l += (l ? ' ' : '') + w; } if (l) put(l, at, z, b, L); }, mid = (t, size, b, h, dark) => put(t, Math.max(X, (612 - wide(t, size, b)) / 2), size, b, h, dark);
+    lines.forEach((raw, i) => {
+      const t = plain(raw.replace(/\*\*/g, '')), caps = t === t.toUpperCase() && /[A-Z]{3}/.test(t), bullet = /^[-*]\s+(.*)$/.exec(t), head = i && caps && t.length < 60 && !/[|@]/.test(t);
+      if (!i) return mid(t, z * 2.298, true, z * 2.298 * 1.2);
+      if (top && !head && !bullet && i < 5 && /@|\||\d{3}/.test(t)) return mid(t, z, caps, L, caps ? '0.106' : '0.267');
+      if (i === 1 && !head && !bullet && t.length < 60 && !/[.!?:]$/.test(t)) { y += z * .255; return mid(t, z, true, L); }
+      if (head) { y += z * 1.106; put(t, X, z, true, L); out.push(`0.2 G ${(z * .106).toFixed(2)} w ${X} ${(792 - y - z * .053).toFixed(2)} m ${612 - X} ${(792 - y - z * .053).toFixed(2)} l S`); y += z * .616; top = false; after = true; return; }
+      if (top) y += z * 1.02; top = false;
+      if (bullet) { const y0 = y; put('\x95', X + z * .426, z, false, L); y = y0; wrap(bullet[1], false, X + z * 1.106, X + z * 1.054); } else { const post = /^\*\*[^*]+\*\*$/.test(raw); if (post && !after) y += z * .596; wrap(t, post); }
+      after = false;
+    });
+    if (y <= 792 - 42.8) break;
+  }
+  const body = out.join('\n'), font = (n) => `<< /Type /Font /Subtype /Type1 /BaseFont /${n} /Encoding /WinAnsiEncoding >>`, parts = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /R 5 0 R /B 6 0 R >> >> >>', `<< /Length ${body.length} >>\nstream\n${body}\nendstream`, font('Helvetica'), font('Helvetica-Bold')];
   let s = '%PDF-1.4\n'; const at_ = parts.map((p, i) => { const n = s.length; s += `${i + 1} 0 obj\n${p}\nendobj\n`; return n; }), x = s.length; return Buffer.from(s + `xref\n0 7\n0000000000 65535 f \n${at_.map((n) => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer << /Size 7 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`, 'latin1');
 }
 let d = null;
