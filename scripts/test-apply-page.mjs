@@ -57,7 +57,8 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   await part('leaving and coming back', { kinds: ['full'] }, async (h) => {
     const { t, S } = h; await green(h); await h.press('Apply', '.jf-main'); await sheet(h); await tapIn(h, 'Are you authorized', 'Yes'); await wait(300);
     h.at('back'); await h.press('Back'); await t.until("document.querySelector('.ap-bar:not([hidden])')"); const line = await t.text('.ap-bar'); ok(N + 'the bar says that it needs them', /1 needs you/.test(line), line); await h.shot('line');
-    h.at('again'); await h.press('Finish', '.ap-bar'); await sheet(h); ok(N + 'what was tapped is still there', /5 answers to go/.test(await h.view()), await h.view());
+    h.at('again'); await wait(500); if (await t.js("document.querySelector('.ap-bar').getClientRects().length > 0")) await h.press('Finish', '.ap-bar'); else await h.press('Answer 5 questions', '.jf-main');      // a phone shows this job alone: its own button leads back, the bar makes room
+    await sheet(h); ok(N + 'what was tapped is still there', /5 answers to go/.test(await h.view()), await h.view());
     h.at('answers page'); await t.js("location.hash = '#answers'"); await h.h1('My answers'); await h.shot('answers'); await h.press('Change your setup answers'); await t.until("document.querySelector('dialog.su .submit-btn')"); ok(N + 'My answers is filled from the resume', await t.js("document.querySelector('.su [autocomplete=email]').value.includes('@') && document.querySelector('.su [autocomplete=given-name]').value === 'Marisol'")); await t.type('.su [autocomplete=postal-code]', '75201'); await h.press('Save', '.su'); await t.until("!document.querySelector('dialog.su')"); ok(N + 'My answers is saved', S.me?.profile?.zip === '75201' && S.me.facts.workUS === 'yes', S.me);
   });
   await part('a code', { kinds: ['code'] }, async (h) => {
