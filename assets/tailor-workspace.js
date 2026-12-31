@@ -31,7 +31,19 @@ const session = window.ATSTailorSession;
 const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
   choice: { get: (own) => own || null, set() {}, done() {} }, attach: () => ({ now() {}, soon() {}, show() {} })
 };
-const onePage = select('[data-one-page]');
+const lengthNow = select('[data-length-now]'), lengthOther = select('[data-length-other]');
+// 12-31, Darius: 1 page is the answer; 2 is a small way out, and only a long career sees it
+let longCareer = false;
+function drawLength() {
+  const two = pages.value === '2';
+  lengthNow.textContent = two ? '2 pages, keeps older jobs' : '1 page, highly recommended';
+  lengthOther.textContent = two ? 'Back to 1 page' : 'Need 2 pages?';
+  lengthOther.hidden = !longCareer;
+}
+lengthOther.addEventListener('click', () => {
+  pages.value = pages.value === '2' ? '1' : '2';
+  pages.dispatchEvent(new Event('change', { bubbles: true }));
+});
 const lengthNote = advice.attach(select('[data-page-advice]'), {
   text: () => editor.hidden ? text : cv.value,
   pages: () => pages.value,
@@ -40,13 +52,14 @@ const lengthNote = advice.attach(select('[data-page-advice]'), {
     advice.choice.set(value);
     saveDraft();
   },
-  focus: () => pages.focus({ preventScroll: true }),
+  focus: () => lengthOther.focus({ preventScroll: true }),
   // the choice is only there for a long career; everybody else gets 1 page
   long: (yes) => {
-    if (yes === !pages.hidden) return;
-    pages.hidden = !yes;
-    onePage.hidden = yes;
-    pages.value = yes && advice.choice.get() || '1';
+    if (yes !== longCareer) {
+      longCareer = yes;
+      pages.value = yes && advice.choice.get() || '1';
+    }
+    drawLength();
   }
 });
 let text = '';

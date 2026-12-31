@@ -288,7 +288,12 @@ body {
 .go__len label { margin: 0 0 5px; color: var(--ink); font-size: 14px; font-weight: 750; }
 .go__len select { width: 100%; min-height: 44px; }
 .go__len select[hidden], .go__one[hidden] { display: none; }
-.go__one { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px; border-radius: 10px; background: var(--tint); color: var(--ink); font-size: 15px; font-weight: 650; }
+.go__one { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--tint); color: var(--ink); font-size: 14px; font-weight: 650; line-height: 18px; }
+.go__one button { position: relative; padding: 0; border: 0; background: none; color: var(--ink-2); font: 500 12.5px/18px var(--f-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.go__one button[hidden] { display: none; }
+.go__one button:hover { color: var(--ink); }
+.go__one button::after { content: ""; position: absolute; inset: -13px -8px; }
+.go__one button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
 /* PAGE_ADVICE: the space is kept from the first paint, so the message never moves the pay button */
 .go__advice { margin: 6px 0 0; min-height: 60px; color: var(--ink-2); font-size: 13.5px; line-height: 20px; }
 .go__advice button { margin: 0; padding: 0; border: 0; background: none; color: var(--field); font: inherit; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

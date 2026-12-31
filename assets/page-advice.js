@@ -292,7 +292,7 @@
     var line = box.querySelector('[data-advice-text]'), take = box.querySelector('[data-advice-take]'), timer, last = null, advice = null;
     function show() {
       if (options.long) options.long(!!advice && advice.level !== 'one', !!advice);      // 12-31, Darius: when it fits on 1 page, 2 is not offered
-      var words = options.long && advice && advice.level === 'one' ? '' : adviceText(advice);      // then the box itself says it
+      var words = options.long ? '' : adviceText(advice);      // then the box itself says it
       if (line.textContent !== words) line.textContent = words;
       take.hidden = true;      // 12-31, Darius: we push 1 page; 2 is only in the list
     }
