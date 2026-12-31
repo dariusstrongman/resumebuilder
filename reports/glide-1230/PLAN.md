@@ -11,6 +11,8 @@
 
 **FEEL (12-30, 10:30 PM, Darius: "premium UI feel, hyper responsive/slick, more expensive"):** real ATSHack mark in the bar. From 901px the job list and the job panel scroll on their own, title and Apply stay in view. A press on a job selects at once, arrow keys or J and K move, Ctrl K or / opens a jump box (pages and jobs), sort by newest, best match or closest. Small message with Undo after an answer. Phone: tab bar at the bottom, hidden while a job is open. Yellow button only for tailoring, applying and paying; other main buttons are navy. Page change 180 ms, reduced motion respected. Tailoring text: "You have 7 of the 8 things they ask for. Your resume only shows 5."
 
+**SEARCH FILTERS, measured on 1.17 million live jobs:** server code is ready on search-filters-1230 (not installed). Show hours (58% state it), level (about 45%) and posted 3 or 7 days (76% have a date). Do NOT show shift (12%) or "Today" (1%), and no "Distance hides N jobs". Never show checks company and job title only, so say so. Count call `action: "count"`: wait 300 ms after the last move. "not listed" comes from `unlisted`.
+
 **Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
 - Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
 - Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
