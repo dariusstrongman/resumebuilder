@@ -20,6 +20,8 @@ for (const id of ['careerplug', 'paylocity', 'jazzhr', 'hireology']) { add(`smal
 add('small signals', 'small-business/signals.test.cjs');
 for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) { add(`modern score ${id}`, 'modern/run.cjs', [id], { slow: 6 }); add(`modern hostile ${id}`, 'modern/run.cjs', [id, '--mode=slow,redraw,rewrite,odd,lose', '--who=robin'], { slow: 6 }); }
 add('modern guards', 'modern/guards.test.cjs', [], { slow: 4 });
+for (const id of ['ashby', 'smartrecruiters', 'workable', 'dayforce']) for (const n of [1, 2]) add(`systems-c ${id} ${n}`, 'systems-c/score.cjs', [id, `--part=${n}/2`, '--at=5'], { slow: 7 });   // whole applications, twenty people
+add('systems-c signs', 'systems-c/signs.test.cjs');
 add('oracle copy', 'sites/oracle/copy.cjs', ['plain'], { slow: 6 }); add('oracle copy slow', 'sites/oracle/copy.cjs', ['slow'], { slow: 6 }); add('oracle signs', 'sites/oracle/signs.cjs');
 for (const id of ['taleo', 'paycor', 'icims', 'successfactors']) { add(`second score ${id}`, 'second-row/score.cjs', [id], { slow: 7 }); add(`second hostile ${id}`, 'second-row/score.cjs', [id, '--hostile=twist', '--person=robin'], { slow: 5 }); }
 for (const id of ['taleo', 'paycor', 'icims', 'successfactors', 'adpmyjobs']) add(`second flow ${id}`, 'second-row/flow.test.cjs', [id], { slow: 4 });
@@ -28,6 +30,7 @@ add('score greenhouse', 'score.cjs', ['greenhouse'], { slow: 4 }); add('score le
 add('look-alikes', 'proof.test.cjs'); add('breaker', 'breaker.test.cjs', [], { slow: 5 }); add('fields nobody can see', 'hidden-fields.test.cjs', [], { slow: 5 }); add('flow', 'flow.test.cjs', [], { screen: true, slow: 3 });
 // mistakes put in on purpose: each of these has to fail, or its score proves nothing
 for (const id of ['ashby', 'smartrecruiters', 'workable', 'bamboohr']) add(`planted mistake ${id}`, 'modern/run.cjs', [id, 'first', '--break', '--who=robin'], { fails: true });
+add('planted mistake systems-c', 'systems-c/score.cjs', ['ashby', 'short', '--who=abel,rosa', '--break'], { fails: true });
 for (const [id, fault] of [['taleo', 'order'], ['paycor', 'part'], ['icims', 'gate'], ['icims', 'proof'], ['successfactors', 'send']]) add(`planted mistake ${id} ${fault}`, 'second-row/score.cjs', [id, '--fault=' + fault], { fails: true, slow: 3 });
 for (const fault of ['index', 'first', 'pill', 'entry', 'own']) add(`planted mistake workday ${fault}`, 'workday/score.cjs', ['--break=' + fault, `--part=${fault === 'pill' ? 2 : 1}/2`], { fails: true, slow: 3 });
 add('near misses', 'near-misses.test.cjs', [], { slow: 3 }); add('questions rules', 'questions/rules.test.cjs'); add('questions score', 'questions/score.cjs');

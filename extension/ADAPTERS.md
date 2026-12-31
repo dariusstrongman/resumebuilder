@@ -126,6 +126,8 @@ A question that stands on the page twice, a signature, "I certify" and consent s
 
 Your report: right, empty and wrong for `first` and for the first `second` run, which real pages you could not see and why, and what is still a guess.
 
+**Whole applications.** `tests/apply/systems-c/` has practice forms from the first page to the thank-you for SmartRecruiters, Workable, Ashby and Dayforce, with twenty invented people: every way a send can end is in there. `node systems-c/score.cjs <id>` tells right, empty, wrong and how many questions are left. For another system: add its kinds to `NATIVE`, `TOP` and `LINK` in `forms.cjs`.
+
 ## Autopilot
 
 Works on Greenhouse and Lever copies. Every job ends as sent, confirm with employer, not confirmed, needs you or failed, with a counted reason; no step may run without an end. Your part is `submit`, `next`, `done`, `received` and `stop`. Test `received()` like `tests/apply/proof.test.cjs` does, on a rebuilt thank-you page, an error page ("please fix"), a page that says the job is closed, and a bot check. Only the first may say yes.

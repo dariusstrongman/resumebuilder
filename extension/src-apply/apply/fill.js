@@ -110,7 +110,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['Criminal record', /convict|criminal|felon|misdemeanor|background check|arrest|\bcrime|pending charges|probation/i],
     ['Pay', /salar|compensation|\bpay\b|wage|hourly|remuneration|\bctc\b|rate expect|expected rate|desired (rate|pay)|bonus|\bote\b/i],
     ['Private number', /social security|\bssn\b|driver'?s licen|passport|national id|tax id|bank/i],
-    ['Your consent', /consent|\bagree|acknowledg|privacy|\bterms\b|polic(y|ies)|i understand|i confirm|gdpr|opt[- ]?in|text messages|\bsms\b|marketing|talent (community|pool|network)|future (job|opportunit)|contact me/i],
+    ['Your consent', /consent|\bagree|acknowledg|privacy|\bterms\b|polic(y|ies)|i understand|i confirm|gdpr|opt[- ]?in|text messages|\bsms\b|marketing|talent (community|pool|network)|future (job|opportunit)|contact me\b/i],
     ['Health', /vaccin|covid|drug (test|screen)|medical|health condition/i]
   ];
 
@@ -128,7 +128,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     ['phone', all('(?:mobile |cell |tele|contact |primary |home )?phone(?: number| no)?|mobile(?: (?:number|telephone))?|contact number')],
     ['cityLine', all('(?:current )?location(?: city,? state| city)?|(?:current )?city,? (?:and |& |\\/ ?)?state(?: of residence)?|current city')],
     ['cityLine', /^what city or region are you currently (located|based|living) in$/i],
-    ['cityLine', /^(where|what city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
+    ['cityLine', /^(where|(?:what|which) city( and state)?) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/i],
     ['city', all('city|city of residence')],
     ['zip', all('(?:home |current )?(?:zip|postal|zip ?\\/? ?postal|postal ?\\/? ?zip)(?: ?code)?')],
     ['street', all('(?:home |current |street |mailing )?address line 1|street address|home street address|street')],
@@ -235,7 +235,9 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
   // An offer the person may leave alone is no promise: news, job alerts, keeping the data for longer
   const PLEDGE = /signature|\bsign (here|below)|\be-?sign|certif(y|ication that)|\battest|\bagree|acknowledg|\bconsent|\bi (have read|understand|confirm|declare|authori[sz]e|accept)\b|\bterms (of|and)\b|privacy (policy|notice)/i;
   const NEWS = /\bsms\b|text (me|messag)|marketing|newsletter|future|talent|job alert|retention|\bretain|\b(keep|store) my\b|\(optional\)/i;
-  const pledge = (text) => PLEDGE.test(text) && !NEWS.test(text);
+  // "Are you bound by a non-compete agreement?" asks about a paper signed elsewhere. It is no agreement given here, so that one word does not count
+  const signedElsewhere = (text) => text.replace(/\b((?:are|do) you (?:currently |now |presently )?(?:bound by|subject to|a party to|under|have) (?:any |an? |the )?(?:[\w-]+,? ){0,3}?non-?\s?(?:compete|competition|solicit\w*)(?: or [\w-]+){0,3}) agreements?\b/i, '$1');
+  const pledge = (text) => PLEDGE.test(signedElsewhere(text)) && !NEWS.test(text);
 
   const isPick = (el) => el.getAttribute('role') === 'combobox' && el.tagName === 'INPUT';
 
@@ -370,7 +372,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     if (item.trap || item.aimed) return {};   // not for a person, or written for a machine: never ours to answer
     const context = [item.ask, item.name.replace(/[[\]_-]+/g, ' '), item.kind === 'file' ? '' : item.section].join(' | ');
     // the site's own part headings are plain, such as "Links". A heading that names a private subject takes everything under it
-    const never = NEVER.find(([, pattern]) => pattern.test(context));
+    const never = NEVER.find(([, pattern]) => pattern.test(signedElsewhere(context)));
     if (never) return { never: never[0] };
     // "LinkedIn Profile (please write N/A if you do not have one)": the note in brackets is not part of the question
     const ask = norm(item.ask.replace(/\((?:please|if|n\/a|optional|e\.?g)[^)]*\)/gi, ' ').replace(/,? if (available|applicable|any)\s*[*.]?\s*$/i, ''));
@@ -408,7 +410,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     phd: /^(ph ?d|doctor of philosophy( ph ?d)?|doctorate|doctoral degree|doctorate degree)$/, md: /^(m ?d|doctor of medicine( m ?d)?)$/, jd: /^(j ?d|juris doctor( j ?d)?)$/,
     mba: /^(mba|m ?b ?a|master of business administration( m ?b ?a)?)$/, master: /^(masters?|master's|masters? degree|master's degree)$/,
     bachelor: /^(bachelors?|bachelor's|bachelors? degree|bachelor's degree)$/, associate: /^(associates?|associate's|associates? degree|associate's degree)$/,
-    highschool: /^(high school|high school diploma|high school graduate|high school diploma or (ged|equivalent)|high school or equivalent)$/
+    highschool: /^(high school|high school diploma|high school graduate|high school diploma or (ged|equivalent)|high school or (ged|equivalent))$/
   };
   const RANK = ['highschool', 'associate', 'bachelor', 'master', 'mba', 'md', 'jd', 'phd'];
   const text = (value) => value ? { text: String(value), test: (option) => same(option, value) } : null;
