@@ -105,7 +105,7 @@ export async function world(seed = {}) {
 }
 
 // ---- one driver, two engines. tab: go, js, click, type, key, shot, until, close
-const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', Backspace: '\uE003' };
+const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', Backspace: '\uE003', Home: '\uE011', End: '\uE010', ArrowLeft: '\uE012', ArrowRight: '\uE014' };
 export async function engine(name, lane = +process.env.WEBKIT_LANE || 0) {   // lane (WEBKIT_LANE: several test runs side by side): WebKitGTK runs one window per driver, so each lane has its own screen and port
   const { chromium, webkit } = createRequire(import.meta.url)('playwright'), own = name === 'webkit' ? webkit : chromium;
   if (existsSync(own.executablePath())) return viaPlaywright(own);
