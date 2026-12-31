@@ -18,7 +18,17 @@ function feed(u) {
 /** Only a named https site on its usual port: never an address inside a network. */
 export function outside(v) { try { const u = new URL(v); return u.protocol === 'https:' && !u.port && !u.username && /\.[a-z]{2,}$/i.test(u.hostname) && !/\.(local|internal|localhost|lan|home|arpa)$/i.test(u.hostname) ? u : null; } catch { return null; } }
 
-export async function stillOpen(url, title = '', get = fetch, ms = 4500) {
+// Some job pages (Phenom) only show the job: the application is on another system, and the page says where. That address is the one a person applies at.
+const SYSTEMS = [['workday', /\.myworkday(jobs|site)\.com$/], ['greenhouse', /(^|\.)greenhouse\.io$/], ['lever', /^jobs(\.eu)?\.lever\.co$/], ['icims', /\.icims\.com$/], ['taleo', /\.taleo\.net$/], ['oracle', /\.oraclecloud\.com$/], ['smartrecruiters', /\.smartrecruiters\.com$/], ['ultipro', /\.(ultipro|ukg)\.com$/], ['paylocity', /\.paylocity\.com$/], ['paycom', /\.paycomonline\.net$/], ['jobvite', /\.jobvite\.com$/], ['adp', /\.adp\.com$/], ['ashby', /^jobs\.ashbyhq\.com$/]];
+export const systemAt = (url) => { const u = outside(url), hit = u && SYSTEMS.find(([, h]) => h.test(u.hostname)); return hit ? hit[0] : ''; };
+function elsewhere(page, from) {
+  if (!/"externalApply"\s*:\s*true/.test(page)) return ''; const m = /"applyUrl"\s*:\s*"((?:[^"\\]|\\.){10,1500})"/.exec(page); if (!m) return '';
+  try { const u = outside(JSON.parse('"' + m[1] + '"').replace(/&amp;/g, '&')); return u && u.hostname !== from.hostname ? u.href : ''; } catch { return ''; }
+}
+export const stillOpen = async (...a) => (await look(...a)).state;
+/** { state, apply }: apply is '' or the address of the application on another system. */
+export async function look(url, title = '', get = fetch, ms = 4500) { const found = { apply: '' }; const state = await read(url, title, get, ms, found); return { state, apply: found.apply }; }
+async function read(url, title, get, ms, found) {
   let u = outside(url); if (!u) return 'unknown';
   const f = feed(u), stop = AbortSignal.timeout(ms);
   try {
@@ -36,7 +46,7 @@ export async function stillOpen(url, title = '', get = fetch, ms = 4500) {
       if (!r.ok) return 'unknown';                                       // busy, or it does not talk to programs
       const reader = r.body.getReader(), text = new TextDecoder(); let page = '', size = 0;
       while (size < 400000) { const { done, value } = await reader.read(); if (done) break; size += value.length; page += text.decode(value, { stream: true }); }
-      reader.cancel().catch(() => {});
+      reader.cancel().catch(() => {}); found.apply = elsewhere(page, u);
       const seen = page.replace(/<(script|style|noscript|template)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
       if (/"@type"\s*:\s*"JobPosting"/.test(page)) return 'open';
       if (GONE.test(seen) && seen.length < 20000) return 'closed';
