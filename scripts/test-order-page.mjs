@@ -128,7 +128,7 @@ for (const w of [390, 1440]) {
   run('only', async () => {
     const n = `${w} resume only, cleaned up, updated`, t = await open(w, () => order({ resume: { text: text('two-pages.txt'), pdf_base64: b64('two-pages.pdf'), docx_base64: WORD } }, { kind: 'cleanup', job_title: null, company: null, updated_at: '2026-12-30T18:00:00Z' }));
     await t.go(); await t.ready(); await t.p.waitForTimeout(300); const words = await t.words();
-    ok(n + ': no letter area at all', !/letter/i.test(words) && !(await t.p.locator('#orderLetter').isVisible()), words); ok(n + ': says Updated and what it is', words.includes('Updated December 30, 2026') && words.includes('Cleaned up and ready to send.'), words);
+    ok(n + ': no letter area at all', !/letter/i.test(words) && !(await t.p.locator('#orderLetter').isVisible()), words); ok(n + ': says Updated and what it is', words.includes('Updated December 30, 2026') && words.includes('Your resume is cleaned up.'), words);
     ok(n + ': both pages are shown', await t.p.locator('#orderPaper canvas').count() === 2); await t.shot('cleanup_updated'); await t.end(n);
   });
 

@@ -114,7 +114,7 @@ function yearsAddUp(d, now) {
   const said = ['headline', 'summary'].flatMap(ref => claims(d[ref]).map(c => ({ ...c, ref }))), worked = monthsWorked(workDates(d), now), most = said.slice().sort((a, b) => b.need - a.need)[0];
   if (!most) return yes('years', 'Your job dates are in order');
   if (worked >= most.need) return yes('years', most.n + (most.full ? '+' : '') + (most.n === 1 ? ' year' : ' years') + ' adds up with your job dates');
-  const blank = jobs.findIndex(j => isWork(j) && !range(j.dates, now)); if (blank >= 0) return no('years', 'One job has no clear dates', goDates(d, blank));
+  const blank = jobs.findIndex(j => isWork(j) && !range(j.dates, now)); if (blank >= 0) return no('years', jobs[blank].dates ? 'One job has unusual dates' : 'One job has no dates', goDates(d, blank));
   const real = Math.floor(worked / 12); if (!real) return no('years', 'It says ' + years(most.n) + ', dates show less', { kind: 'go', ref: most.ref, say: 'Show me' });
   const edits = ['headline', 'summary'].map(ref => { let t = d[ref] || ''; said.filter(c => c.ref === ref && worked < c.need).sort((a, b) => b.at - a.at).forEach(c => { const old = t.slice(c.at, c.at + c.len); t = t.slice(0, c.at) + (c.dash ? real + '-year' : /decade/i.test(old) ? years(real) : old.replace(/^\s*[\p{L}\d]+/u, String(real)).replace(/\byears?\b/i, real === 1 ? 'year' : 'years')) + t.slice(c.at + c.len); }); return { ref, to: t }; }).filter(e => e.to !== d[e.ref]);
   return no('years', 'It says ' + years(most.n) + ', dates show ' + real, { kind: 'edit', edits, say: 'Change it to ' + years(real) });

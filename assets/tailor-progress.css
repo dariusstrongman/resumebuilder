@@ -25,6 +25,7 @@
 /* the head and the foot keep their height in every state, so the sheet between them never moves */
 .tp-head { position: sticky; top: 0; z-index: 3; box-sizing: border-box; min-height: 92px; padding: 17px 26px 14px; background: #fff; border-bottom: 1px solid #e3e7f0; }
 .tp-head h2 { margin: 0; color: var(--tp-navy); font: 600 25px/1.15 var(--f-disp, Newsreader, Georgia, serif); letter-spacing: -.01em; }
+.tp-ready { position: absolute; top: 21px; right: 26px; }
 .tp-status { min-height: 22px; margin: 6px 0 0; color: var(--tp-muted); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
 .tp-stage { box-sizing: border-box; height: calc(100dvh - 40px - 92px - 76px); min-height: 260px; padding: 22px 26px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: #e9edf4; }
 .tailor-progress:focus { outline: none; }
@@ -50,6 +51,7 @@
   .tailor-progress { width: 100%; height: 100dvh; max-width: none; border-radius: 0; }
   .tp-head { min-height: 104px; padding: 15px 16px 11px; }
   .tp-head h2 { font-size: 22px; }
+  .tp-ready { top: 17px; right: 16px; }
   .tp-status { min-height: 42px; font-size: 14.5px; line-height: 21px; }
   .tp-stage { height: calc(100dvh - 104px - 122px); padding: 14px; }
   .tp-foot { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; min-height: 122px; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); }
@@ -67,3 +69,4 @@
 .tp-last__close { width: 44px; background: transparent; color: #fff; font-size: 22px; line-height: 1; }
 .tp-last button:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
 @media (max-width: 760px) { .tp-last { left: 12px; right: 12px; bottom: auto; top: 88px; justify-content: space-between; } }
+@media (max-width: 355px) { .tp-ready { display: none; } }

@@ -22,7 +22,7 @@
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css">
-    <link rel="stylesheet" href="/assets/tailor-progress.css?v=20261230zz5">
+    <link rel="stylesheet" href="/assets/tailor-progress.css?v=1231check">
     <link rel="stylesheet" href="/assets/menubar.css">
 <link rel="stylesheet" href="/assets/sell.css?v=20261230zz5"><link rel="stylesheet" href="/assets/gap-report.css?v=20261230a"><link rel="stylesheet" href="/assets/paper.css?v=20261230pdf"></head>
 <body class="dash dash--success">
@@ -515,8 +515,11 @@
         // GAP_REPORT: files first; the report has its own box above the preview and is asked for after the page is drawn
         var gapBox = !isPack && resumeTool !== 'cleanup' ? '<section class="gap" id="gapReport"></section>' : '';
         // the finished page takes the place of the sheet they were looking at; the report and the letter follow below it
-        preview.innerHTML = '<div id="resultPaper" class="success-paper"></div>' + gapBox;
-        extra(function() { ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }); });
+        preview.innerHTML = '<p id="readyLine" role="status" style="margin:0 0 10px;min-height:24px;text-align:center"></p><div id="resultPaper" class="success-paper"></div>' + gapBox;
+        var toCheck = Array.isArray(data.check_before_send) && data.check_before_send.length;
+        extra(function() { ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }).then(function(shown) {
+            if (shown && shown.ok && !toCheck) return import('/assets/ready-line.js?v=1231check').then(function(m) { return m.readyLine(document.getElementById('readyLine'), { text: data.resume_text, pages: shown.pages, want: typed && typed.pages }); });
+        }).catch(function() {}); });
         if (data.cover_letter_text) {
             preview.insertAdjacentHTML('beforeend', '<details class="success-cover"><summary>View cover letter</summary><div id="letterPaper" class="success-paper"></div></details>');
             preview.querySelector('.success-cover').addEventListener('toggle', function() {
