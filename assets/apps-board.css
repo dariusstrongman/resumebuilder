@@ -1,7 +1,7 @@
 /* assets/apps-board.css: the board of the tab Applications (assets/apps-board.js, assets/jobs-page.js) and the panel at its side. Since 12-31 the look of the approved master: grey columns, white cards with one thin line, navy buttons. Colours come from assets/glide.css; the few the board needs itself are named here */
 .dash{--bd-col:#EFF1F5;--bd-chip:#FFF1D2;--bd-chip-ink:#8A5200;--bd-okb:#E4F4EA;--bd-ok:#145C33;--bd-navy:linear-gradient(#1A3055,#0F2140);--bd-tile:linear-gradient(#fff,#F3F5F8);--bd-tile-ink:#3A4661;--bd-edge:0 0 0 1px #1018281f,0 1px 2px #1018280f;--bd-card:0 0 0 1px #10182812,0 1px 2px #1018280d;--bd-link:#1D4ED8}
 .jobs-home{position:relative;min-height:calc(100dvh - var(--bar) - 92px);font-size:15px}      /* the foot of the page stays under the edge, also while the board is on its way */
-.apps-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:62px}.dash .apps-h h1{grid-column:1;grid-row:1}.dash .apps-h .job-btn{grid-column:2;grid-row:1/3}.dash .apps-h .apps-h__say{grid-column:1;grid-row:2;min-height:22px;margin:3px 0 0;line-height:1.5}.apps-h__say p{display:inline;margin:0;color:var(--g-soft)}.apps-h__say p+p::before{content:" "}.apps-h p a{display:inline-block;padding:4px 0;margin:-4px 0;font-weight:600;text-underline-offset:3px}
+.apps-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:62px}.dash .apps-h h1{grid-column:1;grid-row:1}.dash .apps-h>p{grid-column:1;grid-row:2;min-height:22px;margin:3px 0 0;font-size:15px;line-height:1.5}.dash .apps-h .job-btn{grid-column:2;grid-row:1/3}.dash .apps-h .apps-h__say{grid-column:1;grid-row:2;min-height:22px;margin:3px 0 0;line-height:1.5}.apps-h__say p{display:inline;margin:0;color:var(--g-soft)}.apps-h__say p+p::before{content:" "}.apps-h p a{display:inline-block;padding:4px 0;margin:-4px 0;font-weight:600;text-underline-offset:3px}
 /* the buttons here: white ones, and navy for the one that matters. Yellow is only for tailoring, applying and paying */
 .dash #jobsHome .job-btn,.dash .jp-btn,.jp-side .job-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-md);background:linear-gradient(#fff,#FCFCFD);color:var(--ink);box-shadow:var(--bd-edge);font:600 15px/1.2 var(--f-text);text-align:center;text-decoration:none;cursor:pointer;transition:background .1s,box-shadow .1s,transform .1s}
 .dash #jobsHome .job-btn:hover,.jp-side .job-btn:hover{background:#F7F8FA;box-shadow:0 0 0 1px #10182833,0 1px 3px #1018281a;transform:none}.dash #jobsHome .job-btn:active,.jp-side .job-btn:active{transform:scale(.985)}
@@ -57,6 +57,7 @@
 @media (max-width:860px){
   html[data-view] .account-main{display:none!important}
   .bd-wait i:nth-child(n+2){display:none}.is-loading .board .bd-wait,.board.is-wait .bd-wait{grid-template-columns:1fr}
+  .dash .apps-h>p,.dash .apps-h .apps-h__say{min-height:45px}html[data-auto] .dash .apps-h>p,html[data-auto] .dash .apps-h .apps-h__say{min-height:68px}html[data-auto] .apps-h__say p{display:block}html[data-auto] .apps-h__say p[hidden]{display:none}html[data-auto] .apps-h__say #appsNow{min-height:45px}html[data-auto] .apps-h__say p+p::before{content:none}      /* two lines, three with Autopilot's: nothing under it moves when the numbers come */
   .bd,.bd--mine{grid-template-columns:minmax(0,1fr)}.bd__c{min-height:0}
   .dash .jobs-home .jobs-find{position:relative;top:auto;right:auto;display:block;width:auto;margin:0 0 20px}.dash .jobs-home .jobs-find[hidden]{display:none}.dash .jobs-home .jobs-find input[type=text]{width:100%;font-size:16px}
   .bd-sv__say,.bd__c--saved .bc .bc__line{display:none}.bd__c--saved .bc{grid-template-columns:minmax(0,1fr) auto}.bd__c--saved .bc__top{gap:14px}.dash #jobsHome .bd__c--saved .bc__do .job-btn{white-space:normal;max-width:132px}
@@ -64,14 +65,14 @@
 }
 .side-dim{position:fixed;inset:0;z-index:50;background:#0a1a3352;animation:side-dim .22s ease-out}.side-dim[hidden]{display:none}
 @media (min-width:861px){
-  html[data-view]:not([data-tab=jobs]) .account-main,html[data-view]:not([data-view=apply]):not([data-view=panel]):not([data-do]) .account-main{display:none!important}
-  html[data-tab=jobs]:is([data-view=apply],[data-view=panel],[data-do]) footer{display:block!important}
-  html[data-tab=jobs][data-view=apply] #applyHost,html[data-tab=jobs][data-view=panel] #jobPanel,html[data-tab=jobs][data-do] #autopilotHost{position:fixed;top:0;right:0;bottom:0;z-index:51;width:min(460px,100vw - 80px);height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;box-shadow:-20px 0 60px -20px #0a1a3366;animation:side-in .22s var(--glide)}
+  html[data-view]:not([data-tab=jobs]):not([data-tab=feed][data-view=apply]) .account-main,html[data-view]:not([data-view=apply]):not([data-view=panel]):not([data-do]) .account-main{display:none!important}
+  html[data-tab=feed][data-view=apply] footer,html[data-tab=jobs]:is([data-view=apply],[data-view=panel],[data-do]) footer{display:block!important}
+  html:is([data-tab=jobs],[data-tab=feed])[data-view=apply] #applyHost,html[data-tab=jobs][data-view=panel] #jobPanel,html[data-tab=jobs][data-do] #autopilotHost{position:fixed;top:0;right:0;bottom:0;z-index:51;width:min(460px,100vw - 80px);height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;box-shadow:-20px 0 60px -20px #0a1a3366;animation:side-in .22s var(--glide)}
   html[data-tab=jobs] #autopilotHost>.view__bar{position:sticky;top:0;z-index:3;width:auto;align-self:stretch;margin:0;flex:none;padding:6px 24px;background:#fff}
   html[data-tab=jobs][data-do] #autopilotHost .ck{width:auto;margin:0;padding:0 24px 28px}
   html[data-tab=jobs][data-do] #autopilotHost .ck__card{padding:6px 0 18px;border:0;border-radius:0;box-shadow:none}
   html[data-tab=jobs][data-do] #autopilotHost .ck__foot{padding:14px 0 16px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
-  html[data-tab=jobs]:is([data-view=apply],[data-view=panel],[data-do]) .toast{top:auto;bottom:max(20px,env(safe-area-inset-bottom));left:calc((100vw - min(460px,100vw - 80px))/2);max-width:min(560px,100vw - min(460px,100vw - 80px) - 32px)}      /* beside the panel, never over its buttons */
+  html[data-tab=feed][data-view=apply] .toast,html[data-tab=jobs]:is([data-view=apply],[data-view=panel],[data-do]) .toast{top:auto;bottom:max(20px,env(safe-area-inset-bottom));left:calc((100vw - min(460px,100vw - 80px))/2);max-width:min(560px,100vw - min(460px,100vw - 80px) - 32px)}      /* beside the panel, never over its buttons */
 }
 @media (max-width:860px){.side-dim{display:none}}
 @keyframes side-in{from{transform:translateX(40px);opacity:0}}@keyframes side-dim{from{opacity:0}}

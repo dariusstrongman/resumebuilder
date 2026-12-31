@@ -433,5 +433,5 @@
   }); }
   function closeLive(quiet) { if (!frame) return; frame.wrap.remove(); frame = null; box.classList.remove('is-wide'); if (quiet) return; var b = body.querySelector('[data-key=live]'); if (b) b.focus(); else focusTitle(); look(); }
 
-  root.ATSAppPanel = { open: open, close: close, update: update };
+  root.ATSAppPanel = { open: open, close: close, update: update, hide: function () { if (cur) hide(); } };      // hide: the page took the panel away itself
 })(window);
