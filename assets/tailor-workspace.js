@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231check';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231check';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231pages';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231pages';
 import { readResume } from './tailor-resume-file.js?v=20261224u';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -31,7 +31,21 @@ const session = window.ATSTailorSession;
 const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
   choice: { get: (own) => own || null, set() {}, done() {} }, attach: () => ({ now() {}, soon() {}, show() {} })
 };
-const onePage = select('[data-one-page]');
+const lengthNow = select('[data-length-now]'), lengthOther = select('[data-length-other]');
+// 12-31, Darius: 1 page is the answer; 2 is a small way out, and only a long career sees it
+let longCareer = false;
+function drawLength() {
+  const two = pages.value === '2';
+  lengthNow.textContent = two ? '2 pages, keeps older jobs' : '1 page, highly recommended';
+  select('[data-length-why]').textContent = two ? 'Fits on 1? You get 1.' : 'Your best work, up front.';
+  lengthNow.closest('.go__one').classList.toggle('is-two', two);
+  lengthOther.textContent = two ? 'Back to 1 page' : 'Need 2 pages?';
+  lengthOther.hidden = !longCareer;
+}
+lengthOther.addEventListener('click', () => {
+  pages.value = pages.value === '2' ? '1' : '2';
+  pages.dispatchEvent(new Event('change', { bubbles: true }));
+});
 const lengthNote = advice.attach(select('[data-page-advice]'), {
   text: () => editor.hidden ? text : cv.value,
   pages: () => pages.value,
@@ -40,13 +54,14 @@ const lengthNote = advice.attach(select('[data-page-advice]'), {
     advice.choice.set(value);
     saveDraft();
   },
-  focus: () => pages.focus({ preventScroll: true }),
+  focus: () => lengthOther.focus({ preventScroll: true }),
   // the choice is only there for a long career; everybody else gets 1 page
   long: (yes) => {
-    if (yes === !pages.hidden) return;
-    pages.hidden = !yes;
-    onePage.hidden = yes;
-    pages.value = yes && advice.choice.get() || '1';
+    if (yes !== longCareer) {
+      longCareer = yes;
+      pages.value = yes && advice.choice.get() || '1';
+    }
+    drawLength();
   }
 });
 let text = '';
@@ -401,7 +416,7 @@ form.addEventListener('submit', async (event) => {
     busy = true;
     working(pick === 'pro' ? 'Starting Pro...' : 'Opening Stripe...');
     try {
-      await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
+      await (pick === 'pro' ? window.ATSPro.start(window.ATSSell.plan(), { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
     } catch (error) {
       const words = error?.message || 'Stripe did not open. Nothing was charged.';
       if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);

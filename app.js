@@ -1392,10 +1392,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=1231check');
+        var flow = await import('/assets/tailor-flow.js?v=1231pages');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=1231check');
+            var view = await import('/assets/tailor-progress.js?v=1231pages');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
@@ -1566,7 +1566,7 @@ function showResult(data) {
     content.innerHTML = html;
     ATSPaper.pages(document.getElementById('resultPaper'), { pdf: data.resume_pdf_base64, text: data.resume_text, label: 'Your finished resume' }).then(function(shown) {
         var line = document.getElementById('readyLine');
-        if (line && shown && shown.ok && !(data.check_before_send || []).length) return import('/assets/ready-line.js?v=1231check').then(function(m) { return m.readyLine(line, { text: data.resume_text, pages: shown.pages }); });
+        if (line && shown && shown.ok && !(data.check_before_send || []).length) return import('/assets/ready-line.js?v=1231pages').then(function(m) { return m.readyLine(line, { text: data.resume_text, pages: shown.pages }); });
     }).catch(function() {});
     var letterPaper = document.getElementById('letterPaper');
     if (letterPaper) ATSPaper.pages(letterPaper, { pdf: data.cover_pdf_base64, text: data.cover_letter_text, label: 'Your cover letter' });
