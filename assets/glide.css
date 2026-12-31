@@ -2,9 +2,9 @@
    Since 12-31 the values are the ones of the approved master (reports/glide-1230/look/dashboard.html): calm and flat, Figtree only, cards 12px and buttons 9px round, one thin line, titles dark on a light page.
    Buttons stay at least 44px high (the master draws 40): a finger has to hit them, and the page tests hold it.
    .g-btn--go is the yellow one: only for tailoring, applying and paying. .g-btn--main is the navy one: every other main button. */
-.dash{--f-disp:var(--f-text);--paper:#F6F7F9;--ink:#0D1526;--ink-2:#566073;--line:#E6E8ED;--line-2:#CFD4DE;--field:#0A1A33;--tint:#F1F3F7;--r-md:9px;--r-lg:12px;
+.dash{--f-disp:var(--f-text);--paper:#F6F7F9;--ink:#0D1526;--ink-2:#596275;--line:#E6E8ED;--line-2:#CFD4DE;--field:#0A1A33;--tint:#F1F3F7;--r-md:9px;--r-lg:12px;
   --g-card:0 0 0 1px #10182812,0 1px 2px #1018280d;--g-over:0 0 0 1px #10182814,0 12px 32px -8px #10182833,0 4px 10px -4px #1018281f;--g-blue:#2F6FE4;
-  --g-soft:#566073;--g-line:#E6E8ED;--g-navy:#0A1A33;--g-amber:#FFB547;--g-tint:#F1F3F7;--g-ok:#1E7A46;--g-okb:#DFF3E6;--g-warnb:#FFF5E0;--g-warn:#6B4300;--g-ease:cubic-bezier(.22,.9,.3,1);--g-t:.42s}
+  --g-soft:#596275;--g-line:#E6E8ED;--g-navy:#0A1A33;--g-amber:#FFB547;--g-tint:#F1F3F7;--g-ok:#1E7A46;--g-okb:#DFF3E6;--g-warnb:#FFF5E0;--g-warn:#6B4300;--g-ease:cubic-bezier(.22,.9,.3,1);--g-t:.42s}
 .g-card{background:#fff;border-radius:var(--r-lg);box-shadow:var(--g-card)}
 .g-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-md);font-weight:600;color:var(--ink);background:#fff;box-shadow:0 0 0 1px #1018281f,0 1px 2px #1018280f;transition:transform .18s var(--g-ease),box-shadow .18s,background .18s;cursor:pointer}
 .g-btn:hover{background:#F7F8FA;box-shadow:0 0 0 1px #10182833,0 1px 3px #1018281a}.g-btn:active{transform:scale(.975);transition-duration:.08s}.g-btn--go{color:var(--g-navy);background:var(--g-amber);box-shadow:0 0 0 1px #DD9226,0 1px 3px #8a560038}.g-btn--go:hover{background:#ffbf5e;box-shadow:0 0 0 1px #DD9226,0 1px 3px #8a560038}.g-btn--main{color:#fff;background:var(--g-navy);box-shadow:0 1px 3px #0a1a334d}.g-btn--main:hover{background:#1A3055;box-shadow:0 1px 3px #0a1a334d}

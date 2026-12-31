@@ -147,12 +147,12 @@
     if (inside) { who(); can(); document.addEventListener('atshack:me', who, options); document.addEventListener('atshack:plan', who, options); document.addEventListener('atshack:can', can, options); }
     function opened() { if (inside) { can(); document.dispatchEvent(new CustomEvent('atshack:menu')); } }
     // Same feel as the other top menus: a mouse opens it by hovering, and pressing "Account" goes to the dashboard.
-    // Inside the dashboard there is nowhere to go: the first press after the hover leaves the menu open, the next one closes it.
+    // Inside the dashboard there is nowhere to go: there a press opens and closes it, the mouse alone does nothing (the approved page, 12-31).
     // Touch and keyboard have no hover, so there the press opens the menu.
     var timer, mouse = false, hovered = false;
     function show() { if (menu.hidden) { hovered = true; opened(); } clearTimeout(timer); menu.hidden = false; link.setAttribute('aria-expanded', 'true'); }
-    wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && link.getAttribute('data-auth') === 'in') show(); });
-    wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') timer = setTimeout(function () { close(menu, link); }, 160); });
+    wrap.addEventListener('pointerenter', function (e) { mouse = e.pointerType === 'mouse'; if (mouse && !inside && link.getAttribute('data-auth') === 'in') show(); });
+    wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !inside) timer = setTimeout(function () { close(menu, link); }, 160); });
     link.setAttribute('aria-haspopup', 'true'); link.setAttribute('aria-expanded', 'false'); link.setAttribute('aria-controls', 'acctMenu');
     link.addEventListener('click', function (e) {
       if (link.getAttribute('data-auth') !== 'in') return;   // signed out: plain Sign in link
