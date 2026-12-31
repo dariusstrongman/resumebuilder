@@ -93,6 +93,7 @@ body {
   font: 700 14px/1.2 var(--f-text);
 }
 .small-button:hover { background: var(--tint); border-color: var(--field); }
+.pane-tools [data-edit-text] { min-width: 96px; }   /* "Edit text" and "Done" take the same room */
 .small-button--navy { color: #fff; background: var(--field); border-color: var(--field); }
 .small-button--navy:hover { background: var(--field2); }
 .handoff-choice {
