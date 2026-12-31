@@ -90,7 +90,7 @@ Two new files that no page loads yet, so nothing changes for visitors.
 
 ## cloud/glide-speed-1230: FIX, 7
 
-The report came at 03:07 UTC, after my first look. It is a good one: it says plainly what it does not reach. **Run by me:** SPEEDTEST
+The report came at 03:07 UTC, after my first look. It is a good one: it says plainly what it does not reach. **Run by me:** the old dashboard, plan, applications, saved resumes, jobs, apply and Autopilot tests in Chromium: only checks fail that also fail on the base.
 
 | # | Fault | Where | Repeat | Fix |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ The report came at 03:07 UTC, after my first look. It is a good one: it says pla
 
 ## cloud/systems-a-1230 (Paylocity, Apploi): FIX, 8
 
-**Run by me:** all 10 practice scores pass, 0 wrong answers, both planted mistakes noticed. Through the server runner: Paylocity 35 of 35, Apploi 33 of 33. SUITEA
+**Run by me:** all 10 practice scores pass, 0 wrong answers, both planted mistakes noticed. Through the server runner: Paylocity 35 of 35, Apploi 33 of 33. Of the shared engine tests I ran 29 files: 28 pass. `hourly flow` (UKG) fails, as on the starting branch; systems-b fixes it.
 
 | # | Fault | Where | Repeat | Fix |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ Good: a sign-in form beside "thank you" only counts with the address and the wor
 ## cloud/systems-b-1230 (JazzHR, UKG, ADP): FIX, 7
 
 The report was a draft at my first look; the final one came at 03:14 UTC. The code did not change in between.
-**Run by me:** through the server runner, all green. All 26 practice test files pass, 0 wrong answers, planted mistakes noticed. SUITEB
+**Run by me:** through the server runner, all green. All 26 practice test files pass, 0 wrong answers, planted mistakes noticed. 89 of 89 test files of the other systems pass too.
 
 | # | Fault | Where | Repeat | Fix |
 |---|---|---|---|---|
@@ -123,7 +123,7 @@ Good: "Start Date" of an old job no longer gets the day for the new one, and "no
 
 ## cloud/systems-c-1230 (SmartRecruiters, Workable, Ashby, Dayforce): SHIP, 8
 
-**Run by me:** through the server runner: Dayforce 39 of 39, Workable 39 of 39, SmartRecruiters 38 of 38. Ashby had 3 failures while my machine was busy ("arrived 0 times", with the thank-you page there) and 39 of 39 alone, twice. SUITEC
+**Run by me:** through the server runner: Dayforce 39 of 39, Workable 39 of 39, SmartRecruiters 38 of 38. Ashby had 3 failures while my machine was busy ("arrived 0 times", with the thank-you page there) and 39 of 39 alone, twice. The 10 score files all pass, 0 wrong. Of the shared engine tests I ran 29 files: 28 pass, only `hourly flow` (UKG) fails, as on the starting branch.
 
 | # | Fault | Where | Repeat | Fix |
 |---|---|---|---|---|
@@ -137,7 +137,7 @@ Good: I tried to trick the two new rules. "Are you bound by a non-compete agreem
 
 It is `apply-line-1230` plus `apply-bg-1230` and main, so the difference to its start is 863 files. I reviewed the 14 files changed after that merge.
 
-**Run by me:** new server tests 41 of 41, new page tests 118 of 118 with the real server, the runner's parts 1 to 4 all green.
+**Run by me:** new server tests 41 of 41, new page tests 118 of 118 with the real server, the runner's parts 1 to 4 all green. The older `first-try`: 149 good, 2 failed ("slow wrong" and "live") beside other suites; both passed when I ran them alone.
 
 | # | Fault | Where | Repeat | Fix |
 |---|---|---|---|---|
@@ -179,9 +179,9 @@ Order: account, resumes, jobs, panel, autopilot, on a throwaway branch on this m
 | `test-job-feed-page` | 440 of 444 | 652 of 652 |
 | `test-apply-page` | 381 of 383 | 381 of 383, the same two |
 | `test-apply-setup` | 220 of 220 | 220 of 220 |
-| `test-glide-account`, both browsers | (new) | fails, clash 1, green after the fix |
+| `test-glide-account` | (new) | fails, clash 1, green after the fix |
 | `test-glide-resumes` | (new) | all pass |
-JOINREST
+| `test-autopilot-page`, `test-autopilot-look`, `test-app-panel` | (2 of 200 fail in the first) | all pass |
 
 **Only one test notices clash 1, and by accident:** `test-glide-account` fails 3 of its 3 widths on a jump of 2px in Settings ("no connection moves nothing"). None looks at the overlap on Plan. Add to it: the gap between `.have__plan` and `.have__big` is at least 10px.
 
@@ -193,10 +193,16 @@ JOINREST
 
 ## One product?
 
-I opened the picked look (choice 1) and every page at 1440 and 390.
+I opened the picked look (choice 1) and every page these branches change at 1440 and 390 (not the Applications board, that is another lane).
 
 - **PLAN.md now says something else:** its first lines (7:35 PM) say the owner picked look 3, "Bold top", built by applications-2. This review measures against look 1, as asked. Under the band the pages are the same in both. Autopilot's title inside its own dark card will need care on a dark band.
 - **Titles:** Plan and Settings 44px / 33px, Resumes 34px / 30px, and they start 10px apart in height. Autopilot's is inside the card. Give all of them `g-head`.
 - **Tile colours:** "Harbor & Pine" is teal on Jobs and in the panel, blue on Autopilot. "Copper Lane" is purple on Jobs, orange on Autopilot. "Sundry Lane" is pink and dark red. Six colours and another sum there, eight on the others. One function in one shared file.
 - **Tabs:** still the old bar with Plan and Settings as tabs, and "Jobs for you". With Autopilot there are six on a phone, in small letters. That is the bar lane's work; the look is not reached before it lands.
 - **Buttons:** Jobs, Plan, Settings, Resumes and the panel share one shape. Autopilot still uses older buttons (`submit-btn`, `jf-second`) with a dark outline.
+
+## What I did not do
+
+No real iPhone or Safari (WebKitGTK stands in for it), no live server, no real company form. The joined tree was tested in Chromium only, except where it says both. The installed browser is Chromium 159; the form-filling tests are pinned to a newer one. Not every one of the 116 test files of the extension was run on systems-a and systems-c. `glide-jobs-2` and `applications-2` came later and were not reviewed.
+
+REVIEW COMPLETE
