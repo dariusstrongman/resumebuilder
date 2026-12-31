@@ -22,6 +22,27 @@
     <link rel="stylesheet" href="/assets/dash.css">
     <link rel="stylesheet" href="/assets/email-check.css">
     <link rel="stylesheet" href="/assets/menubar.css">
+    <script src="/assets/safe-next.js"></script>
+    <script>
+      // LOGIN_NO_FLASH (12-31): somebody already signed in never sees the form. A good session goes straight on; an old one is checked
+      // first, with the page kept back 4 seconds at most. Sent back here within 10 seconds: the server said no, so no second jump.
+      (function () {
+        try {
+          if (location.pathname === '/login') history.replaceState(null, '', '/login.html' + location.search + location.hash);
+          var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t);
+          if (!t || !t.access_token || /access_token|error/.test(location.hash)) return;
+          var root = document.documentElement, last = Number(sessionStorage.getItem('atshack:login-jump')) || 0;
+          root.classList.add('is-checking');
+          window.ATSLoginShow = function () { root.classList.remove('is-checking'); };
+          setTimeout(window.ATSLoginShow, 4000);
+          if (t.expires_at * 1000 > Date.now() + 60000 && Date.now() - last > 10000) {
+            sessionStorage.setItem('atshack:login-jump', String(Date.now()));
+            location.replace(ATSSafeNext(new URLSearchParams(location.search).get('next'), location.origin, '/account.html'));
+          }
+        } catch (e) { if (window.ATSLoginShow) ATSLoginShow(); }
+      })();
+    </script>
+    <style>.is-checking body { visibility: hidden; }</style>
 </head>
 <body class="dash dash--login">
 <!-- ats-menubar:start (stamped from /assets/menubar.html by _tools/atshack_menubar_stamp.py; edit menubar.html, then re-stamp) -->
@@ -93,7 +114,6 @@
 <script src="auth-config.js"></script>
 <script src="/assets/need.js?v=20261230zz5"></script><script src="/assets/friendly-error.js"></script>
 <script src="/assets/email-check.js"></script>
-<script src="/assets/safe-next.js"></script>
 <script>
 (function() {
     var sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY);
@@ -113,10 +133,9 @@
     }
 
     sb.auth.getUser().then(function(res) {
-        if (res && res.data && res.data.user) {
-            window.location.href = safeNext();
-        }
-    });
+        if (res && res.data && res.data.user) window.location.replace(safeNext());
+        else if (window.ATSLoginShow) window.ATSLoginShow();
+    }).catch(function() { if (window.ATSLoginShow) window.ATSLoginShow(); });
 
     var tabs = document.querySelectorAll('.auth-tab');
     tabs.forEach(function(b) {
