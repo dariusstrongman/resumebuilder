@@ -1,0 +1,16 @@
+// limits.mjs (12-30): how often one address or one person may ask. In memory: a restart starts the minute again, and nothing about anybody is kept.
+export function limiter(perMinute, { now = Date.now, most = 50000 } = {}) {
+  const seen = new Map();
+  return (key, look = false) => {      // look: is there anything left? Takes nothing
+    const t = now(), b = seen.get(key) || { left: perMinute, t }; b.left = Math.min(perMinute, b.left + (t - b.t) * perMinute / 60000); b.t = t;
+    const good = b.left >= 1; if (good && !look) b.left--;
+    seen.delete(key); seen.set(key, b); if (seen.size > most) seen.delete(seen.keys().next().value);   // the one not heard from for the longest goes first
+    return good;
+  };
+}
+/** One home on IPv6 owns a whole /64: it counts as one address. */
+export function address(ip) {
+  const v = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.)/, ''); if (!v.includes(':')) return v || 'none';
+  const [a, b] = v.split('%')[0].split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : []; const all = b === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
