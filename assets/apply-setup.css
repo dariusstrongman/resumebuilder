@@ -15,3 +15,4 @@
 .su :is(button,input,select,summary):focus-visible{outline:3px solid var(--kick);outline-offset:2px}
 @media (max-width:640px){.su{width:100vw;height:100dvh;margin:0;border-radius:0}.su__top{padding:12px 18px 10px}.su__body{padding:20px 18px 28px}.su__foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}.dash .su h1{font-size:25px}.su__grid{grid-template-columns:1fr}.su__foot .submit-btn{flex:1}.su__item{grid-template-columns:minmax(0,1fr) 132px 44px}.su__item--long{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.su__bar i{transition:none}}
+.su__pick.is-on{border-color:var(--field);box-shadow:inset 0 0 0 1px var(--field)}.su__pick.is-on span::after{content:' (we use this one)'}.su__extra{margin-top:14px;max-width:460px}.su__extra[hidden]{display:none}
