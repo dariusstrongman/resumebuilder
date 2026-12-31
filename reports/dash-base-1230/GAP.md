@@ -1,13 +1,13 @@
 # From the joined dashboard to the master design
 
-**Master:** `reports/glide-1230/look/dashboard.html` on origin/glide-base-1230 (f7050547). Not approved yet. Nothing of it is built here.
-**Real page:** `account.html` and `assets/` on `cloud/dash-base-1230`. Line numbers are from commit 954e0384.
+**Master:** `reports/glide-1230/look/dashboard.html` on origin/glide-base-1230 (416a743d, 10:49 PM). Not approved yet. Nothing of it is built here.
+**Real page:** `account.html` and `assets/` on `cloud/dash-base-1230`. Line numbers are from commit c34427d5.
 The master was opened and clicked through at 1440 and 390, as Pro, 10-pack and no plan, with Autopilot new, on and paused.
 
 ## Decide first
 1. **Order of the job page.** Master: tailoring strip, facts, About this job, Save, You have. The real page has facts, About this job, tailoring, You have, Checked against, Save. That order was asked for in PLAN.md at 9:45 PM ("At 1440 x 900 its heading and first lines show without scrolling") and tests guard it. PLAN.md's newer note (10 PM) follows the master.
 2. **"Tailoring adds the other 2."** Real tailoring does not get the answers saved under "I have done this", and nobody checks the result against that count. The bars today say what the check finds (`near`). The master sentence promises more. "Tailoring can show the other 2" would be true.
-3. **More filters** (hours, shift, level, posted, never show) and the live count need server work, see Change search. PLAN.md says not to show a filter before the server knows it.
+3. **More filters and the live count** wait for origin/search-filters-1230 to be installed on the job server. Say when, or the search is built without them first.
 4. **Autopilot tab for everybody.** The master shows it to 10-pack and no plan, as an example. Today it shows only when the server says `autopilot: true`.
 5. **Things the master has no place for** (list below, "Not in the master"): saved jobs, search on the board, All / Near you / Remote, kinds of work, "Checked against". Each needs a yes or a place.
 
@@ -22,31 +22,31 @@ The master was opened and clicked through at 1440 and 390, as Pro, 10-pack and n
 | "10 sent, 1 interview" in the bar | `account.html:151`, `assets/jobs-page.js:226-230` | Master hides them, the jump box stands there | |
 | Plan badge | `account.html:152`, `paintPlan` `:1158-1230` | Look only | Pro, pack, free, and "Pro is paused", which the master lacks |
 | Account menu | `assets/account-menu.js:115-155` | Add name line with what is left, My answers, Job search | Who is signed in, Escape, focus back |
-| Phone tab bar at the bottom | `assets/dash-bar.css:58-68`, `assets/job-feed.css:112-125` | Tabs move to the bottom, blue number on the icon | Hidden while a job is open: `data-job` is set by `single()` in `assets/job-feed.js:107` |
+| Phone tab bar at the bottom | `assets/dash-bar.css:58-68`, `assets/job-feed.css:117-125` | Tabs move to the bottom, blue number on the icon | Hidden while a job is open: `data-job` is set by `single()` in `assets/job-feed.js:108` |
 | Page change 180 ms | `account.html` `fade()` `:104-111` | Nothing | Same time already |
 
-Watch on a phone: the bottom of the screen already holds the main button of a job (`--jf-dock`, `job-feed.js:635`), the line about running applications (`.ap-bar`, `assets/apply.js:333`) and the toast (`account.html:461`, `:1445-1460`). All three need the height of the new tab bar and `env(safe-area-inset-bottom)`. The keyboard on a phone must not push the bar over a field.
+Watch on a phone: the bottom of the screen already holds the main button of a job (`--jf-dock`, `job-feed.js:636`), the line about running applications (`.ap-bar`, `assets/apply.js:333`) and the toast (`account.html:461`, `:1445-1460`). All three need the height of the new tab bar and `env(safe-area-inset-bottom)`. The keyboard on a phone must not push the bar over a field.
 
 **Must not get lost:** numbers above 999 ("999+", full number for screen readers), the tab's aria-label ("Applications, 2 need you"), Autopilot tab missing without a jump, the page of one job and the editor (`#edit/`), which take the whole screen, first paint without a flash (`:34-72`), `resting` notice, "We could not load your plan", `is-stuck` after 12 seconds.
 
 ## 2. Jobs
 | Part | Where today | Change | Already there |
 |---|---|---|---|
-| List and job scroll on their own from 901px | `assets/job-feed.css:20-34`, `job-feed.js:378` `choose`, `:365` `leave` | Fixed height, title and button sticky inside the card. `choose()` scrolls the window today and must scroll the card | Main button already stays in view |
-| Rows | `job-feed.js:309` `rowOf`, `job-feed.css:35-48` | Tile grey, match as a plain number instead of a ring, blue dot "New today" | Date is sent |
-| Sort as a dropdown | `job-feed.js:340-343`, `choice()` `:316` | Newest, Best match | Both |
+| List and job scroll on their own from 901px | `assets/job-feed.css:114-116`, `job-feed.js:379` `choose`, `:366` `leave` | Fixed height, title and button sticky inside the card. `choose()` scrolls the window today and must scroll the card | Main button already stays in view |
+| Rows | `job-feed.js:310` `rowOf`, `job-feed.css:14-33` | Tile grey, match as a plain number instead of a ring, blue dot "New today" | Date is sent |
+| Sort as a dropdown | `job-feed.js:341-344`, `choice()` `:317` | Newest, Best match | Both |
 | Sort by **Closest** | | **Server.** Only `best` and `new` exist (`core.mjs`, action `list`). A page is 30 jobs, so sorting in the page would be wrong | `miles` is sent |
-| Press selects at once, arrow keys, J and K | `job-feed.js:309`, `:378` | New. Off while typing, in a dialog, in the select | |
-| Chips under the title, press opens the search | `job-feed.js:289` `chips` | One sentence becomes chips | All values |
-| Facts with icons | `job-feed.js:440` `facts` | Icons, "Not listed" in grey stays | |
-| Tailoring strip | `job-feed.js:576` `offerFor`, `:586` `lift`, `:595` `actions`; `job-feed.css:49-76` | Beige box and two bars become one strip with blocks | Three cases, switch, study line, price by plan |
-| Circle on the button | `job-feed.js:511-548` | Colours only | Real steps |
+| Press selects at once, arrow keys, J and K | `job-feed.js:310`, `:379` | New. Off while typing, in a dialog, in the select | |
+| Chips under the title, press opens the search | `job-feed.js:290` `chips` | One sentence becomes chips | All values |
+| Facts with icons | `job-feed.js:441` `facts` | Icons, "Not listed" in grey stays | |
+| Tailoring strip | `job-feed.js:577` `offerFor`, `:587` `lift`, `:596` `actions`; `job-feed.css:49-76` | Beige box and two bars become one strip with blocks | Three cases, switch, study line, price by plan |
+| Circle on the button | `job-feed.js:512-549` | Colours only | Real steps |
 | Undo in the small message | `account.html:1445` `say(text, actions)` | Use it for Save | Undo exists for other actions |
 
 **Needs the server**
-- `about: { start, duties }` with action `job`. Until then the page cuts it from `needs.posting`.
-- Sort by distance.
-- Years, licences and degree as facts. The new server counts them in its number and stopped sending them as lines. The page now reads the years from the posting's words. **The licence fact ("License") no longer shows at all** with the new server.
+- Sort by distance. Nobody has written it yet.
+- `about: { start, duties }` is written on search-filters-1230, not installed. Until then the page cuts it from `needs.posting`.
+- **Years, licences and degree as facts.** The server on main counts them in its number and stopped sending them as lines. The page now reads the years from the posting's words (`yearsIn`, `job-feed.js:436`). "License" no longer shows at all. **Once `about` is installed, "Experience" goes too:** the page then no longer asks for the posting's words. The server should send `years` and `license` in the same answer.
 
 **Not in the master, must stay**
 - All / Near you / Remote with numbers; "Kind of work" buttons (new from main, up to 6); "No saved resume shows this work yet".
@@ -60,26 +60,32 @@ Watch on a phone: the bottom of the screen already holds the main button of a jo
 - Titles over 60 letters, no company name, no town. Match read aloud as "Strong match, 88%".
 
 ## 3. Change search
-Today: a form in the page, `assets/job-feed.js:218-287`, styles `assets/job-feed.css:86-103`. Master: a dialog with a live count.
+Today: a form in the page, `assets/job-feed.js:219-288`, styles `assets/job-feed.css:87-95`. Master: a dialog with a live count.
 
-| Part | Exists | Missing |
-|---|---|---|
-| Jobs as tags | Yes, from main: up to 6, Enter, comma, pasted list, 60 letters | The look. The master stops suggesting at 5; the limit is 6 |
-| "Your resume also fits" | The server knows titles from the resume (`mine` in `core.mjs`) but sends them only when nothing fits | **Server:** send them always |
-| Place, near / remote / both | Yes, with suggestions while typing | Keep the suggestions, the master has none |
-| Distance slider 5, 10, 25, 50, 100 | 10, 25, 50, 100 | **Server:** `MILES` in `core.mjs` has no 5. The database allows it |
-| Lowest pay as a slider, hour or year | A number field | $13 to $50 an hour in the master. Higher pay must still be possible: keep a field |
-| Keep jobs without pay | Always kept | **Server:** new choice |
-| Hours, shift, posted | Columns `kind`, `shift`, `posted` exist | **Server:** choices, filter in `job_feed_fit`, and what happens to jobs that do not say it |
-| Level | `level.mjs` | **Server:** choice and filter |
-| Never show (company or word) | Column `firm` | **Server:** list, filter |
-| Live count, per job, "Pay hides 9 jobs", best right now | | **Server:** new action that counts unsaved choices, with a limit on how often. Autopilot has such a call (`autopilot/fits`), Jobs does not |
-| Start over | "Clear my search" with Undo | Keep Undo |
+**The server part is written but not installed:** origin/search-filters-1230 (94d2040b). It is not in this join, because the live server does not have it. Measured there on 1.17 million jobs; PLAN.md (10:49 PM) says what to show.
 
-Server files: `supabase/functions/_shared/job-feed/core.mjs`, `find.mjs`, `migrations/job_feed.sql` (`job_feed_prefs` line 43, `job_feed_fit` line 102) and the same in `server/job-feed/schema.mjs`.
+| Part | Exists today | With search-filters-1230 | Still missing |
+|---|---|---|---|
+| Jobs as tags | Yes, from main: up to 6, Enter, comma, pasted list, 60 letters | | The look. The master stops suggesting at 5; the limit is 6 |
+| "Your resume also fits" | Sent only when nothing fits (`offer`) | same | **Server:** send the titles from the resume always |
+| Place, near / remote / both | Yes, with towns suggested while typing | | Keep the suggestions, the master has none |
+| Distance 5, 10, 25, 50, 100 | 10, 25, 50, 100 | 5 too | |
+| Lowest pay as a slider, hour or year | A number field | | $13 to $50 an hour in the master. Higher pay must stay possible: keep a field |
+| Keep jobs without pay | Always kept | `keep_no_pay` | |
+| Hours, level | | `hours` (full, part), `level` (entry, lead, manager, director) | |
+| Posted | | `days` 7 or 3 | Do not show "Today" |
+| Shift | | exists | Do not show: only 12% of jobs say it. The master no longer has it |
+| Never show | | `never`, up to 30 | Say that it checks company and job title only |
+| Live count, per job | | `action: "count"`, 300 ms after the last move | |
+| "Posted date hides 5 jobs", Change | | `hides`, `back` | Never for distance |
+| Best right now, 3 jobs | | | **Server:** `count` sends numbers only. Leave the list out or ask for it |
+| "Not listed" on a card | | `unlisted` for each job | Its place in the row is not in the master |
+| Start over | "Clear my search" with Undo | | Keep Undo |
+
+While the live server does not know the filters, the button "More filters" must not be there. The page has to learn that from the server's answer, not from a date.
 
 **Must not get lost:** first visit without any search (no Cancel, other words), filled from the profile, all field errors with `aria-invalid`, place not found, not saved, signed out meanwhile, a slow list that may not close the form.
-**Fault in the master:** opened, the focus stands on the close button. It belongs on the first field or the title.
+**Faults in the master:** opened, the focus stands on the close button; it belongs on the first field or the title. "Best right now" shows the same three jobs whatever is chosen.
 
 ## 4. Applications
 | Part | Where today | Change |
@@ -171,7 +177,7 @@ New: Ctrl K, `/`, a button in the bar, on a phone an icon. New file, nothing lik
 
 ## How to cut the work: 6 lanes
 **Before them, one short job (half a lane, alone):** in one commit
-1. Move the search form out of `job-feed.js:218-287` into `assets/job-search.js` and its styles into `assets/job-search.css`.
+1. Move the search form out of `job-feed.js:219-288` into `assets/job-search.js` and its styles into `assets/job-search.css`.
 2. Move the plan code (`account.html:1038-1230`) into `assets/plan-page.js` and the settings code (`:712-938`, `:1600-1620`) into `assets/settings-page.js`.
 3. Put colours, radius, type and button sizes of the master into `assets/glide.css`. Titles dark, band off.
 4. Empty places in `account.html` and entries in the version list (`:36-41`) for `job-search`, `plan-page`, `settings-page`, `answers-page`, `jump`.
@@ -182,7 +188,7 @@ All tests must stay green after it. From then on **only lane 1 touches `account.
 |---|---|---|---|---|
 | **1 Frame** | `account.html`, `glide.css`, `dash-bar.css`, `account-menu.js`, `jump.js`, `jump.css` | dash-joined, dash-all, dash-check, first paint | 1, 11 | nothing |
 | **2 Jobs** | `job-feed.js`, `job-feed.css`, `tile.js` | job-feed-page, premium (job, bars, circle), about | 2 | order decided |
-| **3 Search and server** | `job-search.js`, `job-search.css`, `supabase/functions/_shared/job-feed/*`, `migrations/`, `server/job-feed/*` | job-feed, match-number, job-types, new job-search | 3, sort by distance, `about`, facts | nothing. Shows a filter only when the server says it knows it |
+| **3 Search and server** | `job-search.js`, `job-search.css`, `supabase/functions/_shared/job-feed/*`, `migrations/`, `server/job-feed/*` | job-feed, match-number, job-types, new job-search | 3, sort by distance, `about`, facts | search-filters-1230. It has its own `scripts/test-about.mjs`: the same name as ours, another test. Rename one |
 | **4 Applications and Resumes** | `apps-board.*`, `jobs-page.js`, `app-panel.*`, `apply.css`, `job-page.*`, `saved-resumes.*`, `glide-resumes.css` | applications-page, stacks, app-panel, job-page, glide-resumes, saved-resumes | 4, 6 | nothing |
 | **5 Autopilot** | `autopilot-page.*`, `autopilot-early.js` | autopilot-page, autopilot-look | 5 | the step of a running job |
 | **6 Account** | `plan-page.js`, `settings-page.js`, `answers-page.js`, `account-api.js`, `glide-account.css`, `dash-plan.css`, `apply-setup.*` | glide-account, dash-plan, apply-setup | 7, 8, 9, 10 | the short job |
