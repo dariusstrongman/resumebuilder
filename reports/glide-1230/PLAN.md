@@ -17,6 +17,8 @@
 
 **APPLICATIONS (midnight):** every card opens the one side panel. Needs you: the button says what to do (Answer now, Enter the code). Sent: after 7 days "Follow up", also counted on the closed stack. We write the note, the person sends it. Panel: state, next step, Did they answer (Interview, They said no), what we sent (resume, letter, answers), what happened with the company's own words. Interview: day, calendar, offer. Undo after each move. Search over all columns. Saved is a closed row under the board, above Past. Keep everything GAP.md lists under "Not in the master, must stay" for this tab (Stop all, code time limit, not confirmed, kept for tomorrow, first 3 of Needs you in full, follow-up dates).
 
+**ANY NUMBER (12:15 AM, Darius: "wish it could like dial in"):** distance and lowest pay are a typed number with minus, plus (hold to run) and a slider, in Autopilot rules and in Change search. Distance 1 to 250 miles. Pay from empty (any) to 400 an hour or 900,000 a year, switch hour or year converts it. SERVER: the job search takes only 5, 10, 25, 50, 100 miles and Autopilot (`miles` in autopilot-rules.mjs) only 10, 25, 50, 100. Both must take any whole number from 1 to 250.
+
 **Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
 - Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
 - Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
