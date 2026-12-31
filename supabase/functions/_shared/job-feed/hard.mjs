@@ -343,6 +343,8 @@ const say = (y) => (y < 1 ? Math.max(1, Math.round(y * 12)) + (y < .13 ? ' month
 /** "a master's degree, or a bachelor's degree and 5+ years of experience" */
 const waysText = (opt0) => { const opt = opt0.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]); const one = ([y, d]) => [d && DEGREE[d], y && say(y)].filter(Boolean).join(' and '), l = [...new Set(opt.map(one))], t = `From the posting: ${l.join(', or ')}.`; return t.length < 100 ? t : `From the posting: ${l[0]}, or another way in.`; };
 export const isPaper = (label, lic) => (lic || []).some((l) => l.split('|').some((x) => LIC_OF[x]?.[3].test(label)));
+/** The licenses of a job in words, only those whose name stands in the text: "RN license", "RN license or LPN license". '' when there is none. */
+export const paperIn = (lic, text) => (lic || []).filter((l) => l.split('|').some((x) => LIC_OF[x]?.[3].test(text))).slice(0, 2).map((l) => l.split('|').filter((x) => LIC_OF[x]).map((x) => LIC_OF[x][1].replace(/^(?:an?|the) /, '')).join(' or ')).join(', ').replace(/^[a-z]/, (c) => c.toUpperCase());
 /** The hard facts of one job for one person. count: { part, whole } the weighed skills and papers of the match (core.mjs, result).
  *  facts: what was asked and how it stands (have | near | miss), one line each: "a diploma or a GED" is one, not two. */
 export function judge(job, count, p) {
