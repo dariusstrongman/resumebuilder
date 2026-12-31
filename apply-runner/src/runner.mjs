@@ -266,8 +266,8 @@ class Session {
   // Nothing is open but boxes that say "my information is true", and the consent says we may tick those: the page is filled in once more, with them. Only once
   onlyTruth() {
     const { job, card } = this, boxes = card?.agreements || [];
-    if (!job.consent?.truth || job.trueBoxes || !this.store.lane(job.site.id) || !boxes.length || card.asks.length || card.stops.length || !boxes.every(standard) || !this.store.mayRestart(job)) return false;
-    job.trueBoxes = boxes.map(({ ask, text, kind }) => ({ ask, text, kind })); this.again = true; this.leave('ticked');
+    if (!job.consent?.truth || job.trueBoxes || !this.store.lane(job.site.id) || !boxes.length || card.asks.length || card.stops.length || !boxes.every((each) => standard(each) && !each.links?.length) || !this.store.mayRestart(job)) return false;
+    job.trueBoxes = boxes.map(({ ask, text, kind, links = [], options }) => ({ ask, text, kind, links, options })); this.again = true; this.leave('ticked');
     return true;
   }
   end(step, code, more) {
