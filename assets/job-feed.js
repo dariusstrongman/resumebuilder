@@ -566,7 +566,7 @@
     // what stands under it moves along, it does not jump
     // and where the box says something else now (the offer, then the application), a picture of the old one fades over the new one
     function soften(n_, from, old) {
-      if (calm_.matches || !n_.animate || !from) return; var to = n_.offsetHeight, kind = function (x) { x = x.querySelector('.jf-up'); return x ? x.classList.contains('is-go') : null; }, turn = kind(old) !== kind(n_); if (turn) { mute(old); old.classList.add('jf-was', 'jf-was--box'); n_.append(old); setTimeout(function () { old.remove(); }, 200); } else { var g_ = old.querySelector('.jf-was--box'); if (g_) n_.append(g_); }
+      if (calm_.matches || !n_.animate || !from) return; var to = n_.offsetHeight, kind = function (x) { x = x.querySelector('.jf-up'); return x ? x.classList.contains('is-go') : null; }, turn = kind(old) !== kind(n_); if (turn) { mute(old); old.dataset.t = Date.now(); old.classList.add('jf-was', 'jf-was--box'); n_.append(old); setTimeout(function () { old.remove(); }, 200); } else { var g_ = old.querySelector('.jf-was--box'); if (g_ && Date.now() - g_.dataset.t < 170) { g_.style.animationDelay = g_.dataset.t - Date.now() + 'ms'; n_.append(g_); setTimeout(function () { g_.remove(); }, 180); } }      // drawn again meanwhile: it goes on fading, it does not start over
       if (Math.abs(to - from) > 2) n_.animate([{ height: from + 'px', overflow: 'hidden' }, { height: to + 'px', overflow: 'hidden' }], { duration: 420, easing: 'cubic-bezier(.22,.9,.3,1)' });
     }
     // a phone: the main button is a bar at the bottom. The page keeps room for it, and it stands on top of the line about the other applications
