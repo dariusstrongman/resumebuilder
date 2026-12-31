@@ -46,7 +46,7 @@ globalThis.applyAnswers = (() => {
     const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, facts, at);
     if (said.do !== 'fill' || NOT_HERE.has(said.topic)) return null;
     // when they can work is no answer to when they can talk, and without a word about work nobody can tell which one is asked
-    if (said.topic === 'availability' && (/interview|screen|\bcall\b|\bphone\b|schedule an?\b|schedule your|meeting|reference|volunteer|appointment/i.test([item.ask, item.section, item.note].join(' ')) || !/\bwork|\bshift|\bjob\b|\bschedule availability|\bweekly\b/i.test([item.ask, item.section].join(' ')))) return null;
+    if (said.topic === 'availability' && (/interview|screen|\bcall\b|\bphone\b|schedule an?\b|schedule your|meeting|\breferences?\b|volunteer|appointment/i.test([item.ask, item.section, item.group, item.note].join(' ')) || !/\bwork|\bshift|\bjob\b|\bschedule availability|\bweekly\b/i.test([item.ask, item.section].join(' ')))) return null;
     if (/^(background|drugtest)$/.test(said.topic) && !plainCheck(item.ask)) return null;
     if (/driv|licen|transport/.test(said.topic) && (said.topic === 'drive' ? /\bor\b/i : /\b(and|or)\b/i).test(item.ask.replace(/\bto and from\b/gi, ' '))) return null;   // a car and a license are two questions. The rule for driving reads both
     if (!list) return said.text ? { text: said.text, topic: said.topic, test: (now) => plain(now) === plain(said.text) } : null;
