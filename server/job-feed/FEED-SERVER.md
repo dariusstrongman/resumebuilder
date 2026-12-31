@@ -8,7 +8,7 @@ This repository is public. How the server is reached, set up, opened, closed and
 
 | | |
 |---|---|
-| `server.mjs`, `worker.mjs`, `person.mjs`, `limits.mjs` | The door and the counting |
+| `server.mjs`, `crew.mjs`, `worker.mjs`, `person.mjs`, `limits.mjs` | The door and the counting |
 | `inside.mjs` | The search our own Autopilot asks. Off unless it is switched on |
 | `schema.mjs` | The database rules, made from `migrations/job_feed.sql` |
 | `refresh.mjs`, `load.mjs`, `guard.mjs`, `health.mjs` | The new list every night. A bad or short list is not taken; people keep the one from before |
@@ -41,3 +41,5 @@ node scripts/test-job-feed-page.mjs                          the page, in Chromi
 - Two counts at once for the whole server, eight more wait up to a second. Everyone else gets 503 `busy` with `Retry-After: 1`: the page keeps "counting" and asks again a second later, it never shows an old number as the new one. The same answer comes when the database runs out of time. `COUNTS_AT_ONCE` changes the two.
 - A date filter leaves out jobs without a date. A title without a level counts as "not listed" for entry only.
 - `keep.sh keep|undo|redo filters` is the way back, `install-filters.sh` the order of the install. The install goes back by itself when a step fails or the API or the job service does not answer afterwards, and can be run again. Undo puts the older program back before it touches the database. `bash server/job-feed/test-keep.sh` tries all of it on a folder of its own.
+- Run the install with no time limit on it. If it is cut off without a last word, run the undo (it can be repeated), then the install again.
+- After an undo, never deploy from a checkout without the search filters: its database step fails ("cannot change return type of existing function") and leaves that program without a start.
