@@ -89,7 +89,7 @@
 /* waiting: the same places as the real thing, so nothing jumps when it comes */
 .jf-bone{display:flex;gap:13px;padding:14px}.jf-bone>i{flex:none;width:44px;height:44px;border-radius:12px}.jf-bone>span{flex:1;padding-top:3px}.jf-bone span i{height:14px;margin-bottom:11px}.jf-bone span i:first-child{width:72%;height:16px}.jf-bone span i:nth-child(2){width:52%}.jf-bone span i:last-child{width:64%}
 .jf-bone i,.jf-b{display:block;border-radius:7px;background:linear-gradient(90deg,#E8ECF5,#F3F5FA,#E8ECF5) 0/200% 100%;animation:jf 1.4s linear infinite}
-.jf-b{height:15px;width:46%}.jf-facts .jf-b{width:70%;margin-top:6px}.jf-b--ways{width:auto;height:52px;margin:4px 4px 10px;border-radius:14px}.jf-b--h{width:64%;height:28px;margin-bottom:10px}.jf-b--up{width:100%;height:116px;border-radius:16px}.jf-b--btn{width:138px;height:46px;border-radius:12px}.jf-b--chip{width:104px;height:33px;border-radius:9px}
+.jf-b{height:15px;width:46%}.jf-facts .jf-b{width:70%;margin:0;transform:translateY(5px)}.jf-b--ways{width:auto;height:52px;margin:4px 4px 10px;border-radius:14px}.jf-b--h{width:64%;height:28px;margin-bottom:10px}.jf-b--up{width:100%;height:116px;border-radius:16px}.jf-b--btn{width:138px;height:46px;border-radius:12px}.jf-b--chip{width:104px;height:33px;border-radius:9px}
 .jf-wait{display:grid;gap:18px}.jf-body>.jf-grid>[aria-hidden] .jf-wait{margin-top:28px}
 @keyframes jf{to{background-position:-200% 0}}@keyframes jfp{from{opacity:.45}}
 /* from one job to the next: the words come up softly, the card stays */
