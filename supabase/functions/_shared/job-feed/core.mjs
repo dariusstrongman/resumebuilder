@@ -88,8 +88,6 @@ const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company:
 /** Did this row of the applications table really go out? Everything but Saved, as assets/jobs.js reads it (toJob): Saved is 'saved', or 'applied' with our own line "Stage: Saved" in the notes.
  *  saved: that line is there. The notes themselves are never read here: they can hold whole postings. */
 export const wentOut = (row) => row.status !== 'saved' && !(row.status === 'applied' && row.saved === true);
-/** The jobs a person applied to, for the counting in the open panel only: kept for a minute, so that moving a slider does not ask for the applications each time. The list itself reads them fresh. */
-const APPLIED = new Map(), KEEP_MS = 60000, applied_ = (user, ids) => { APPLIED.delete(user); APPLIED.set(user, { t: Date.now(), ids }); if (APPLIED.size > 500) APPLIED.delete(APPLIED.keys().next().value); return ids; };
 /** Which kind each title is, remembered for the last few searches: 20,000 titles are sorted once and not with every page. */
 const KINDS = new Map(), kindsOf = (types) => { const k = JSON.stringify(types); let m = KINDS.get(k); KINDS.delete(k); KINDS.set(k, m ||= new Map()); if (KINDS.size > 8) KINDS.delete(KINDS.keys().next().value); if (m.size > 60000) m.clear(); return m; };
 /** A title as a tag: "Junior AI engineer". */
@@ -97,6 +95,7 @@ const shown = (t) => { const x = t.replace(/\b(ai|it|hr|rn|lpn|cna|hvac|cdl|ux|u
 export async function answer(ctx, user, body) {
   const { rpc } = ctx, act = body && body.action;
   const appliedTo = async (rows) => { const p = (await rows || []).filter(wentOut).map((a) => ({ url: a.source_url || '', firm: firm(a.company || ''), title: a.role || '' })); return p.length ? rpc('job_feed_applied', { p_user: user, p }) : []; };
+  const outOf = async () => [...new Set([...await appliedTo(rpc('job_feed_applications', { p_user: user })), ...(Array.isArray(body.not) ? body.not.slice(0, 60).filter((x) => Number.isSafeInteger(x) && x > 0) : [])])];
   const who = await rpc('job_feed_person', { p_user: user, p_resumes: act === 'list' || act === 'job' ? RESUMES : 0 });
   if (!who.on) return act === 'status' ? good({ on: false }) : bad('off', 403);
   // Today is the day this list was loaded, not this moment: two pages of one search, asked a minute or a midnight apart, are cut from the same order, and a job's own page shows the same number
@@ -130,7 +129,7 @@ export async function answer(ctx, user, body) {
   if (act === 'places') return good({ places: typeof body.q === 'string' ? await firstOf(spots(body.q, true), (q) => rpc('job_feed_places_like', { q }), (x) => x.length) || [] : [] });
 
   /** What a person set in the search, checked. -> { bad } or the search as it is saved. */
-  async function searchOf(p) { const no = (bad) => ({ bad });
+  async function searchOf(p, mineOf) { const no = (bad) => ({ bad });
     const title = (Array.isArray(p.titles) ? p.titles.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim()).join(', ') : typeof p.title === 'string' ? p.title : '').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s+/g, ' ').trim(), place = typeof p.place === 'string' ? p.place.trim().slice(0, 80) : '';
     if (Array.isArray(p.titles) && (p.titles.length > 6 || p.titles.some((t) => typeof t !== 'string' || t.trim().length > 60))) return no(p.titles.length > 6 ? 'titles' : 'title');      // said, never cut in silence
     if (title.length < 2 || title.length > (/[,;/\n]/.test(title) ? 400 : 120) || !/[\p{L}\p{N}]/u.test(title)) return no('title');
@@ -140,15 +139,16 @@ export async function answer(ctx, user, body) {
     if (pay !== null && !(pay > 0 && pay < 10000000)) return no('pay');
     const far = p.miles ?? 25; if (!isMiles(far)) return no('miles');
     const filters = readFilters(p); if (filters && filters.bad) return no(filters.bad);
-    return { title, ...sought(title), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
+    return { title, ...sought(title, mineOf && await mineOf(title)), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
       miles: far, pay, pay_unit: p.pay_unit === 'hour' ? 'hour' : 'year', remote, filters };
   }
   if (act === 'save') { const p = await searchOf(body.prefs || {}); if (p.bad) return bad(p.bad); await rpc('job_feed_save_prefs', { p_user: user, p }); return good({}); }
 
   // The open panel: how many jobs the search would show as it stands there. Saves nothing. hides: how many each filter leaves out. back: how many of them would come back without it
   if (act === 'count') {
-    const p = await searchOf(body.prefs || {}); if (p.bad) return bad(p.bad); const looks = find(p.title, {}), types = looks.types && !looks.broad && looks.types.length > 1 ? looks.types : null;
-    const kept = APPLIED.get(user), out = kept && Date.now() - kept.t < KEEP_MS ? kept.ids : applied_(user, await appliedTo(rpc('job_feed_applications', { p_user: user }))), c = await rpc('job_feed_count', { p, p_not: out, p_titles: !!types });
+    // count and list must say the same number, always: the same reading of the title ("any job" looks for the titles on the newest resume), the same jobs left out because the person applied, both read fresh
+    let mine = []; const p = await searchOf(body.prefs || {}, async (title) => { if (find(title, {}).broad) { const [r] = (await rpc('job_feed_person', { p_user: user, p_resumes: 1 })).resumes; mine = r ? titlesOf(r.text) : []; } return mine; }); if (p.bad) return bad(p.bad); const looks = find(p.title, { mine }), types = looks.types && !looks.broad && looks.types.length > 1 ? looks.types : null;
+    const out = await outOf(), c = await rpc('job_feed_count', { p, p_not: out, p_titles: !!types });
     const known = types && kindsOf(types), n = types && types.map(() => 0); let rest = ctx.clock() + 20;
     for (const [t, k] of types ? c.titles : []) { let i = known.get(t); if (i === undefined) known.set(t, i = types.indexOf(typeOf({ types }, t))); n[i] += k; if (ctx.breathe && ctx.clock() > rest) { await ctx.breathe(); rest = ctx.clock() + 20; } }
     return good({ total: c.total, types: (types || [null]).map((t, i) => ({ title: t ? shown(t.title) : p.title, count: t ? n[i] : c.total })), near: c.near || undefined, far: c.far || undefined, unlisted: c.unlisted || undefined, hides: c.hides || {}, back: c.back || {} });
@@ -165,7 +165,7 @@ export async function answer(ctx, user, body) {
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
-    const now_ = Array.isArray(body.not) ? body.not.slice(0, 60).filter((x) => Number.isSafeInteger(x) && x > 0) : [], out = [...new Set([...applied_(user, await appliedTo(rpc('job_feed_applications', { p_user: user }))), ...now_])];      // read every time: a job the person just applied to is gone with the next look. not: jobs whose application is running right now, only the page knows them; treated the same for this one answer, nothing kept
+    const out = await outOf();      // read every time: a job the person just applied to is gone with the next look. not: jobs whose application is running right now, only the page knows them; treated the same for this one answer, nothing kept
     const mine = resumes.length ? titlesOf(resumes[0].text) : [], looks = find(who.prefs.title, { mine }), again = sought(who.prefs.title, mine); if (flat(who.prefs.find) !== flat(again.find)) await rpc('job_feed_find_again', { p_user: user, p_title: who.prefs.title, p: again });      // a search saved before find.mjs knew more
     const { find: _, filters, ...prefs } = who.prefs, types = looks.types && !looks.broad && looks.types.length > 1 ? looks.types : null; prefs.titles = types ? types.map((t) => shown(t.title)) : [who.prefs.title]; if (filters) { const { q: _q, ...f } = filters; prefs.filters = f; }
     // where: all, or only the jobs near the place, or only the remote ones. A side without jobs, or a search that is one-sided anyway, answers as all

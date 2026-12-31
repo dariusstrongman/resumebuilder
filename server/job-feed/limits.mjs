@@ -8,6 +8,12 @@ export function limiter(perMinute, { now = Date.now, most = 50000, per = 60000 }
     return good;
   };
 }
+/** So many at once for the whole server; the next few wait in line for a moment, in their order. enter() -> the way out, or null: full, or waited too long. Nobody gets half an answer. */
+export function slots({ atOnce, line = 8, ms = 1000 }) {
+  let busy = 0; const waiting = [], out = () => { let left = false; return () => { if (left) return; left = true; const next = waiting.shift(); if (next) next(); else busy--; }; };
+  return { enter: () => new Promise((yes) => { if (busy < atOnce) { busy++; return yes(out()); } if (waiting.length >= line) return yes(null);
+    const go = () => { clearTimeout(t); yes(out()); }, t = setTimeout(() => { waiting.splice(waiting.indexOf(go), 1); yes(null); }, ms); waiting.push(go); }), get busy() { return busy; }, get waiting() { return waiting.length; } };
+}
 /** One home on IPv6 owns a whole /64: it counts as one address. */
 export function address(ip) {
   const v = String(ip || '').trim().toLowerCase().replace(/^::ffff:(?=\d+\.)/, ''); if (!v.includes(':')) return v || 'none';
