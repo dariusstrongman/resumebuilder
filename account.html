@@ -109,6 +109,7 @@
 </div></header>
 <section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <section class="view view--check" id="applyHost" aria-label="Your application" hidden></section>
+<script>/* Autopilot was open to this member at the last visit: its tab and its shape stand there from the first paint (assets/autopilot-early.js). The server is asked again */(function(){try{var t=JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));t=t.currentSession||t;if((localStorage.getItem('atsAutopilot')||'').split('|')[0]===t.user.id)document.write('<link rel="stylesheet" href="/assets/glide.css?v=1230a"><link rel="stylesheet" href="/assets/autopilot-page.css?v=1230g"><script src="/assets/autopilot-early.js?v=1230a"><\/script>');}catch(e){}})();</script>
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
@@ -1397,7 +1398,7 @@
         try {
             await Promise.all([part('script', '/assets/apply-calls.js?v=1230g'), part('script', '/assets/apply.js?v=1230r'), part('link', '/assets/apply.css?v=1230g'), document.querySelector('link[href*="job-feed.css"]') ? null : part('link', '/assets/job-feed.css?v=20261230left')]);
             var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
-            var on = await calls.status(); if (!on || !on.on) return;
+            var on = await calls.status(); if (!on || !on.on) { if (window.ATSAutopilotEarly) ATSAutopilotEarly.off(); return; }
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
             window.ATSApplySetup = { open: async function(x) {
                 try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', '/extension/src-apply/apply/questions-data.js?v=1230s'), part('script', '/extension/src-apply/apply/person.js?v=1230s'), part('link', '/assets/apply-setup.css?v=1230c')]); await part('script', '/assets/apply-setup.js?v=1230e'); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
@@ -1412,16 +1413,17 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
-            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230e'), part('link', '/assets/autopilot-page.css?v=1230d')]).then(function() {
+            if (on.autopilot !== true) { if (window.ATSAutopilotEarly) ATSAutopilotEarly.off(); } else Promise.all([part('script', '/assets/autopilot-page.js?v=1230g'), part('link', '/assets/glide.css?v=1230a'), part('link', '/assets/autopilot-page.css?v=1230g')]).then(function() {
                 var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
                 ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
                     kit: applying.kit, setup: applying.setUp, field: applying.field, rows: applying.rows, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } });
-            }).catch(function() {});
+            }).catch(function() { if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); });
             applyWaits.forEach(function(w) { if (w[0].isConnected) applying.slot(w[0], w[1]); }); applyWaits = []; if (jobFeed && jobFeed.paint) jobFeed.paint();
-        } catch (e) { applying = null; }
+        } catch (e) { applying = null; if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); }
     })();
+    else if (window.ATSAutopilotEarly) ATSAutopilotEarly.off();
 
     // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
     // Chosen accounts first. The mark job_feed is in the part of an account that only our server key can write (app_metadata), and it came with the
