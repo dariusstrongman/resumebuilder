@@ -55,6 +55,7 @@
       else if (f.tagName === 'TEXTAREA') t.textContent = (f.value[0] === '\n' ? '\n' : '') + f.value;
       else if (f.type !== 'password' && f.type !== 'file') t.setAttribute('value', f.value);
     }
+    var c = el.querySelectorAll('.jf-roll,.jf-one'), d = copy.querySelectorAll('.jf-roll,.jf-one'); for (var k = 0; k < c.length; k++) if (c[k].scrollTop > 0) d[k].setAttribute('data-at', Math.round(c[k].scrollTop));      // how far the list and the job were scrolled (assets/job-feed.js)
     copy.querySelectorAll('script,dialog,.toast,#whyLeft').forEach(function (n) { n.remove(); });
     copy.querySelectorAll('[data-never-kept]').forEach(function (n) { n.textContent = ''; });       // an API key that is shown once stays out of storage
     copy.querySelectorAll('[data-fail]').forEach(function (n) { n.hidden = true; });          // a message about something that went wrong is not kept
@@ -98,6 +99,7 @@
       old.attrs.forEach(function (x) { if (el.getAttribute(x[0]) !== x[1]) el.setAttribute(x[0], x[1]); });
       [].slice.call(el.attributes).forEach(function (x) { if (!old.attrs.some(function (o) { return o[0] === x.name; })) el.removeAttribute(x.name); });
       if (typeof old.body === 'string' && document.body.hasAttribute('data-keep-class')) document.body.className = old.body;
+      el.querySelectorAll('[data-at]').forEach(function (n) { n.scrollTop = +n.getAttribute('data-at'); });
       return (window.ATSFirstFrame.painted = true);
     }
   };
