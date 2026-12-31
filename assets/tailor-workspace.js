@@ -15,6 +15,7 @@ const resumeStatus = select('[data-resume-status]');
 const editor = select('[data-resume-edit]');
 const preview = select('[data-resume-preview]');
 const tools = select('[data-resume-tools]');
+const editButton = select('[data-edit-text]');
 const source = select('[data-resume-source]');
 const cover = select('#coverLetter');
 const payBar = select('[data-pay-bar]');
@@ -205,7 +206,9 @@ function setView(view) {
   drop.hidden = view !== 'upload';
   editor.hidden = view !== 'edit';
   preview.hidden = view !== 'preview';
-  tools.hidden = view !== 'preview';
+  // while they edit, Replace and Done stay at the top, where Edit text was
+  tools.hidden = view === 'upload' || view === 'edit' && !text;
+  editButton.textContent = view === 'edit' ? 'Done' : 'Edit text';
 }
 
 function openEditor() {
@@ -313,7 +316,10 @@ async function readFile(picked) {
 }
 
 select('[data-cv-swap]').addEventListener('click', openEditor);
-select('[data-edit-text]').addEventListener('click', openEditor);
+editButton.addEventListener('click', () => {
+  if (editor.hidden) openEditor();
+  else if (saveText()) editButton.focus();
+});
 select('[data-save-text]').addEventListener('click', () => {
   if (saveText()) select('[data-edit-text]').focus();
 });
@@ -568,7 +574,15 @@ if (saved) {
   displayText = saved.displayText;
   fileName = saved.fileName;
   if (text) renderResume();
-  if (saved.editing) {
+  // Left while editing: what they typed is kept and the resume stands there again, not the open text box.
+  const typed = (saved.editorText || '').trim();
+  if (saved.editing && text && typed.length >= 100 && typed.length <= window.MAX_RESUME_CHARS) {
+    if (typed !== displayText.trim() || saved.recoveringAsPaste) {
+      fileName = '';
+      text = displayText = typed;
+      renderResume();
+    }
+  } else if (saved.editing) {
     setView('edit');
     cv.value = saved.editorText;
     recoveringAsPaste = !!saved.recoveringAsPaste;
