@@ -50,7 +50,7 @@ html:not([data-auto]) #tabAuto{display:none!important}
 /* the account picture: the first letter of their name */
 .dash .bar__act .nav__signin{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-md);box-shadow:inset 0 0 0 1px #ffffff52;color:#fff;font:600 15px/1 var(--f-text);text-decoration:none}
 .dash .bar__act .nav__signin[data-auth=in]{position:relative;isolation:isolate;justify-content:center;width:44px;margin-right:-4px;padding:0;border-radius:50%;box-shadow:none;background:none;color:#fff;font-size:0}
-.dash .bar__act .nav__signin[data-auth=in]::before{content:attr(data-letter);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff24;font:800 14px/1 var(--f-text);transition:background .12s}.dash .bar__act .nav__signin[data-auth=in]:hover::before{background:#ffffff3a}
+.dash .bar__act .nav__signin[data-auth=in]::before{content:attr(data-letter);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffffff24;font:800 14px/1.5 var(--f-text);transition:background .12s}.dash .bar__act .nav__signin[data-auth=in]:hover::before{background:#ffffff3a}
 
 /* the plan, left of the picture. It stands at the right, so nothing beside it moves when it comes. How many were sent (#barFacts) is not shown any more: the master has the jump box there */
 .dash .bar__act{gap:34px;margin-left:0}.bar__facts{display:none}
