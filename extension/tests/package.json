@@ -1,0 +1,12 @@
+{
+  "name": "apply-tests",
+  "private": true,
+  "description": "Exact versions for the extension tests. sh run.sh installs and runs them.",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-select": "5.10.2"
+  }
+}

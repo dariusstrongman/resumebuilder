@@ -1,0 +1,89 @@
+{
+"phenom-01": {
+  "applicantSource": "saved", "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "emailAgreement": "leave", "smsOptIn": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "location": "job.place", "description": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "fromTo.startDate": "leave", "fromTo.endDate": "school.endYear"},
+  "jsqData.QUESTIONNAIRE-3-101.a": "saved", "jsqData.QUESTIONNAIRE-3-101.b": "saved", "jsqData.QUESTIONNAIRE-3-101.c": "saved", "jsqData.QUESTIONNAIRE-3-101.d": "saved", "jsqData.QUESTIONNAIRE-3-101.e": "saved",
+  "termsAndConditions": "leave",
+  " languageChange": "leave"
+},
+"phenom-02": {
+  "applicantSource": "saved", "previousWorkerForHostedApply": "saved", "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "phoneExtension": "leave", "smsOptIn": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "location": "job.place", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "description": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "fromTo.startDate": "leave", "fromTo.endDate": "school.endYear"},
+  "skillObject.skills": "leave",
+  "jsqData.QUESTIONNAIRE-3-102.a": "saved", "jsqData.QUESTIONNAIRE-3-102.b": "RN.number", "jsqData.QUESTIONNAIRE-3-102.c": "RN.state", "jsqData.QUESTIONNAIRE-3-102.d": "RN.expires", "jsqData.QUESTIONNAIRE-3-102.e": "saved", "jsqData.QUESTIONNAIRE-3-102.f": "saved",
+  "gender": "saved", "ethnicity": "saved", "hispanicOrLatino": "saved", "veteranStatus": "saved", "agreementCheck": "leave",
+  "languageChange": "leave", "disability_heading_self_identity.signatureName": "leave", "disability_heading_self_identity.signedDate": "leave", "disability_heading_self_identity.disability": "saved"
+},
+"phenom-03": {
+  "firstName": "first", "middleName": "middle", "lastName": "last", "preferredFirstName": "leave", "address": "street", "addressLine2": "street2", "city": "city", "zipCode": "zip", "country": "country", "state": "state", "phoneCountrycode": "phoneCode", "mobileNumber": "phone", "email": "email", "sourceType": "saved", "smsOptIn": "leave",
+  "experienceData": {"currentlyWorkHere": "job.current", "companyName": "job.company", "title": "job.title", "startDate": "leave", "description": "job.duties"},
+  "educationData": {"otherSchoolName": "school.name", "otherFieldOfStudy": "school.field", "educationLevel": "school.degree", "fromTo.endDate": "leave", "degreeLevel": "school.graduated"},
+  "certificateData": {"certificateIssuer": "cert.name", "certificateReference": "leave", "certificateNumber": "cert.number", "issueDate": "cert.issued", "expiryDate": "cert.expires"},
+  "dqData.QUESTIONNAIRE-3-103.a": "saved", "dqData.QUESTIONNAIRE-3-103.b": "RN.number", "dqData.QUESTIONNAIRE-3-103.c": "RN.state", "dqData.QUESTIONNAIRE-3-103.d": "RN.expires", "dqData.QUESTIONNAIRE-3-103.e": "saved", "dqData.QUESTIONNAIRE-3-103.f": "saved",
+  "disability": "saved", "disabilityName": "leave", "eSignDate": "leave", "ethnicity": "saved", "gender": "saved", "veteranStatus": "saved",
+  "esignatureName": "leave"
+},
+"phenom-04": {
+  "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "applicantSource": "saved", "referredBy": "leave", "previousWorkerConfirmation": "saved", "consent": "leave", "emailOptIn": "leave", "whatsAppConsent": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "location": "job.place", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree"},
+  "skillObject.skills": "leave",
+  "jsqData.QUESTIONNAIRE-3-104.a": "saved", "jsqData.QUESTIONNAIRE-3-104.b": "saved", "jsqData.QUESTIONNAIRE-3-104.c": "saved", "jsqData.QUESTIONNAIRE-3-104.d": "saved"
+},
+"phenom-05": {
+  "applicantSource": "saved", "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "phoneExtension": "leave", "singleSmsOptIn": "leave", "smsOptIn": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "location": "job.place", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "description": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "gradeAverage": "leave"},
+  "certificateData": {"certificateIssuer": "leave", "certificateReference": "cert.name", "certificateNumber": "cert.number", "fromTo.startDate": "cert.issued", "fromTo.endDate": "cert.expires"},
+  "languageData": {"language": "leave", "native": "leave", "Conversational": "leave", "Read": "leave", "Read_Write": "leave", "Understand": "leave"},
+  "websites": {"website": "website"},
+  "jsqData.QUESTIONNAIRE-3-105.a": "saved", "jsqData.QUESTIONNAIRE-3-105.b": "saved", "jsqData.QUESTIONNAIRE-3-105.c": "saved", "jsqData.QUESTIONNAIRE-3-105.d": "saved",
+  "agreementCheck": "leave",
+  "languageChange": "leave", "disability_heading_self_identity1.signatureName": "leave", "disability_heading_self_identity1.signedDate": "leave", "disability_heading_self_identity1.disability": "saved"
+},
+"phenom-06": {
+  "agreementCheck": "leave",
+  "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "sourceType": "saved", "areYouAFormerGeEmployeeIncludingCoOpInternWhoHasBeenOnThePayrollOfGeOrAGeAffiliatedBusinessForThisQuestionAnAffiliateIsConsideredABusinessEntityOwnedInWholeOrInPartDirectlyOrIndirectlyByGeAnAffiliateGenerallyRefersToABusinessEntityInWhichGeHasA50OrMoreInterestIfGeNoLongerOwnsTheBusinessEGGePlasticsGeSecurityYouShouldStillRespondAffirmatively": "saved", "emailAgreement": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "location": "job.place", "description": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "gradeAverage": "leave", "fromTo.startDate": "leave", "fromTo.endDate": "school.endYear"},
+  "skillObject.skills": "leave", "socialMediaAccountData.linkedin": "linkedin",
+  "jsqData.QUESTIONNAIRE-3-106.a": "saved", "jsqData.QUESTIONNAIRE-3-106.b": "saved", "jsqData.QUESTIONNAIRE-3-106.c": "saved", "jsqData.QUESTIONNAIRE-3-106.d": "saved"
+},
+"phenom-07": {
+  "firstName": "first", "lastName": "last", "email": "email", "employer": "currentCompany", "title": "currentTitle", "country": "country", "consent": "leave"
+},
+"phenom-08": {
+  "applicantSource": "saved", "candidateSelfIdentifiedAsPreviousWorker": "saved", "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "phoneExtension": "leave", "smsOptIn": "leave", "emailAgreement": "leave", "singleSmsOptIn": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "location": "job.place", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "description": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "gradeAverage": "leave", "fromTo.startDate": "leave", "fromTo.endDate": "leave"},
+  "languageData": {"language": "leave", "native": "leave", "LANGUAGE_ABILITY_TYPE-3-6": "leave", "LANGUAGE_ABILITY_TYPE-6-5": "leave", "Overall": "leave", "Reading": "leave", "Speaking": "leave", "Writing": "leave"},
+  "jsqData.QUESTIONNAIRE-3-108.a": "saved", "jsqData.QUESTIONNAIRE-3-108.b": "RN.number", "jsqData.QUESTIONNAIRE-3-108.c": "RN.state", "jsqData.QUESTIONNAIRE-3-108.d": "RN.expires", "jsqData.QUESTIONNAIRE-3-108.e": "saved", "jsqData.QUESTIONNAIRE-3-108.f": "saved",
+  "agreementCheck": "leave",
+  "languageChange": "leave", "disability_heading_self_identity1.signatureName": "leave", "disability_heading_self_identity1.signedDate": "leave", "disability_heading_self_identity1.disability": "saved"
+},
+"phenom-09": {
+  "applicantSource": "saved", "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "phoneExtension": "leave",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "location": "job.place", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "description": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "fromTo.startDate": "leave", "fromTo.endDate": "school.endYear"},
+  "skillObject.skills": "leave",
+  "jsqData.QUESTIONNAIRE-3-109.a": "saved", "jsqData.QUESTIONNAIRE-3-109.b": "saved", "jsqData.QUESTIONNAIRE-3-109.c": "saved", "jsqData.QUESTIONNAIRE-3-109.d": "saved",
+  "agreementCheck": "leave",
+  "languageChange": "leave", "disability_heading_self_identity1.signatureName": "leave", "disability_heading_self_identity1.signedDate": "leave", "disability_heading_self_identity1.disability": "saved"
+},
+"phenom-10": {
+  "country": "country", "cntryFields.firstName": "first", "cntryFields.lastName": "last", "cntryFields.addressLine1": "street", "cntryFields.city": "city", "cntryFields.region": "state", "cntryFields.postalCode": "zip", "email": "email", "deviceType": "saved", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "source": "saved", "priorWorkerInformation": "saved",
+  "experienceData": {"title": "job.title", "companyName": "job.company", "location": "job.place", "fromTo.startDate": "job.start", "fromTo.endDate": "job.end", "roleDescription": "job.duties"},
+  "educationData": {"schoolName": "school.name", "degree": "school.degree", "fieldOfStudy": "school.field", "gradeAverage": "leave", "fromTo.startDate": "leave", "fromTo.endDate": "school.endYear"},
+  "languageData": {"language": "leave", "native": "leave", "LANGUAGE_ABILITY_TYPE-6-1": "leave"},
+  "skills": "leave",
+  "jsqData.QUESTIONNAIRE-3-110.a": "saved", "jsqData.QUESTIONNAIRE-3-110.b": "saved", "jsqData.QUESTIONNAIRE-3-110.c": "saved", "jsqData.QUESTIONNAIRE-3-110.d": "saved",
+  "gender": "saved",
+  "disability_heading_self_identity.signatureName": "leave", "disability_heading_self_identity.signedDate": "leave", "disability_heading_self_identity.disability": "saved"
+},
+"phenom-11": {
+  "country": "country", "firstName": "first", "lastName": "last", "email": "email", "phoneWidget.countryPhoneCode": "phoneCode", "phoneWidget.phoneNumber": "phone", "deviceType": "saved", "applicantSource": "saved",
+  "jsqData.QUESTIONNAIRE-3-111.a": "saved", "jsqData.QUESTIONNAIRE-3-111.b": "saved", "jsqData.QUESTIONNAIRE-3-111.c": "saved", "jsqData.QUESTIONNAIRE-3-111.d": "saved"
+}
+}

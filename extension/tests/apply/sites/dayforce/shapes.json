@@ -1,0 +1,156 @@
+{
+"dayforce-01": {"url": "https://jobs.dayforcehcm.com/en-US/harborco1/CANDIDATEPORTAL/jobs/1001/apply/manualApplication?applicationSource=Manual", "from": "first", "job": "Line Cook", "pages": [
+ {"step": "info", "title": "Candidate Info", "fields": [
+  {"id": "personalInfo_email", "kind": "text", "label": "Email Address", "required": true},
+  {"id": "personalInfo_confirmEmail", "kind": "text", "label": "Confirm Email Address", "required": true},
+  {"id": "personalInfo_prefixId", "kind": "ant", "label": "Prefix", "required": false, "options": ["Dr", "Mr", "Ms"]},
+  {"id": "personalInfo_firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "personalInfo_middleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfo_lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "rc_select_9", "kind": "ant", "label": "Country dialing code", "required": false, "options": ["🇦🇬 +1 Antigua and Barbuda", "🇨🇦 +1 Canada", "🇬🇧 +44 United Kingdom", "🇺🇸 +1 United States"], "dial": true},
+  {"id": "personalInfo_mobilePhone", "kind": "text", "label": "Mobile Phone Number", "required": true},
+  {"id": "personalInfo_preferredContactMethod", "kind": "ant", "label": "Preferred Contact Method", "required": true, "options": ["Email", "Mobile Phone"]},
+  {"id": "personalInfo_countryCode", "kind": "ant", "label": "Country", "required": true, "options": ["Canada", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "personalInfo_stateCode", "kind": "ant", "label": "State/Province", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington", "West Virginia"], "after": "personalInfo_countryCode"},
+  {"id": "personalInfo_addressLine1", "kind": "text", "label": "Address Line 1", "required": false},
+  {"id": "personalInfo_city", "kind": "text", "label": "City", "required": true},
+  {"id": "personalInfo_postalCode", "kind": "text", "label": "Zip / Postal Code", "required": true, "maxLength": 10},
+  {"id": "personalInfo_candidateSource", "kind": "ant", "label": "How did you hear about this job?", "required": true, "options": ["Agency", "Job Board", "Company Website"]},
+  {"id": "workHoursAvailability", "kind": "week", "label": "Availability", "required": false},
+  {"id": "workHistory", "kind": "group", "label": "Employment History", "required": false, "entry": [{"id": "companyName", "kind": "text", "label": "Employer Name", "required": true, "maxLength": 50}, {"id": "jobTitle", "kind": "text", "label": "Job Title", "required": true}, {"id": "effectiveStart", "kind": "nativedate", "label": "Start Date", "required": true}, {"id": "effectiveEnd", "kind": "nativedate", "label": "End Date", "required": false}, {"id": "isCurrent", "kind": "checkbox", "label": "Current Job", "required": false}, {"id": "jobDuties", "kind": "textarea", "label": "Job Duties", "required": false}, {"id": "reasonForLeaving", "kind": "text", "label": "Reason for Leaving", "required": false}, {"id": "supervisorPhone", "kind": "text", "label": "Supervisor Phone Number", "required": false}]},
+  {"id": "educationHistory", "kind": "group", "label": "Education History", "required": false, "entry": [{"id": "schoolName", "kind": "text", "label": "School", "required": true, "maxLength": 60}, {"id": "major", "kind": "text", "label": "Major", "required": false}, {"id": "graduated", "kind": "checkbox", "label": "Graduated", "required": false}, {"id": "gpa", "kind": "text", "label": "G.P.A.", "required": false}]}
+ ]},
+ {"step": "q1", "title": "Questionnaire 1 of 1", "fields": [
+  {"id": "sections_0_questionnaire_questions_0_selectedOption", "kind": "radio", "label": "Are you legally authorized to work in the United States?", "required": true, "options": ["Yes", "No"]},
+  {"id": "sections_0_questionnaire_questions_1_selectedOption", "kind": "radio", "label": "Do you have reliable transportation to work?", "required": true, "options": ["Yes", "No"]},
+  {"id": "sections_0_questionnaire_questions_3_answerText", "kind": "text", "label": "When can you start?", "required": true}
+ ]},
+ {"step": "submit", "title": "Submit", "fields": [
+  {"id": "userAcknowledged", "kind": "checkbox", "label": "I agree to the Candidate Acknowledgement", "required": true}
+ ]}
+]},
+"dayforce-02": {"url": "https://jobs.dayforcehcm.com/en-US/harborco2/CANDIDATEPORTAL/jobs/1002/apply/manualApplication?applicationSource=Manual", "from": "first", "job": "Registered Nurse", "pages": [
+ {"step": "info", "title": "Candidate Info", "fields": [
+  {"id": "personalInfo_email", "kind": "text", "label": "Email Address", "required": true},
+  {"id": "personalInfo_confirmEmail", "kind": "text", "label": "Confirm Email Address", "required": true},
+  {"id": "personalInfo_prefixId", "kind": "ant", "label": "Prefix", "required": false, "options": ["Dr", "Mr", "Ms"]},
+  {"id": "personalInfo_firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "personalInfo_middleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfo_lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "rc_select_9", "kind": "ant", "label": "Country dialing code", "required": false, "options": ["🇦🇬 +1 Antigua and Barbuda", "🇨🇦 +1 Canada", "🇬🇧 +44 United Kingdom", "🇺🇸 +1 United States"], "dial": true},
+  {"id": "personalInfo_mobilePhone", "kind": "text", "label": "Mobile Phone Number", "required": true},
+  {"id": "personalInfo_homePhone", "kind": "text", "label": "Home Phone Number", "required": false},
+  {"id": "personalInfo_preferredContactMethod", "kind": "ant", "label": "Preferred Contact Method", "required": true, "options": ["Email", "Mobile Phone"]},
+  {"id": "personalInfo_countryCode", "kind": "ant", "label": "Country", "required": true, "options": ["Canada", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "personalInfo_stateCode", "kind": "ant", "label": "State/Province", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington", "West Virginia"], "after": "personalInfo_countryCode"},
+  {"id": "personalInfo_addressLine1", "kind": "text", "label": "Address Line 1", "required": false},
+  {"id": "personalInfo_city", "kind": "text", "label": "City", "required": true},
+  {"id": "personalInfo_postalCode", "kind": "text", "label": "Zip / Postal Code", "required": true, "maxLength": 10},
+  {"id": "personalInfo_linkedInUrl", "kind": "text", "label": "LinkedIn", "required": false},
+  {"id": "personalInfo_candidateSource", "kind": "ant", "label": "How did you hear about this job?", "required": true, "options": ["Agency", "Job Board", "Company Website"]},
+  {"id": "files_coverLetter", "kind": "file2", "label": "Cover Letter", "required": false},
+  {"id": "workHistory", "kind": "group", "label": "Employment History", "required": false, "entry": [{"id": "companyName", "kind": "text", "label": "Employer Name", "required": true, "maxLength": 50}, {"id": "jobTitle", "kind": "text", "label": "Job Title", "required": true}, {"id": "effectiveStart", "kind": "nativedate", "label": "Start Date", "required": true}, {"id": "effectiveEnd", "kind": "nativedate", "label": "End Date", "required": false}, {"id": "isCurrent", "kind": "checkbox", "label": "Current Job", "required": false}, {"id": "jobDuties", "kind": "textarea", "label": "Job Duties", "required": false}, {"id": "reasonForLeaving", "kind": "text", "label": "Reason for Leaving", "required": false}, {"id": "supervisorPhone", "kind": "text", "label": "Supervisor Phone Number", "required": false}]},
+  {"id": "educationHistory", "kind": "group", "label": "Education History", "required": false, "entry": [{"id": "schoolName", "kind": "text", "label": "School", "required": true, "maxLength": 60}, {"id": "major", "kind": "text", "label": "Major", "required": false}, {"id": "graduated", "kind": "checkbox", "label": "Graduated", "required": false}, {"id": "gpa", "kind": "text", "label": "G.P.A.", "required": false}]}
+ ]},
+ {"step": "q1", "title": "Questionnaire 1 of 2", "fields": [
+  {"id": "sections_0_questionnaire_questions_0_answerText", "kind": "text", "label": "RN License Number", "required": true},
+  {"id": "sections_0_questionnaire_questions_1_selectedOption", "kind": "ant", "label": "RN License State", "required": true, "options": ["Illinois", "Oregon", "Washington"]},
+  {"id": "sections_0_questionnaire_questions_2_selectedOptionIds", "kind": "checkboxes", "label": "Which shifts can you work?", "required": true, "options": ["Evening", "Day", "Night"]}
+ ]},
+ {"step": "q2", "title": "Questionnaire 2 of 2, Equal Employment Opportunity", "fields": [
+  {"id": "sections_1_questionnaire_questions_0_selectedOption", "kind": "radio", "label": "Gender", "required": false, "options": ["Male", "Female", "I decline to say"]},
+  {"id": "sections_1_questionnaire_questions_1_selectedOption", "kind": "radio", "label": "Are you a protected veteran?", "required": false, "options": ["Yes", "No"]}
+ ]},
+ {"step": "submit", "title": "Submit", "fields": [
+  {"id": "userAcknowledged", "kind": "checkbox", "label": "I agree to the Candidate Acknowledgement", "required": true}
+ ]}
+]},
+"dayforce-03": {"url": "https://jobs.dayforcehcm.com/en-US/harborco3/CANDIDATEPORTAL/jobs/1003/apply/manualApplication?applicationSource=Manual", "from": "first", "job": "Store Associate", "pages": [
+ {"step": "info", "title": "Candidate Info", "fields": [
+  {"id": "personalInfo_email", "kind": "text", "label": "Email Address", "required": true},
+  {"id": "personalInfo_confirmEmail", "kind": "text", "label": "Confirm Email Address", "required": true},
+  {"id": "personalInfo_prefixId", "kind": "ant", "label": "Prefix", "required": false, "options": ["Dr", "Mr", "Ms"]},
+  {"id": "personalInfo_firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "personalInfo_middleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfo_lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "rc_select_9", "kind": "ant", "label": "Country dialing code", "required": false, "options": ["🇦🇬 +1 Antigua and Barbuda", "🇨🇦 +1 Canada", "🇬🇧 +44 United Kingdom", "🇺🇸 +1 United States"], "dial": true},
+  {"id": "personalInfo_mobilePhone", "kind": "text", "label": "Mobile Phone Number", "required": true},
+  {"id": "personalInfo_preferredContactMethod", "kind": "ant", "label": "Preferred Contact Method", "required": true, "options": ["Email", "Mobile Phone"]},
+  {"id": "personalInfo_countryCode", "kind": "ant", "label": "Country", "required": true, "options": ["Canada", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "personalInfo_stateCode", "kind": "ant", "label": "State/Province", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington", "West Virginia"], "after": "personalInfo_countryCode"},
+  {"id": "personalInfo_addressLine1", "kind": "text", "label": "Address Line 1", "required": false},
+  {"id": "personalInfo_city", "kind": "text", "label": "City", "required": true},
+  {"id": "personalInfo_postalCode", "kind": "text", "label": "Zip / Postal Code", "required": true, "maxLength": 10},
+  {"id": "personalInfo_candidateSource", "kind": "ant", "label": "How did you hear about this job?", "required": true, "options": ["Agency", "Job Board", "Company Website"]},
+  {"id": "workHoursAvailability", "kind": "week", "label": "Availability", "required": false},
+  {"id": "workHistory", "kind": "group", "label": "Employment History", "required": false, "entry": [{"id": "companyName", "kind": "text", "label": "Employer Name", "required": true, "maxLength": 50}, {"id": "jobTitle", "kind": "text", "label": "Job Title", "required": true}, {"id": "effectiveStart", "kind": "nativedate", "label": "Start Date", "required": true}, {"id": "effectiveEnd", "kind": "nativedate", "label": "End Date", "required": false}, {"id": "isCurrent", "kind": "checkbox", "label": "Current Job", "required": false}, {"id": "jobDuties", "kind": "textarea", "label": "Job Duties", "required": false}, {"id": "reasonForLeaving", "kind": "text", "label": "Reason for Leaving", "required": false}, {"id": "supervisorPhone", "kind": "text", "label": "Supervisor Phone Number", "required": false}]}
+ ]},
+ {"step": "q1", "title": "Questionnaire 1 of 1", "fields": [
+  {"id": "sections_0_questionnaire_questions_0_selectedOption", "kind": "radio", "label": "Are you able to work without sponsorship, now and in the future?", "required": true, "options": ["Yes", "No"]},
+  {"id": "sections_0_questionnaire_questions_1_answerText", "kind": "text", "label": "What are your salary expectations?", "required": false},
+  {"id": "sections_0_questionnaire_questions_2_isChecked", "kind": "checkbox", "label": "I agree to a background check", "required": true}
+ ]},
+ {"step": "submit", "title": "Submit", "fields": [
+  {"id": "userAcknowledged", "kind": "checkbox", "label": "I agree to the Candidate Acknowledgement", "required": true}
+ ]}
+]},
+"dayforce-04": {"url": "https://jobs.dayforcehcm.com/en-US/harborco4/CANDIDATEPORTAL/jobs/1004/apply/manualApplication?applicationSource=Manual", "from": "second", "job": "LPN, Assisted Living", "pages": [
+ {"step": "info", "title": "Candidate Info", "fields": [
+  {"id": "personalInfo_email", "kind": "text", "label": "Email Address", "required": true},
+  {"id": "personalInfo_confirmEmail", "kind": "text", "label": "Confirm Email Address", "required": true},
+  {"id": "personalInfo_prefixId", "kind": "ant", "label": "Prefix", "required": false, "options": ["Dr", "Mr", "Ms"]},
+  {"id": "personalInfo_firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "personalInfo_middleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfo_lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "rc_select_9", "kind": "ant", "label": "Country dialing code", "required": false, "options": ["🇦🇬 +1 Antigua and Barbuda", "🇨🇦 +1 Canada", "🇬🇧 +44 United Kingdom", "🇺🇸 +1 United States"], "dial": true},
+  {"id": "personalInfo_mobilePhone", "kind": "text", "label": "Mobile Phone Number", "required": true},
+  {"id": "personalInfo_homePhone", "kind": "text", "label": "Home Phone Number", "required": false},
+  {"id": "personalInfo_preferredContactMethod", "kind": "ant", "label": "Preferred Contact Method", "required": true, "options": ["Email", "Mobile Phone"]},
+  {"id": "personalInfo_countryCode", "kind": "ant", "label": "Country", "required": true, "options": ["Canada", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "personalInfo_stateCode", "kind": "ant", "label": "State/Province", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington", "West Virginia"], "after": "personalInfo_countryCode"},
+  {"id": "personalInfo_addressLine1", "kind": "text", "label": "Address Line 1", "required": false},
+  {"id": "personalInfo_city", "kind": "text", "label": "City", "required": true},
+  {"id": "personalInfo_postalCode", "kind": "text", "label": "Zip / Postal Code", "required": true, "maxLength": 10},
+  {"id": "personalInfo_candidateSource", "kind": "ant", "label": "How did you hear about this job?", "required": true, "options": ["Agency", "Job Board", "Company Website"]},
+  {"id": "files_coverLetter", "kind": "file2", "label": "Cover Letter", "required": false},
+  {"id": "workHistory", "kind": "group", "label": "Employment History", "required": false, "entry": [{"id": "companyName", "kind": "text", "label": "Employer Name", "required": true, "maxLength": 50}, {"id": "jobTitle", "kind": "text", "label": "Job Title", "required": true}, {"id": "effectiveStart", "kind": "nativedate", "label": "Start Date", "required": true}, {"id": "effectiveEnd", "kind": "nativedate", "label": "End Date", "required": false}, {"id": "isCurrent", "kind": "checkbox", "label": "Current Job", "required": false}, {"id": "jobDuties", "kind": "textarea", "label": "Job Duties", "required": false}, {"id": "reasonForLeaving", "kind": "text", "label": "Reason for Leaving", "required": false}, {"id": "supervisorPhone", "kind": "text", "label": "Supervisor Phone Number", "required": false}]},
+  {"id": "educationHistory", "kind": "group", "label": "Education History", "required": false, "entry": [{"id": "schoolName", "kind": "text", "label": "School", "required": true, "maxLength": 60}, {"id": "major", "kind": "text", "label": "Major", "required": false}, {"id": "graduated", "kind": "checkbox", "label": "Graduated", "required": false}, {"id": "gpa", "kind": "text", "label": "G.P.A.", "required": false}]}
+ ]},
+ {"step": "q1", "title": "Questionnaire 1 of 1", "fields": [
+  {"id": "sections_0_questionnaire_questions_0_answerText", "kind": "text", "label": "LPN License Number", "required": true},
+  {"id": "sections_0_questionnaire_questions_1_answerText", "kind": "text", "label": "License expiration date", "required": true},
+  {"id": "sections_0_questionnaire_questions_2_selectedOption", "kind": "radio", "label": "Will you now or in the future require sponsorship for employment visa status?", "required": true, "options": ["Yes", "No"]},
+  {"id": "sections_0_questionnaire_questions_3_selectedOption", "kind": "radio", "label": "Have you ever been convicted of a felony?", "required": true, "options": ["Yes", "No"]}
+ ]},
+ {"step": "submit", "title": "Submit", "fields": [
+  {"id": "userAcknowledged", "kind": "checkbox", "label": "I agree to the Candidate Acknowledgement", "required": true}
+ ]}
+]},
+"dayforce-05": {"url": "https://jobs.dayforcehcm.com/en-US/harborco5/CANDIDATEPORTAL/jobs/1005/apply/manualApplication?applicationSource=Manual", "from": "second", "job": "Forklift Operator", "pages": [
+ {"step": "info", "title": "Candidate Info", "fields": [
+  {"id": "personalInfo_email", "kind": "text", "label": "Email Address", "required": true},
+  {"id": "personalInfo_confirmEmail", "kind": "text", "label": "Confirm Email Address", "required": true},
+  {"id": "personalInfo_prefixId", "kind": "ant", "label": "Prefix", "required": false, "options": ["Dr", "Mr", "Ms"]},
+  {"id": "personalInfo_firstName", "kind": "text", "label": "First Name", "required": true},
+  {"id": "personalInfo_middleName", "kind": "text", "label": "Middle Name", "required": false},
+  {"id": "personalInfo_lastName", "kind": "text", "label": "Last Name", "required": true},
+  {"id": "rc_select_9", "kind": "ant", "label": "Country dialing code", "required": false, "options": ["🇦🇬 +1 Antigua and Barbuda", "🇨🇦 +1 Canada", "🇬🇧 +44 United Kingdom", "🇺🇸 +1 United States"], "dial": true},
+  {"id": "personalInfo_mobilePhone", "kind": "text", "label": "Mobile Phone Number", "required": true},
+  {"id": "personalInfo_preferredContactMethod", "kind": "ant", "label": "Preferred Contact Method", "required": true, "options": ["Email", "Mobile Phone"]},
+  {"id": "personalInfo_countryCode", "kind": "ant", "label": "Country", "required": true, "options": ["Canada", "United Kingdom", "United States Minor Outlying Islands", "United States of America"]},
+  {"id": "personalInfo_stateCode", "kind": "ant", "label": "State/Province", "required": true, "options": ["Illinois", "Oregon", "Texas", "Virginia", "Washington", "West Virginia"], "after": "personalInfo_countryCode"},
+  {"id": "personalInfo_addressLine1", "kind": "text", "label": "Address Line 1", "required": false},
+  {"id": "personalInfo_city", "kind": "text", "label": "City", "required": true},
+  {"id": "personalInfo_postalCode", "kind": "text", "label": "Zip / Postal Code", "required": true, "maxLength": 10},
+  {"id": "personalInfo_linkedInUrl", "kind": "text", "label": "LinkedIn", "required": false},
+  {"id": "personalInfo_candidateSource", "kind": "ant", "label": "How did you hear about this job?", "required": true, "options": ["Agency", "Job Board", "Company Website"]},
+  {"id": "workHistory", "kind": "group", "label": "Employment History", "required": false, "entry": [{"id": "companyName", "kind": "text", "label": "Employer Name", "required": true, "maxLength": 50}, {"id": "jobTitle", "kind": "text", "label": "Job Title", "required": true}, {"id": "effectiveStart", "kind": "nativedate", "label": "Start Date", "required": true}, {"id": "effectiveEnd", "kind": "nativedate", "label": "End Date", "required": false}, {"id": "isCurrent", "kind": "checkbox", "label": "Current Job", "required": false}, {"id": "jobDuties", "kind": "textarea", "label": "Job Duties", "required": false}, {"id": "reasonForLeaving", "kind": "text", "label": "Reason for Leaving", "required": false}, {"id": "supervisorPhone", "kind": "text", "label": "Supervisor Phone Number", "required": false}]}
+ ]},
+ {"step": "q1", "title": "Disability Form Questionnaire", "fields": [
+  {"id": "sections_0_questionnaire_questions_1_selectedOptionIds", "kind": "checkboxes", "label": "Disability", "required": false, "options": ["Yes, I have a disability", "No, I do not", "I do not want to answer"]}
+ ]},
+ {"step": "submit", "title": "Submit", "fields": [
+  {"id": "userAcknowledged", "kind": "checkbox", "label": "I agree to the Candidate Acknowledgement", "required": true}
+ ]}
+]}
+}

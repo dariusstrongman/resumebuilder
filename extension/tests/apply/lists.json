@@ -1,0 +1,9 @@
+{
+ "city": ["Tacoma, Washington, United States", "West Tacoma, Washington, United States", "Tacoma, Virginia, United States", "Takoma Park, Maryland, United States", "Springfield, Missouri, United States", "Springfield, Massachusetts, United States", "Springfield, Illinois, United States", "Springfield, Oregon, United States", "West Springfield, Massachusetts, United States", "Austin, Texas, United States", "Austin, Minnesota, United States", "Austin, Manitoba, Canada"],
+ "leverCity": ["Tacoma, WA, USA", "Tacoma, VA, USA", "Springfield, MO, USA", "Springfield, MA, USA", "Springfield, IL, USA", "Austin, TX, USA", "Austin, MN, USA"],
+ "school": ["Central Washington University", "George Washington University", "University of Washington", "University of Washington - Bothell", "University of Washington - Tacoma", "Washington State University", "Washington University in St. Louis", "Texas State University", "University of Texas at Austin", "University of Texas at Dallas", "University of Texas", "Prairie View A&M University", "Oak Hills Christian College", "Other"],
+ "degree": ["Associate's Degree", "Bachelor's Degree", "Doctor of Medicine (M.D.)", "Doctor of Philosophy (Ph.D.)", "Engineer's Degree", "High School", "Juris Doctor (J.D.)", "Master of Business Administration (M.B.A.)", "Master's Degree", "Other"],
+ "discipline": ["Accounting", "Business", "Business Administration", "Communications & Film", "Computer Science", "Economics", "Education", "Nursing", "Nursing Administration", "Other"],
+ "country": ["Canada +1", "Mexico +52", "Puerto Rico +1", "United Arab Emirates +971", "United Kingdom +44", "United States Minor Outlying Islands +1", "United States +1", "U.S. Virgin Islands +1", "Uruguay +598"],
+ "month": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+}

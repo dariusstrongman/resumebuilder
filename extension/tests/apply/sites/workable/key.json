@@ -1,0 +1,21 @@
+{
+"workable-01": ["first", "last", "email", "leave", "phone", "cityState", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "resumeFile", "leave"],
+"workable-02": ["first", "last", "email", "phone", "cityState", "leave", "leave", "resumeFile", "leave", "leave", "leave", "linkedin", "github"],
+"workable-03": ["first", "last", "email", "phone", "cityState", "leave", "leave", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-04": ["first", "last", "email", "phone", "cityState", "linkedin", "leave", "leave", "leave", "resumeFile", "letterFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-05": ["first", "last", "email", "leave", "phone", "cityState", "leave", "leave", "leave", "leave", "resumeFile", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-06": ["first", "last", "email", "resumeFile", "leave", "linkedin", "country", "leave", "leave", "leave"],
+"workable-07": ["first", "last", "email", "leave", "phone", "leave", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-08": ["first", "last", "email", "phone", "cityState", "leave", "leave", "leave", "resumeFile", "letterFile", "leave", "leave", "leave", "leave", "leave"],
+"workable-09": ["first", "last", "email", "phone", "leave", "leave", "leave", "leave", "cityState", "resumeFile", "leave", "leave", "leave", "leave"],
+"workable-10": ["first", "last", "email", "leave", "phone", "cityState", "leave", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "linkedin"],
+"workable-11": ["first", "last", "email", "phone", "leave"],
+"workable-12": ["first", "last", "email", "phone", "cityState", "leave", "leave", "leave", "resumeFile", "leave", "leave", "linkedin", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-13": ["first", "last", "email", "phone", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-14": ["first", "last", "email", "phone", "cityState", "resumeFile", "leave", "leave", "leave", "leave", "leave"],
+"workable-15": ["first", "last", "email", "leave", "phone", "cityState", "leave", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-16": ["first", "last", "email", "phone", "cityState", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-17": ["first", "last", "email", "phone", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-18": ["first", "last", "email", "leave", "cityState", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"workable-19": ["first", "last", "email", "leave", "phone", "leave", "leave", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "highestEducation", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"]
+}

@@ -1,0 +1,5 @@
+{
+  "review": { "open": true, "why": "The person taps Send on every application" },
+  "hybrid": { "open": false, "why": "Built and tested, locked. Opens after the first real applications went through Review without a wrong answer, and after a lawyer's yes" },
+  "auto": { "open": false, "why": "Built and tested, locked. Same as Hybrid, and later" }
+}

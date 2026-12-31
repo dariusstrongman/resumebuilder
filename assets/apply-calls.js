@@ -10,11 +10,11 @@
       var token = await o.token(); if (o.who && whose(token) && whose(token) !== o.who) throw new Error('signed-out');      // somebody else signed in in another tab: this page still holds the first person's answers and resume
       var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, ms || 20000);
       try {
-        var r = await fetch(o.base + '/' + path, { method: method, keepalive: /\/(answer|code)$/.test(path) && JSON.stringify(body).length < 30000, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+        var r = await fetch(o.base + '/' + path, { method: method, keepalive: method === 'DELETE' || /\/(answer|code)$/.test(path) && JSON.stringify(body).length < 30000, signal: stop.signal, headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
         if (r.status === 401) throw new Error('signed-out');
         if (r.status >= 500) throw new Error('server');
         if (r.ok && !/json/.test(r.headers.get('Content-Type') || '')) return await r.blob();
-        if (r.status === 404 && (method === 'DELETE' && /^jobs/.test(path) || /^jobs\/.+\/stop$/.test(path))) return { ok: true };      // it is gone already
+        if (r.status === 404 && (method === 'DELETE' && /^jobs/.test(path) || /^jobs\/.+\/stop$/.test(path))) return { ok: true, gone: true };      // it is gone already
         return await r.json();
       } finally { clearTimeout(t); }
     }

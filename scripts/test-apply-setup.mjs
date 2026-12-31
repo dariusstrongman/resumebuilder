@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { engine } from './dashboard_world.mjs';
 import { applyWorld, shut } from './job_feed/apply_world.mjs';
 import { PEOPLE } from './job_feed/people.mjs';
+const only = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1].split(';');
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : ''; }, SHOTS = arg('--shots'), pause = (ms) => new Promise((r) => setTimeout(r, ms)); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, JSON.stringify(seen ?? '').slice(0, 500)); } };
 const A = `Robin Vale
@@ -42,6 +43,7 @@ const EMPTY = ['workUS', 'sponsor', 'age', 'shifts', 'start', 'sms', 'site', 'st
 async function walk(e, width) {
   const N = `${e.name.split(' ')[0]} ${width} `;
   async function part(name, rows, more, f) {
+    if (only && !only.includes(name)) return;
     const w = await world(rows, more), t = await e.tab(width), S = w.stub; let step = 'open'; const at = (s) => { step = s; };
     t.last = async (what) => (await t.text('.su__said')) + what; t.pic = async (s) => { if (SHOTS) await t.shot(`${SHOTS}/${e.name.split(' ')[0]}-${width}-${s}.png`); }; t.check = async (l, code) => { const v = await t.js(code); ok(N + name + ': ' + l, v === true, v); };
     const puts = () => S.log.filter((x) => x[0] === 'PUT' && x[1] === 'me'), posts = () => S.log.filter((x) => x[0] === 'POST' && x[1] === 'jobs');
@@ -73,6 +75,18 @@ const GO = "[...document.querySelectorAll('.jf-main button')].find((b) => b.text
     ok(N + 'agree: lists', JSON.stringify(m.facts.skills) === '[{"name":"Scheduling","years":6}]' && m.facts.certs.map((c) => c.id).join() === 'forklift,servsafe' && !('languages' in m.facts), [m.facts.skills, m.facts.certs]); ok(N + 'agree: the yes in the exact words', m.yes && /^Tick this standard box/.test(m.yes.words) && m.yes.at > 0, m.yes);
     at('applies'); await t.until("document.querySelector('.ap-bar:not([hidden])')"); for (let i = 0; i < 60 && !posts().length; i++) await pause(100); ok(N + 'agree: the application starts by itself', posts().length === 1 && posts()[0][2].applications[0].profile.phone === '(214) 555-0142', posts().length);
     at('second time'); await t.go('about:blank'); await t.go(w.page); await t.ready(); await find(t, +first); await t.check('setup is not fetched again before a press', '!window.ATSApplySetupScreen'); await t.js(`(${GO}).click()`); await pause(1200); await t.check('it opens only once', "!document.querySelector('dialog.su')"); await t.check('nothing kept in the browser', "!/555-0142|21plus/.test(JSON.stringify(localStorage) + JSON.stringify(sessionStorage))");
+  });
+
+  // somebody from abroad, new here: the setup comes first, and it must not turn them into an American
+  await part('abroad', [row('m1', 'Store Supervisor', 2, A.replace('Dallas, TX 75201 | (214) 555-0142', 'Munich, DE | 0049 89 5550136'))], {}, async (t, w, S, at, { puts, posts }) => {
+    const away = "[...document.querySelectorAll('.su .su__tick')].find((l) => l.innerText.trim() === 'I live outside the US').querySelector('input')", gone = (k) => `document.querySelector('.su [data-k=${k}]').getClientRects().length === 0`;
+    at('the screen'); await press(t); await t.check('"Munich, DE" is no Delaware, and the whole number stands there', `[${val('city')}, ${val('state')}, ${val('phone')}].join() === ',,0049 89 5550136'`);
+    const before = await t.js("document.querySelector('.su__left').innerText"); ok(N + 'abroad: state and ZIP stand among what is left', /State/.test(await t.js("document.querySelector('.su__left').textContent")) && /ZIP/.test(await t.js("document.querySelector('.su__left').textContent")), before);
+    at('the box'); await t.js(`${away}.click()`); await t.check('state and ZIP are gone', `${gone('state')} && ${gone('zip')}`); await t.check('and are no must any more', "!/State|ZIP/.test(document.querySelector('.su__left').textContent)"); await t.pic('abroad');
+    await t.js(`${away}.click()`); await t.check('taken back: they are asked again', `!(${gone('state')}) && /State/.test(document.querySelector('.su__left').textContent)`); await t.js(`(() => { const s = document.querySelector('.su [data-k=state] select'); s.value = 'TX'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await t.js(`${away}.click()`);
+    at('typing'); await t.type('.su [data-k=city] input', 'Munich');
+    at('approve'); await t.click('.su .submit-btn'); await t.until("!document.querySelector('dialog.su')"); const m = puts().pop()[2].me; ok(N + 'abroad: saved without a state, a ZIP or a country, also after one was chosen before', m.profile.abroad === true && m.profile.city === 'Munich' && m.profile.phone === '0049 89 5550136' && !('state' in m.profile) && !('zip' in m.profile) && !('country' in m.profile), m.profile);
+    at('hand over'); for (let i = 0; i < 80 && !posts().length; i++) await pause(100); const one = posts()[0]?.[2].applications[0]?.profile; ok(N + 'abroad: handed over without a state, a ZIP or a country', !!one && one.city === 'Munich' && one.phone === '0049 89 5550136' && !one.state && !one.zip && !one.country, one);
   });
 
   await part('disagree', [row('b1', 'Store Supervisor', 2, A), row('b2', 'Inventory Lead', 30, B)], {}, async (t, w, S, at, { puts }) => {

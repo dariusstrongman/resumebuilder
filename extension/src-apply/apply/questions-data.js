@@ -95,12 +95,13 @@ globalThis.applyQuestionData = (() => {
   // asked: in how many of 100 real applications a required question is about it (255 US applications, 223 employers, December 2026, sorted by word patterns: plus or
   // minus a few). prefill: may the resume suggest the answer? The person confirms it in any case. false: never, the box starts empty.
   // Resume facts say nothing sure about permits, sponsors, pay, age, records and clearances, so those are never suggested.
+  // Not here: how much they can lift. A general setting never answers that (answers.js), so asking for it would save nobody a question
   const SETUP = [
     { id: 'workUS', asked: 54, prefill: false }, { id: 'sponsor', asked: 58, prefill: false }, { id: 'anyEmployer', asked: 3, prefill: false, after: 'workUS' },
     { id: 'age', asked: 38, prefill: false }, { id: 'pay', asked: 43, prefill: false }, { id: 'shifts', asked: 25, prefill: false }, { id: 'hours', asked: 9, prefill: false },
     { id: 'start', asked: 14, prefill: false }, { id: 'sms', asked: 20, prefill: false }, { id: 'transport', asked: 9, prefill: false }, { id: 'driver', asked: 9, prefill: false },
     { id: 'relocate', asked: 9, prefill: false }, { id: 'site', asked: 15, prefill: false }, { id: 'certs', asked: 19, prefill: true }, { id: 'skills', asked: 26, prefill: true },
-    { id: 'lift', asked: 8, prefill: false }, { id: 'stand', asked: 19, prefill: false }, { id: 'education', asked: 11, prefill: true }, { id: 'employed', asked: 4, prefill: true },
+    { id: 'stand', asked: 19, prefill: false }, { id: 'education', asked: 11, prefill: true }, { id: 'employed', asked: 4, prefill: true },
     { id: 'contactBoss', asked: 1, prefill: false }, { id: 'leaving', asked: 2, prefill: false }, { id: 'noncompete', asked: 6, prefill: false }, { id: 'background', asked: 19, prefill: false },
     { id: 'drugtest', asked: 11, prefill: false }, { id: 'travel', asked: 9, prefill: false }, { id: 'languages', asked: 9, prefill: true }, { id: 'crime', asked: 13, prefill: false },
     { id: 'status', asked: 8, prefill: false }, { id: 'clearance', asked: 2, prefill: false }, { id: 'neverApply', asked: 0, prefill: false }

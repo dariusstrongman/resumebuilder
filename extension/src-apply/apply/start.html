@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fill in jobs from links</title>
+<link rel="stylesheet" href="../popup/popup.css">
+<link rel="stylesheet" href="auto.css">
+<script src="start.js" type="module"></script>
+</head>
+<body>
+<header>
+  {{LOGO}}
+</header>
+<main>
+  <h1>Fill in jobs from links</h1>
+  <p class="why">Paste up to three job links. Each one opens filled in as far as we can. You check it, answer what is yours, and you press Submit. We never do.</p>
+  <h2>Jobs</h2>
+  <div id="jobs"></div>
+  <h2>Resume</h2>
+  <label for="file">The file that goes to the company, PDF or Word</label>
+  <input id="file" type="file" accept=".pdf,.docx">
+  <label for="text">The same resume as text. We read your jobs and schools from it</label>
+  <textarea id="text" spellcheck="false"></textarea>
+  <h2>Your details</h2>
+  <p class="why">Kept on this computer only. Leave out what you don't want filled in.</p>
+  <div class="two" id="me"></div>
+  <p><a href="auto.html">Your saved answers to common questions</a></p>
+  <p class="why"><strong>Your resume file.</strong> We attach it while we fill in, and many forms send it to the company right away, before you press Submit. The next job is filled in ahead, in the next tab.</p>
+  <p class="why" role="alert" id="problem"></p>
+  <button type="button" class="main" id="go">Open them, filled in</button>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+"hireology-01": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-02": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "leave", "leave", "job0Company", "leave", "leave", "job0Title", "job0StartMonth", "job0StartYear", "job0EndMonth", "job0EndYear", "job0Current", "highestEducation", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"hireology-03": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "leave", "leave", "job0Company", "leave", "leave", "job0Title", "job0StartMonth", "job0StartYear", "job0EndMonth", "job0EndYear", "job0Current", "leave", "leave", "highestEducation", "school0Name", "school0Year", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"hireology-04": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-05": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave"],
+"hireology-06": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-07": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "job0Company", "leave", "leave", "job0Title", "job0StartMonth", "job0StartYear", "job0EndMonth", "job0EndYear", "job0Current", "highestEducation", "leave", "leave", "leave", "leave"],
+"hireology-08": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-09": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "resumeFile", "leave"],
+"hireology-10": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "job0Company", "leave", "leave", "job0Title", "job0StartMonth", "job0StartYear", "job0EndMonth", "job0EndYear", "job0Current", "job1Company", "leave", "leave", "job1Title", "job1StartMonth", "job1StartYear", "job1EndMonth", "job1EndYear", "job1Current", "highestEducation", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"hireology-11": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "leave", "leave", "leave", "leave", "job0Company", "leave", "leave", "job0Title", "job0StartMonth", "job0StartYear", "job0EndMonth", "job0EndYear", "job0Current", "leave", "leave", "leave", "leave", "highestEducation", "school0Name", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave", "leave"],
+"hireology-12": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-13": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-14": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-15": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile"],
+"hireology-16": ["first", "last", "email", "phone", "leave", "leave", "city", "state", "leave", "leave", "resumeFile", "job0Company", "leave", "leave", "job0Title", "job0StartMonth", "job0StartYear", "job0EndMonth", "job0EndYear", "job0Current"]
+}

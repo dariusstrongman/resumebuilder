@@ -1,0 +1,20 @@
+[Unit]
+Description=Apply runner: starts one browser container per job
+Requires=docker.service
+After=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+User=ubuntu
+Slice=apply.slice
+RuntimeDirectory=apply-runner
+RuntimeDirectoryPreserve=restart
+ExecStartPre=/bin/sh -c 'mkdir -p /run/apply-runner/launch /run/apply-runner/company && chmod 755 /run/apply-runner/launch && chmod 1777 /run/apply-runner/company'
+ExecStart=/usr/bin/python3 /opt/apply-runner/apply-runner/deploy/launcher.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/run/apply-runner
+PrivateTmp=yes

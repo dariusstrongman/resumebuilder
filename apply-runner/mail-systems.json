@@ -1,0 +1,10 @@
+{
+  "greenhouse": { "codes": "person", "from": [], "why": "Its code comes when its hidden check is not sure a person is there. We do not answer that for them" },
+  "oracle": { "codes": "auto", "from": [], "why": "The code only proves that the mail address works. No sender on the list yet: nobody has seen a real mail" },
+  "adp": { "codes": "auto", "from": [], "why": "As Oracle. No sender on the list yet" },
+  "workday": { "codes": "person", "from": [], "why": "Part of signing in to an account" },
+  "icims": { "codes": "person", "from": [], "why": "Part of signing in to an account" },
+  "successfactors": { "codes": "person", "from": [], "why": "Part of signing in to an account" },
+  "taleo": { "codes": "person", "from": [], "why": "Part of signing in to an account" },
+  "ukg": { "codes": "person", "from": [], "why": "Part of signing in to an account" }
+}

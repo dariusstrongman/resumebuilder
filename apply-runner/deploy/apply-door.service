@@ -1,0 +1,39 @@
+[Unit]
+Description=Apply: the door. Checks the sign-in and opens the way to one job
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=ubuntu
+Slice=apply.slice
+RuntimeDirectory=apply-door
+RuntimeDirectoryMode=0755
+EnvironmentFile=/etc/apply-dash/door.env
+LoadCredential=secret:/etc/apply-dash/secret
+ExecStart=/opt/job-feed/node/bin/node --max-old-space-size=256 /opt/apply-dash/apply-runner/src/door.mjs
+Restart=always
+RestartSec=2
+Nice=5
+MemoryMax=400M
+TasksMax=60
+# The public internet and the name service, nothing on this machine or inside the network
+IPAddressAllow=127.0.0.53
+IPAddressDeny=127.0.0.0/8 169.254.0.0/16 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 224.0.0.0/4 ::1/128 fe80::/10 fc00::/7 ff00::/8
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/apply-runner/company
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+InaccessiblePaths=-/etc/atshack-api -/srv/atshack-api -/etc/job-feed -/srv/job-feed -/run/docker.sock -/srv/apply-dash
+UMask=0077

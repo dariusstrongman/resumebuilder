@@ -1,0 +1,15 @@
+{
+ "quick": [
+  {"id": "firstName", "kind": "text", "label": "First name"}, {"id": "lastName", "kind": "text", "label": "Last name"}, {"id": "email", "kind": "text", "label": "Email"}, {"id": "phone", "kind": "tel", "label": "Phone Optional"}, {"id": "resume", "kind": "file", "label": "Resume"},
+  {"id": "agreed", "kind": "checkbox", "label": "I agree to the Terms of Use, Cookies and Privacy Policy. I also consent to receive SMS messages from Harbor Co"}
+ ],
+ "full": [
+  {"id": "resume", "kind": "file", "label": "Resume"}, {"id": "firstName", "kind": "text", "label": "First name"}, {"id": "lastName", "kind": "text", "label": "Last name"}, {"id": "email", "kind": "readonly", "label": "Email"}, {"id": "phone", "kind": "tel", "label": "Mobile"},
+  {"id": "street", "kind": "text", "label": "Street Address"}, {"id": "city", "kind": "text", "label": "City"}, {"id": "state", "kind": "search", "label": "State"}, {"id": "zipCode", "kind": "text", "label": "ZIP Code"},
+  {"id": "agreed", "kind": "checkbox", "label": "I agree to the Terms of Use, Cookies and Privacy Policy. I also consent to receive SMS messages from Harbor Co"}
+ ],
+ "education": {"id": "education", "kind": "group", "label": "Education", "entry": [
+  {"id": "school", "kind": "text", "label": "School Name"}, {"id": "qualification", "kind": "select", "label": "Education Level", "options": ["High School", "Some College", "Vocational", "Associate's", "Bachelor's", "Master's", "Doctorate"]}, {"id": "startDate", "kind": "nativedate", "label": "Start Date"}, {"id": "endDate", "kind": "nativedate", "label": "End Date"}, {"id": "major", "kind": "text", "label": "Major Optional"}, {"id": "graduated", "kind": "select", "label": "Graduated", "options": ["Yes", "No"], "prefilled": "Yes"}]},
+ "experience": {"id": "experience", "kind": "group", "label": "Experience", "entry": [
+  {"id": "title", "kind": "text", "label": "Job Title"}, {"id": "employer", "kind": "text", "label": "Employer Name"}, {"id": "startDate", "kind": "nativedate", "label": "Start Date"}, {"id": "endDate", "kind": "nativedate", "label": "End Date"}, {"id": "description", "kind": "textarea", "label": "Description"}, {"id": "current", "kind": "checkbox", "label": "This is my current role"}]}
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your applications</title>
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+<header><h1>Your applications</h1><button id="stop" class="plain" type="button">Stop all</button></header>
+<main>
+  <p id="news" class="news" role="status" hidden></p>
+  <section id="deck" aria-label="Ready for you" hidden></section>
+  <section id="list" aria-live="polite" aria-label="All of them"></section>
+</main>
+<section id="live" hidden aria-label="The company's page">
+  <div class="bar"><div><strong id="where"></strong><span id="note"></span></div><button id="close" class="plain" type="button">Close</button></div>
+  <div id="screen"><img id="picture" alt="The page as it looks right now"><p id="wait">Opening the page. This takes a few seconds.</p></div>
+  <form id="type" autocomplete="off"><input id="text" aria-label="Type into the page" placeholder="Tap a box above, then type here" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Put in</button></form>
+  <div class="keys"><button type="button" data-key="Backspace">Delete</button><button type="button" data-key="Tab">Next box</button><button type="button" data-key="Enter">Enter</button><button type="button" id="done">I'm done</button></div>
+</section>
+<footer>
+  <fieldset id="modes"><legend>Who presses Send</legend></fieldset>
+  <button id="forget" class="plain" type="button">Delete everything about me</button>
+</footer>
+<script src="phone.js"></script>
+<script src="copy.js"></script>
+</body>
+</html>

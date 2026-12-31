@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "{{STORE_NAME}}",
+  "short_name": "{{NAME}}",
+  "version": "2.0.0",
+  "description": "Take the job posting you are looking at to {{SITE}}, add your resume, and get it tailored to that job. {{PRICE}}, no account needed.",
+  "homepage_url": "https://www.atshack.com/tailor/",
+  "minimum_chrome_version": "127",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Tailor my resume to this job",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "alarms"],
+  "host_permissions": ["https://www.atshack.com/tailor/*"],
+  "optional_host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://*.indeed.com/*",
+    "https://*.glassdoor.com/*",
+    "https://www.ziprecruiter.com/*",
+    "https://www.dice.com/*"
+  ],
+  "content_scripts": [
+    { "matches": ["https://www.atshack.com/tailor/*"], "js": ["page/tailor.js"], "run_at": "document_idle" }
+  ]
+}
