@@ -168,6 +168,6 @@
     if (!event.isTrusted) return;
     const send = site.submit?.(form), next = site.next?.(form);
     if (next?.contains(event.target) || send?.contains(event.target)) applyFill.look().then((lost) => { if (lost.length && !busy) list(); });
-    if (send && !form.contains(send) && send.contains(event.target)) pressed(event);
+    if (send?.contains(event.target) && !(form.contains(send) && send.matches('button[type="submit"],input[type="submit"],#btn-submit'))) pressed(event);   // also a link (JazzHR) or an element of the page's own (UKG)
   }, true);
 })();

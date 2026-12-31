@@ -22,7 +22,7 @@
     open: (url) => /^\/apply\/jobs\/details\/[A-Za-z0-9]{10}(?=\/|$)/.test(url.pathname) ? url.origin + '/apply/' + url.pathname.match(/details\/([A-Za-z0-9]{10})/)[1] : /^\/apply\/[A-Za-z0-9]{10}(?=\/|$)/.test(url.pathname) ? url.origin + url.pathname.match(/^\/apply\/[A-Za-z0-9]{10}(?:\/[^/]+)?/)[0] : '',
     key: (url) => url.pathname.match(/^\/apply\/(?:jobs\/details\/)?([A-Za-z0-9]{10})(?=\/|$)/)?.[1] || '',
     form: box,
-    closed: () => !box() && /\b(job|position|opening)\b[^.!?]{0,40}\b(no longer|not) (available|accepting|open|active)|\b(job|position|opening) (has been|is) (closed|filled)/i.test(document.body.innerText),
+    closed: () => !box() && /\b(job|position|opening)\b[^.!?]{0,40}\bno longer (available|accepting|open|active)|\b(job|position|opening) (has been|is) (closed|filled)|\bnot (currently )?accepting applications/i.test(document.body.innerText),
     question: (el) => {
       const own = (part) => { if (!part) return ''; const copy = part.cloneNode(true); copy.querySelectorAll('select, input').forEach((each) => each.remove()); return words(copy); };
       const above = own(el.closest('.form-group')?.querySelector('.control-label'));
