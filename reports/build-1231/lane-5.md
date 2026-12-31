@@ -32,15 +32,16 @@ In `lane-5/`, master on the left, real page on the right: `1440-`, `1024-` and `
 12. Buttons 44 px instead of 40, no gradients, plus and minus grey at the end: shared look (lanes 1 and 3). On a phone two lines of text have a fixed height, so Pause moves nothing.
 
 ## Tests
-Chromium, invented people, local servers.
+Chromium, invented people, local servers. After the last join with `dash-build-1231`, `cloud/build-1-1231` and `cloud/build-3-1231`; only `test-premium` and `test-applications-page` ran one join earlier.
 
 | Test | 1440 | 1024 | 390 |
 |---|---|---|---|
 | `test-autopilot-page` | 195 | 195 | 195 |
-| `test-autopilot-look` | 149 | see below | 149 |
+| `test-autopilot-look` | 149 | 149 | 149 |
 | `test-dash-joined` | 99 | 99 | 99 |
 | `test-premium` | 60 of 60 | | 50 of 51 |
 | `test-applications-page` | 376 | | |
+| `test-apply-page` | 251 | | |
 
 - From the master: `au` is in the parts `numbers`, `jobs`, `changing`, `one tap`, `without Pro`; `lo` in `sixty` and `pages`; `sm` in `frames` (no frame over 34 ms) and `calm`; the menu half of `mo` in `live`.
 - Both tests were rewritten for one page. Every check was carried over; where the place is gone (step 1 of 3, a Back button) the same thing is checked where it stands now. On and paused are read from the switch. Counts read "can send" as in the master, before "can try about".
@@ -69,3 +70,5 @@ NEEDS LANE 4: `apply.js` returns `reread: readMe`. Until then Autopilot calls `k
 2. The permission in the master is not the live text. The page shows the server's.
 3. The server sends neither the step nor the match in `autopilot/log`. The step comes from `GET jobs`; if the running job is not in there, the card shows without steps.
 4. The page was only tried against the stand-in, never a real server.
+
+LANE COMPLETE
