@@ -53,4 +53,5 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   .dash .bar__act .nav__signin{min-height:42px}.dash .bar__act .nav__signin[data-auth=in]{width:42px}
   .apps-n{top:-5px;right:0}
 }
+@media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
 @media (max-width:640px){.feed-n{display:none}.settings-view>.set{padding:20px 16px}}
