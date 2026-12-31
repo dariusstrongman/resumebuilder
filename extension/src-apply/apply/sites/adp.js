@@ -25,7 +25,7 @@
     submit: () => document.getElementById('submitApplication'),
     next: () => document.getElementById('submitApplication') ? null : document.getElementById('ja_sv_cw_next_footer_btn'),
     done: (box) => !document.getElementById('error')?.textContent.trim() && ![...box.querySelectorAll('[aria-required="true"]')].some((el) => 'value' in el && !el.value && !picked(el)),
-    autopilot: false, stops: true,
+    autopilot: false,
     refused: () => { const at = button() && document.getElementById('error'), said = at?.getClientRects().length ? words(at) : ''; return /\b(is|are) (required|invalid|not valid)\b|please (correct|enter|select|choose|provide|answer)/i.test(said) && !/went wrong|try again later|unexpected|unavailable|timed? ?out/i.test(said) ? said.slice(0, 200) : ''; },   // only a named answer. An unclear error stays "not sure"
     received: () => '',
     stop: () => document.querySelector('.otpDialogContent,#oneTimePassWord') ? 'code' : document.querySelector('#guestEmail,#guestFirstName,input[type="password"]') ? 'signin' : null,

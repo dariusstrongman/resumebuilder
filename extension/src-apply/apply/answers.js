@@ -46,6 +46,7 @@ globalThis.applyAnswers = (() => {
     const said = applyQuestions.answer({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, facts, at);
     if (said.do !== 'fill' || NOT_HERE.has(said.topic)) return null;
     if (/^(background|drugtest)$/.test(said.topic) && !plainCheck(item.ask)) return null;
+    if (said.topic === 'lift' && applyTheirs.lifts(item.ask)) return null;   // how much they lift: only their own answer to exactly this question
     if (/driv|licen|transport/.test(said.topic) && (said.topic === 'drive' ? /\bor\b/i : /\b(and|or)\b/i).test(item.ask.replace(/\bto and from\b/gi, ' '))) return null;   // a car and a license are two questions. The rule for driving reads both
     if (!list) return said.text ? { text: said.text, topic: said.topic, test: (now) => plain(now) === plain(said.text) } : null;
     const picks = said.pick.map((i) => item.options[i]), [one, more] = picks;
@@ -161,13 +162,13 @@ globalThis.applyAnswers = (() => {
   }
   // ---- one answer, many wordings ----
   // An answer from the pop-up belongs to its question. What it says about the person is also true under other words, so it is read back into the settings: a
-  // setting keeps every value that agrees with all they answered ("lift 50 pounds: yes" leaves 50, 75 and 100). A new question is answered only when every
+  // setting keeps every value that agrees with all they answered ("travel 25%: yes" leaves 25 to 100). A new question is answered only when every
   // value that is left gives the same answer. Never from here: anything about one company (worked there, relatives, who referred them, where they found
   // it), consent, a criminal record, status, and how they identify
   const sets = (names) => names.reduce((all, name) => [...all, ...all.map((each) => [...each, name])], [[]]);
   const SHIFTS = ['days', 'evenings', 'nights', 'weekends', 'holidays', 'overtime'];
   const LEARN = { age: ['under18', '18to20', '21plus'], driver: ['no', 'yes', 'clean'], transport: ['no', 'other', 'car'], shifts: sets(SHIFTS), hours: ['full', 'part', 'either'], site: sets(['onsite', 'hybrid', 'remote']).filter((each) => each.length),
-    lift: [...Array(301).keys(), Infinity], stand: ['yes', 'no'], travel: [...Array(101).keys()], relocate: ['yes', 'no'], background: ['yes', 'no'], drugtest: ['yes', 'no'], noncompete: ['none', 'has'], contactBoss: ['yes', 'no'],
+    stand: ['yes', 'no'], travel: [...Array(101).keys()], relocate: ['yes', 'no'], background: ['yes', 'no'], drugtest: ['yes', 'no'], noncompete: ['none', 'has'], contactBoss: ['yes', 'no'],
     education: ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'], start: [0, 7, 14, 30, 60], pay: [], languages: [] };
   const tongues = globalThis.applyQuestionData?.LANGUAGES || [];
   const READ = {
@@ -187,7 +188,6 @@ globalThis.applyAnswers = (() => {
     shifts: `${WILL} work (?:on |the )?${TURN}(?: and (?:on )?${TURN})*|(?:what|which) (?:days and )?shifts (?:are you available (?:to work|for)|can you work)`,
     hours: '(?:are you (?:looking for|seeking|interested in|available for|available to work)|do you want) (?:fulltime|parttime)(?:,? (?:or )?(?:fulltime|parttime|prn))*(?: (?:work|employment|hours))?',
     site: `${WILL} work (?:onsite|inperson)`,
-    lift: `${WILL} lift (?:up to |at least |a minimum of )?\\d+ ?(?:lbs?|pounds|kg|kilograms)(?: or more)?`,
     stand: `${WILL} stand (?:and walk )?for (?:long|extended|prolonged) periods(?: of time)?`,
     travel: `${WILL} travel(?: for (?:work|business))?(?: (?:up to )?\\d+ ?(?:%|percent)(?: of the time)?)?`,
     relocate: `${WILL} relocate(?: for (?:work|a job))?`,
@@ -240,7 +240,7 @@ globalThis.applyAnswers = (() => {
       left[key] = kept;
     }
     for (const key of Object.keys(left)) if (!left[key].length || left[key].length === LEARN[key].length) delete left[key];   // they don't fit together, or say nothing
-    for (const key of ['lift', 'travel']) if (left[key]) left[key] = [Math.min(...left[key]), Math.max(...left[key])];   // likewise the least and the most
+    if (left.travel) left.travel = [Math.min(...left.travel), Math.max(...left.travel)];   // likewise the least and the most
     // the fewest and the most shifts they may mean. What is true for both is true for everything between them
     if (left.shifts) left.shifts = [SHIFTS.filter((name) => left.shifts.every((each) => each.includes(name))), SHIFTS.filter((name) => left.shifts.some((each) => each.includes(name)))];
     for (const key of Object.keys(seen)) if (new Set(seen[key].map((each) => JSON.stringify(each))).size === 1 && seen[key][0] !== 'ask') left[key] = [seen[key][0]];
@@ -347,6 +347,10 @@ globalThis.applyAnswers = (() => {
 
   const number = (value) => /^[\d,. ]+$/.test(value) ? value.replace(/[, ]/g, '').replace(/\.0+$/, '') : '';
   // whole: the question holds all of the page's text it is about (Workday puts the notice above a box in it), so a saved yes to a consent is a yes to exactly that
+  // A criminal record and health (work-wordings.js, applyTheirs): nothing saved, whatever the system. "Do you have a disability?" on the voluntary form is a choice of its own in the settings
+  const VOLUNTEER = /\bvoluntar|self[- ]?identif|\bcc-?305\b/i;
+  const chosen = (item) => /disab/i.test(item.ask) && !applyTheirs.under(item.section) && (VOLUNTEER.test(item.ask) || globalThis.applyQuestions?.classify({ ask: item.ask, options: item.options || [], many: false, kind: 'select' }, {}).rule?.needs === 'disability');
+  const theirs = (item) => !!(applyTheirs.under(item.section) || applyTheirs.about(item.ask)) && !chosen(item);
   const never = (ask, whole) => (whole ? /signature|\bsign here\b|\binitials\b/i : ALWAYS_STOP).test(ask);
 
   // What the resume shows, for a question only the person can answer for sure: years in a kind of work, from the titles and dates of their jobs, and the
@@ -442,6 +446,7 @@ globalThis.applyAnswers = (() => {
     const saved = (ask) => { const hits = own.filter((each) => exact(ask) && exact(each.ask) === exact(ask)); return new Set(hits.map((each) => JSON.stringify(each.answer))).size === 1 && hits[0].answer.length ? hits[0] : hits.length ? 'unclear' : null; };
     const match = (item, others) => {
       if (item.kind === 'file' || item.type === 'history' || !plain(item.ask || item.label)) return null;
+      if (theirs(item)) return null;
       const twice = Array.isArray(others) ? others.some((each) => each !== item && each.kind !== 'file' && plain(each.ask) === plain(item.ask)) : !!others;   // one answer can't say which it is for
       if (!twice && item.kind === 'choice' && item.all.length === 1 && item.all[0].type === 'checkbox' && TEXTS.has(wording(item.ask || item.label, company)) && /^(yes|no)$/.test(facts.texts || facts.sms)) return { text: '', tick: (facts.texts || facts.sms) === 'yes', test: () => true };
       const mine = never(item.ask) || /signature/i.test(item.section || '') ? null : saved(item.ask);
@@ -464,7 +469,7 @@ globalThis.applyAnswers = (() => {
       return (own.length && !part ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromSkill(item, own, mind, at) || fromLicence(item, own) : null) || fromAvail(item, facts) || notMine(item, others, at, match);
     };
     // for a system's own file that reads its fields itself: the saved words, or null
-    match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
+    match.saved = (ask, whole) => { const hit = never(ask, whole) || theirs({ ask, section: '' }) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
     match.company = company;
     match.any = own.length > 0 || Object.keys(facts).length > 0 || Object.keys(here).length > 0;
     return match;

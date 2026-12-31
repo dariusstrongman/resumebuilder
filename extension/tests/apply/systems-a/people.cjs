@@ -57,7 +57,7 @@ function rightOf(p) {
     // a job that stands first on a form that asks for "the last one" is the same as job0
     authorized: choose(f.workUS, { yes: YES, no: NO }), sponsor: choose(f.sponsor, { never: NO, later: YES, now: YES }), sms: choose(f.sms, { no: NO, yes: ['Yes', 'Yes*'] }),
     age18: choose(f.age, { '21plus': YES, '18to20': YES, under18: NO }), age21: choose(f.age, { '21plus': YES, '18to20': NO, under18: NO }), transport: choose(f.transport, { car: YES, other: YES, no: NO }), driver: choose(f.driver, { yes: YES, clean: YES, no: NO }),
-    lift: f.lift === undefined ? null : f.lift >= 40 ? YES : NO, background: choose(f.background, { yes: YES, no: NO }), diploma: finished >= 1 ? YES : f.education === 'none' ? NO : null,
+    lift: null, /* never from the general setting */ background: choose(f.background, { yes: YES, no: NO }), diploma: finished >= 1 ? YES : f.education === 'none' ? NO : null,
     gender: f.gender === 'decline' ? DECLINE : choose(f.gender, { man: ['Male', 'Man'], woman: ['Female', 'Woman'], nonbinary: ['Non-binary', 'Nonbinary'] }), race: f.race === 'decline' ? DECLINE : Array.isArray(f.race) && f.race.length === 1 ? race[f.race[0]] : null,
     hispanic: f.hispanic === 'yes' || Array.isArray(f.race) && f.race.includes('hispanic') ? ['Yes', 'Hispanic or Latino'] : f.hispanic === 'no' || Array.isArray(f.race) ? ['No', 'Not Hispanic or Latino'] : f.race === 'decline' || f.hispanic === 'decline' ? DECLINE : null,
     veteran: f.veteran === 'decline' ? DECLINE : choose(f.veteran, { never: ['I am not a protected veteran', 'I am not a veteran', 'Not a veteran', 'No'], protected: ['I identify as one or more of the classifications of a protected veteran', 'Protected veteran', 'Yes'] }),

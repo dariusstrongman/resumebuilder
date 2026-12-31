@@ -454,6 +454,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'highest': {
         const done = me.schools.filter((each) => each.kind && !each.open);
         if (!done.length || me.schools.some((each) => !each.kind)) return null;
+        const known = done.filter((each) => !each.unsure), best = (list) => Math.max(-1, ...list.map((each) => RANK.indexOf(each.kind)));
+        if (best(done) > best(known)) return null;   // the highest one may not be finished yet
         const top = done.sort((a, b) => RANK.indexOf(b.kind) - RANK.indexOf(a.kind))[0].kind;
         return item.kind === 'text' || item.kind === 'long' ? null : { test: (option) => DEGREES[top].test(norm(option)), also: top === 'mba' ? (option) => DEGREES.master.test(norm(option)) : null };
       }
@@ -461,7 +463,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       case 'school1': return me.schools.length === 1 ? text(me.schools[0].school) : null;
       case 'school': return text(school?.school);
       case 'degree': return degreeOf(school?.kind);
-      case 'degree1': return me.schools.length === 1 && !me.schools[0].open && !/^(text|long)$/.test(item.kind) ? degreeOf(me.schools[0].kind) : null;
+      case 'degree1': return me.schools.length === 1 && !me.schools[0].open && !me.schools[0].unsure && !/^(text|long)$/.test(item.kind) ? degreeOf(me.schools[0].kind) : null;
       case 'schoolEndMonth': return school?.end?.month && !school.open ? text(MONTHS[school.end.month - 1]) : null;
       case 'schoolEndYear': return school?.end && !school.open ? text(school.end.year) : null;
       case 'jobCompany': return text(job?.company);
@@ -725,9 +727,6 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     return key === 'phone' ? digits(now) === digits(want.text) : want.test(now) || !!want.also?.(now);
   }
 
-  // A criminal record and health: on a system that says `stops`, only what they answer on the check screen while they look at this very question. Nothing saved before
-  const THEIRS = /convict|criminal|\bfelon|misdemeanor|\barrest|\bcrimes?\b|pending charges|charges pending|probation|\bparole|vaccin|covid|immuniz|\bmedical (condition|history|problem|issue|exam|restriction)|\bhealth (condition|history|problem|issue|status)|accommodat|essential (job )?functions|physical(ly)? (limit|unable|restrict|condition)/i;
-  const onlyThem = (item) => !!site.stops && (THEIRS.test(item.ask) || THEIRS.test(item.section || ''));
   // "Right away" is no day: it never goes into a box that wants MM/DD/YYYY
   const inWordsOnly = (item, want) => !!want?.test && !want.when && item.kind === 'text' && isDay(item) && !dayOf(want.text);
   const MOST_CHOICES = 300;
@@ -794,7 +793,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
           let want = more !== undefined ? more : what.key && item.kind !== 'file' ? valueOf(what.key, what.number || 0, me, item) : null, key = what.key || 'more';
           // what the person answered themselves. For this very job it beats the resume, unless both say the same
           if (answers.any && !want && /^(select|choice|pick|own)$/.test(item.kind) && !item.trap && (!what.never?.match(/signature|consent/i) || /\btext|\bsms\b/i.test(item.ask) && !/signature|\bsign\b/i.test(item.ask))) item.options = await choicesOf(item);   // "may we text you" is a setting of theirs. answers.js still says if this wording may be answered from it
-          const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed || onlyThem(item) ? null : answers(item, items));
+          const said = item.trap ? null : agreedOn(item, input.agreed) || (item.aimed ? null : answers(item, items));
           if (said && !(want?.test && (!said.own || (what.key === 'phone' ? digits(want.text) === digits(said.text) : want.test(said.text))))) {
             want = said;
             if (what.key === 'email') tools.me = me = { ...me, email: said.text };   // "repeat your email" further down
@@ -969,7 +968,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     const stop = (item, reason) => { stops.push(item.label); why[item.label] = `${reason}, ${item.kind}${item.type ? ' ' + item.type : ''}`; };
     for (const item of items) {
       if (item.trap) { if (item.required && !valueNow(item)) stops.push(item.label || 'A field nobody can see'); continue; }
-      const what = decide(item), mayKnow = (...at) => { const want = item.aimed || onlyThem(item) ? null : answers(...at); return inWordsOnly(item, want) ? null : want; };
+      const what = decide(item), mayKnow = (...at) => { const want = item.aimed ? null : answers(...at); return inWordsOnly(item, want) ? null : want; };
       if (used.has(what.key) && !mine(item, what.key) && /^(first|last|full|email|emailAgain|phone|city|cityLine|state|zip|street|wholeAddress|cityStateZip|preferred|companyNow|titleNow)$/.test(what.key)) delete what.key; else if (what.key) used.add(what.key);
       const tried = promises && left.has(item.el);   // we had an answer, and the page did not take it. Then the person gives one, once
       if (promises && agreedOn(item, agreed)) { if (tried) stop(item, 'their answer did not hold'); continue; }

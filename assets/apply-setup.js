@@ -12,7 +12,7 @@
   var OFTEN = 10, ALWAYS = ['clearance'];      // counted: asked in 10 of 100 applications or more, and these
   var SHORT = { workUS: 'Allowed to work in the US', sponsor: 'Sponsor', anyEmployer: 'Any employer', age: 'Age', pay: 'Pay', shifts: 'When you can work', start: 'Start', sms: 'Text messages', site: 'Where you work', certs: 'Licenses', skills: 'Skills', stand: 'Standing a shift', education: 'Education', background: 'Background check', drugtest: 'Drug test', crime: 'Criminal record', clearance: 'Security clearance' };
   var FIELDS = [['firstName', 'First name', 'given-name', 'name'], ['lastName', 'Last name', 'family-name', 'name'], ['email', 'Email', 'email', 'email'], ['phone', 'Phone', 'tel', 'phone'], ['city', 'City', 'address-level2', 'place'], ['state', 'State', 'address-level1', 'place'], ['zip', 'ZIP code', 'postal-code', 'zip'], ['street', 'Street address', 'street-address', '', 'Not every company asks'], ['linkedin', 'LinkedIn', 'url', 'linkedin', 'Not every company asks']];
-  var MUST = ['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'zip'], SAY = { name: 'Name', email: 'Email', phone: 'Phone', place: 'City and state', zip: 'ZIP code', linkedin: 'LinkedIn', education: 'Education' };
+  var MUST = ['firstName', 'lastName', 'email', 'phone', 'city', 'state', 'zip'], PLACE = /^(state|zip)$/, SAY = { name: 'Name', email: 'Email', phone: 'Phone', place: 'City and state', zip: 'ZIP code', linkedin: 'LinkedIn', education: 'Education' };
   var DEGREES = { phd: 'doctorate', md: 'doctorate', jd: 'doctorate', mba: 'master', master: 'master', bachelor: 'bachelor', associate: 'associate', highschool: 'highschool' }, RANK = ['highschool', 'associate', 'bachelor', 'master', 'doctorate'];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -54,8 +54,8 @@
       if (m.city && m.state) { put('place', flat(m.city + ',' + m.state), { city: m.city, state: m.state }, from); var z = /,\s*[A-Z][A-Za-z ]+?\s(\d{5})(?:-\d{4})?\b/.exec(text.replace(/\*\*/g, '').split('\n').slice(0, 12).join('\n')); if (z) put('zip', z[1], { zip: z[1], at: flat(m.city + ',' + m.state) }, from); }
       if (!m.linkedin) { var li = /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i.exec(text); if (li) m.linkedin = li[0]; }      // also inside a link: [LinkedIn](https://...)
       put('linkedin', flat(m.linkedin).replace(/^https?:\/\/(www\.)?/, ''), { linkedin: m.linkedin }, from);
-      var top = -1; (m.schools || []).forEach(function (s) { var now = new Date(), end = s.end && new Date(s.end.year, s.end.month ? s.end.month - 1 : 0) > now; if (!s.open && !end) top = Math.max(top, RANK.indexOf(DEGREES[s.kind])); });
-      if (top >= 0) put('education', RANK[top], { education: RANK[top] }, from);
+      var top = -1, maybe = -1; (m.schools || []).forEach(function (s) { if (s.unsure) { maybe = Math.max(maybe, RANK.indexOf(DEGREES[s.kind])); return; } var now = new Date(), end = s.end && new Date(s.end.year, s.end.month ? s.end.month - 1 : 0) > now; if (!s.open && !end) top = Math.max(top, RANK.indexOf(DEGREES[s.kind])); });
+      if (top >= 0 && maybe <= top) put('education', RANK[top], { education: RANK[top] }, from);
       (m.skills || []).forEach(function (s) { if (!out.skills.some(function (x) { return flat(x.name) === flat(s); })) out.skills.push({ name: s, years: '' }); });
       certsIn(listed(text)).forEach(function (id) { if (!out.certs.some(function (x) { return x.id === id; })) out.certs.push({ id: id, state: '' }); });
       text.split('\n').forEach(function (l) { var line = /^\W*(?:languages?|bilingual)\b[\s*:|]*(.*)$/i.exec(l.trim()); if (line) langs.forEach(function (n) { if (new RegExp('\\b' + n + '\\b', 'i').test(line[1]) && !out.languages.some(function (x) { return x.name === n; })) out.languages.push({ name: n, level: '' }); }); });
@@ -92,12 +92,13 @@
   }
   // [{ key, name, done }]: what forms commonly ask. This is the bar
   function items(f) {
-    var list = MUST.map(function (k) { var c = FIELDS.filter(function (x) { return x[0] === k; })[0], v = String(f.profile[k] || '').trim(); return { key: k, name: c[1], done: !!v && (k !== 'email' || goodEmail(v)) && (k !== 'phone' || goodPhone(v)) }; });
+    var list = MUST.filter(function (k) { return !(f.profile.abroad && PLACE.test(k)); }).map(function (k) { var c = FIELDS.filter(function (x) { return x[0] === k; })[0], v = String(f.profile[k] || '').trim(); return { key: k, name: c[1], done: !!v && (k !== 'email' || goodEmail(v)) && (k !== 'phone' || goodPhone(v)) }; });
     list.push({ key: 'linkedin', name: 'LinkedIn', done: !!String(f.profile.linkedin || '').trim() }); asks(f).filter(counts).forEach(function (q) { list.push({ key: q.id, name: (SHORT[q.id] || setting(q.id).ask), done: answered(f, q.id) }); }); return list;
   }
   // what goes to the server: what stands on the screen at Approve. Where two resumes disagree that is the newest one's answer, marked as chosen, with the other beside it
   function result(me, f, yesWords, now) {
     var profile = {}, facts = {}; Object.keys(f.profile).forEach(function (k) { var v = String(f.profile[k] || '').trim(); if (v) profile[k] = v; });
+    if (profile.abroad) { delete profile.state; delete profile.zip; delete profile.country; profile.abroad = true; }      // no state and no country is made up for them (assets/apply.js, person.js)
     Object.keys(f.facts).forEach(function (k) { var v = f.facts[k]; if (v !== '' && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) facts[k] = v; });
     if (facts.workUS !== 'yes') delete facts.anyEmployer; if (!(facts.site || []).some(function (s) { return s !== 'remote'; })) delete facts.siteMiles; if (facts.avail) facts.avail = String(facts.avail).replace(/\s+/g, ' ').trim().slice(0, 200); if (!facts.avail) delete facts.avail;
     delete facts.skills; delete facts.certs; delete facts.languages; delete facts.leaving;
@@ -147,8 +148,10 @@
     function settle(key) { if (!f.two[key]) return; delete f.two[key]; var b = body.querySelector('[data-two="' + key + '"]'), next = b && b.previousElementSibling && b.previousElementSibling.querySelector('input,select'); if (b) { var had = b.contains(document.activeElement); b.remove(); if (had && next) next.focus({ preventScroll: true }); } touched(); }
 
     function contact() {
-      var grid = el('div', 'su__grid'), last = '';
-      function boxOf(key) { return two(key, function (v) { return key === 'name' ? v.firstName + ' ' + v.lastName : key === 'place' ? v.city + ', ' + v.state + (v.zip ? ' ' + v.zip : '') : v[key]; }, function (v) { if (key === 'place') f.profile.zip = ''; Object.keys(v).forEach(function (k) { if (k !== 'at') f.profile[k] = v[k]; }); grid.querySelectorAll('[data-k]').forEach(function (w) { w.querySelector('input,select').value = f.profile[w.dataset.k] || ''; }); }); }
+      var grid = el('div', 'su__grid'), last = '', away = null;
+      // outside the US there is no state and no 5-digit ZIP: both go away and nothing is put in their place
+      function outside() { var on = !!f.profile.abroad; away.querySelector('input').checked = on; grid.querySelectorAll('[data-k=state],[data-k=zip]').forEach(function (w) { w.hidden = on; if (on) w.querySelector('input,select').value = ''; }); }
+      function boxOf(key) { return two(key, function (v) { return key === 'name' ? v.firstName + ' ' + v.lastName : key === 'place' ? v.city + ', ' + v.state + (v.zip ? ' ' + v.zip : '') : v[key]; }, function (v) { if (key === 'place') { f.profile.zip = ''; delete f.profile.abroad; } Object.keys(v).forEach(function (k) { if (k !== 'at') f.profile[k] = v[k]; }); grid.querySelectorAll('[data-k]').forEach(function (w) { w.querySelector('input,select').value = f.profile[w.dataset.k] || ''; }); outside(); }); }
       function after(key) { var b = key && boxOf(key); if (b) { b.classList.add('su__wide'); grid.append(b); } }
       FIELDS.forEach(function (c) {
         if (last && last !== c[3]) after(last); last = c[3];
@@ -156,6 +159,7 @@
         if (c[0] === 'state') { i.append(new Option('Choose', '')); Object.keys(P.STATES).sort().forEach(function (s) { i.append(new Option(P.STATES[s], s)); }); } else { i.type = { email: 'email', phone: 'tel' }[c[0]] || 'text'; if (c[0] === 'zip') i.inputMode = 'numeric'; }
         i.autocomplete = c[2]; i.value = f.profile[c[0]] || ''; i.addEventListener(c[0] === 'state' ? 'change' : 'input', function () { f.profile[c[0]] = i.value.trim(); w.classList.remove('is-bad'); if (f.two[c[3]]) settle(c[3]); else touched(); });
         add(w, l, i, c[0] === 'firstName' && f.hint ? el('small', '', 'Your resume says ' + f.hint + '. Which part is the first name?') : c[4] ? el('small', '', c[4]) : null); grid.append(w);
+        if (c[0] === 'zip') { away = tick('I live outside the US', !!f.profile.abroad, function (on) { if (on) { f.profile.abroad = true; f.profile.state = f.profile.zip = ''; settle('place'); settle('zip'); } else delete f.profile.abroad; outside(); touched(); }); away.classList.add('su__wide'); grid.append(away); outside(); }
       }); after(last); return grid;
     }
 

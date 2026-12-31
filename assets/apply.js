@@ -18,7 +18,7 @@
   var NO = { link: 'You were signed out. Sign in again, then try once more.', limit: 'That is all for today. You can apply again tomorrow.', daily: 'That is all for today. You can apply again tomorrow.', 'company-limit': 'You already have two applications at this company in 30 days. That is the most.', duplicate: 'You already applied to this job.', twin: 'You already applied to this job.', closed: 'This job has closed.', busy: 'We already have this one.',
     'server-off': 'We are busy right now. Try again in a few minutes.', 'line-full': 'You have as many applications open as we can hold. Finish or stop one, then try again.', site: 'We can\u2019t fill in this company\u2019s form.', fields: 'Something is missing in My answers. Look them over and try again.', resume: 'This resume has no file or text we can use. Choose another one.', approval: 'That took too long. Press Apply again.', changed: 'The company\u2019s form changed. Look at it once more.', questions: 'Something is still open.' };
   // Kept answers. HERE: may be different at another company. OWN: about who the person is, their health or their past: asked every time, never kept
-  var HERE = /\b(here|us|our|we|this (company|position|role|job|employer|location|store|facility)|company|why|salary|pay|wage|rate|start|commut\w*|locat\w*|relocat\w*|travel|shifts?|schedule|hours)\b/i, OWN = /\b(gender|sex|sexual|transgender|pronouns?|race|racial|ethnic\w*|hispanic|latin[oax]|veterans?|disab\w*|disorder|religio\w*|date of birth|birthday|marital|pregnan\w*|medical|health|convict\w*|crim\w*|felon\w*|arrest\w*|social security|ssn)\b/i;
+  var HERE = /\b(here|us|our|we|this (company|position|role|job|employer|location|store|facility)|company|why|salary|pay|wage|rate|start|commut\w*|locat\w*|relocat\w*|travel|shifts?|schedule|hours)\b/i, OWN = /\b(gender|sex|sexual|transgender|pronouns?|race|racial|ethnic\w*|hispanic|latin[oax]|veterans?|disab\w*|disorder|religio\w*|date of birth|birthday|marital|pregnan\w*|medical|health|convict\w*|crim\w*|felon\w*|arrest\w*|social security|ssn|guilty|charged|charges|offen[cs]es?|jail|prison|incarcerat\w*|probation|parole|misdemeanou?rs?|court|laws?|legal (?:matters?|actions?|proceedings?)|driving (?:record|history)|conditions?|recovery|medications?|vaccin\w*|immuni\w*|covid\S*|illness\w*|diseases?|injur\w*|surger\w*|drugs?|marijuana|smok\w*|tobacco|nicotine|alcohol|impairments?|accommodat\w*|essential functions)\b/i;
   // My answers. The ids are the ones the filler knows (extension/src-apply/apply/questions-data.js, SETTINGS)
   var CONTACT = [['firstName', 'First name', 'given-name', 1], ['lastName', 'Last name', 'family-name', 1], ['email', 'Email', 'email', 1], ['phone', 'Phone', 'tel', 1], ['city', 'City', 'address-level2', 1], ['state', 'State', 'address-level1', 1], ['zip', 'ZIP code', 'postal-code', 0], ['linkedin', 'LinkedIn', 'url', 0]];
   var FACTS = [
@@ -51,8 +51,8 @@
     var lines = String(text || '').replace(/\*\*/g, '').split('\n').slice(0, 12), to = lines.findIndex(function (l, i) { return i > 0 && PART.test(l.replace(/^[#\s]+|[:\s]+$/g, '')); }), top = (to > 0 ? lines.slice(0, to) : lines).join('\n'), p = {}, m, far;      // only what stands over the first part: below it a town is an employer's
     m = top.split('\n').map(function (l) { return l.trim(); }).filter(Boolean)[0] || ''; if (/^\p{Lu}[\p{L}'\u2019.-]*( [\p{L}'\u2019.-]+){1,3}$/u.test(m) && !/resume|curriculum|engineer|manager|summary/i.test(m)) { if (m === m.toUpperCase()) m = m.toLowerCase().replace(/(^|[\s'\u2019-])\p{L}/gu, function (c) { return c.toUpperCase(); }); m = named(m); if (m) { p.firstName = m[0]; p.lastName = m[1]; } }
     if ((m = /[\p{L}\p{N}_.+'\u2019-]+@[\w-]+(\.[\w-]+)+/u.exec(top))) p.email = m[0].replace(/\u2019/g, "'").replace(/^['.]+/, '');
-    // a number from abroad stays whole: without its "+63" it is somebody else's here. And then "Berlin, DE" is no town in Delaware
-    if ((far = /\+(?!1)\d[\d ().-]{6,18}\d/.exec(top))) p.phone = far[0]; else if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
+    // a number from abroad stays whole: without its "+63" or "0063" it is somebody else's here. And then "Berlin, DE" is no town in Delaware
+    if ((far = /(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/.exec(top))) p.phone = far[0]; else if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
     if (!far && (m = /(\p{Lu}[\p{L}.' -]{1,40}), ?([A-Z]{2})(?!\p{L})( \d{5})?/u.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); }
     if ((m = /(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w%-]+/i.exec(top))) p.linkedin = m[0]; return p;
   }
@@ -140,7 +140,7 @@
       return start(job);
     }
     // before this release the setup dropped what two resumes disagreed on and said nothing. Who approved then sees it once more, filled in, for one approval
-    function leftOut() { var p = me.profile || {}, f = me.facts || {}; return !f.setup && (['email', 'phone', 'city', 'state', 'zip', 'linkedin'].some(function (k) { return !p[k]; }) || !f.site || !f.avail); }
+    function leftOut() { var p = me.profile || {}, f = me.facts || {}; return !f.setup && (['email', 'phone', 'city', 'state', 'zip', 'linkedin'].some(function (k) { return !p[k] && !(p.abroad && /^(state|zip)$/.test(k)); }) || !f.site || !f.avail); }
     function forSetup(resume, more) { return Object.assign({ me: me, yesWords: yesWords, about: function () { return Promise.resolve(resume ? o.text(resume) : '').then(about); }, save: async function (next) { var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; if (view === 'answers') answers(); } }, more); }
     // the words come from our server, with the company in them: what is recorded is what stood here
     function wordsFor(company) { return allow.words.replace('<company>', company || 'the company'); }
@@ -182,7 +182,8 @@
         if (card(id)) { await o.calls.remove(id); jobs = jobs.filter(function (x) { return x.id !== id; }); }
         var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p) return;
         p.file = got[0]; p.text = String(got[1]).slice(0, 50000);      // of a very long resume the first pages are enough to read from. The file goes whole
-        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
+        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
+        p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
       } catch (e) { fell(p, e); }
     }
     // the email and the phone that go into the form are the ones on the resume that goes with it
@@ -517,7 +518,7 @@
       var f = form; c.append(el('p', 'ck__facts', 'We use these for every company\u2019s form. What is empty gets asked when a company wants to know.'));
       var grid = el('div', 'ap-grid'); CONTACT.forEach(function (k) {
         var l = el('label', 'ap-in'), i = el(k[0] === 'state' ? 'select' : 'input'); l.dataset.need = k[0]; add(l, el('span', '', k[1]), i); if (k[0] === 'state') [''].concat(STATES).forEach(function (v) { var q = el('option', '', v || 'Choose'); q.value = v; i.append(q); }); else i.type = { email: 'email', phone: 'tel' }[k[0]] || 'text';
-        if (k[0] === 'zip') i.inputMode = 'numeric'; i.autocomplete = k[2]; i.value = f.profile[k[0]] || ''; i.addEventListener(k[0] === 'state' ? 'change' : 'input', function () { f.profile[k[0]] = i.value.trim(); l.classList.remove('is-open'); f.dirty = true; count(); }); grid.append(l);
+        if (k[0] === 'zip') i.inputMode = 'numeric'; i.autocomplete = k[2]; i.value = f.profile[k[0]] || ''; i.addEventListener(k[0] === 'state' ? 'change' : 'input', function () { f.profile[k[0]] = i.value.trim(); if (k[0] === 'state' && i.value) delete f.profile.abroad; l.classList.remove('is-open'); f.dirty = true; count(); }); grid.append(l);
       }); add(c, el('h2', '', 'Contact'), grid, el('h2', '', 'Work'));
       FACTS.forEach(function (q) {
         var s = el('fieldset', 'ap__q'), v = f.facts[q.id], set = function (z) { if (z === '' || z === null || Array.isArray(z) && !z.length) delete f.facts[q.id]; else f.facts[q.id] = z; s.classList.remove('is-open'); f.dirty = true; count(); }; add(s, el('legend', '', q.ask), q.many ? el('small', '', 'Choose all that fit.') : null);

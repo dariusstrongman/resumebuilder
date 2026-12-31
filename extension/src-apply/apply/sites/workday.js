@@ -214,7 +214,7 @@ const link = (value) => value ? { text: value, ok: (now) => now.replace(/\/$/, '
 const DEGREE = { highschool: /^high school( diploma)?( or (ged|equivalent))?$/, associate: /^associate'?s?( degree)?$/, bachelor: /^bachelor'?s?( degree)?$/, master: /^master'?s?( degree)?$/, mba: /^(mba|m\.b\.a|master of business administration)( \(m\.?b\.?a\.?\))?$/, md: /^(md|m\.d|doctor of medicine)$/, jd: /^(jd|j\.d|juris doctor)$/, phd: /^(phd|ph\.d|doctorate( degree)?|doctor of philosophy)$/ };
 const SHORT = [['BA', /^(b\.a\.|ba\b|bachelor of arts)/i], ['BS', /^(b\.s\.|bs\b|bachelor of science)/i], ['MA', /^(m\.a\.|ma\b|master of arts)/i], ['MS', /^(m\.s\.|ms\b|master of science)/i]];
 function degree(school) {
-  if (!school?.kind || school.open) return null;   // not finished: what to choose is the person's call
+  if (!school?.kind || school.open || school.unsure) return null;   // not finished: what to choose is the person's call
   const short = SHORT.find(([, pattern]) => pattern.test(school.raw || ''))?.[0];
   return { text: '', ok: (now) => DEGREE[school.kind].test(canon(now)) || (!!short && canon(now) === canon(short)) };
 }

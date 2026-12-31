@@ -95,7 +95,6 @@ Added for JazzHR, UKG and ADP (`reports/systems-b-1230/README.md`), free for eve
 |---|---|
 | `none(option)` | this row of a list is the page's own "No answer", though it has a value. Without it a yes-or-no list looks like three choices and stays empty |
 | `set(el)` | ticks of one question that each have a name of their own: the name they share |
-| `stops: true` | criminal record and health are never answered from anything saved, also not word for word. Only what the person answers on the check screen counts |
 | `onePage: true` | has `step()`, but nearly always one page: the panel may say that it found no form |
 
 A receipt that no longer names the job (UKG) counts only with `inside(url)`, on the same host and under the address of the form.

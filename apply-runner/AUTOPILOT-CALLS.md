@@ -35,7 +35,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
   "note": "" }
 ```
 
-`state`: `new` (no consent), `paused` (by them or by us), `running`. `agreed`: `{ version, at, mode, alone }` or null. `note`: one plain sentence when we paused it ourselves, (plan ended, account locked, the plan could not be checked for a day, new consent words), or when a hiring system is resting. After such a pause the person presses resume. `words`: always show the text from here, never one of your own.
+`state`: `new` (no consent), `paused` (by them or by us), `running`. `agreed`: `{ version, at, mode, alone }` or null. `note`: one plain sentence when we paused it ourselves, (plan ended, account locked, the plan could not be checked for a day; for more than 30 minutes it stays `running`, says so here and sends nothing until there is an answer, new consent words), or when a hiring system is resting. After such a pause the person presses resume. `words`: always show the text from here, never one of your own.
 `rules: null`: nothing saved yet, fill the form from `start`. `start` knows only the place from the setup and sensible defaults: take title and pay from the job search.
 
 ### The three modes

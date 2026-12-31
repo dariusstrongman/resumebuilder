@@ -14,7 +14,8 @@ import { jobOf as addressOf } from './way.mjs';
 export const WORDS = 'I authorize ATSHack to find and submit applications that meet my saved requirements, using my approved profile, documents and answers. I understand that matching applications can be sent without another tap. ATSHack will skip applications that require information I have not supplied or actions I must take myself. You may tick a box that says my information is true. I can pause future submissions at any time and review what was sent.';
 export const VERSION = '2026-12-30.2';
 
-const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, KEEP = 365 * DAY;
+const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR, KEEP = 365 * DAY, ANSWER = 30 * MINUTE;   // ANSWER: how long the database's word about plan, lock and mark counts
+
 const PACE = 3 * MINUTE;              // the shortest time between two of one person's
 const AGAIN = 2 * HOUR;               // nothing fits: look again then
 const TRIES = (most) => most * 4 + 4; // so many are begun a day at most, also when each of them stops at the person
@@ -25,6 +26,7 @@ export const SAY = {
   question: 'It asks something only you can answer.', sign: 'It wants your signature or your yes to something.', 'about-you': 'It asks about you: a criminal record, your health or who you are.',
   code: 'The company emails you a code first.', check: 'It checks if a person is there.', account: 'The company wants you to sign in or open an account.', 'by-hand': 'This company takes no applications from our server.', look: 'We could not be sure about everything on the form.',
   cut: 'We stopped before sending.', unsure: 'Not sure it arrived. Look in your email before you apply there again.', again: 'We ran out of time before it was finished. Nothing was sent. One press goes on with the same answers.', closed: 'The job is closed.', before: 'You applied there before.', twice: 'The same job at the same company again.', rules: 'It no longer fits your rules.', system: 'We do not send to that hiring system right now.', stopped: 'Stopped before it went out.', taken: 'You took it out of the list.', full: 'Your day was full.', trouble: 'Our own problem. Nothing was sent.' };
+const WAITS = 'We can\'t check your plan right now. Nothing goes out until we can, then Autopilot goes on by itself.';
 const PAUSED = { plan: 'Your plan has ended. Autopilot goes on after you renew it and press Resume.', locked: 'Your account is locked, so nothing is sent.', mark: 'Applying is not on for your account any more, so nothing is sent.', unchecked: 'We could not check your plan for more than a day, so we stopped. Press Resume to try again.', rules: 'Your rules were saved by an older version. Look at them, save them again and press Resume.', words: 'The text you agreed to has changed. Read it again and tick it to go on.' };
 const YOURS = ['question', 'sign', 'about-you', 'code', 'check', 'account', 'by-hand', 'look', 'again', 'cut'];
 
@@ -132,8 +134,10 @@ export class Autopilot {
   // The person is away and this server knows none of it, so the door brings it (autopilot-accounts.mjs), every few minutes for everybody who runs
   riders() { return this.all("select person from riders where state = 'running'").map(({ person }) => person); }
   account(person, { plan, locked, mark }) { this.run('insert into accounts values (?, ?, ?, ?, ?) on conflict (person) do update set at = excluded.at, plan = excluded.plan, locked = excluded.locked, mark = excluded.mark', person, this.now(), +(plan === true), +(locked !== false), +(mark === true)); }
-  // '' = all is well. Nobody could look for more than a day: that is a no as well
-  barred(person) { const row = this.get('select * from accounts where person = ?', person); return !row || !(this.now() - row.at <= DAY) || row.at > this.now() + HOUR ? 'unchecked' : row.locked ? 'locked' : !row.mark ? 'mark' : !row.plan ? 'plan' : ''; }
+  // '' = all is well. A no counts until there is another answer. A yes counts for 30 minutes: when nobody could look since, nothing goes out (unchecked)
+  barred(person) { const row = this.get('select * from accounts where person = ?', person); if (!row) return 'unchecked'; const age = this.now() - row.at, no = row.locked ? 'locked' : !row.mark ? 'mark' : !row.plan ? 'plan' : ''; return no && age <= DAY ? no : age <= ANSWER && age >= -MINUTE ? '' : 'unchecked'; }
+  // It waits for the database, up to a day, and goes on by itself as soon as there is a good answer. After a day it pauses and says so
+  waits(person) { const row = this.get('select at from accounts where person = ?', person); return !!row && this.now() - row.at <= DAY && this.barred(person) === 'unchecked'; }
 
   // Who is asked: what the rules say now, but never freer than what they agreed to. A freer mode waits for a new yes, a stricter one counts at once
   bar(person, rules) { const yes = this.agreed(person); return yes ? Math.max(barOf(rules), barOf(yes.rules)) : 101; }
@@ -183,7 +187,7 @@ export class Autopilot {
     const all = this.switches(), resting = Object.keys(all?.systems || {}).filter((name) => this.get('select 1 from rests where system = ?', name));
     return { ok: true, state: rider.state || 'new', rules: rider.rules || null, start: this.begin(person), maxDay: this.maxDay, kit: kit ? { resume: kit.resume.name, at: kit.at } : null, words: WORDS, version: VERSION, modes: MODES, agreed: yes ? { version: yes.version, at: yes.at, mode: yes.rules.mode, alone: yes.rules.alone, unsaid: yes.rules.unsaid } : null, agree: !!yes && !!rider.rules && (!this.agreed(person) || barOf(rider.rules) < barOf(yes.rules) || this.rulesNow(person, rider.rules) !== rider.rules),
       today: { asking: this.asks(person).filter(({ reason }) => !reason).length, sent: ended.filter(({ step }) => step === 'sent').length, waiting: this.get("select count(*) n from picks where person = ? and step in ('new','line')", person).n, skipped: ended.filter(({ step }) => step === 'skipped').length, yours: ended.filter(({ step }) => step === 'yours' || step === 'unsure').length },
-      note: rider.note || (resting.length ? 'We take a break with some companies today. Their pages asked too often if we are a person, or took nothing from our server.' : '') };
+      note: rider.note || (rider.state === 'running' && this.waits(person) ? WAITS : '') || (resting.length ? 'We take a break with some companies today. Their pages asked too often if we are a person, or took nothing from our server.' : '') };
   }
   begin(person) {
     const { profile = {} } = this.queue.kept(person).me || {}, city = text(profile.city, 60), state = text(profile.state, 40);
@@ -324,9 +328,10 @@ export class Autopilot {
     } finally { this.ticking = false; }
   }
   async turn(person) {
-    const why = this.rider(person)?.state === 'running' && (this.barred(person) || !this.agreed(person) && 'words' || !this.rider(person).rules && 'rules');
+    const waits = this.waits(person), why = this.rider(person)?.state === 'running' && (!waits && this.barred(person) || !this.agreed(person) && 'words' || !this.rider(person).rules && 'rules');
     if (why) this.change(person, { state: 'paused', note: PAUSED[why] });   // it does not wake up by itself when the plan is back: they press "go on"
     await this.line(person, () => this.settle(person));
+    if (waits) return;   // what stood in the line was stopped by that, and is free again for later. Nothing new is looked for or handed over
     const due = (tap = false) => {
       const rider = this.rider(person);
       return rider?.state === 'running' && rider.rules && this.agreed(person) && !this.queue.halted && this.open(person).length && this.kit(person) && (tap || rider.next_at <= this.now()) && this.used(person) < rider.rules.most && this.tried(person) < TRIES(rider.rules.most)

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import '../../extension/src-apply/apply/work-wordings.js';
 import { plainTruth, standard } from './standing.mjs';
 
 // "Apply" as the go-ahead for one application. This file decides when that is enough; store.claim asks it inside the step that records a send.
@@ -35,26 +36,37 @@ export function pressOf(raw, now) {
 export const fresh = (press, now) => !!press && press.words === APPLY_WORDS && now - press.at < DAY;
 
 // Questions only the person answers, also when we have an answer saved and also when the form does not insist
-const HEALTH = /disab|accommodat|health|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|surger|\bdrugs?\b|marijuana|cannabis|\bthc\b|\bhiv\b|\bmental|impairment|handicap|substance|alcohol|tobacco|smok|nicotine/i;
-const BACKGROUND = /convict|criminal|crime|felon|misdemeanou?r|arrest|guilty|no contest|offen[cs]e\b|indict|incarcerat|\bjail|\bprison|(pending|criminal) charges|charged with|\bdwi\b|\bdui\b|driving (record|history)|(traffic|moving) violation|(court|restraining) order|probation|parole|background[ -](check|screen|investigation)|sex offender|terminated|discharged|\bfired\b|asked to resign|bankrupt|credit (check|history|report)|lawsuit|security clearance/i;
+// A criminal record and health: the one list, shared with the form filling (extension/src-apply/apply/work-wordings.js, applyTheirs). Here nobody looks before it goes out, so a word is enough,
+// and what a check or an old job may bring up stops as well
+const { about: listed } = globalThis.applyTheirs, HEALTH = /disab/i;
+const BACKGROUND = /background[ -](check|screen|investigation)|terminated|discharged|\bfired\b|\bdismissed\b|\blet go\b(?! of)|asked to (resign|leave)|bankrupt|credit (check|history|report)|security clearance/i;
+// never kept as a saved answer
+export const theirs = (ask) => listed(ask) !== '';
 const IDENTITY = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|armed forces|religio|\bage\b|birth|\b(18|21|eighteen|twenty[- ]one)\b[^.?]{0,20}(older|over|years)|marital|national origin|nationality|citizen|immigration|\bvisa\b|social security|\bssn\b|passport|licen[cs]e (number|no\b|#)|government[- ]issued|proof of identity|maiden name|\bphoto(graph)?\b|selfie/i;
 const PERMIT = /authori[sz](ed|ation) to work|(legally|lawfully) (able|eligible|permitted|allowed|authori[sz]ed|work)|eligible to work|sponsor/i, WHICH = /citizen|\b(which|what|type)\b[^?]{0,40}\b(visa|status|permit)|immigration status/i;
 export function aboutThem(words) {
   // "May you work here?" and "Do you need a sponsor?" with a saved yes or no are plain facts of the application. Which status somebody has is not
   const text = PERMIT.test(words) && !WHICH.test(words) ? words.replace(/\bvisa\b|\bimmigration\b/gi, ' ') : words;
-  return HEALTH.test(text) ? 'health' : BACKGROUND.test(text) ? 'background' : IDENTITY.test(text) ? 'identity' : '';
+  const kind = listed(text, { alone: true });
+  return HEALTH.test(text) || kind === 'health' ? 'health' : kind || BACKGROUND.test(text) ? 'background' : IDENTITY.test(text) ? 'identity' : '';
 }
 
 const flat = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const CLOSED = /no longer (accepting|available|open|active)|(position|job|role|posting|requisition)( is| has been| was)? (now )?(filled|closed|expired|removed)|not accepting applications|applications (are|have) closed/i;
-// "Do you accept our terms?" in a field for text is an agreement too, and a "Yes" saved for another form is no yes to this one's
-const PLEDGE = /\b(do|will|would|can) you (hereby )?(agree|accept|consent|acknowledge|certify|attest|authori[sz]e|swear|declare|waive|release)\b|\bi (hereby )?(agree|accept|consent|acknowledge|certify|attest|authori[sz]e|swear|declare|waive|release)\b/i, YES = /^(yes|y|true|agreed?|accept(ed)?|ok|i\b.*)$/i;
+// "Do you accept our terms?" in a field for text is an agreement too, and a "Yes" saved for another form is no yes to this one's. Any word of agreeing together with a yes stops,
+// in whatever form it is asked. Only the plain uses are set aside first: "agree on a schedule", "certified forklift operator", "authorized to work", "accept payments"
+const PLEDGE = /\bagree|\baccept|\bconsent|\backnowledg|\bcertif(?:y|ies)\b|\battest|\barbitrat|\bauthori[sz]|\bpledge|\bpromise\b|\bswear|\bdeclare\b|\bwaive|\breleas|\bunderst(?:and|ood)\b|\b(?:abide|comply)\b|\bterms\b|privacy (?:policy|notice)|\bpolic(?:y|ies)\b|i have read|have you read|code of conduct|at[- ]will/i;
+const NO_PLEDGE = new RegExp(['\\bagree (?:on|upon) (?:a|the|your) (?:schedule|time|start date|date|shift)s?\\b', '\\b(?:legally |currently |fully |lawfully )*authori[sz](?:ed|ation) to (?:legally |lawfully )?work\\b', '\\bwork authori[sz]ation\\b', '\\baccept(?:ing|ed)? (?:payments?|cash|deliver(?:y|ies)|credit cards?|an? offer|the offer|this offer|new patients)\\b',
+  '\\bnon-?(?:compete|compet\\w+|solicit\\w*)(?: (?:or|and) non-?\\w+)?(?: agreements?| clauses?)?', '\\b(?:insurance|press|software) (?:polic(?:y|ies)|releases?)\\b', '\\bunderstand (?:spoken |written |basic )?(?:english|spanish|french|german|mandarin|chinese|arabic|portuguese)\\b'].join('|'), 'gi');
+const YES = /^(yes|y|true|agreed?|accept(ed)?|ok|okay|i\b.*|yes\b.*)$/i;
+const pledges = (words) => PLEDGE.test(String(words || '').replace(/\u2019/g, "'").replace(NO_PLEDGE, ' '));
 // looks: one per page of the form, as page-more.js read it. still: the job's page, asked for once more. '' means: Apply is enough
 // One rule for the questions about the person, for a hand-pressed Apply and for Autopilot alike (the coordinator's decision of 12-30).
-// Under the consent such a question is no stop when it may stay empty and does: that says nothing about them. Nor when the answer is their own, to exactly this question ("answer"), or, for the
+// Under the consent such a question is no stop when it may stay empty and does: that says nothing about them. Nor when the answer is their own, to exactly this question ("answer"; about health only when they gave it for this very job, never one saved before), or, for the
 // voluntary ones (gender, veteran, disability and so on), their own setting, "decline" included. An answer about convictions and checks stays theirs, always, and so does everything that is signed
 const VOLUNTARY = /disab|gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|armed forces/i, BEYOND = /accommodat|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|\bage\b|birth|citizen|national origin|social security|\bssn\b|passport/i;
-export function doubt({ job, looks, still }) {
+// told: what they answered on the card of this very job. For health that is the only answer that counts, besides the voluntary disability choice
+export function doubt({ job, looks, still, told = [] }) {
   const ours = (words) => !!job.consent?.truth && (standard({ kind: 'tick', text: words, ask: '' }) || (job.trueBoxes || []).some(({ ask, text }) => words === ask || !!words && text.startsWith(words)));
   if (!looks.length || looks.some((each) => !each)) return 'We could not read the whole form.';
   for (const { fields, unread, promises, beside = [], sign, byClick } of looks) {
@@ -64,9 +76,9 @@ export function doubt({ job, looks, still }) {
     if (unread.length) return 'There is something on the form we could not read.';
     for (const { ask, words, value, required, source } of fields) {
       const about = aboutThem(words);
-      const settled = job.consent && (value ? about !== 'background' && (source === 'answer' || !!source && VOLUNTARY.test(ask) && !BEYOND.test(ask)) : !required);
+      const settled = job.consent && (value ? about !== 'background' && (source === 'answer' && (about !== 'health' || told.includes(ask)) || !!source && VOLUNTARY.test(ask) && !BEYOND.test(ask)) : !required);
       if (about && !settled) return `The form asks about your ${about}.`;
-      if (source === 'answer' && PLEDGE.test(ask) && YES.test(value.trim())) return 'The form asks you to agree to something.';
+      if (source && value && pledges(ask) && YES.test(value.trim())) return 'The form asks you to agree to something.';
       if (required && !value) return `One answer is missing: ${ask}`;
       if (value && !source) return `One answer is not from you or your resume: ${ask}`;
     }

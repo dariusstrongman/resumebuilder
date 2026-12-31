@@ -86,10 +86,11 @@ globalThis.applyPerson = (() => {
     const one = (pattern) => { const hits = [...new Set(bits.flatMap((bit) => bit.match(pattern) || []))]; return hits.length === 1 ? hits[0] : ''; };
     const me = { ...names(lines[0]) };
     me.email = one(/(?<![\w.+'\u2019-])[\w+][\w.+'-]*@[\w-]+(?:\.[\w-]+)+/g);
-    me.phone = one(/(?<!\+[\d ().-]{0,8})(?:\+?1[ .-]?)?\(?[2-9]\d\d\)?[ .-]?\d{3}[ .-]\d{4}(?!\d)|(?<!\d|\+[\d ().-]{0,8})[2-9]\d{9}(?!\d)/g);   // never the tail of a number from abroad: without its "+63" it is somebody else's
+    me.phone = one(/(?<!(?:\+|\b00)[\d ().-]{0,8})(?:\+?1[ .-]?)?\(?[2-9]\d\d\)?[ .-]?\d{3}[ .-]\d{4}(?!\d)|(?<!\d|(?:\+|\b00)[\d ().-]{0,8})[2-9]\d{9}(?!\d)/g);   // never the tail of a number from abroad: without its "+63" or "0063" it is somebody else's
+    const far = bits.some((bit) => /(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/.test(bit));   // a number from abroad: then "Munich, DE" is no town in Delaware
     const places = bits.map((bit) => bit.match(/(?:^|, )([\p{L}][\p{L} .'-]{1,40}), ([A-Z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)(?: \d{5})?$/u)).filter(Boolean)
       .map(([, city, state]) => ({ city, code: STATES[state] ? state : Object.keys(STATES).find((code) => STATES[code] === state) })).filter((place) => place.code);
-    if (places.length === 1) { me.city = places[0].city; me.state = places[0].code; me.country = 'US'; }
+    if (places.length === 1 && !far) { me.city = places[0].city; me.state = places[0].code; me.country = 'US'; }
     const links = bits.flatMap((bit) => bit.replace(/\S+@\S+/g, ' ').match(/(?<![@\w.])(?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/[^\s|,]*)?/gi) || []).filter((link) => !me.email || !me.email.endsWith(link));
     const pick = (test) => { const hits = [...new Set(links.filter(test).map(url))]; return hits.length === 1 ? hits[0] : ''; };
     me.linkedin = pick((link) => /linkedin\.com\/in\//i.test(link));
@@ -99,9 +100,10 @@ globalThis.applyPerson = (() => {
     me.schools = entries(school).map((each) => {
       const same = clean(each.org);
       const range = dates(each.when);
-      const end = range.end || range.start, today = new Date();
+      const end = range.end || range.start, today = new Date(), going = /expected|in progress|present|current/i.test(each.when + each.head + each.org);
       return { school: same, raw: each.head, start: range.end ? range.start : null, ...degree(each.head), end,
-        open: /expected|in progress|present|current/i.test(each.when + each.head + each.org) || !!end && (end.year > today.getFullYear() || end.year === today.getFullYear() && end.month > today.getMonth() + 1) };   // a year that is still to come is no finished degree, also without the word "expected"
+        unsure: !going && !!end && !end.month && end.year === today.getFullYear(),   // "2022 - 2026", read in 2026: over or still to come, nobody can tell. Neither a yes nor a no to "Did you graduate?"
+        open: going || !!end && (end.year > today.getFullYear() || end.year === today.getFullYear() && end.month > today.getMonth() + 1) };   // a year that is still to come is no finished degree, also without the word "expected"
     });
 
     me.skills = [...new Set(skills.flatMap((line) => line.replace(/^[*\u2022-] /, '').replace(/^[^:|]{2,30}: /, '').split(/\s*[|,;\u2022\u00b7]\s*/)).map(clean).filter((skill) => skill.length > 1 && skill.length < 50))];
@@ -116,6 +118,7 @@ globalThis.applyPerson = (() => {
       me.state = STATES[(said.state || '').toUpperCase()] ? said.state.toUpperCase() : Object.keys(STATES).find((code) => STATES[code].toLowerCase() === (said.state || '').toLowerCase()) || '';
       me.country = /^(us|usa|united states( of america)?)$/i.test(said.country || '') || (!said.country && me.state) ? 'US' : '';
     }
+    if (/^(true|yes)$/i.test(said.abroad || '')) { if (!said.city) me.city = ''; me.state = ''; me.country = ''; }   // they said they live outside the US: no state and no country is made up
     if (said.linkedin && /linkedin\.com\/in\//i.test(said.linkedin)) me.linkedin = url(said.linkedin);
     if (said.github && /github\.com\//i.test(said.github)) me.github = url(said.github);
     if (said.website) me.website = url(said.website);

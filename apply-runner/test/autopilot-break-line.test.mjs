@@ -95,7 +95,7 @@ part('again', async () => {
 part('silent', async () => {
   for (const moment of ['filling', 'claimed']) for (const how of ['shut', 'emptied', 'broken']) { const w = place({ jobs: [real(1)] }), s = w.server(); await w.ready(s); await s.pilot.tick(); let end = '';
     try { end = await w.work(s, async (at) => { if (at === moment) { if (how === 'shut') s.pilot.db.close(); else if (how === 'emptied') for (const table of ['riders', 'picks', 'consents', 'accounts']) s.pilot.run('delete from ' + table); else s.pilot.run('update riders set what = ?', Buffer.from('xx')); } }); } catch (error) { end = 'threw ' + error.message; }
-    ok(w.arrived.length === 0 && end === 'stopped', `Autopilot's file is ${how} (${moment}): no answer is a no`, end); w.end(s); }
+    ok(w.arrived.length === 0 && /^(stopped|rules-off)$/.test(end), `Autopilot's file is ${how} (${moment}): no answer is a no`, end); w.end(s); }
 });
 
 // Random days. Whatever happens, each click is judged here by rules written a second time, against what the person wants at exactly that moment

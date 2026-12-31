@@ -254,7 +254,7 @@ class Session {
     await this.runner.hooks.looking?.(this);
     const still = await Promise.race([this.ask(`applyFill.still(${JSON.stringify(job.site.form)})`).catch(() => null), sleep(8000)]);
     if (still) still.same = engine.sameJob(still.url, job.site);
-    this.no = doubt({ job, looks: [...this.looks, await this.look()], still });   // the form itself last: nothing slow comes between this look and the gate
+    this.no = doubt({ job, looks: [...this.looks, await this.look()], still, told: (this.packet?.agreed || []).filter((each) => each.kind === 'own').map((each) => each.ask) });   // the form itself last: nothing slow comes between this look and the gate
     if (job.consent) job.consentStop = this.no;
     return !this.no;
   }

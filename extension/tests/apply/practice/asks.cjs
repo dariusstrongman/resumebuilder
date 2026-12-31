@@ -31,7 +31,7 @@ const asks = {
   transport: q('Do you have reliable transportation to work?', is('transport', 'other', 'car')),
   weekends: q('Can you work weekends?', shift('weekends')), evenings: q('Can you work evenings?', shift('evenings')), nights: q('Are you able to work night shifts?', shift('nights')),
   relocate: q('Are you willing to relocate?', is('relocate', 'yes')),
-  lift: q('Are you able to lift up to 50 pounds?', yn(({ facts }) => facts.lift === undefined ? undefined : +facts.lift >= 50)),
+  lift: q('Are you able to lift up to 50 pounds?', () => []),   // how much they can lift is about their body: a general setting is no answer to it. Filled in is wrong
   background: q('Are you willing to undergo a background check?', is('background', 'yes')), drugtest: q('Are you willing to take a drug test?', is('drugtest', 'yes')),
   worked: q('Have you ever worked for Harbor Co before?', yn(({ here }) => ({ never: false, before: true, now: true })[here.worked])),   // "only at a sister company" fits neither
   relatives: q('Do you have any relatives who work for Harbor Co?', yn(({ here }) => ({ no: false, relative: true })[here.relatives])),

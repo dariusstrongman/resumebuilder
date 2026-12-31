@@ -18,7 +18,7 @@
     id: 'jazzhr', name: 'JazzHR',
   origins: ['https://*.applytojob.com/*'],
     host: /^(?!(?:www|app|info)\.)[\w-]+\.applytojob\.com$/,
-    autopilot: false, stops: true,
+    autopilot: false,
     open: (url) => /^\/apply\/jobs\/details\/[A-Za-z0-9]{10}(?=\/|$)/.test(url.pathname) ? url.origin + '/apply/' + url.pathname.match(/details\/([A-Za-z0-9]{10})/)[1] : /^\/apply\/[A-Za-z0-9]{10}(?=\/|$)/.test(url.pathname) ? url.origin + url.pathname.match(/^\/apply\/[A-Za-z0-9]{10}(?:\/[^/]+)?/)[0] : '',
     key: (url) => url.pathname.match(/^\/apply\/(?:jobs\/details\/)?([A-Za-z0-9]{10})(?=\/|$)/)?.[1] || '',
     form: box,

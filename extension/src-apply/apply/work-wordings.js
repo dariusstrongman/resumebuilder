@@ -220,3 +220,43 @@ globalThis.applyWorkWordings = {
     "are you fully authorized to work in the usa without need for sponsorship now or in the future"
   ]
 };
+
+// ---- a criminal record and health: the one list, for every system, the panel, the line and Autopilot ----
+// about(question) -> 'record', 'health' or ''. Such a question never gets an answer that was saved before, not even one to the very same words: only what the person
+// says while they look at this application. answers.js asks here before anything goes into a form, apply-runner/src/apply-sends.mjs before anything goes out alone.
+// A question too many costs one tap. So in doubt a word belongs in here.
+globalThis.applyTheirs = (() => {
+  const RECORD = new RegExp(['convict', 'criminal', '\\bcrimes?\\b', '\\bfelon', 'misdemeanou?r', '\\barrest', '\\bguilty\\b', 'no contest', 'nolo contendere', '\\bple(?:a|ad|aded|d)\\b', '\\boffen[cs]es?\\b', '\\boffenders?\\b', '\\bindict', 'incarcerat', 'imprison', '\\bjail', '\\bprison',
+    '(?:pending|outstanding|open|criminal) (?:\\w+ )?(?:charges?|warrants?)', 'charges? (?:\\w+ ){0,2}(?:pending|filed|brought|against)', 'charged with', '\\bdwi\\b', '\\bdui\\b', 'driving (?:record|history)', '(?:traffic|moving) violation', '(?:restraining|protective) order', '\\bprobation\\b(?! period)', '\\bparole', 'expunged',
+    '(?:broken?|break|breaking|violat\\w*) (?:the|any|a) laws?', 'trouble with the (?:law|police)', '\\blegal (?:matters?|actions?|proceedings?|troubles?|cases?)', '\\bcourt\\b', 'lawsuit', '\\blicen[sc]\\w*\\b.{0,60}\\b(?:suspend|revok)', '\\b(?:suspend|revok)\\w*.{0,40}\\blicen[sc]',
+    'condenad', '\\bdelitos?\\b', '\\bcr[i\u00ed]men', 'antecedentes penales', '\\bc[a\u00e1]rcel'].join('|'), 'i');
+  const HEALTH = new RegExp(['accommodat', '\\bhealth', '\\bmedic(?:al|ally|ations?|ines?)\\b', 'pregnan', 'vaccin', 'immuni[sz]', '\\bcovid', '\\bill\\b', '\\billness', '\\bdisease', '\\bdiagnos', '\\bsick', '\\binjur', '\\bsurger', '\\bdrugs?\\b', 'marijuana', 'cannabis', '\\bthc\\b', '\\bhiv\\b', '\\bmental', 'impairment', 'handicap', 'substance (?:use|abuse|misuse)',
+    '\\balcohol', '\\btobacco', '\\bsmok', 'nicotine', '\\bvap(?:e|ing)\\b', '\\bconditions?\\b', '\\brecovery\\b', '\\brecovering\\b', '\\brehab\\b', '\\bphysical(?:ly)? (?:limit|unable|restrict|exam)', '\\bessential (?:job )?(?:functions?|duties|tasks)', '\\btuberculosis\\b', '\\btb (?:test|skin|screen)', '\\bflu shot', '\\ballerg',
+    'embarazad', 'enfermedad', '\\bm[e\u00e9]dic[ao]s?\\b', 'medicament', '\\bsalud\\b'].join('|'), 'i');
+  // the same words with a plain meaning
+  const PLAIN = new RegExp(['\\b(?:terms (?:and|&)|work(?:ing)?|weather|road|market) conditions?\\b', '\\bair[- ]?condition\\w*', '\\bconditions? of (?:your |this |my |the )?(?:employment|hire|offer)\\b', '\\b(?:disaster|data|asset|debt|cost|system|backup and) recovery\\b', '\\bcourt (?:report\\w*|filings?|interpret\\w*)', '\\b(?:tennis|food|sports?|basketball) courts?\\b',
+    '\\bdrug ?stores?\\b'].join('|'), 'gi');
+  // work with health, and not somebody's own. Not set aside before something goes out alone
+  const WORK = new RegExp(['\\b(?:home |public |mental |behavioral |occupational |community |allied )*health ?(?:care\\b|aides?\\b|workers?\\b|insurance\\b|benefits?\\b|information\\b|services?\\b|(?:and|&) safety\\b)', '\\bmedical (?:assist\\w*|billing|cod\\w+|terminology|offices?|records?|equipment|devices?|licen[sc]es?|cards?|certificates?|reception\\w*|transcription|field|settings?|practices?|sales|staff|technolog\\w*|laborator\\w*|lab|scribe|centers?|facilit\\w+|insurance|benefits)\\b',
+    '\\bmedication (?:aides?|administration|technicians?|management)\\b', '\\badminister\\w* medications?\\b', '\\b(?:internal|emergency|sports|veterinary|family|practice) medicine\\b', '\\b(?:serv|sell|pour|handl)\\w* (?:of )?alcohol\\w*(?: \\w*beverages?)?', '\\balcohol (?:serv\\w+|sales|certif\\w*|licen\\w*)', '\\brecovery room\\b'].join('|'), 'gi');
+  const TRADE = /^(?:how many (?:total )?years\b|do you (?:currently )?have (?:[\w+-]+ ){0,6}(?:experience|training)\b|have you (?:ever )?worked (?:in|with|as)\b|are you (?:currently )?(?:an? )?(?:certified|licensed|registered|trained|experienced)\b)/i, TRADES = /\b(?:health|medical|medications?|medicines?|mental|surger(?:y|ies))\b/gi;
+  // Being fine with a test or a check is a yes or no about the test, and says nothing about what it would find. To pass one, or to have failed one, does
+  const WILLING = /\b(?:pre-?employment |random )?(?:drug|alcohol|drug (?:and|&|or|\/) alcohol) (?:tests?|testing|screens?|screenings?)\b/gi, FOUND = /\bpass|\bfail|\bpositive|\brefus|\bever\b|\bshow|\breveal|\bresult|\bfind\b|\bfound\b/i;
+  const flat = (text) => String(text ?? '').normalize('NFKC').replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim();
+  // alone: nobody will look at it before it goes out. Then a word is enough
+  function about(ask, { alone = false } = {}) {
+    let text = flat(ask).replace(PLAIN, ' ');
+    if (RECORD.test(text)) return 'record';
+    if (alone) return HEALTH.test(text) ? 'health' : '';
+    if (TRADE.test(text)) text = text.replace(TRADES, ' ');
+    text = text.replace(WORK, ' ');
+    if (!FOUND.test(text)) text = text.replace(WILLING, ' ');
+    return HEALTH.test(text) ? 'health' : '';
+  }
+  // the heading of a part of the form. Narrow: a heading is often a job title or a company, such as "Medical Assistant, Harbor Health"
+  const HEAD = /\bcriminal\b|\bconvictions?\b|\b(?:medical|health) (?:history|questions?|questionnaire|status|conditions?|disclosures?|screening)\b/i;
+  const under = (section) => { const hit = flat(section).match(HEAD); return !hit ? '' : /criminal|convict/i.test(hit[0]) ? 'record' : 'health'; };
+  // How much somebody can lift or carry is about their body. Their own saved answer to exactly this question may be used, a setting or an answer to another weight may not
+  const lifts = (ask) => /\blift|\bcarry|\d ?\+? ?(?:lbs?\b|pounds?\b|kgs?\b|kilo)|\blevantar\b|\bcargar\b/i.test(flat(ask));
+  return { about, under, lifts };
+})();

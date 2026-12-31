@@ -86,6 +86,7 @@ part('old', async () => {
 
 // ---- the plan, the account, a database that is slow, wrong or silent ----
 part('account', async () => {
+  { const w = world({ jobs: [job(1)] }); await w.ready(A); w.accounts = null; w.later(23 * HOUR); await w.p.tick(); await w.q.work(); ok(w.q.arrived(A).length === 0, 'nobody could ask the database for 23 hours: nothing may go out'); w.end(); }
   const say = (json, more) => accountsOf({ url: 'https://x.example', key: 'k', secret: 's'.repeat(40), get: async () => ({ ok: true, json: async () => json, ...more }) })([A]).then((got) => got[A], () => 'no answer');
   const fine = (got) => got === 'no answer' || !(got.plan && !got.locked && got.mark);
   for (const [what, json] of [['nothing', []], ['null', null], ['an object', { plan: true }], ['somebody else', [{ id: B, plan: true, locked: false, mark: true }]], ['plan as text', [{ id: A, plan: 'true', locked: false, mark: true }]], ['plan as 1', [{ id: A, plan: 1, locked: false, mark: true }]], ['locked missing', [{ id: A, plan: true, mark: true }]], ['locked null', [{ id: A, plan: true, locked: null, mark: true }]], ['mark missing', [{ id: A, plan: true, locked: false }]], ['a row of null', [null]], ['two rows that disagree', [{ id: A, plan: false, locked: false, mark: true }, { id: A, plan: true, locked: false, mark: true }]]]) { const got = await say(json); ok(fine(got), `the database answers ${what}: no yes`, got); }
@@ -136,7 +137,6 @@ part('questions', async () => {
 
 // ---- found, and left open: each needs a decision or something the search does not tell us (reports/break-autopilot-1230). They FAIL today, so they only run when named: node autopilot-break.test.mjs open
 part('open', async () => {
-  { const w = world({ jobs: [job(1)] }); await w.ready(A); w.accounts = null; w.later(23 * HOUR); await w.p.tick(); await w.q.work(); ok(w.q.arrived(A).length === 0, 'nobody could ask the database for 23 hours: nothing may go out'); w.end(); }
   ok(no({ pay: 29 }, { pay_min: 30, pay_max: 32, pay_currency: 'CAD', place: 'Toronto, ON' }) === 'pay', 'at least 29 US dollars: 32 Canadian dollars are not that');
   ok(no({ pay: 45000, pay_unit: 'year', hours: [] }, { pay_min: 22, pay_max: 22, kind: 'Part time' }) === 'pay', 'at least 45,000 a year: part time at 22 an hour is not that');
   ok(no({}, { remote: true, miles: null, place: 'Remote, must live in California' }) !== '', 'remote, but only for people in another state than theirs');

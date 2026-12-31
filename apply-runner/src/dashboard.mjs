@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { autopilotCall } from './autopilot-web.mjs';
+import { theirs } from './apply-sends.mjs';
 import { asksAboutUs } from './rules-server.mjs';
 import { SAID, STANDING_WORDS, blanked, chosenOnly, emptied, standingOf, stillEmpty, together, usable } from './standing.mjs';
 import { numbers } from './track.mjs';
@@ -192,7 +193,7 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       }
       if (method === 'POST' && part === 'answer') {
         const said = await body(request, 60000), got = store.answer(person, id, said);
-        if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask)) { const kept = store.kept(person), { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask), fact = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) && JSON.stringify(said.facts).length < 2000 && Object.keys(said.facts).length ? said.facts : null;
+        if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask) && (got.emptied || !theirs(said.ask))) { const kept = store.kept(person), { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask), fact = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) && JSON.stringify(said.facts).length < 2000 && Object.keys(said.facts).length ? said.facts : null;
           // one place for one thing: what is a setting is kept as that setting, exactly as the setup keeps it, and never a second time under one form's words
           if (got.emptied) { const facts = { ...kept.facts, ...fact }; store.keep(person, { ...kept, facts, emptied: emptied(kept, facts, { facts: fact || {} }, store.now()), gone: { ...kept.gone, [said.ask]: store.now() }, answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) }); }
           else if (fact) store.keep(person, { ...kept, me: { profile: {}, approved: 0, ...kept.me }, facts: { ...kept.facts, ...fact }, emptied: emptied(kept, { ...kept.facts, ...fact }, { facts: fact }, store.now()), answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) });
