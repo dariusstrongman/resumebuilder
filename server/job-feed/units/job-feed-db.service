@@ -1,0 +1,15 @@
+[Unit]
+Description=Jobs for you: the list (Postgres in docker, no network at all, only a socket file)
+Requires=docker.service
+After=docker.service
+RequiresMountsFor=/srv/job-feed
+StartLimitIntervalSec=0
+[Service]
+ExecStart=/usr/bin/docker start -a job-feed-db
+ExecStop=/usr/bin/docker stop -t 60 job-feed-db
+StandardOutput=null
+Restart=always
+RestartSec=3
+TimeoutStopSec=90
+[Install]
+WantedBy=multi-user.target
