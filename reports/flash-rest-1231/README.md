@@ -2,7 +2,7 @@
 Branch cloud/flash-rest-1231, made from dash-flash-base-1231. Not live.
 
 **See it:** `node scripts/test-rest-frames.mjs` (about a minute, needs `npm i --prefix .job-feed @electric-sql/pglite`)
-27 checks at 1440 and 390 px, servers 400 ms away: all pass here, 25 of 27 fail on main. Also run at 0 and 1500 ms (`--ms 0,1500`): the parts that failed there on the way were fixed and run again, all pass.
+27 checks at 1440 and 390 px, servers 400 ms away: all pass here, 25 of 27 fail on main. Also run at 0 and 1500 ms (`--ms 0,1500`): what failed there on the way was fixed and run again, all pass.
 To click through it: `sh scripts/dashboard_all.sh`. To film any part: `node scripts/frames_rest_sweep.mjs --part tabs --ms 400 --width 390`.
 
 ## What flashed (servers 400 ms away, unless it says other)
@@ -32,7 +32,8 @@ Filmed, no real fault: Saved, Past, adding a job, side panel, 3-dots menu, previ
 - A tab nobody opened yet is read once the page is quiet, not for people who save data.
 
 ## Older tests (Chromium)
-Good: parts of Autopilot (page, look), Applications (page, stacks), refresh, tabs, board, bars, plan, account, resumes, My answers. Not run after this change: test-bar-master, test-applications-master, test-dash-joined, WebKit (not installed here).
+Good: parts of Autopilot (page, look), Applications (page, stacks), refresh, tabs, board, bars, plan, account, resumes, My answers. Not run: test-bar-master (needs the approved page, not in the repo), test-dash-joined, WebKit (not installed here).
+- test-applications-master at 1440: one check (a button 44 high) fails now and then, on the base branch too: it measures while the card still moves.
 - test-saved-resumes: the same 3 checks fail on main and here.
 - test-glide-account at 390 sometimes says "no focus" and stops with an error, on main too.
 
