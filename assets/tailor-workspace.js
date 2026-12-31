@@ -15,6 +15,7 @@ const resumeStatus = select('[data-resume-status]');
 const editor = select('[data-resume-edit]');
 const preview = select('[data-resume-preview]');
 const tools = select('[data-resume-tools]');
+const editButton = select('[data-edit-text]');
 const source = select('[data-resume-source]');
 const cover = select('#coverLetter');
 const payBar = select('[data-pay-bar]');
@@ -30,6 +31,21 @@ const session = window.ATSTailorSession;
 const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
   choice: { get: (own) => own || null, set() {}, done() {} }, attach: () => ({ now() {}, soon() {}, show() {} })
 };
+const lengthNow = select('[data-length-now]'), lengthOther = select('[data-length-other]');
+// 12-31, Darius: 1 page is the answer; 2 is a small way out, and only a long career sees it
+let longCareer = false;
+function drawLength() {
+  const two = pages.value === '2';
+  lengthNow.textContent = two ? '2 pages, keeps older jobs' : '1 page, highly recommended';
+  select('[data-length-why]').textContent = two ? 'Fits on 1? You get 1.' : 'Your best work, up front.';
+  lengthNow.closest('.go__one').classList.toggle('is-two', two);
+  lengthOther.textContent = two ? 'Back to 1 page' : 'Need 2 pages?';
+  lengthOther.hidden = !longCareer;
+}
+lengthOther.addEventListener('click', () => {
+  pages.value = pages.value === '2' ? '1' : '2';
+  pages.dispatchEvent(new Event('change', { bubbles: true }));
+});
 const lengthNote = advice.attach(select('[data-page-advice]'), {
   text: () => editor.hidden ? text : cv.value,
   pages: () => pages.value,
@@ -38,7 +54,15 @@ const lengthNote = advice.attach(select('[data-page-advice]'), {
     advice.choice.set(value);
     saveDraft();
   },
-  focus: () => pages.focus({ preventScroll: true })
+  focus: () => lengthOther.focus({ preventScroll: true }),
+  // the choice is only there for a long career; everybody else gets 1 page
+  long: (yes) => {
+    if (yes !== longCareer) {
+      longCareer = yes;
+      pages.value = yes && advice.choice.get() || '1';
+    }
+    drawLength();
+  }
 });
 let text = '';
 let displayText = '';
@@ -205,7 +229,9 @@ function setView(view) {
   drop.hidden = view !== 'upload';
   editor.hidden = view !== 'edit';
   preview.hidden = view !== 'preview';
-  tools.hidden = view !== 'preview';
+  // while they edit, Replace and Done stay at the top, where Edit text was
+  tools.hidden = view === 'upload' || view === 'edit' && !text;
+  editButton.textContent = view === 'edit' ? 'Done' : 'Edit text';
 }
 
 function openEditor() {
@@ -313,7 +339,10 @@ async function readFile(picked) {
 }
 
 select('[data-cv-swap]').addEventListener('click', openEditor);
-select('[data-edit-text]').addEventListener('click', openEditor);
+editButton.addEventListener('click', () => {
+  if (editor.hidden) openEditor();
+  else if (saveText()) editButton.focus();
+});
 select('[data-save-text]').addEventListener('click', () => {
   if (saveText()) select('[data-edit-text]').focus();
 });
@@ -387,7 +416,7 @@ form.addEventListener('submit', async (event) => {
     busy = true;
     working(pick === 'pro' ? 'Starting Pro...' : 'Opening Stripe...');
     try {
-      await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
+      await (pick === 'pro' ? window.ATSPro.start(window.ATSSell.plan(), { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
     } catch (error) {
       const words = error?.message || 'Stripe did not open. Nothing was charged.';
       if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);
@@ -568,7 +597,15 @@ if (saved) {
   displayText = saved.displayText;
   fileName = saved.fileName;
   if (text) renderResume();
-  if (saved.editing) {
+  // Left while editing: what they typed is kept and the resume stands there again, not the open text box.
+  const typed = (saved.editorText || '').trim();
+  if (saved.editing && text && typed.length >= 100 && typed.length <= window.MAX_RESUME_CHARS) {
+    if (typed !== displayText.trim() || saved.recoveringAsPaste) {
+      fileName = '';
+      text = displayText = typed;
+      renderResume();
+    }
+  } else if (saved.editing) {
     setView('edit');
     cv.value = saved.editorText;
     recoveringAsPaste = !!saved.recoveringAsPaste;
