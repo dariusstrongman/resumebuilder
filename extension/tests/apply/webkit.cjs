@@ -64,11 +64,12 @@ class Session {
       abort();   // no route, no way out
     });
   }
-  stop() { this.driver.kill(); this.server.close(); this.server.closeAllConnections(); }
+  stop() { const gone = new Promise((done) => this.driver.once('exit', done)); this.driver.kill(); this.server.close(); this.server.closeAllConnections(); return gone; }
 }
 
 const FIND = `const seen = (el) => { const box = el.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-  const find = (doc, steps) => steps.reduce((from, step) => { if (step.nth !== undefined) { const one = from.at(step.nth); return one ? [one] : []; } const css = String(step.css).replace(/:visible/g, ''), all = [...new Set(from.flatMap((el) => [...el.querySelectorAll(css)]))];
+  const find = (doc, steps) => { const whole = look(doc, steps); if (whole.length || !steps.some((step) => step.css && / /.test(step.css))) return whole; return look(doc, steps.flatMap((step) => { const parts = step.css ? step.css.match(/(?:\\[[^\\]]*\\]|\\([^)]*\\)|[^ ])+/g) : [step]; return step.css && !/[>+~,]/.test(step.css.replace(/\\[[^\\]]*\\]/g, '')) ? parts.map((css, i) => i < parts.length - 1 ? { css } : { ...step, css }) : [step]; })); };
+  const look = (doc, steps) => steps.reduce((from, step) => { if (step.nth !== undefined) { const one = from.at(step.nth); return one ? [one] : []; } const css = String(step.css).replace(/:visible/g, ''), deep = (el) => [...el.querySelectorAll(css), ...[...(el.shadowRoot ? [el] : []), ...el.querySelectorAll('*')].filter((one) => one.shadowRoot).flatMap((one) => deep(one.shadowRoot))], all = [...new Set(from.flatMap(deep))].filter(Boolean);
     return all.filter((el) => (!/:visible/.test(step.css) || seen(el)) && (!step.text || (step.exact ? new RegExp(step.text[0], step.text[1]).test(el.textContent.trim()) : el.textContent.replace(/\\s+/g, ' ').toLowerCase().includes(step.text.toLowerCase())))); }, [doc]);`;
 const textOf = (hasText) => hasText === undefined ? {} : hasText instanceof RegExp ? { text: [hasText.source, hasText.flags], exact: true } : { text: hasText };
 class Locator {
@@ -95,12 +96,13 @@ class Locator {
     const { session } = page, job = session.queue.then(async () => {
       const raw = (at, more) => session.raw('POST', session.at + at, more);
       if (this.frame !== page.main) await raw('/frame', { id: 0 });
-      try { const el = await raw('/execute/sync', { script: `${FIND} return find(document, arguments[0])[0];`, args: [this.steps] }); await raw(`/element/${el[ELEMENT]}/${what}`, body); } finally { if (this.frame !== page.main) await raw('/frame', { id: null }).catch(() => {}); }
+      try { const el = await raw('/execute/sync', { script: `${FIND} return find(document, arguments[0])[0];`, args: [this.steps] }); await raw(`/element/${el[ELEMENT]}/${what}`, body).catch(async (error) => { if (what !== 'click' || !/not interactable/.test(error.message)) throw error; const [x, y] = await raw('/execute/sync', { script: 'const box = arguments[0].getBoundingClientRect(); return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];', args: [el] }); await raw('/actions', { actions: [{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', duration: 0, x, y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }); }); } finally { if (this.frame !== page.main) await raw('/frame', { id: null }).catch(() => {}); }
     });
     session.queue = job.catch(() => {}); await job; await page.look();
   }
   click() { return this.real('click', {}); }
-  async fill(text) { await this.one(`(el, text) => { el.focus(); Object.getOwnPropertyDescriptor(el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(el, text); el.dispatchEvent(new Event('input', { bubbles: true, composed: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }`, text); }
+  // what is there is marked and typed over with real keys: the extension tells a person's typing from a script's
+  async fill(text) { await this.one('(el) => { el.focus(); el.select(); }'); await this.real('value', { text: String(text) || '\uE003' }); }
   async pressSequentially(text) { await this.one('(el) => el.focus()'); await this.real('value', { text }); }
 }
 class Frame {
@@ -128,8 +130,14 @@ class Page {
   }
   async run(work, arg, where) {
     const code = typeof work === 'function' ? `(${String(work)})(arg)` : `(0, eval)(${JSON.stringify(String(work))})`, text = JSON.stringify(arg);
-    const inside = `(async (arg) => { const said = await ${code}; return said === undefined ? '' : JSON.stringify(said, (_, value) => value instanceof Node || value === window ? {} : value); })`;
-    const out = await this.session.call('POST', '/execute/async', { script: `const done = arguments[arguments.length - 1], arg = arguments[0] === null ? undefined : JSON.parse(arguments[0]); ${where ? `${where}.eval(${JSON.stringify(inside)})` : inside}(arg).then((said) => done([1, said || '']), (error) => done([0, String(error?.stack || error).slice(0, 900) + ' ' + String(error?.message || '')]));`, args: [text ?? null] });
+    const inside = `(async (arg) => { const said = await ${code}; return said === undefined ? '' : JSON.stringify(said, (_, value) => value instanceof Node || value === window || typeof value === 'function' ? {} : value); })`;
+    // started, and then asked for: a long one must not keep the next one waiting
+    const id = 'n' + (Page.turn = (Page.turn || 0) + 1), session = this.session;
+    let out = await session.call('POST', '/execute/sync', { script: `const arg = arguments[0] === null ? undefined : JSON.parse(arguments[0]), all = window.__said ||= {}; all.${id} = null; ${where ? `${where}.eval(${JSON.stringify(inside)})` : inside}(arg).then((said) => { all.${id} = [1, said || '']; }, (error) => { all.${id} = [0, String(error?.stack || error).slice(0, 900) + ' ' + String(error?.message || '')]; });`, args: [text ?? null] }).then(() => null);
+    for (let turn = 0; !out; turn++) {
+      out = await session.call('POST', '/execute/sync', { script: `const all = window.__said; if (!all || !('${id}' in all)) return [0, 'the page went away']; const said = all.${id}; if (said) delete all.${id}; return said;`, args: [] });
+      if (!Array.isArray(out)) { out = null; await wait(Math.min(40, 2 + turn * 4)); }
+    }
     await this.look();
     if (!out[0]) throw new Error(out[1]);
     return out[1] ? JSON.parse(out[1]) : undefined;
@@ -159,12 +167,13 @@ class Browser {
   async take() {
     if (this.free.length) return this.free.pop();
     if (this.count < this.most) { this.count++; const session = await new Session().start(); this.all.push(session); return session; }
-    return new Promise((done) => this.waiting.push(done));
+    // a test that never closes its pages needs more windows than that
+    return new Promise((done) => { const turn = (session) => { clearTimeout(late); done(session); }, late = setTimeout(async () => { this.waiting.splice(this.waiting.indexOf(turn), 1); const session = await new Session().start(); this.all.push(session); done(session); }, 20000); this.waiting.push(turn); });
   }
   give(session) { const next = this.waiting.shift(); next ? next(session) : this.free.push(session); }
   newPage() { return new Page(this).open(); }
   async newContext() { const browser = this, pages = [], routes = [], context = { pages: () => pages, async newPage() { const page = await new Page(browser, context).open(); page.routes.push(...routes); pages.push(page); return page; }, async route(...how) { routes.unshift(how); for (const page of pages) page.routes.push(how); }, close: async () => { for (const page of pages) await page.close(); } }; return context; }
-  async close() { for (const session of this.all) { await session.raw('DELETE', session.at).catch(() => {}); session.stop(); } }
+  async close() { for (const session of this.all) { await session.raw('DELETE', session.at).catch(() => {}); await session.stop(); } }
 }
 const browsers = []; process.on('exit', () => browsers.forEach((browser) => browser.all.forEach((session) => session.driver.kill())));
 const webkit = { name: () => 'webkit', launch: async () => { const browser = new Browser(); browsers.push(browser); return browser; }, launchPersistentContext: async () => { throw new Error('the extension itself can only be loaded in Chromium'); } };
