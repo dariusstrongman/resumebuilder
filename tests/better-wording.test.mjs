@@ -211,6 +211,18 @@ E i use word every day > I use word every day.
 E did 2 jobs at once, 60 hrs > Did 2 jobs at once, 60 hrs.
 E i sold cars i also washed them > I sold cars I also washed them.
 E we cleaned, i drove > We cleaned, I drove.
+E i worked in victoria bc for 3 years > I worked in victoria bc for 3 years.
+E i live in vancouver bc and like it > I live in vancouver bc and like it.
+E i left at 3 bc my kids were small > I left at 3 because my kids were small.
+E w/in 2 weeks >
+E w/e shifts ok >
+E i worked for u haul 3 yrs > I worked for u haul 3 years.
+E ran a u pick farm > Ran a u pick farm.
+E ran a wont ton stand > Ran a wont ton stand.
+E they wont regret it > They won't regret it.
+E iphone repair tech > iPhone repair tech.
+E black friday sales > Black Friday sales.
+E ill work hard >
 E i, my dad, and 2 cousins > I, my dad, and 2 cousins.
 W cuz its owner is my friend > Because its owner is my friend.
 W because its good reputation matters to me > Because its good reputation matters to me.
@@ -231,6 +243,12 @@ let good = 0; const bad = [], ok = (yes, name) => { if (yes) good++; else bad.pu
 let offered = 0;
 for (const { ask, typed, after } of CASES) { const got = offer(typed, { ask, kind: 'text' })?.after || ''; if (got) offered++; ok(got === after, `${typed}  WANT [${after}]  GOT [${got}]`); if (process.argv.includes('--show') && got) console.log(`${typed} -> ${got}`); }
 console.log(`${CASES.length} answers, ${offered} with a suggestion`);
+// found by the reviewer on 12-30, and more of the same kind
+for (const [typed, asks] of Object.entries({ 'any time': ['Which hours do you want off?', 'Which days off do you need? (schedule)', 'When are you available for an interview?', 'When can we call you? Days and hours', 'What hours are you unavailable?', 'When are you available to talk?', 'What days are you not available?'], 'any shift': ['Which shift do you dislike?', 'Are there shifts you avoid?', 'Which shifts did you work?', 'What shift do you work now?'], tomorrow: ['When does your vacation start?'], '2 weeks': ['When does your class schedule begin?', 'When did you start?', 'How long before you start do you need training?'], now: ['Can you start before 6 am?', 'When can you not start?'] })) for (const ask of asks) ok(!/^I can/.test(offer(typed, { ask })?.after || ''), `${typed} for: ${ask}`);
+for (const [typed, asks] of Object.entries({ 'any time': ['Availability', 'Your availability:', 'When can you work?', 'What days and hours can you work?', 'Which days are you available to work?', 'What is your general availability for this position?', 'Please list your availability.'], asap: ['When can you start?', 'How soon could you start work?', 'When would you be available to start?', 'When are you able to begin?', 'What is the earliest you can start?', 'When can you start if hired?'] })) for (const ask of asks) ok(offer(typed, { ask }), `${typed} not offered for: ${ask}`);
+for (const text of ['No AI please', 'No ChatGPT', 'No AI-generated answers.', 'AI-free answers only', 'AI-generated responses are discouraged', 'Applicants using AI will be removed', 'Please do not use artificial-intelligence', 'Do not use Claude or Copilot', 'Not written by AI', 'Human-written answers only', 'We want to hear from you, not a chatbot', 'Please do not use automated tools to write this', 'Answers must be written by a human.', 'Use of A.I. is banned.', 'We prefer your voice instead of AI.']) ok(noAi(text), 'wants no AI: ' + text);
+for (const text of ['We build AI tools.', 'You will train AI models.', 'Our chatbot answers customers.', 'No experience needed.', 'We are a team of humans.']) ok(!noAi(text), 'no such rule: ' + text);
+for (const ask of ['Do you have a green card?', 'Are you a permanent resident?', 'Work permit status', 'Are you eligible to work in the US?', 'Are you a U.S. person?', 'Do you identify as Hispanic?', 'Sexual orientation', 'Pronouns', 'Marital status', 'Any allergies?', 'Vaccinated?', 'Do you smoke?', 'Mental wellness', 'Do you have a condition that limits lifting?', 'Height and weight', 'Desired rate', 'What is your hourly rate?', 'Expected earnings', 'Bonus expectations', 'Have you ever been dismissed from a job?', 'Reason for leaving', 'Why did you leave?', 'Background check: anything to disclose?', 'Initial here', 'Were you laid off?', 'Do you have children?']) ok(!offer('i dont mind nights', { ask }), 'never here: ' + ask);
 // a whole answer only where exactly that is asked
 for (const [typed, ask] of [['2 weeks', 'How long was your last job?'], ['any shift', 'Which shifts can you not work?'], ['any time', 'When can you start?'], ['im available 24/7', 'Why are you a good fit?'], ['asap', 'What is your availability?'], ['2 weeks', 'When did you start your last job?'], ['2 weeks', 'How much notice do you need before you start?'], ['24/7', 'How many hours a week do you prefer?']]) ok(!/^I (?:can|have)/.test(offer(typed, { ask })?.after || ''), `${typed} for: ${ask}`);
 for (const ask of ['Please sign here', 'Describe any medical condition', 'Explain any conviction', 'Do you need a visa?', 'What pay do you want?', 'Full name', 'Why were you fired?']) ok(!offer('i dont know much about it', { ask }), 'never here: ' + ask);
