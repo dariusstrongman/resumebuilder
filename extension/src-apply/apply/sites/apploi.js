@@ -1,6 +1,7 @@
 // Apploi: one page. Some jobs take a short form at once, most ask for the email first and mail a link (or take a password): that part is the person's.
 // Built from the page's own public client code (apply-jobs.apploi.com, read 2026-12-30). Terms: apploi.com/terms-of-use has nothing on automatic
 // sending (read 2026-12-30), but its sign-in has a Cloudflare check, so sending by itself stays off.
+// Apploi has an official way in for partners with a key: POST partners.apploi.com/easy-apply (integrate.apploi.com/docs/full-apply). Not used here.
 (() => {
   const words = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
   const cut = (text) => text.replace(/\s*\(?\b(optional|required)\)?$/i, '').trim();

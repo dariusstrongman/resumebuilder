@@ -124,7 +124,7 @@ const entries = new Map();   // the resume reader of the page may have put anoth
       return !!await until(() => want.test(line(el.querySelector('.rw-input'))), 1000);
     }
     if (!el.closest('.pcty-input-select-full-container')) return undefined;
-    if (!/^(state|country)$/.test(key) && !want.own && !(key === 'answer' && el.id === 'ethnicityOptions')) return false;
+    if (!/^(state|country)$/.test(key) && !want.own) return false;
     el.focus();
     put(el, want.text);
     const row = await until(() => [...document.querySelectorAll(`[id^="${CSS.escape(el.id)}-select-row-"]`)].find((each) => want.test(oneLine(each.textContent))), 2500);
