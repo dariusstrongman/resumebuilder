@@ -53,3 +53,8 @@ The owner finds the present page (one huge cut-off resume, empty space beside it
 - Every action and every state of today stays reachable (Select, delete with its undo or question, paused, deleted files, no picture, still loading). The words about how long files stay do not change.
 - Preview data: the picture must be of the same invented person as the page, never someone else.
 - **Tabs:** both numbers sit in the same place, inside the tab right after the word, same size and shape. Nothing hangs off a corner. Numbers never change the tab's width in a visible jump.
+
+## Jobs page order, 12-30, 9:45 PM (branch cloud/dash-resumes-1230, together with the Resumes page)
+The owner looked for the job's description and did not find it: "About this job" started 1,157 px down, and one person saw only requirements. New order on the job page:
+1. Title, company, Apply, match ring. 2. Pay, hours, shift, experience, distance, posted. 3. **About this job**: 2 to 4 sentences of the posting's own start, then up to 4 duties, "Read all of it", and the link to the original. At 1440 x 900 its heading and first lines show without scrolling. 4. Tailoring (switch, bars, study line). 5. You have / They also ask for. 6. Checked against, Save.
+When the posting has no start text, take its first real sentences from anywhere but the requirements; when there is nothing but requirements, say "They only list what they ask for" and show those. Never invented, never a summary that says more than the posting. On a phone: the same order, first 3 lines, then "Read all of it".
