@@ -2,6 +2,8 @@
 
 **Reply address card, own Gmail:** never build a Gmail address from another provider's address. AOL, Yahoo etc. get a clear line plus a "Use the ATSHack inbox" button; gmial.com style typos get "Did you mean @gmail.com?". The line keeps its room so nothing moves. Test: look/tests/gm.py.
 
+The card is optional and says so. If a company form refuses a + in the email, use the person's normal email for that application and tell them we cannot track its replies.
+
 > **LOOK CHANGED 12-30, 7:35 PM: the owner now picks look 3, "Bold top"** (open look/look.html?l3; CSS rules start with `.l3`). Everything else in this plan stays: same pages, tabs, cards, words and behavior.
 > What changes: a deep navy band behind the header and the page title, light tabs with a white sliding pill, light title text on the band, the few real numbers in the band on a wide screen, and the white cards overlapping its lower edge. Below the band all is as before.
 > Who builds it: the `applications-2` agent (header, tabs, assets/dash-bar.css), as one shared layer in CSS that works on every tab, also on a phone. Other lanes: do NOT build your own band. Keep your page title and the text beside it on the shared classes and colour variables, and never assume a light background behind the title.
