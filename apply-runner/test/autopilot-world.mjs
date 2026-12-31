@@ -40,7 +40,7 @@ export const RULED = {
 export const rows = (only = Object.keys(JOBS)) => only.map(Number).map((i) => { const [pct, more = {}] = JOBS[i] || RULED[i]; return { id: N(i), title: 'Dispatch Coordinator', company: 'Harbor Co ' + i, place: 'Tacoma, WA', remote: false, miles: 5, pay_min: 24, pay_max: 29, pay_unit: 'hour', kind: 'Full time', shift: 'Days', pct, system: 'greenhouse', step: 1, url: `https://job-boards.greenhouse.io/acme${i}/jobs/${N(i)}`, ...more }; });
 export const RULES = { titles: [{ title: 'dispatch coordinator', level: 'entry' }], place: 'Tacoma, WA', miles: 25, remote: 'also', pay: 20, pay_unit: 'hour', shifts: ['day'], hours: ['full'], skip: ['Badger Freight'], match: 60, mode: 'auto', most: 20 };
 
-export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700, port = 0, who, whole = false } = {}) {
+export async function practice({ slots = 3, maxDay = 25, pace = 300, every = 700, port = 0, who, whole = true } = {}) {
   const company = await fake.start(), engine = await loadEngine(fake.ENGINE), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-run-')), at = (name) => path.join(dir, name), secret = randomBytes(32).toString('hex'), box = new Box(randomBytes(32).toString('hex')), errors = [], notes = [];
   // Greenhouse's form without its questions about the person (self-identification, accommodations): each of them stops an application, and that has its own job here (5)
   const standard = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../../extension/tests/apply/sites/greenhouse/shapes.json')))['greenhouse-19'], shape = JSON.parse(JSON.stringify(standard)); shape.fields = shape.fields.filter(({ label, section }) => !aboutThem(`${label} ${section || ''}`));
