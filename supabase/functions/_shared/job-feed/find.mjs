@@ -126,8 +126,10 @@ export function closeness(found, title) {
 /** Several kinds of work typed: the one this title belongs to. Level and nearness are asked of that one only: "junior" beside "ai engineer" says nothing about data center jobs. */
 export function typeOf(found, title) {
   if (!found.types) return found; let top = found.types[0], much = -1;
-  for (const t of found.types) { const c = Math.max(closeness(t, title), .8 * nearness(t, title)); if (c > much) { much = c; top = t; } } return top;
+  for (const t of found.types) { const c = Math.max(closeness(t, title), .8 * nearness(t, title), spread(t.words, title) ? .55 : 0, spread(t.near, title) ? .45 : 0); if (c > much) { much = c; top = t; } } return top;
 }
+/** Are all words of one of these titles somewhere in this one, in any order? The search finds them like that: "Building Engineer - Data Center" by "data center engineer", "Mobile Developer - AI Finance" by "ai developer". */
+const spread = (words, title) => { const t = ' ' + String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim() + ' '; return String(words || '').split(' or ').some((w) => { const l = w.replace(/ -\S+/g, '').toLowerCase().split(' ').filter(Boolean); return l.length > 0 && l.every((x) => t.includes(' ' + x + ' ') || t.includes(' ' + x + 's ')) && !(w.match(/ -\S+/g) || []).some((x) => t.includes(' ' + x.slice(2) + ' ')); }); };
 /** The same for near titles. */
 export const nearness = (found, title) => closeness({ say: [], words: found.near, families: found.near_families }, title);
 /** Several titles typed: one of each in turn, so the first page is not all baristas. items are in order already; stepOf and titleOf read one item. */
