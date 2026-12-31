@@ -3,6 +3,7 @@
  * var search = ATSJobSearch.make(h)    h = { ask(body) -> the server's answer or an error with .why, say(text, actions), host, head, body, live: the parts of the Jobs tab, titles(prefs) -> list of job titles,
  *   had() -> true when a search is saved, prefs() -> the saved search,
  *   open(): the panel is open, the list stays as it is, cancel(): back to the list, saved(): ask for the new list, cleared() -> Promise: start without a search, again(): the old search is back,
+ *   close(): the panel over the list was closed and nothing changed; cancel() when it is left out,
  *   last() -> the server's last answer to "list" (may be left out): its `knows` and `also` }
  * search.form(prefs)     with a saved search: a panel over the list, in #searchHost. Without one: the same form as a page of its own
  *
@@ -143,7 +144,7 @@
       var most = el('p', 'jf-hint', 'Most jobs do not list their pay. Those still show.'); add(s3, money.node, keep, most);
 
       // ---- more filters
-      var more = button('js-more', null, function () { var on = more.getAttribute('aria-expanded') !== 'true'; unfold(on); if (on && win.isConnected) root.requestAnimationFrame(function () { extra.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); }); }), moreWord = el('span'), moreN = el('span', 'js-n'), fold = el('div', 'js-fold'), extra = el('div', 'js-extra'), hide = text('A company or a word in the job title', 200, 'Hide a company or a word in the job title'), badHide = field('never', hide); more.append(moreWord, moreN, arrow()); extra.id = id('more'); more.setAttribute('aria-controls', extra.id); fields.append(more, fold); fold.append(extra);
+      var more = button('js-more', null, function () { var on = more.getAttribute('aria-expanded') !== 'true'; unfold(on); if (on) setTimeout(function () { if (win.isConnected && !extra.hidden) fold.scrollIntoView({ block: fold.offsetHeight > fields.clientHeight ? 'start' : 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); }, still.matches ? 0 : 280); }), moreWord = el('span'), moreN = el('span', 'js-n'), fold = el('div', 'js-fold'), extra = el('div', 'js-extra'), hide = text('A company or a word in the job title', 200, 'Hide a company or a word in the job title'), badHide = field('never', hide); more.append(moreWord, moreN, arrow()); extra.id = id('more'); more.setAttribute('aria-controls', extra.id); fields.append(more, fold); fold.append(extra);
       function set() { return [d.hours, d.level, d.never].filter(function (x) { return x.length; }).length + (d.days ? 1 : 0); }
       function unfold(on) { more.setAttribute('aria-expanded', String(on)); moreWord.textContent = (on ? 'Fewer' : 'More') + ' filters'; glide(fold, function () { extra.hidden = !on; }); }
       function flip(l, v) { var i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); }
@@ -160,20 +161,20 @@
       add(foot, over, kept, go); var x_ = had && hit('js-x', '\u00D7', function () { shut(); }); if (x_) x_.setAttribute('aria-label', 'Close');
       add(box, had && add(el('header'), title, x_), add(el('div', 'js-mid'), fields, side, keptToo), oops, foot, live); win.append(box); if (had) win.setAttribute('aria-labelledby', title.id);
 
-      var shown = null, lost = false, asking = false, again_ = false, timer = 0, dim = 0, tries = 0, dead = false, saving = false, asks = 0;      // shown: the last answer on the page. lost: the server does not find the place
+      var shown = null, lost = false, asking = false, again_ = false, timer = 0, dim = 0, tries = 0, dead = false, saving = false, asks = 0, rev = 0;      // shown: the last answer on the page. lost: the server does not find the place
       function prefs() {
         var q = { title: d.titles.join(', '), titles: d.titles, place: d.place, miles: d.miles, pay: d.pay, pay_unit: d.unit, remote: d.remote };
         if (uses('filters')) { if (d.hours.length) q.hours = d.hours; if (d.level.length) q.level = d.level; if (d.days) q.days = d.days; if (d.never.length) q.never = d.never; if (!d.nopay) q.keep_no_pay = false; if (d.shift && d.shift.length) q.shift = d.shift; } return q;
       }
       /** Something changed: count again, 300 ms after the last move, or at once after a press. One question at a time. */
-      function moved(ms) { counted(); side.dataset.waits = ''; if (!oops.hidden) oops.hidden = true; clearTimeout(timer); timer = setTimeout(ask, ms === undefined ? WAIT : ms); clearTimeout(dim); dim = setTimeout(function () { if (!dead && shown) { side.setAttribute('aria-busy', 'true'); label(null); } }, 700); }
+      function moved(ms) { counted(); rev++; side.dataset.waits = ''; if (!oops.hidden) oops.hidden = true; clearTimeout(timer); timer = setTimeout(ask, ms === undefined ? WAIT : ms); clearTimeout(dim); dim = setTimeout(function () { if (!dead && shown) { side.setAttribute('aria-busy', 'true'); label(null); } }, 700); }
       function counted() { var k = set(); moreN.hidden = !k; moreN.textContent = k; }
       function settle() { clearTimeout(dim); side.removeAttribute('aria-busy'); delete side.dataset.waits; }
       async function ask() {
         if (dead || knows && !uses('count')) return; if (asking) { again_ = true; return; }
         if (!d.titles.length) { lost = false; settle(); return paint({ total: 0, types: [], jobs: [] }); } if (d.titles[0].length < 2 && d.titles.length === 1) return settle();
-        asking = true; again_ = false; var mine = ++asks, r = null, why = ''; try { r = await h.ask({ action: 'count', best: true, prefs: prefs() }); } catch (e) { why = e.why || 'server'; } asking = false; if (dead) return;
-        if (again_) return ask();
+        asking = true; again_ = false; var mine = rev, r = null, why = ''; try { r = await h.ask({ action: 'count', best: true, prefs: prefs() }); } catch (e) { why = e.why || 'server'; } asking = false; if (dead) return;
+        if (again_) return ask(); if (mine !== rev && (r || why !== 'action')) return;      // something moved meanwhile: this answer is to an older question, and the next one is already on its way
         if (r) { if (!knows) { knows = ['filters', 'count', 'near', 'nowhere', 'miles']; able(); } lost = false; tries = 0; if (r.also && !also.length) { also = r.also; glide(s1, drawIdeas); } settle(); paint(r); if (r.checking && ++asks < 200) timer = setTimeout(ask, 60); return; }
         if (why === 'action' || why === 'off') { if (!knows) { knows = []; able(); } settle(); return; }      // a server from before the count: the form as it was, without it
         lost = why === 'place'; if (lost) { settle(); if (document.activeElement !== place) wrong('place'); return paint(null, 'We could not find that place yet.'); }
@@ -217,7 +218,7 @@
         catch (x) { if (dead) return; saving = false; label(shown ? shown.total : null); if (x.why === 'titles') stop('title', 'titles'); else if (bad[x.why]) stop(x.why); else if (x.why === 'miles') { miles.bad(WRONG.miles); miles.input.focus(); } else { oops.textContent = x.why === 'sign-in' ? 'Not saved: you were signed out. Sign in again in another tab, then press the button again.' : 'Not saved. Try again in a minute.'; oops.hidden = false; } }
       });
       function gone() { if (dead) return; dead = true; clearTimeout(timer); clearTimeout(dim); clearTimeout(asked); root.removeEventListener('hashchange', away); if (win.open) win.close(); if (had) { win.remove(); var s = document.getElementById('searchHost'); if (s && !s.firstChild) s.hidden = true; } if (open === me) open = null; }
-      function shut() { if (saving || dead) return; gone(); h.cancel(); }
+      function shut() { if (saving || dead) return; gone(); (h.close || h.cancel)(); }
       function away() { if (!/^#?feed(\/|$)/.test(root.location.hash.slice(1)) && root.location.hash) shut(); }      // Back, or a link: the panel does not stay over another page
       async function clear() {      // the server forgets the search; a press on Undo gives it back
         var b = this, was = h.prefs(); b.disabled = true; b.textContent = 'Clearing';
