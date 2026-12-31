@@ -88,6 +88,8 @@
     function nextUp(not) { return openOnes().filter(function (x) { return x.id !== not && wordOf(x)[1] === 'you'; }); }
 
     // ================================================================ asking the server
+    // something may be going out right now, or goes out by itself: then nobody can say that nothing is sent
+    function onItsWay() { return !loaded || jobs.some(function (x) { return busy[x.id] === 'send' || /^(sending|checking)$/.test(x.state) || x.consent && /^(queued|working)$/.test(x.state); }) || locals().some(function (p) { return p.consent && p.posted; }); }
     function look() { if (asking) return asking; asking = ask().then(function () { asking = null; }); return asking; }
     async function ask() {
       clearTimeout(timer);
@@ -97,7 +99,7 @@
         allow = a.consent && a.consent.on === true && a.consent.version && /<company>/.test(a.consent.words || '') ? a.consent : null;      // sending without asking again: only while our server allows it
         trouble = ''; signedOut = false; missed = 0; loaded = true;
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); delete mines[x.id]; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); locals().forEach(function (p) { if (p.unsure && !--p.unsure) { p.posted = false; p.why = 'It did not start. Nothing was sent.'; } }); letGo();
-      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
+      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. ' + (onItsWay() ? 'This page shows how it stands when you are online again.' : 'Nothing is sent without you.') : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
       paint(); var going = moving() || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
       if (!signedOut && (missed ? missed < 20 && !document.hidden : going)) timer = setTimeout(look, document.hidden ? 20000 : missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
