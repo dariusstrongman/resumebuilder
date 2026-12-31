@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { asksAboutUs } from './rules-server.mjs';
-import { SAID, STANDING_WORDS, chosenOnly, standingOf } from './standing.mjs';
+import { SAID, STANDING_WORDS, chosenOnly, standingOf, together } from './standing.mjs';
 import { numbers } from './track.mjs';
 
 // What "Jobs for you" talks to: DASHBOARD-CALLS.md, on top of the same queue and the same rules as the phone page. It has no network. door.mjs stands in
@@ -55,7 +55,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
   // their own clock, as their browser says it. Anything that is no time zone is ignored
   const clock = (person, tz) => { if (typeof tz === 'string' && tz.length < 60) try { store.person(person, { tz }); } catch (_) { /* no such place */ } };
   const way = (id, raw) => { let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, { ...at, at: Date.now() }); };
-  const kept_ = (person) => store.kept(person).consentAll;
+  const kept_ = (person) => { const all = store.kept(person).consentAll; return all?.version === CONSENT.version ? all : null; };   // given under older words: it counts no more, and they are asked again
   const LOOK = "step in ('opening','filling','SUBMITTING') or live != ''";   // somebody works on it, or its page is open for the person
 
   const server = http.createServer(async (request, response) => {
@@ -95,7 +95,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         for (const [old, each] of ways || []) if (Date.now() - each.at > 20000 && !ids.includes(old)) ways.delete(old);
         return reply(200, { ids,
         // the runner took these out of the line and waits for their way. file: they pressed Send, or gave their consent, so the place for files may open too
-        need: ways ? store.all("select * from jobs where step = 'opening'").filter((row) => runner.sessions.has(row.id) && !runner.sessions.get(row.id).way).map((row) => { const { job } = store.read(row); return { id: row.id, person: row.person, link: job.site.form, file: row.go !== null || !!job.fileOut || !!job.consent }; }) : [] });
+        need: ways ? store.all("select * from jobs where step = 'opening'").filter((row) => runner.sessions.has(row.id) && !runner.sessions.get(row.id).way).map((row) => { const { job } = store.read(row); return { id: row.id, person: row.person, link: job.site.form, file: row.go !== null || !!job.fileOut || store.holds({ job, row }) }; }) : [] });
       }
       if (what === 'way' && method === 'POST') { const { id: job, none } = await body(request, 500); if (store.get('select 1 from jobs where id = ?', String(job))) { if (none === true) ways?.set(String(job), { none: true, at: Date.now() }); else way(String(job), request.headers['x-way']); } return reply(200, { ok: true }); }   // after a restart of ours the door says it again
       const person = String(request.headers['x-person'] || '');
@@ -150,7 +150,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const { press, ...application } = raw;   // "Apply means send" is not for this door
         if (application.consent?.kind === 'rules') return refuse('fields');
-        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: { ...chosenOnly(kept.facts, kept.picked), ...chosenOnly(said.facts, said.picked) }, standing: kept.standing?.on === true, after: next });
+        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept_(person) && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: CONSENT.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: together(kept, said), standing: kept.standing?.on === true, after: next });
         if (!got.ok) return refuse(got.reason);
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }

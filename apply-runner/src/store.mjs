@@ -114,7 +114,7 @@ export class Store {
     const consent = raw.consent ? consentOf(raw.consent, { company: job.company, own }) : null;
     if (raw.consent && !consent) return { ok: false, reason: 'fields' };
     if (consent && !this.lane(site.id)) return { ok: false, reason: 'off' };
-    if (consent) { job.consent = { kind: consent.kind, version: consent.version, at: this.now(), truth: truthIn(consent) }; packet.give = true; }   // the file goes in with the answers: nobody looks in between
+    if (consent) { job.consent = { kind: consent.kind, version: consent.version, at: this.now(), truth: truthIn(consent) }; }
     if (/^[\w-]{1,40}$/.test(String(raw.show?.feed ?? ''))) job.feed = raw.show.feed;
     delete packet.site;
     try {
@@ -257,8 +257,8 @@ export class Store {
       if (reason) return { ok: false, reason };
       // nobody pressed Send, but there is a consent for this one, it still holds, and the runner found nothing on the form that is the person's
       const lane = !mine.go && mine.consent === 1 && job.consent && this.lane(job.site.id), noted = lane && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.consent.at);
-      if (lane && job.consent.kind === 'rules' && (this.mayGo ? this.mayGo(row.person, job.id) : 'off')) return { ok: false, reason: 'stopped' };
-      if (lane && job.consent.kind === 'rules' && this.usedToday(row.person, 'rules') >= this.rulesDaily) return { ok: false, reason: 'daily' };   // Autopilot is asked at the last moment. Nobody there to ask is a no
+      const no = lane ? this.rulesNo(held) : '';
+      if (no) return { ok: false, reason: no };   // Autopilot is asked at the last moment, once more
       if (!(applies && noted) && !covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && !alone(modeOf(person.mode, this.modes), job.match)
         && !(applies && !mine.go && this.applySends && fresh(job.press, now) && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.press.at))) return { ok: false, reason: 'review' };
       this.run('insert into claims values (?, ?, ?, ?, ?)', row.person, engine.keyOf(ask), ask.company, now, lane && job.consent.kind === 'rules' ? 'rules' : 'runner'); job.claimedAt = now;   // the primary key is the last word: a second one is refused by the database itself
@@ -267,6 +267,15 @@ export class Store {
       this.write('', held);
       return { ok: true, token: randomBytes(16).toString('hex'), expiresAt: now + engine.TOKEN_MS };
     });
+  }
+  // The consent as it stands this second: it may have been taken back since the job was read
+  holds({ job, row }) { return !!job.consent && this.get('select consent from jobs where id = ?', row.id)?.consent === 1 && this.lane(job.site.id); }
+  // May the resume go to the company's page? After their Send, or while the consent holds. Never on a consent that is gone
+  fileMay(held, packet) { return packet?.give === true || this.holds(held); }
+  // Autopilot's own jobs, asked before their page is opened and again before Submit. Nobody there to ask is a no
+  rulesNo(held) {
+    const { job, row } = held; if (job.consent?.kind !== 'rules' || !this.holds(held) || this.get('select go from jobs where id = ?', row.id)?.go) return '';
+    return (this.mayGo ? this.mayGo(row.person, job.id) : 'off') ? 'rules-off' : this.usedToday(row.person, 'rules') >= this.rulesDaily ? 'rules-day' : '';
   }
   // Stop, in the moment between the yes and the click. Nobody has pressed anything yet, so the yes is taken back as if it had never been
   cancel(held) {

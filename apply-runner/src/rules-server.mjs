@@ -12,6 +12,8 @@ export const WHY = {
   cut: 'We were cut off while this one was being sent. Check your email. We will not send it again.',
   stuck: 'The page did not work with us twice. Please finish this one yourself.',
   stopped: 'You stopped this one before it was sent.',
+  'rules-off': 'Autopilot is off, so this one was not sent.',
+  'rules-day': 'Autopilot has sent its most for today, so this one was not sent.',
   nobody: 'We pressed Submit, and the page then asked for something only you can do. Nobody answered in time. Check your email. We will not press again.',
   nocode: 'Not sent. The code was not entered in time, so the company does not have your application.',
   newcode: 'The company is asked for a new code.',
