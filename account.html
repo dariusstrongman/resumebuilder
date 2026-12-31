@@ -25,18 +25,18 @@
     <link rel="stylesheet" href="/assets/account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/apps-board.css?v=1231dash">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/apps-board.css?v=1231rest">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231dash">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231rest">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231dash', 'job-search.css': '1231dash', 'job-feed.js': '1231dash', 'job-feed.css': '1231dash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231dash', 'autopilot-page.css': '1231dash', 'account-api.js': '1228b', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231dash', 'settings-page.js': '1231dash', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231live', 'job-feed.css': '1231flash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231rest', 'settings-page.js': '1231rest', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -135,6 +135,7 @@
                   }
                   window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
                     number: function (name, n, user) { number(name, n); nums[name] = n; keep(user); },
+                    keep: function (k, v, user) { nums[k] = v; keep(user); }, kept: function (k) { return nums[k] === undefined ? null : nums[k]; },      // what else stood in the bar and the menus at this member's last visit: plan, missing
                     many: function (yes, user) { root.removeAttribute('data-many-new'); if (yes === null) return; root.toggleAttribute('data-many', yes); nums.many = yes; keep(user); } };
                   function keep(user) { nums.user = user; try { localStorage.setItem(KEEP, JSON.stringify(nums)); } catch (e) {} }
                   // The numbers in the tabs. What they were at this member's last visit stands there at the first paint, so nothing moves when they come (12-30).
@@ -180,7 +181,7 @@ document.getElementById('jumpPlace').addEventListener('click',open);
 document.addEventListener('keydown',function(e){if(e.defaultPrevented||e.isComposing||e.repeat)return;var k=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k',s=e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey;if(!k&&!s)return;
 var t=e.target,other=document.querySelector('dialog[open]:not(.jump)')||[].some.call(document.querySelectorAll('.modal,[aria-modal=true]'),function(m){return m.getClientRects().length;});      // another window is open: it goes first
 if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false]),iframe')))return;e.preventDefault();if(!other)open();});})();</script>
-<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
+<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
 <div id="searchHost" hidden></div><div id="jumpHost" hidden></div><div id="newsHost" aria-hidden="true" hidden></div>
@@ -232,7 +233,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 <div class="jobs-home" id="jobsHome">
                 <header class="page-h g-head apps-h"><h1>Applications</h1><button type="button" class="job-btn" id="addOpen" aria-expanded="false" aria-controls="addPart" onclick="var p=document.getElementById('addPart');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)document.getElementById('addText').focus()">Add a job</button><p id="appsSay">What you applied to and what you saved.</p></header>
                 <section class="account-section part add" id="addPart" data-part="add" aria-labelledby="addTitle" hidden>
-                    <form id="addForm" autocomplete="off">
+                    <form id="addForm" autocomplete="off" onsubmit="if(!window.ATSAddReady){event.preventDefault();window.ATSAddEarly=true;var b=document.getElementById('addGo');b.setAttribute('aria-disabled','true');b.textContent='One moment'}">
                         <h2 id="addTitle"><label for="addText">Add a job</label></h2>
                         <textarea id="addText" rows="1" placeholder="Paste the posting or its link" aria-describedby="addHint"></textarea>
                         <div id="addMore" hidden>
@@ -495,18 +496,18 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<footer class="dash-foot is-away"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack&nbsp;&middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer><script>/* the foot comes when the page above it has its size: never seen moving on a load or a change of tab */(function(){var f=document.querySelector('.dash-foot'),t=0,tall=0,same=0,n=0;function busy(){return document.querySelector('.account-dashboard.is-loading')||n++<60&&[].some.call(document.querySelectorAll('.acc-body [aria-busy="true"],.acc-body .resumes-wait,.acc-body .is-wait'),function(x){return x.getClientRects().length;});}function look(){var h=document.body.offsetHeight;same=h===tall&&!busy()?same+1:0;tall=h;if(same<3)return void(t=setTimeout(look,110));n=0;f.classList.remove('is-away');}function away(){clearTimeout(t);same=n=0;f.classList.add('is-away');t=setTimeout(look,110);}document.addEventListener('atshack:tab',away);away();})();</script>
+<footer class="dash-foot is-away"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack&nbsp;&middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer><script>/* the foot comes when the page above it has its size: never seen moving on a load or a change of tab */(function(){var f=document.querySelector('.dash-foot'),t=0,tall=0,same=0,n=0;function busy(){return document.querySelector('.account-dashboard.is-loading')||n++<60&&[].some.call(document.querySelectorAll('.acc-body [aria-busy="true"],.acc-body .resumes-wait,.acc-body .is-wait'),function(x){return x.getClientRects().length;});}function look(){var h=document.body.offsetHeight;same=h===tall&&!busy()?same+1:0;tall=h;if(same<3)return void(t=setTimeout(look,110));n=0;f.classList.remove('is-away');}function away(){clearTimeout(t);same=n=0;f.classList.add('is-away');t=setTimeout(look,110);}/* another tab whose page is already there: the foot stays, and only its place is looked at again */document.addEventListener('atshack:tab',function(){if(f.classList.contains('is-away'))return away();setTimeout(function(){n=0;if(busy())away();});});away();})();</script>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=1231dash"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=1231dash"></script>
+<script src="/assets/saved-resumes.js?v=1231rest"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/apps-board.js?v=1231dash"></script>
-<script src="/assets/plan-page.js?v=1231dash"></script><script src="/assets/settings-page.js?v=1231dash"></script>
+<script src="/assets/apps-board.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=1231rest"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231dash"></script>
+<script src="/assets/jobs-page.js?v=1231live"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -887,7 +888,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         if (jobsPage) jobsPage.refresh();
         if (resumeList) { resumeList.update({ resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), failed: !store.loaded }); document.getElementById('retentionNote').hidden = planFailed || !store.total; }
     }
-    document.addEventListener('atshack:tab', function(e) { if (e.detail === 'resumes') makeResumes(); });
+    when(['resumes']).then(makeResumes);      // pressed, or once the page is quiet: then the first visit has the list at once
     async function showResume(id) { window.location.hash = '#resumes'; await makeResumes(); resumeList.open(id); }
 
     // ── TAILOR, FROM A JOB OR A RESUME ─────────────────────────────────────
@@ -1068,7 +1069,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
-                autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: document.createElement('div'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,
+                autoTab(true); ATSAutopilotPage.mount({ calls: calls, quiet: function(f) { quiet_.then(f); }, row: document.createElement('div'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,
                     texts: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); },
                     jobs: function() { var all = jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; return { all: 0, known: all, send: all.filter(function(j) { return j.url && applying.takes(j.url); }) }; },
                     resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
@@ -1129,11 +1130,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // ── WHAT THIS PERSON CAN OPEN: the menu under the picture (assets/account-menu.js) and the jump box (assets/jump.js) ask here ──────────
     // ATSDash.can(name)  feed, jobs, auto, resumes, plan, settings, api, answers, search.   ATSDash.missing(n)  My answers says how many are still missing (null: nobody knows); read here when the menu opens.
     // ATSDash.changeSearch()  to Jobs, with Change search open.   The event atshack:can says that one of them changed.
-    var missing = null, missingAt = 0;
+    var missing = window.ATSDashTabs.kept('missing'), missingAt = 0;
     function told() { document.dispatchEvent(new CustomEvent('atshack:can')); }
     window.ATSDash = {
         can: function(n) { var r = document.documentElement; return n === 'feed' || n === 'search' ? r.hasAttribute('data-feed') : n === 'auto' ? r.hasAttribute('data-auto') : n === 'answers' ? !!applying : true; },
-        missing: function(n) { if (n === undefined) return missing; missing = n; missingAt = Date.now(); told(); }, changeSearch: changeSearch
+        missing: function(n) { if (n === undefined) return missing; missing = n; missingAt = Date.now(); window.ATSDashTabs.keep('missing', n, user.id); told(); }, changeSearch: changeSearch
     };
     told(); new MutationObserver(told).observe(document.documentElement, { attributes: true, attributeFilter: ['data-feed', 'data-auto'] });
     function filePart(n) { return new Promise(function(yes, no) { var css = /\.css$/.test(n), x = document.createElement(css ? 'link' : 'script'); if (css) { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); x.onload = yes; x.onerror = function() { x.remove(); no(new Error('no file')); }; document.head.append(x); }); }
@@ -1175,7 +1176,6 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.user === user.id && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}
     ATSDashView.mount({ host: document.getElementById('viewHost'), back: function() { var h = window.location.hash; return backTo || (/^#edit\//.test(h) ? 'your resumes' : placeName()); }, changed: resumeEdited });
     performance.mark('jobs-shown');
-    if (window.ATSDashTabs.name() === 'resumes') makeResumes();
     window.ATSDashLandApi();
     bringResumesHome();
     jobsPage.warm(); setTimeout(keepHeights, 60); setTimeout(keepHeights, 1500);

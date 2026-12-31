@@ -59,6 +59,8 @@
     copy.querySelectorAll('[data-never-kept]').forEach(function (n) { n.textContent = ''; });       // an API key that is shown once stays out of storage
     copy.querySelectorAll('[data-fail]').forEach(function (n) { n.hidden = true; });          // a message about something that went wrong is not kept
     copy.querySelectorAll('[aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
+    copy.querySelectorAll('[data-behind]').forEach(function (n) { n.remove(); });       // a part made behind its own picture is not ready: the picture goes on (assets/jobs-page.js)
+    copy.querySelectorAll('[data-picture]').forEach(function (n) { ['data-picture', 'inert', 'aria-hidden'].forEach(function (a) { n.removeAttribute(a); }); });
     return copy.innerHTML;
   }
   // Only a page at rest is kept (12-29). Anything that was in the middle of something (a button switched off while it works, a wait) or that
@@ -72,7 +74,9 @@
   function save() {
     var rest = came === who() && !kept.some(function (k) { return unsettled(k.el); });   // after a sign-out nothing of that person is kept
     store(Y, scrollY > 24 ? String(Math.round(scrollY)) : null);
+    var now = location.pathname + location.search + location.hash;      // the address a refresh will have: a tab or a job opened since then is part of it
     kept.forEach(function (k) {
+      if (now !== here) { store(k.key, null); k.key = KEEP + now + ' ' + k.of; }
       var text = !rest ? '' : freeze(k.el), attrs = !rest ? '' : [].map.call(k.el.attributes, function (x) { return [x.name, x.value]; });
       store(k.key, text && text.length < MAX ? JSON.stringify({ at: Date.now(), who: who(), page: k.page, html: text, attrs: attrs, body: document.body.hasAttribute('data-keep-class') ? document.body.className : null }) : null);
     });
@@ -86,7 +90,7 @@
       var el = document.querySelector(selector); if (!el) return false;
       var key = KEEP + here + ' ' + selector, page = sum(el.innerHTML), old = null;
       el.querySelectorAll('button:disabled').forEach(function (b) { b.setAttribute('data-off-at-rest', ''); });   // off in the page's own HTML (Undo)
-      kept.push({ el: el, key: key, page: page });
+      kept.push({ el: el, key: key, page: page, of: selector });
       try { old = again && JSON.parse(load(key)); } catch (e) {}
       // only for the same sign-in, the same version of the page, and at most 30 minutes old
       if (!old || old.who !== who() || old.page !== page || Date.now() - old.at > 1800000) return false;
