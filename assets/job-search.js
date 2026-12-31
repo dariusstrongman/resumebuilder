@@ -161,7 +161,7 @@
       add(foot, over, kept, go); var x_ = had && hit('js-x', '\u00D7', function () { shut(); }); if (x_) x_.setAttribute('aria-label', 'Close');
       add(box, had && add(el('header'), title, x_), add(el('div', 'js-mid'), fields, side, keptToo), oops, foot, live); win.append(box); if (had) win.setAttribute('aria-labelledby', title.id);
 
-      var shown = null, lost = false, asking = false, again_ = false, timer = 0, dim = 0, tries = 0, dead = false, saving = false, asks = 0, rev = 0;      // shown: the last answer on the page. lost: the server does not find the place
+      var shown = null, lost = false, asking = false, again_ = false, timer = 0, dim = 0, dead = false, saving = false, asks = 0, rev = 0;      // shown: the last answer on the page. lost: the server does not find the place
       function prefs() {
         var q = { title: d.titles.join(', '), titles: d.titles, place: d.place, miles: d.miles, pay: d.pay, pay_unit: d.unit, remote: d.remote };
         if (uses('filters')) { if (d.hours.length) q.hours = d.hours; if (d.level.length) q.level = d.level; if (d.days) q.days = d.days; if (d.never.length) q.never = d.never; if (!d.nopay) q.keep_no_pay = false; if (d.shift && d.shift.length) q.shift = d.shift; } return q;
@@ -173,12 +173,13 @@
       async function ask() {
         if (dead || knows && !uses('count')) return; if (asking) { again_ = true; return; }
         if (!d.titles.length) { lost = false; settle(); return paint({ total: 0, types: [], jobs: [] }); } if (d.titles[0].length < 2 && d.titles.length === 1) return settle();
-        asking = true; again_ = false; var mine = rev, r = null, why = ''; try { r = await h.ask({ action: 'count', best: true, prefs: prefs() }); } catch (e) { why = e.why || 'server'; } asking = false; if (dead) return;
+        asking = true; again_ = false; var mine = rev, later = 1000, r = null, why = ''; try { r = await h.ask({ action: 'count', best: true, prefs: prefs() }); } catch (e) { why = e.why || 'server'; later = +e.after > 0 ? Math.min(60, +e.after) * 1000 : 1000; } asking = false; if (dead) return;
         if (again_) return ask(); if (mine !== rev && (r || why !== 'action')) return;      // something moved meanwhile: this answer is to an older question, and the next one is already on its way
-        if (r) { if (!knows) { knows = ['filters', 'count', 'near', 'nowhere', 'miles']; able(); } lost = false; tries = 0; if (r.also && !also.length) { also = r.also; glide(s1, drawIdeas); } settle(); paint(r); if (r.checking && ++asks < 200) timer = setTimeout(ask, 60); return; }
+        if (r) { if (!knows) { knows = ['filters', 'count', 'near', 'nowhere', 'miles']; able(); } lost = false; if (r.also && !also.length) { also = r.also; glide(s1, drawIdeas); } settle(); paint(r); if (r.checking && ++asks < 200) timer = setTimeout(ask, 60); return; }
         if (why === 'action' || why === 'off') { if (!knows) { knows = []; able(); } settle(); return; }      // a server from before the count: the form as it was, without it
         lost = why === 'place'; if (lost) { settle(); if (document.activeElement !== place) wrong('place'); return paint(null, 'We could not find that place yet.'); }
-        if ((why === 'often' || why === 'busy' || why === 'slow') && ++tries < 6) { timer = setTimeout(ask, 1000); return; } tries = 0; settle(); paint(null, 'The count is not answering right now. You can still save.');
+        if (why === 'often' || why === 'busy' || why === 'slow') { paint(null, 'Counting'); side.setAttribute('aria-busy', 'true'); clearTimeout(timer); timer = setTimeout(ask, later); return; }      // the server has its hands full: it is asked again when it said so (e.after, seconds), however often that takes. No error, no zero, no old number
+        settle(); paint(null, 'The count is not answering right now. You can still save.');
       }
       function label(total) { go.textContent = saving ? 'Saving' : typeof total === 'number' ? total ? 'Show ' + many(total, 'job') : 'Nothing fits yet' : had && !uses('count') ? 'Save and show jobs' : 'Show my jobs'; go.disabled = saving || total === 0; }
       function roll(to) {      // the number runs to its new value, once
