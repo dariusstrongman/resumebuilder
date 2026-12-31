@@ -432,8 +432,8 @@ export function endOf(row) {
     case 'honest': case 'review': case 'look': case 'once': case 'no-form': return yours('look');
     case 'duplicate': case 'twin': case 'company-limit': return ['skipped', 'before'];
     case 'closed-job': case 'gone': return ['skipped', 'closed'];
-    case 'daily': return ['skipped', 'full'];
-    case 'stopped': return ['skipped', 'stopped'];
+    case 'daily': case 'rules-day': return ['skipped', 'full'];
+    case 'stopped': case 'rules-off': return ['skipped', 'stopped'];
     case 'off': case 'server-off': case 'held': case 'consent': return ['skipped', 'system'];
     default: return ['skipped', 'trouble'];
   }
