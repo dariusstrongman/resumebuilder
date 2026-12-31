@@ -13,6 +13,8 @@ import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
 import { easy, lift } from './easy.mjs';
 import { isPaper, judge, personOf, rung } from './hard.mjs';
+/** What this server can do that the one before could not. The page shows a filter, the count and "Closest" only when it reads their names here. */
+export const KNOWS = ['filters', 'count', 'near', 'nowhere', 'miles'];      // nowhere: a search without a city. miles: any whole number from 1 to 250
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230i', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
 const sought = (title, mine) => { const { families, types: _, ...rest } = find(title, { mine }); return { families, find: rest }; }, flat = (o) => JSON.stringify(o, Object.keys(o || {}).sort());
@@ -130,7 +132,7 @@ export async function answer(ctx, user, body) {
   if (act === 'places') return good({ places: typeof body.q === 'string' ? await firstOf(spots(body.q, true), (q) => rpc('job_feed_places_like', { q }), (x) => x.length) || [] : [] });
 
   /** What a person set in the search, checked. -> { bad } or the search as it is saved. */
-  async function searchOf(p, mineOf, tried = false) { const no = (bad) => ({ bad });
+  async function searchOf(p, mineOf, tried = false) { const no = (bad) => ({ bad }); if (p.filters && typeof p.filters === 'object' && !Array.isArray(p.filters)) p = { ...p.filters, ...p };      // a saved search sent back as it came: its filters stand in a part of their own, and none is lost in silence
     const title = (Array.isArray(p.titles) ? p.titles.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim()).join(', ') : typeof p.title === 'string' ? p.title : '').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s+/g, ' ').trim(), place = typeof p.place === 'string' ? p.place.trim().slice(0, 80) : '';
     if (Array.isArray(p.titles) && (p.titles.length > 6 || p.titles.some((t) => typeof t !== 'string' || t.trim().length > 60))) return no(p.titles.length > 6 ? 'titles' : 'title');      // said, never cut in silence
     if (title.length < 2 || title.length > (/[,;/\n]/.test(title) ? 400 : 120) || !/[\p{L}\p{N}]/u.test(title)) return no('title');
@@ -156,9 +158,12 @@ export async function answer(ctx, user, body) {
     const top = body.best ? await firstThree(p, looks, types, out, c.total) : {};
     return good({ total: c.total, types: (types || [null]).map((t, i) => ({ title: t ? shown(t.title) : p.title, count: t ? n[i] : c.total })), near: c.near || undefined, far: c.far || undefined, unlisted: c.unlisted || undefined, nopay: c.nopay || undefined, hides: c.hides || {}, back: c.back || {}, ...top });
   }
+  /** The titles on the newest resume that a search does not have yet, for "Your resume also fits". */
+  function titlesIn(looks) { return (looks.broad ? [] : looks.titles || []).concat((looks.types || []).map((t) => t.title)); }
+  function others(have) { const said = new Set(have.map((t) => t.toLowerCase())), l = resumes.length ? titlesOf(resumes[0].text).filter((t) => !said.has(t.toLowerCase())).slice(0, 4).map(shown) : []; return l.length ? l : undefined; }
   /** The first three of the list a search would show, by the very same order. A free member is only ever told of the jobs they were given today: here too. */
   async function firstThree(p, looks, types, out, total) {
-    const said = new Set((looks.titles || []).concat((looks.types || []).map((t) => t.title)).map((t) => t.toLowerCase())), also = resumes.length ? titlesOf(resumes[0].text).filter((t) => !said.has(t.toLowerCase())).slice(0, 4).map(shown) : [], more = also.length ? { also } : {};
+    const more = { also: others(titlesIn(looks)) };
     if (!total) return { jobs: [], ...more };
     let jobs, of, tag = () => ({});
     if (who.pro) { const o = await ordered({ looks, types, side: 'all', sort: 'best', type: null, out, tried: p, pro: true }); if (o.left) return { checking: o.left, ...more }; jobs = o.order.slice(0, 3); of = o.of; if (o.kinds) tag = (j) => ({ type: o.kinds.of(j) }); }
@@ -179,7 +184,7 @@ export async function answer(ctx, user, body) {
   }
 
   if (act === 'list') {
-    if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
+    if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro, knows: KNOWS, also: others([]) });
     const out = await outOf();      // read every time: a job the person just applied to is gone with the next look. not: jobs whose application is running right now, only the page knows them; treated the same for this one answer, nothing kept
     const mine = resumes.length ? titlesOf(resumes[0].text) : [], looks = find(who.prefs.title, { mine }), again = sought(who.prefs.title, mine); if (flat(who.prefs.find) !== flat(again.find)) await rpc('job_feed_find_again', { p_user: user, p_title: who.prefs.title, p: again });      // a search saved before find.mjs knew more
     const { find: _, filters, ...prefs } = who.prefs, types = looks.types && !looks.broad && looks.types.length > 1 ? looks.types : null; prefs.titles = types ? types.map((t) => shown(t.title)) : [who.prefs.title]; if (filters) { const { q: _q, ...f } = filters; prefs.filters = f; }
@@ -188,7 +193,7 @@ export async function answer(ctx, user, body) {
     const { pool, kinds, where, of: scored, left, order } = await ordered({ looks, types, side, sort, type: types && Number.isInteger(body.type) && types[body.type] ? body.type : null, out, tried: null, pro: who.pro }), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0)), levels = (j) => levelsFor(looks, j);
     const away = (j) => { const m = j.remote ? null : miles(who.prefs, j); return { miles: m, far: j.step > 2 ? m : undefined }; };
     if (left) return good({ checking: left });                       // the page asks again; nothing is shown half-checked
-    const plain = pool.jobs.filter((j) => j.step === 1 && !j.rel).length, kin = plain < 5 ? pool.jobs.filter((j) => j.step === 1 && j.rel).length : 0, same = looks.level ? pool.jobs.filter((j) => j.step === 1 && !(kin && j.rel) && levelTier(looks, j.title) === 0).length : null, text = told(looks, { ...pool, same, rel: kin }, who.prefs.miles), base = { prefs, note: text || undefined, offer: looks.offer && !(pool.total - pool.near - pool.far) ? looks.offer : pool.total ? undefined : like(who.prefs.title, 4).concat(mine).slice(0, 5), wider: pool.near || pool.far ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
+    const plain = pool.jobs.filter((j) => j.step === 1 && !j.rel).length, kin = plain < 5 ? pool.jobs.filter((j) => j.step === 1 && j.rel).length : 0, same = looks.level ? pool.jobs.filter((j) => j.step === 1 && !(kin && j.rel) && levelTier(looks, j.title) === 0).length : null, text = told(looks, { ...pool, same, rel: kin }, who.prefs.miles), base = { prefs, knows: KNOWS, also: others(titlesIn(looks)), note: text || undefined, offer: looks.offer && !(pool.total - pool.near - pool.far) ? looks.offer : pool.total ? undefined : like(who.prefs.title, 4).concat(mine).slice(0, 5), wider: pool.near || pool.far ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
     const tag = (j) => (kinds ? { type: kinds.of(j) } : {});
     if (kinds) { base.types = types.map((t, key) => ({ key, title: shown(t.title), counts: kinds.counts[key], ...(resumes.length && kinds.weak(key, scored) && { noResume: true }) })); if (kinds.type !== null) base.type = kinds.type; }
     if (who.pro) {
