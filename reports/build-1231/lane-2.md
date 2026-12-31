@@ -33,7 +33,9 @@ Every picture: **left the approved master, right the real page** with invented p
   `{ kind: 'one', until: isPro ? (function() { var f = new Date(getCapWindowStart(sub.current_period_start, sub.plan)), n = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + 1, new Date(sub.current_period_start).getUTCDate())), e = new Date(sub.current_period_end); return fmtDate(n < e ? n : e).replace(/, \d{4}$/, ''); })() : '', pack: (/\$\d+/.exec(document.querySelector('#packSell .buy__price strong').textContent) || [''])[0] }`
 - **NEEDS LANE 1:** `glide.css`, the letter tile is light for every company in the master: `.g-tile{background:#F9FAFC;box-shadow:0 0 0 1px #10182814,0 1px 2px #1018280d;color:#3A4661;font-weight:700}`. Jobs has it already; lanes 4 and 5 stopped colouring theirs too.
 - **NEEDS LANE 1:** `scripts/test-dash-joined.mjs`, "one company, one colour" still wants a coloured tile. It should want the same light tile on Jobs, Applications and Autopilot.
-- **NEEDS LANE 4:** `scripts/test-apply-page.mjs`, "no box, no word about it": the words "You press Send" stand in `.jf-deed` now. I changed that one line, take it at the join.
+- **NEEDS LANE 1:** `account.html`, `early(n)`: a refresh shows the kept Jobs page for a moment without its styles, because the file is only preloaded. It was so before this build too. The line: `l.rel = /\.css$/.test(n) ? 'stylesheet' : 'preload'; if (l.rel === 'preload') l.as = 'script';`
+- **NEEDS LANE 4:** `scripts/test-apply-page.mjs`, three checks on places: "You press Send" stands in `.jf-deed` now, and the ring stands left of the main button, both beside the title, also at 1024. I changed these three lines, take them at the join.
+- **NEEDS LANE 3:** at the join `scripts/test-job-feed-page.mjs` has a conflict in the search parts: take lane 3's lines for the search, mine for the sort (`sortBy`), the strip and the order.
 
 ## Left different on purpose
 1. **The full pay in the facts** ("$56,000 to $64,000 a year"). The master shortens it. In the list it is short like the master, and a screen reader hears it in full. The rule says that checks on prices do not change.
