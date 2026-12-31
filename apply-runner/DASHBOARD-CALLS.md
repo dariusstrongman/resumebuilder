@@ -55,6 +55,9 @@ Off unless `GET jobs` says `consent: { on: true, version, words, all }`. `words`
 |---|---|
 | `POST jobs` with `consent: { version, words, kind: "job" }` in the application | words with the company filled in. It goes to the end without Check and Send, unless something is the person's: an answer nobody gave, a signature, any box to agree to, convictions and checks, a code, a human check. Then the card stops as always, with `consentStop` |
 | `PUT consent` `{ all: true, version, words }`, `DELETE consent` | for every new job; off also takes it back for what stands in the line |
+| `PUT me` with `picked: true` | the person chose the private answers themselves. Without it a saved "decline" counts as not chosen: an optional private question stays empty and stands in `leftEmpty`, a required one stops |
+| `PUT me` with `facts.avail` | when they can work, in their own words. Goes in word for word where the form lets them write, never as a choice from a list |
+| kind `rules` (Autopilot) | a plain "my information is true" box is ticked only when the words hold exactly `You may tick a box that says my information is true.` |
 | `DELETE jobs/:id/consent` | takes it back for one; `closed` once Submit is pressed |
 | card | `consent: { kind }` while it holds |
 

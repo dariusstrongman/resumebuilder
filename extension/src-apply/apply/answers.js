@@ -315,6 +315,12 @@ globalThis.applyAnswers = (() => {
     const ways = Object.entries(REACH).filter(([, way]) => way.test(low)).map(([way]) => way), fit = (item.options || []).filter((option) => ways.length === 1 && REACH[ways[0]].test(plain(option)));
     return fit.length === 1 && Object.values(REACH).filter((way) => way.test(plain(fit[0]))).length === 1 ? goes(fit[0]) : null;
   }
+  // When they can work, in their own words from the settings page ("I'm available 24/7"). Word for word, only where a person writes the answer, never turned into a choice
+  function fromAvail(item, facts) {
+    const said = typeof facts.avail === 'string' ? facts.avail.trim() : '';
+    if (!said || !/^(text|long)$/.test(item.kind) || same(item.ask)?.[0] !== 'free' || ALWAYS_STOP.test(item.ask)) return null;
+    return { text: said, topic: 'free', test: (now) => plain(now) === plain(said) };
+  }
   // "No, I hold no professional license" covers each one a state board gives. Nothing else: a forklift card or a driver's license is another thing
   const LICENCE = /^(?:do you (?:currently |presently )?(?:hold|have|possess) (?:an? |your )?(?:current |valid |active |unrestricted |unencumbered |and |\/)*[\w .'/-]{0,60}\blicen[sc]e\b|are you (?:an? )?(?:currently )?licen[sc]ed\b)/;
   const BOARD = /\b(?:r n|rns?|lpns?|lvns?|np|fnp|aprn|nurses?|nursing|occupational therapist|physical therapist|speech language pathologist|respiratory therapist|phlebotomy|pharmacist|pharmacy|dentist|dentistry|dental|physician|social worker|psychologist|attorney)\b/;
@@ -389,7 +395,7 @@ globalThis.applyAnswers = (() => {
       const said = fromFacts(item, mind, at) || (meaning(item.ask, company) ? null : fromSettings(item, mind, at));
       if (!said && JOINED.test(meaning(item.ask, company))) return fromJoined(item, own, at);
       if (said || meaning(item.ask, company)) return said;
-      return (own.length ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromLicence(item, own) : null) || notMine(item, others, at, match);
+      return (own.length ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromLicence(item, own) : null) || fromAvail(item, facts) || notMine(item, others, at, match);
     };
     // for a system's own file that reads its fields itself: the saved words, or null
     match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
