@@ -70,14 +70,15 @@
   var LABEL = { pack: ['Tailor this + 9 more', 'Clean up this + 9 more', '$5.00'], pro: ['Start Pro', 'Start Pro', '$15 a month'] };
   var form = document.querySelector('form[data-go]') || document.getElementById('resumeForm');
   if (!form) return;
-  var box = form.querySelector('[data-buy]'), carried = null;
+  var box = form.querySelector('[data-buy]'), carried = null, yearly = false;
   if (!ATSSell.on.choice) { if (box) box.hidden = true; return; }
   try { if (!box) carried = sessionStorage.getItem(CARRY) === 'pack' ? 'pack' : null; sessionStorage.removeItem(CARRY); } catch (e) {}
   if (!box && !carried) return;
   function free() { return form.hasAttribute('data-free-tailoring'); }
   /* null while a code or a plan already covers this order: then nobody is asked how many to buy */
   ATSSell.pick = function () { return free() ? null : box ? box.querySelector('input:checked').value : carried || 'single'; };
-  ATSSell.price = function () { var p = ATSSell.pick(); return LABEL[p] ? LABEL[p][2] : ''; };
+  ATSSell.plan = function () { return yearly ? 'pro_yearly' : 'pro_monthly'; };
+  ATSSell.price = function () { var p = ATSSell.pick(); return p === 'pro' && yearly ? '$99 a year' : LABEL[p] ? LABEL[p][2] : ''; };
   ATSSell.label = function (cleanup) { var p = ATSSell.pick(); return p === 'pack' && alone() ? 'Buy 10 resumes' : LABEL[p] ? LABEL[p][cleanup ? 1 : 0] : ''; };
   ATSSell.carry = function () { try { if (ATSSell.pick() === 'pack') sessionStorage.setItem(CARRY, 'pack'); else sessionStorage.removeItem(CARRY); } catch (e) {} };
   if (!box) {   // the checkout page: what was chosen, and one press back to a single
@@ -93,7 +94,8 @@
     letter: 'With the letter that is $1.50. All 10 with letters are $5.',
     pack: 'This resume is the first of your 10. The code for the rest never expires.',
     alone: 'Your code comes right after you pay, by email and on the page. It never expires.',
-    pro: 'No resume needed yet. $15 renews each month. Cancel anytime.'
+    pro: 'Renews each month. Cancel anytime. ',
+    year: '$99 renews each year. Cancel anytime. '
   };
   // The ONE place that decides about the Pro tile: someone with Pro is not sold Pro, whether this month's 50 are used or not. The plan is named
   // where the choice stood. True when the choice had to change, so everything is drawn again (12-30)
@@ -113,7 +115,15 @@
     box.hidden = free() && !code;                 // Pro covers it: nothing to choose
     box.toggleAttribute('data-covered', code);    // a code covers it: the cards give way to "Code applied, 9 left"
     var pick = ATSSell.pick() || 'single', letter = form.querySelector('#coverLetter');
-    box.querySelector('.buy__note').textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick];
+    var note = box.querySelector('.buy__note'), had = note.contains(document.activeElement);
+    note.textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick === 'pro' && yearly ? 'year' : pick];
+    if (pick === 'pro') {   // month or year: one small press under the list, and the Pro row says what was picked
+      var other = document.createElement('button'); other.type = 'button'; other.className = 'buy__back'; other.textContent = yearly ? 'Pay $15 a month instead' : 'Pay $99 a year instead';
+      other.addEventListener('click', function () { yearly = !yearly; ATSSell.count('click', 'choice', { choice: ATSSell.plan() }); redraw(); });
+      note.append(other); if (had) other.focus();
+    }
+    box.querySelector('[data-pro-price]').innerHTML = yearly ? '<b>$99</b> a year' : '<b>$15</b> a month';
+    box.querySelector('[data-pro-sub]').textContent = yearly ? '$0.17 each, letters included' : 'Letters included, or $99 a year';
     form.dataset.pick = pick;
     form.querySelectorAll('[data-lab]').forEach(function (lab) {
       if (!lab.dataset.plain) lab.dataset.plain = lab.textContent;

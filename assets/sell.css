@@ -49,18 +49,21 @@
 .buy__o strong{white-space:nowrap;font:700 14px/18px var(--f-text)}
 .buy__o small{display:block;color:var(--ink-2);font:400 12px/16px var(--f-text)}
 .buy__tag{margin-left:7px;color:var(--ink-2);font:600 12px/18px var(--f-text);white-space:nowrap}
-.buy__n{color:var(--ink-2);font:400 12px/18px var(--f-text);white-space:nowrap}
-.buy__n b{color:var(--ink);font:700 15px/18px var(--f-text);font-variant-numeric:tabular-nums}
+@media (max-width:360px){.buy__tag{display:none}}
+.buy__n{color:var(--ink-2);font:400 12px/16px var(--f-text);text-align:right;white-space:nowrap}
+.buy__n b{display:block;color:var(--ink);font:700 15px/18px var(--f-text);font-variant-numeric:tabular-nums}
 @media (hover:hover){.buy__o:hover{background:var(--tint,#EEF1F8)}}
 .buy__o:has(input:checked){background:#eef2fb}
 .buy__o:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:-3px}
 .buy__o input:focus-visible{outline:0}
+.buy__note .buy__back{position:relative}
+.buy__note .buy__back::after{content:"";position:absolute;inset:-13px -8px}
 /* NO_SHIFT: the line under the list always has room for two rows, and the letter box is as tall as its longest text */
 .buy__row+.buy__note{min-height:36px}
 .go__cover-txt>small{grid-column:1;grid-row:2}
 .go__cover-txt>small[hidden]{display:block!important;visibility:hidden}
 .buy__note:empty{display:none}
-.buy__back{padding:0;border:0;background:none;color:var(--kick);font:650 13px/1.4 var(--f-text);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.buy__back{padding:0;border:0;background:none;color:var(--kick);font:650 13px/18px var(--f-text);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .buy__note{margin:6px 0 0;color:var(--ink-2);font-size:13px;line-height:18px}
 .is-missing [aria-invalid=true]{outline:none!important}
 [data-pick=pro] [data-once]{display:none}

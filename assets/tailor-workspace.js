@@ -401,7 +401,7 @@ form.addEventListener('submit', async (event) => {
     busy = true;
     working(pick === 'pro' ? 'Starting Pro...' : 'Opening Stripe...');
     try {
-      await (pick === 'pro' ? window.ATSPro.start('pro_monthly', { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
+      await (pick === 'pro' ? window.ATSPro.start(window.ATSSell.plan(), { email: email.value.trim(), back: 'tailor', source: 'checkout_choice' }) : window.ATSPro.pack({ email: email.value.trim(), source: 'checkout_choice' }));
     } catch (error) {
       const words = error?.message || 'Stripe did not open. Nothing was charged.';
       if (!error?.closed) pressError(words, [], window.ATSFriendlyError.retry(words) ? again : null);
