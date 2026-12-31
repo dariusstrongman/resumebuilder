@@ -73,7 +73,7 @@
 
 /* menu */
 .svr-menu{position:relative;display:inline-flex}
-.svr-dots{font:800 16px/1.5 var(--f-text)}
+.svr-dots{font:800 16px/1.5 var(--f-text)}.svr-dots::before{content:"\b7\b7\b7"}      /* drawn, not text: no line begins with a dot */
 .svr-menu__list{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:grid;min-width:196px;padding:6px;border:1px solid var(--line);border-radius:var(--r-md);background:#fff;box-shadow:0 18px 40px -16px rgba(11,31,58,.38)}
 .svr-menu__list.is-left{right:auto;left:0}
 .svr-menu__list.is-up{top:auto;bottom:calc(100% + 4px)}

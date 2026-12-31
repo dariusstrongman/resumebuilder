@@ -652,7 +652,7 @@
   /* ---- the menu of a card. items: { act, words, format, href, bad } ---- */
   function menu(label, items) {
     var wrap = el('span', 'svr-menu'), b = button('svr-btn svr-btn--icon', '', 'menu'), list = el('span', 'svr-menu__list');
-    b.setAttribute('aria-label', label); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); var dots = el('span', 'svr-dots', '\u00b7\u00b7\u00b7'); dots.setAttribute('aria-hidden', 'true'); b.append(dots);
+    b.setAttribute('aria-label', label); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); var dots = el('span', 'svr-dots'); dots.setAttribute('aria-hidden', 'true'); b.append(dots);
     list.setAttribute('role', 'menu'); list.hidden = true;
     items.forEach(function (x) { var i = x.href ? el('a', 'svr-menu__item', x.words) : button('svr-menu__item' + (x.bad ? ' svr-menu__item--bad' : ''), x.words); if (x.href) i.href = x.href; i.dataset.act = x.act; i.setAttribute('role', 'menuitem'); i.tabIndex = -1; if (x.format) i.dataset.format = x.format; list.append(i); });
     wrap.append(b, list); return wrap;
