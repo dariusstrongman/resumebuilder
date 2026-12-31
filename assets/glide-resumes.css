@@ -2,7 +2,7 @@
    Names from glide.css and ats-tokens.css. Everything sits under .svr or #resumesView. The window, the menu and the paper are saved-resumes.css. */
 #resumesView .resumes-section{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #resumesView > .last{display:none}      /* it stands in the first card (lead in assets/saved-resumes.js) */
-#resumesView .quiet-line{padding:0 4px;max-width:82ch}
+#resumesView .quiet-line{padding:0;max-width:82ch}
 
 /* the bar on top */
 .svr-top{display:flex;align-items:center;gap:8px 20px;min-height:48px;margin-bottom:14px}
@@ -16,6 +16,14 @@
 .svr-row{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #0b1f3a0d,0 1px 2px #0b1f3a0a,0 14px 34px -18px #0b1f3a26;transition:opacity .2s,transform .25s var(--g-ease),box-shadow .25s}
 .svr-row:has(.svr-menu__list:not([hidden])){z-index:5}
 .svr-row.is-going{opacity:.45}
+
+/* names of one or two lines: the buttons of a row still stand on one line */
+@supports (grid-template-rows:subgrid){@media (min-width:761px){
+  .svr-list{row-gap:0;margin-bottom:-20px}
+  .svr-list > .svr-row{margin-bottom:20px}
+  .svr-list > .svr-row:not(.svr-row--new),.is-finding .svr-list > .svr-row{display:grid;grid-row:span 5;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+  .svr-list > .svr-row > .svr-rename{grid-row:2/4}.svr-list > .is-naming > .svr-foot{grid-row:4}.svr-list > .is-naming > .svr-letter{grid-row:5}
+}}
 
 /* the picture: the first page, as wide as the card allows, its lower part past the edge */
 .svr .svr-open{display:block;width:100%;height:270px;padding:20px 20px 0;overflow:hidden;border:0;border-radius:20px 20px 0 0;background:linear-gradient(#e6ebf6,#f3f5fb);cursor:pointer}
@@ -95,12 +103,14 @@
 .svr-side .last__cost{color:var(--g-soft);font-size:15px}
 
 /* a new name, typed in the name's own place */
-.svr-row.is-naming > .svr-who,.svr-row.is-naming > .svr-side,.svr-row.is-naming > .svr-letter{display:none!important}
-.svr-row.is-naming > .svr-foot{display:none}
-.svr-row > .svr-rename{padding:20px;align-content:flex-start}
+.svr-row.is-naming > .svr-who,.svr-row.is-naming > .svr-side{display:none!important}
+.svr-row.is-naming > .svr-foot,.svr-row.is-naming > .svr-letter{opacity:.35}
+.svr-row > .svr-rename{order:1;padding:18px 20px 0;align-content:flex-start}
+.svr-row.is-naming > .svr-foot{order:2}.svr-row.is-naming > .svr-letter{order:3}
 .svr-row > .svr-rename input{flex:1 0 100%}
 .svr-row > .svr-rename .svr-btn{flex:1;border-radius:12px}
-.svr:not(.is-finding) .svr-row--new > .svr-rename{grid-row:1;padding:36px 40px}
+.svr:not(.is-finding) .svr-row--new > .svr-rename{grid-row:1/3;padding:36px 40px 0}
+.svr:not(.is-finding) .svr-row--new.is-naming > .svr-foot{grid-row:3}.svr:not(.is-finding) .svr-row--new.is-naming > .svr-letter{grid-row:4}
 .svr:not(.is-finding) .svr-row--new > .svr-rename .svr-btn{flex:0 0 auto;min-width:110px}
 
 /* select: the whole card is the tick box, its buttons wait */
@@ -137,8 +147,8 @@
 .svr-row--wait > i + i{width:46%;margin-top:12px}
 .svr-wait > .svr-row--wait:first-child{grid-column:1/-1}
 #resumesView .resumes-wait{min-height:0;padding-top:62px}
-#resumesView .resumes-wait .sk--h,#resumesView .resumes-wait .sk-row{display:block;width:auto;height:430px;margin:0;border:0;border-radius:20px;background:linear-gradient(#e9edf6,#f3f5fb) 0 0/100% 270px no-repeat #fff;box-shadow:0 0 0 1px #0b1f3a0d}
-#resumesView .resumes-wait .sk--h{grid-column:1/-1;background:linear-gradient(#e9edf6,#f3f5fb) 0 0/min(560px,46%) 100% no-repeat #fff}
+#resumesView .resumes-wait i{--bar:linear-gradient(var(--g-tint),var(--g-tint));--page:linear-gradient(#fff,#fff);--back:linear-gradient(#e6ebf6,#f3f5fb);display:block;width:auto;height:430px;margin:0;border:0;border-radius:20px;box-shadow:0 0 0 1px #0b1f3a0d;background:var(--bar) 20px 294px/46% 16px,var(--bar) 20px 326px/34% 12px,var(--page) 50% 20px/calc(100% - 40px) 250px,var(--back) 0 0/100% 270px,#fff;background-repeat:no-repeat}
+#resumesView .resumes-wait .sk--h{grid-column:1/-1;background:var(--bar) 600px 72px/260px 30px,var(--bar) 600px 124px/180px 14px,var(--bar) 600px 186px/190px 50px,var(--page) 40px 28px/480px 402px,var(--back) 0 0/560px 100%,#fff;background-repeat:no-repeat}
 
 @media (max-width:1180px){
   .svr:not(.is-finding) .svr-row--new{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
@@ -147,8 +157,9 @@
   .svr:not(.is-finding) .svr-row--new > .svr-side{padding:20px 28px 0}
   .svr:not(.is-finding) .svr-row--new > .svr-foot{padding:12px 28px}
   .svr:not(.is-finding) .svr-row--new > .svr-letter{margin:0 28px}
-  .svr:not(.is-finding) .svr-row--new > .svr-rename{padding:28px}
+  .svr:not(.is-finding) .svr-row--new > .svr-rename{padding:28px 28px 0}
   .svr:not(.is-finding) .svr-row--new .svr-score{right:28px;top:28px}
+  #resumesView .resumes-wait .sk--h{background:var(--bar) 72% 64px/30% 30px,var(--bar) 66% 116px/20% 14px,var(--bar) 67% 178px/22% 50px,var(--page) 24px 24px/calc(48.7% - 48px) 406px,var(--back) 0 0/48.7% 100%,#fff;background-repeat:no-repeat}
 }
 @media (max-width:1080px){.svr-list,.svr-wait,.resumes-wait{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
@@ -167,7 +178,7 @@
   .svr:not(.is-finding) .svr-row--new > .svr-foot{padding:6px 6px 6px 18px}
   .svr:not(.is-finding) .svr-row--new .svr-acts{justify-content:space-between;gap:0 10px}
   .svr:not(.is-finding) .svr-row--new > .svr-letter{align-self:auto;margin:0;padding:0 18px 0 14px}
-  .svr:not(.is-finding) .svr-row--new > .svr-rename{padding:20px 18px}
+  .svr:not(.is-finding) .svr-row--new > .svr-rename{padding:20px 18px 0}
   .svr:not(.is-finding) .svr-row--new > .svr-rename .svr-btn{flex:1}
   .svr:not(.is-finding) .svr-row--new .svr-score{right:18px;top:20px}
   .dash .svr-side .last__do .job-btn{flex:1 1 100%}
@@ -191,6 +202,6 @@
   #resumesView .svr-empty .svr-pic,.svr-empty .svr-pic{order:-1;justify-self:stretch;width:auto;height:150px;margin:0;border-radius:0;box-shadow:none;background:linear-gradient(#e6ebf6,#f3f5fb)}
   .svr-empty .svr-pic__blank{width:220px;height:170px;margin:22px auto 0;padding:20px 20px;gap:8px;border-radius:5px 5px 0 0;background:#fff;box-shadow:0 10px 30px #0b1f3a24}
   .svr-empty .svr-pic__blank i{height:5px}.svr-empty .svr-pic__blank i:first-child{height:9px;margin-bottom:6px}.svr-empty .svr-pic__blank i:nth-child(5n+2){margin-top:4px}
-  #resumesView .resumes-wait .sk--h{height:560px;background:linear-gradient(#e9edf6,#f3f5fb) 0 0/100% 330px no-repeat #fff}
+  #resumesView .resumes-wait .sk--h{height:560px;background:var(--bar) 18px 356px/60% 26px,var(--bar) 18px 400px/40% 14px,var(--page) 50% 16px/calc(100% - 32px) 314px,var(--back) 0 0/100% 330px,#fff;background-repeat:no-repeat}
 }
 @media (prefers-reduced-motion:reduce){.svr-row,.svr-pic__file{transition:none!important}.svr .svr-row:hover{transform:none!important}}

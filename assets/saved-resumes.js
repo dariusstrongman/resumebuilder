@@ -1034,8 +1034,11 @@
       if (!b || !box.contains(b)) return;
       var name = b.dataset.act;
       if (row) return act(name, b, e, row.x, row.node.querySelector('.svr-foot > .svr-note'), row, function () {
-        row.hold++; row.node.style.minHeight = row.node.offsetHeight + 'px';      // the card keeps its height, so nothing around it moves
-        renameIn(row.node, row.x, function (changed) { row.node.style.minHeight = ''; free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+        row.hold++; var n = row.node, high = n.querySelector('.svr-side').getBoundingClientRect().bottom - n.querySelector('.svr-who').getBoundingClientRect().top;
+        function sleep(on) { n.querySelectorAll('.svr-foot, .svr-letter').forEach(function (part) { part.inert = on; }); }
+        sleep(true);
+        renameIn(n, row.x, function (changed) { sleep(false); free(row); if (changed) draw(); focusRow(row.id, 'rename'); });
+        n.querySelector('.svr-rename').style.minHeight = high + 'px';      // the field takes the place of the name and the button, so nothing moves
       });
       if (name === 'pick') { picking = !picking; picked = {}; shutMenus(); draw(); choose.focus({ preventScroll: true }); }
       else if (name === 'every') { var on = !listed.every(function (x) { return picked[x.r.id]; }); picked = {}; if (on) listed.forEach(function (x) { picked[x.r.id] = 1; }); if (on) limit = Math.max(limit, listed.length); draw(); }
