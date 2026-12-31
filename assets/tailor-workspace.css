@@ -287,6 +287,8 @@ body {
 .go__len { display: block; }
 .go__len label { margin: 0 0 5px; color: var(--ink); font-size: 14px; font-weight: 750; }
 .go__len select { width: 100%; min-height: 44px; }
+.go__len select[hidden], .go__one[hidden] { display: none; }
+.go__one { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px; border-radius: 10px; background: var(--tint); color: var(--ink); font-size: 15px; font-weight: 650; }
 /* PAGE_ADVICE: the space is kept from the first paint, so the message never moves the pay button */
 .go__advice { margin: 6px 0 0; min-height: 60px; color: var(--ink-2); font-size: 13.5px; line-height: 20px; }
 .go__advice button { margin: 0; padding: 0; border: 0; background: none; color: var(--field); font: inherit; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

@@ -258,7 +258,7 @@
 
   function adviceText(advice) {
     if (!advice) return '';
-    if (advice.level === 'one') return '1 page recommended. Your experience fits well on one page.';
+    if (advice.level === 'one') return 'Your experience fits well on 1 page.';
     if (advice.level === 'between') return '1 page recommended. Pick 2 if you want to keep more detail' + (advice.older ? ' on older jobs.' : '.');
     return '2 pages recommended for you. ' + (advice.years && advice.jobs ? 'You have ' + advice.years + ' years and ' + advice.jobs + ' jobs. ' : '') +
       'One page would leave out some ' + (advice.older ? 'older ' : '') + 'details.';
@@ -293,7 +293,8 @@
   function pageAdvice(box, options) {
     var line = box.querySelector('[data-advice-text]'), take = box.querySelector('[data-advice-take]'), timer, last = null, advice = null;
     function show() {
-      var words = adviceText(advice);
+      if (options.long) options.long(!!advice && advice.level !== 'one', !!advice);      // 12-31, Darius: when it fits on 1 page, 2 is not offered
+      var words = options.long && advice && advice.level === 'one' ? '' : adviceText(advice);      // then the box itself says it
       if (line.textContent !== words) line.textContent = words;
       take.hidden = !(advice && advice.level === 'two' && options.pages() !== '2');
     }
