@@ -98,7 +98,8 @@
       }
       if (item.kind === 'pick') {
         if (!want.text) return false;
-        return await pick(item.el, want.text, want.test, tools) || (key === 'cityLine' && await pick(item.el, want.text.split(',')[0], want.test, tools));
+        const long = key === 'state' && globalThis.applyPerson?.STATES[want.text];   // the box searches the choices as they are written: "GA" finds no Georgia
+        return await pick(item.el, long || want.text, want.test, tools) || (key === 'cityLine' && await pick(item.el, want.text.split(',')[0], want.test, tools));
       }
       if (item.el.matches?.(A + 'input-date')) {
         if (!/^\d{4}-\d\d-\d\d$/.test(want.text || '')) return false;

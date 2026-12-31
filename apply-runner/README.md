@@ -111,5 +111,5 @@ The last results are in `SERVER-FREE.md`.
 - Real pages: everything here is a copy. How real sites treat a server is unknown.
 - Dropdown lists don't open in the live view, because the picture does not show them.
 - Messages to the phone ("something needs you") are only a hook. The link with a key stands in for the site's sign-in.
-- Only four forms ran through the runner. The other systems share the engine but were not tried here.
+- Eight systems ran through the runner: the first four, and SmartRecruiters, Workable, Ashby and Dayforce as practice copies (`test/systems-c.test.mjs`). The other systems share the engine but were not tried here.
 - Files on this machine: a key service, containers and a locked network are listed in `DECISION.md`, step 4.

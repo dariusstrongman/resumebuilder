@@ -15,5 +15,6 @@ case $part in *4*)
   wait; [ -z "$FULL_DISK" ] || umount "$out/small" ;; esac
 case $part in *5*) go systems-a-paylocity test/systems-a.test.mjs paylocity; go systems-a-apploi test/systems-a.test.mjs apploi; wait ;; esac
 case $part in *6*) for id in jazzhr ukg adp; do go systems-b-$id test/systems-b.test.mjs $id; done; wait ;; esac
+case $part in *7*) for id in ashby workable smartrecruiters dayforce; do go systems-c-$id test/systems-c.test.mjs $id; done; wait ;; esac   # whole practice applications of four systems
 for file in "$out"/*.code; do name=$(basename "$file" .code); grep "FAIL\|good," "$out/$name" | cut -c1-1500; [ "$(cat "$file")" = 0 ] || { bad=1; echo "$name did not pass: $out/$name"; }; done
 [ $bad = 0 ] && echo "ALL GREEN"; exit $bad

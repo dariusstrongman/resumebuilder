@@ -32,6 +32,8 @@
     done: (box) => !box.querySelector('.ant-form-item-explain-error,[id$="_help"]') && ![...box.querySelectorAll('.ant-form-item')].some((line) => visible(line) && line.querySelector('.ant-form-item-required') && !(line.querySelector('.ant-select') ? shown(line.querySelector('.ant-select')) : line.querySelector('input[type="radio"],input[type="checkbox"]') ? line.querySelector('input:checked') : line.querySelector('input,textarea')?.value)),
     autopilot: false,
     received: () => '',
+    // its own marks for an answer it did not take. Only what stands beside a field or in a warning, never other text of the page
+    refused: () => [...document.querySelectorAll('.ant-form-item-explain-error,.ant-alert-error,.ant-message-error,.ant-notification-notice-error')].filter((el) => visible(el) && words(el)).map(words).slice(0, 5).join(' '),
     stop: () => [...document.querySelectorAll('iframe[src*="recaptcha/api2/bframe"],iframe[src*="challenges.cloudflare.com"]')].some((el) => el.offsetHeight > 100 && getComputedStyle(el).visibility !== 'hidden') ? 'captcha' : document.querySelector('input[type="password"]') ? 'signin' : null,
 
     question: (el) => {
@@ -71,7 +73,10 @@
       if (item.kind === 'choice') {
         const words_ = (each) => words(each.closest('label'));
         if (!el.closest('.ant-radio-group,.ant-checkbox-group')) { if (!want.off && want.text !== 'Yes') return false; if (el.checked === !!want.off) press(el); await wait(40); return el.checked !== !!want.off; }
-        const picks = (el.type === 'radio' ? [want.text] : String(want.text).split(/\s*,\s*/)).map((one) => all.filter((each) => norm(words_(each)) === norm(one)));
+        // a saved yes or no comes with a test and no text. A list of answers comes as values, or as one text with commas
+        const said = want.values?.length > 1 ? want.values : el.type !== 'radio' && /,/.test(want.text || '') && !all.some((each) => want.test?.(words_(each))) ? want.text.split(/\s*,\s*/) : null;
+        const picks = said ? said.map((one) => all.filter((each) => norm(words_(each)) === norm(one))) : [all.filter((each) => want.test(words_(each)))];
+        if (picks.length > 1 && el.type === 'radio') return false;
         if (picks.some((hits) => hits.length !== 1)) return false;
         for (const [each] of picks) { if (!each.checked) press(each); await wait(40); }
         return true;

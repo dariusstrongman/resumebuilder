@@ -53,8 +53,8 @@ globalThis.applyProof = (() => {
     if (location.origin !== made.origin || mine && other && other !== mine) return '';   // another job, whatever the rest says
     if (!((url.pathname + '/').startsWith(base + '/') || !!mine && mine === other && (site.receiptByKey || site.inside) || site.inside?.(url))) return '';
     const all = words(page), text = words(page, site.aside);
-    // what is offered after the news is no step that is left: "Sign in to keep tabs on your application", "If you have already applied before, ..."
-    const news = text.replace(/\b(sign|log) ?in to (keep (tabs|track)|track|follow|view|see|check|manage|get|stay)\b[^.!?]*/gi, (each) => /finish|complet|continue|submit|confirm|verif/i.test(each) ? each : ' ').replace(/\bif you(?: have|'ve|\u2019ve| had)?(?: already| previously)? (?:applied|submitted)\b[^.!?]*/gi, ' ');
+    // what is offered after the news is no step that is left: "Sign in to keep tabs on your application", "Sign in to your account to see all of them", "If you have already applied before, ..."
+    const news = text.replace(/\b(sign|log) ?in to (?:your (?:[a-z]+ ){0,2}(?:account|profile|portal|dashboard) to )?(keep (tabs|track)|track|follow|view|see|check|manage|get|stay)\b[^.!?]*/gi, (each) => /finish|complet|continue|submit|confirm|verif/i.test(each) ? each : ' ').replace(/\bif you(?: have|'ve|\u2019ve| had)?(?: already| previously)? (?:applied|submitted)\b[^.!?]*/gi, ' ');
     if (!text || NOT.test(news) || NOT_EITHER.test(news.replace(/[\u2018\u2019]/g, "'"))) return '';
     const send = /^\W*(submit|send|apply|save|finish)\b/i;
     if ([...page.querySelectorAll('button,input[type="submit"],[role="button"]')].some((el) => shows(el) && send.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return '';

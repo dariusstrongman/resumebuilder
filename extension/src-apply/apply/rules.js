@@ -86,6 +86,8 @@ export function ending(job, message, link) {
   // before the click: needs or failed. After it: only proof makes it sent, and only the site's own clear refusal makes it "needs you"
   if (job.step !== 'SUBMITTING') {
     // "Next" was the send button. With the receipt of this job it is sent, without one nobody knows: either way never again
+    // nobody has seen this system's real receipt yet: then it is "not confirmed" here too, and also never again
+    if (job.pages && message.end === 'sent' && message.proof && siteOf(link)?.key === job.site.key && job.site.receipt === 'guess') return { step: 'unconfirmed', code: 'unseen', note: true, more: { ...proved, plan: job.earlier } };
     if (job.pages && message.end === 'sent' && message.proof && siteOf(link)?.key === job.site.key) return { step: 'sent', code: 'early', note: true, more: { ...more, why: '', plan: job.earlier, ...proved } };
     const note = !!job.pages && code === 'gone';
     return /^(needs|failed)$/.test(message.end) ? { step: message.end, code, more, note } : { note };

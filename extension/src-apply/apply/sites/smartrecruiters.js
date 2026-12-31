@@ -178,7 +178,7 @@
       if (item.type === 'list') {
         if (want.values?.length > 1 && !item.many) return false;
         const tests = want.values ? want.values.map((value) => (option) => tools.same(option, value)) : [want.test];
-        return choose(el, tests, want.values || [want.text || ''], tools);
+        return choose(el, tests, want.values || [key === 'state' && globalThis.applyPerson?.STATES[want.text] || want.text || ''], tools);
       }
       if (item.type === 'tick') { const input = one(el, 'input'); if (want.test('Confirmed') && !input.checked) { tools.press(input); await tools.wait(120); } return input.checked; }
       if (item.kind === 'pick') {   // the city. Any other row than ours turns the box into a postal code question, so nothing else is touched
