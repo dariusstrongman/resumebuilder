@@ -201,7 +201,7 @@ const until = async (t, code, ms = 9000) => { const end = Date.now() + ms; for (
 const call = (f, ...a) => `(${f})(${a.map((x) => Q(x)).join()})`;
 
 // files that belong to some tabs only: asked for before this tab is up, they are weight for a tab nobody opened
-const OWN = [[/job-feed\.js/, ['feed']], [/job-feed\.css/, ['feed', 'jobs', 'job', 'autopilot']], [/autopilot-page\./, ['autopilot', 'feed', 'jobs']], [/\/apply(-calls|-setup)?\.(js|css)/, ['feed', 'jobs', 'job', 'autopilot']], [/job-(page|emails)|posting-match|job-match\.js/, ['jobs', 'job']], [/find-jobs/, ['feed', 'jobs', 'job']], [/account-api/, ['settings']]];
+const OWN = [[/job-feed\.js/, ['feed', 'settings']], [/job-feed\.css/, ['feed', 'jobs', 'job', 'autopilot', 'settings']], [/autopilot-page\./, ['autopilot', 'feed', 'jobs']], [/\/apply(-calls|-setup)?\.(js|css)/, ['feed', 'jobs', 'job', 'autopilot', 'settings']], [/job-(page|emails)|posting-match|job-match\.js/, ['jobs', 'job']], [/find-jobs/, ['feed', 'jobs', 'job']], [/account-api/, ['settings']]];
 
 // ---------------------------------------------------------------- one browser
 async function run(name) {
