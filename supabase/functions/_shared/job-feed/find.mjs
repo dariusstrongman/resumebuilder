@@ -98,12 +98,14 @@ export function find(typed, known) {
     if (!kin && !fam && own.includes(' ')) { const tail = tailOf(own); if (!tail) near.push(...rare(own)); else { const k = KIN.find((x) => x[0].test(tail)); near.push(tail, ...(k ? [...list(k[1]).map((x) => x + (k[3] ? ' ' + k[3] : '')), ...list(k[2])] : [])); const g = family(tail); if (g) nearFams.add(g); } }
     types.push({ title: p, say: [own], level, w: words, n: near, fams, nearFams });
   }
-  const words = types.flatMap((x) => x.w), near = types.flatMap((x) => x.n), fams = new Set(types.flatMap((x) => [...x.fams])), nearFams = new Set(types.flatMap((x) => [...x.nearFams]));
+  const words = [], near = types.flatMap((x) => x.n), fams = new Set(types.flatMap((x) => [...x.fams])), nearFams = new Set(types.flatMap((x) => [...x.nearFams]));
+  if (heard.fixed.length && !heard.broad && types.length > 1) for (const x of types) { let raw = x.say[0]; for (const [was, is] of heard.fixed) raw = (' ' + raw + ' ').replace(' ' + is + ' ', ' ' + was + ' ').trim(); if (raw !== x.say[0]) x.w.push(raw); }      // a rare word is not always a slip: each title as typed too
+  words.push(...types.flatMap((x) => x.w));
   if (heard.fixed.length && !heard.broad && types.length < 2) { const raw = clean(bare(typed).say); if (raw.split(' ').length < 6) words.push(raw); }      // a rare word is not always a slip: as typed too
   if (it && other) words.forEach((w, i) => { words[i] = w.replace(/\bit\b/, 'information technology'); });      // beside other titles "IT" cannot be asked for by itself
   const s = [...new Set(words)], f = [...fams], l = [...new Set(levels.filter(Boolean))];
   const one = (x) => ({ title: x.title, say: x.say, level: x.level, words: x.w.join(' or '), near: x.n.filter((y) => !x.w.includes(y)).join(' or '), families: [...x.fams], near_families: [...x.nearFams].filter((y) => !x.fams.has(y)) });
-  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
+  return { v: V, ...(types.length > 1 && { types: types.map(one) }), say, words: s.join(' or '), ...(it && !other && { must: '\\mI\\.?T\\M|[Ii]nformation [Tt]echnology' }), near: [...new Set(near)].filter((x) => !s.includes(x)).join(' or '), near_families: [...nearFams].filter((x) => !fams.has(x)), families: f, titles: heard.titles, ...(heard.more && { more: heard.more }), ...(heard.fixed.length && { fixed: heard.fixed }), ...(heard.unclear && { offer: heard.offer }), ...(heard.remote && { remote: true }), ...(heard.broad && { broad: true }), level: l.length === 1 && levels.every(Boolean) ? l[0] : null };
 }
 
 /** The order for a typed level: 0 that level, 1 the title says none, 2 another one. Always 1 when no level was typed. */

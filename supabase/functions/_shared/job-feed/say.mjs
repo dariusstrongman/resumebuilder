@@ -94,6 +94,6 @@ export function say(typed, { mine = [] } = {}) {
   const read1 = (p) => { slips = []; const at = out.length; each(p); if (slips.length) fixed.push(pieces.length > 1 || parts > 1 ? [p, out.slice(at).join(' or ')] : [slips.map((x) => x[0]).join(' '), slips.map((x) => x[1]).join(' ')]); }; let parts = 1;
   for (const p of pieces) { const two = p.split(/\s+(?:and|&|\+)\s+|\s*\/\s*/).map((x) => x.trim()), fine = (x) => { const s = x.split(' ').map((y) => { const z = spell(y); return SHORT[z] || z; }).join(' '); return known(s) || !!ALONE[x]; }; parts = two.length > 1 && two.every(fine) ? two.length : 1; if (parts > 1) two.forEach(read1); else read1(p); }
   if (!out.length) out.push(...(plain && !/[a-z]/.test(plain) ? [] : base()));
-  const unclear = !broad && seen > 0 && strange === seen, titles = [...new Set(out)].slice(0, 6).map((x) => (junior && !based ? 'junior ' + x : x));
-  return { titles, fixed, remote, broad, unclear, offer: unclear || lost ? [...new Set([...like(plain, 3), ...mine])].concat(BROAD.split('|')).slice(0, 5) : [] };
+  const unclear = !broad && seen > 0 && strange === seen, all = [...new Set(out)], titles = all.slice(0, 6).map((x) => (junior && !based ? 'junior ' + x : x));
+  return { titles, ...(all.length > 6 && !broad && { more: all.slice(6, 30) }), fixed, remote, broad, unclear, offer: unclear || lost ? [...new Set([...like(plain, 3), ...mine])].concat(BROAD.split('|')).slice(0, 5) : [] };
 }
