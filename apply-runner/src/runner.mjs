@@ -11,6 +11,9 @@ import { AGENT, asksAboutUs, refusedStatus, refusedWords, robotsAllow, UNSENT, u
 // Takes jobs from the queue. Each one gets a browser of its own, started for it and thrown away after it. What happens on the page is the
 // extension's own scripts; this file is only what Chrome's extension worker is for them there: it answers their messages and keeps the time.
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+// how the card shows a question (answers.js, inOrder). Only the few words and numbers we know get through, never something the page wrote
+const shown = ({ group, input, number, picks, remember }) => ({ ...(['company', 'facts', 'words', 'agree'].includes(group) ? { group } : {}), ...(['tap', 'number', 'text', 'long'].includes(input) ? { input } : {}),
+  ...(number && [number.min, number.max].every(Number.isInteger) && number.unit === 'years' ? { number: { min: number.min, max: number.max, unit: 'years' } } : {}), ...(Array.isArray(picks) && picks.join() === 'Yes,No' ? { picks: ['Yes', 'No'] } : {}), ...(remember === true ? { remember: true } : {}) });
 const WORLD = 'apply', LOCK = 'https://way-out.invalid/runner-lock';
 // The browser gets no proxy and no key from us. A proxy in the environment beats --no-proxy-server on some machines, and then it would leave this one
 const bare = (temp) => ({ ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy|runner|key|token|secret/i.test(name))), TMPDIR: temp, HOME: temp });
@@ -573,7 +576,7 @@ const PAGE = {
     const ticked = (each) => asksAboutUs(each.ask) || asksAboutUs(each.text) || agreed.some((one) => one.ask === each.ask && one.text === each.text), agreements = message.agreements || [];
     const short = (text, most = 300) => String(text).slice(0, most);
     this.card = { plan: [...(this.job.earlier || []), ...(message.plan || message.rows || [])].map(([ask, value]) => [String(ask), String(value)]).slice(0, 400),
-      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, note, kind, options, max, now, paper }) => ({ ...(now ? { now: short(now, 2000) } : {}), ...(paper ? { paper: short(paper, 300) } : {}), ...(note ? { note: short(note, 2000) } : {}), ask: short(ask, 6000), kind, options: (options || []).slice(0, 300).map((each) => short(each)), max: max > 0 ? max : 0 })),
+      asks: asks.filter((each) => !told.has(each.ask)).slice(0, 60).map(({ ask, note, kind, options, max, now, paper, ...how }) => ({ ...shown(how), ...(now ? { now: short(now, 2000) } : {}), ...(paper ? { paper: short(paper, 300) } : {}), ...(note ? { note: short(note, 2000) } : {}), ask: short(ask, 6000), kind, options: (options || []).slice(0, 300).map((each) => short(each)), max: max > 0 ? max : 0 })),
       agreements: agreements.filter((each) => !ticked(each)).slice(0, 20),
       ...(message.more === true ? { more: true } : {}),
       stops: [...again, ...agreements.filter(ticked).map((each) => each.ask), ...(message.stops || [])].slice(0, 40).map((each) => short(each)) };

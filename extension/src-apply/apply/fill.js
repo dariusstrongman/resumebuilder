@@ -281,6 +281,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       item.required = site.required?.(item) ?? (item.el.required || item.el.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$/.test(item.ask) || (item.all || []).some((each) => each.required || each.getAttribute('aria-required') === 'true' || /[*\u2731]\s*$|\(required\)/i.test(choiceText(each))) || box?.getAttribute('aria-required') === 'true' ||
         !!item.el.parentElement?.closest('.required-field') || must(item.el, new Set(item.all || [item.el])));
       item.pledge = pledge([item.ask, ...(item.all || []).map(choiceText)].join(' '));
+      if (boxes(item)) item.many = true;
       item.label = oneLine(item.ask.replace(/^\s*[*\u2731]\s*|\s*[*\u2731]\s*$/g, '')) || oneLine(space(item.el, new Set(item.all || [item.el])).at(-1).innerText).slice(0, 160);
     }
     if (api.told) name(items);
@@ -673,7 +674,8 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       if (box.checked !== want.tick) mouse(box, 'click');
       return box.checked === want.tick;
     }
-    if (want.many && boxes(item)) { for (const each of item.all) if (each.checked !== want.many(choiceText(each)) && !each.disabled) mouse(each, 'click'); return check(item, want, key); }
+    const ticks = ticksOf(item, want);
+    if (ticks) { for (const each of item.all) if (each.checked !== ticks(choiceText(each)) && !each.disabled) mouse(each, 'click'); return check(item, want, key); }
     if (item.kind === 'choice') {
       const two = pair(item), hits = item.all.filter((each) => (two || each.type === 'radio') && want.test(choiceText(each)));
       if (two && item.all.some((each) => each.checked && each !== hits[0])) return false;   // somebody ticked the other one
@@ -697,9 +699,18 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
     send(el, 'blur', 'focusout');
     return check(item, want, key);
   }
+  // which boxes of a "tick all that apply" are theirs. Every one of their answers has to stand there exactly once, or nothing is ticked
+  function ticksOf(item, want) {
+    if (!boxes(item) || want.tick !== undefined) return null;
+    if (want.many) return want.many;
+    if (!want.topic && !want.own) return null;
+    const theirs = want.values?.length ? want.values.map((value) => (option) => same(option, value)) : [want.test], texts = item.all.map(choiceText);
+    return theirs.every((test) => texts.filter((text) => test(text)).length === 1) ? (option) => theirs.some((test) => test(option)) : null;
+  }
   function check(item, want, key) {
     if (want.tick !== undefined) return item.all?.[0]?.checked === want.tick;
-    if (want.many && boxes(item)) return item.all.every((each) => each.checked === want.many(choiceText(each)));
+    const ticks = ticksOf(item, want);
+    if (ticks) return item.all.every((each) => each.checked === ticks(choiceText(each)));
     const now = valueNow(item);
     if (!now) return false;
     if (item.shown) return now === item.shown;
@@ -979,7 +990,7 @@ globalThis.applyFill ||= (() => {   // the address can change without a reload: 
       asks.push({ ask: item.label, note: item.note || '', kind: day ? 'date' : search ? 'text' : plain === 'no,yes' ? 'yesno' : list ? 'choice' : item.kind === 'long' ? 'long' : 'text', options: list ? item.options : [], max: item.el.maxLength > 0 ? item.el.maxLength : 0, ...(byPage ? { now: standing(item) } : shown ? { paper: shown } : {}) });
     }
     for (const label of unread(form, items)) stop({ label, kind: 'unread' }, 'control we do not read');
-    return { asks, agrees, stops: stops.filter(Boolean), why };
+    return { asks: promises && globalThis.applyAnswers ? applyAnswers.inOrder(asks, answers.company) : asks, agrees, stops: stops.filter(Boolean), why };
   }
 
   const formOf = () => site.step ? site.form?.() || null : site.form?.() || [...document.querySelectorAll('form')].filter((form) => form.querySelector('input[type="file"]') && form.querySelectorAll('input,textarea').length >= 4)
