@@ -1,10 +1,11 @@
 // core.mjs (12-30): what the "Jobs for you" tab may ask, and what it gets. The same file runs in the Supabase function and in the local preview.
 //   answer(ctx, user_id, body) -> { status, body }      ctx: { rpc(name, args), check(posting, resume), stillOpen(url, title), clock() }
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
-// The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
+// What is shown of the employer's text: a short excerpt when a job is opened (about.mjs, 900 characters at most) and always the link to the posting. The list has only our short facts. The full text goes out only for the Tailor order (needs), never to be shown.
 import { closeness, find, levelTier, mix, nearness, typeOf } from './find.mjs';
 import { like, titlesOf } from './say.mjs';
 import { firm, spots } from './sources.mjs';
+import { aboutOf } from './about.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
@@ -209,7 +210,7 @@ export async function answer(ctx, user, body) {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
     if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id) && !((await rpc('job_feed_lately', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad('limit', 403);      // one they applied to still opens for some days, if it was theirs: the person writes the applications table themselves
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
-    // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
+    // needs: for the match in My jobs, so its count is the same. posting: the employer's whole text, for the Tailor order only, not to be shown. Asked for only when the person presses a button.
     if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });
     if (act === 'check') {                                                // one other resume, picked by hand
       if (!uuid(body.resume)) return bad('resume');
@@ -220,7 +221,7 @@ export async function answer(ctx, user, body) {
     let state = j.closed_at ? 'closed' : 'open';
     if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { const seen = await ctx.stillOpen(j.url, j.title); state = seen.state || seen; if (seen.apply) j.apply_url = seen.apply; if (state !== 'unknown' || seen.apply) await rpc('job_feed_seen', { p_id: id, p_open: state === 'unknown' ? null : state === 'open', p_apply: seen.apply || null }); }
     if (looks_) j.want = wanted(typeOf(looks_, j.title), j); const matches = resumes.map((r) => ({ resume: r.id, ...whole(ctx.check, j, r, person(r), ctx.reasons ?? REASONS) })), top = best(matches.map((m) => ({ resume: m.resume, pct: m.pct, have: m.have.length, total: m.total })));
-    return good({ job: { ...row(j, null), original: j.title, url: j.apply_url || j.url, system: (j.apply_url && systemAt(j.apply_url)) || j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
+    return good({ job: { ...row(j, null), original: j.title, url: j.apply_url || j.url, system: (j.apply_url && systemAt(j.apply_url)) || j.system, state, miles: miles(who.prefs, j) }, about: aboutOf(j.title, j.posting) || { start: '', duties: [] }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
   }
   return bad('action');
 }
