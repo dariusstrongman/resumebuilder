@@ -154,6 +154,7 @@
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
       var id; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
+      if (openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) return true;      // pressed twice: it already runs
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {} }; job.id = id; delete drafts[id];
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: allow.version, words: allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
       paint(); if (!(view === 'apply' && now === id)) added(p); run(p); return true;
@@ -234,10 +235,20 @@
       var said = list.map(function (x) { var w = wordOf(x), you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', time = need && P.time && x.secs ? P.time(x.secs) : '', extra = r.more.extra && r.more.extra(x);
         return { x: x, w: w, go: need || (wants(x) ? 'Type the code' : you ? 'Finish it' : 'Look'), more: wants(x) ? minutes(x) : time || waitsFor(x) || untilDay(x) || (w[1] === 'bad' || w[1] === 'ask' ? x.why : ''), going: w[1] === 'run' && state(x) !== 'checking', extra: extra }; });
       key = JSON.stringify(said.map(function (z) { return [z.x.id, z.x.title, z.x.company, z.w, z.go, z.more, z.going, auto(z.x), z.extra && z.extra[0]]; })); if (key === r.key) return; r.key = key;
-      var held = r.node.contains(document.activeElement) && document.activeElement.dataset.key, ul = el('ul', 'ap-list');
-      said.forEach(function (z) { var x = z.x; ul.append(add(el('li'), add(el('div', 'ap-list__w'), el('b', '', x.title || 'Your application'), el('span', '', x.company + (auto(x) ? ', by Autopilot' : '')), z.more && el('small', '', z.more)), el('span', 'ap__state ap__state--' + z.w[1], z.w[0]), add(el('div', 'ap-list__b'), button(z.w[1] === 'you' ? 'submit-btn' : 'jf-second', z.go, function () { doIt(x); }, 'o' + x.id), z.going && button('jf-plain', 'Stop', function (b) { stop(b, x.id); }, 's' + x.id), z.extra && button('jf-plain', z.extra[0], function () { z.extra[1](x); }, 'e' + x.id)))); });
-      r.node.replaceChildren(said.length || !r.more.empty ? ul : el('p', 'ck__empty', r.more.empty)); if (r.more.changed) r.more.changed(said.length);
-      if (held) { var f = r.node.querySelector('[data-key="' + held + '"]') || r.node.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+      // a row keeps its own buttons: only what changed is written, so nothing is swapped under a finger
+      var held = r.node.contains(document.activeElement) && document.activeElement.dataset.key, was = r.was || {}, ul = r.ul || (r.ul = el('ul', 'ap-list')); r.was = {};
+      said.forEach(function (z, i) { var q = r.was[z.x.id] = was[z.x.id] || row(); q.set(z); if (ul.children[i] !== q.li) ul.insertBefore(q.li, ul.children[i] || null); });
+      while (ul.children.length > said.length) ul.lastChild.remove();
+      if (said.length || !r.more.empty) { if (ul.parentNode !== r.node) r.node.replaceChildren(ul); } else r.node.replaceChildren(el('p', 'ck__empty', r.more.empty)); if (r.more.changed) r.more.changed(said.length);
+      if (held && document.activeElement.dataset.key !== held) { var f = r.node.querySelector('[data-key="' + held + '"]') || r.node.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+    }
+    function row() {
+      var z, b = el('b'), who = el('span'), small = el('small'), st = el('span'), go_ = button('', '', function () { doIt(z.x); }), stop_ = button('jf-plain', 'Stop', function (t) { stop(t, z.x.id); }), more = button('jf-plain', '', function () { if (z.extra) z.extra[1](z.x); });
+      function put(node, words) { if (node.textContent !== words) node.textContent = words; }
+      return { li: add(el('li'), add(el('div', 'ap-list__w'), b, who, small), st, add(el('div', 'ap-list__b'), go_, stop_, more)), set: function (y) {
+        z = y; var x = z.x; put(b, x.title || 'Your application'); put(who, x.company + (auto(x) ? ', by Autopilot' : '')); put(small, z.more || ''); small.hidden = !z.more; put(st, z.w[0]); st.className = 'ap__state ap__state--' + z.w[1];
+        put(go_, z.go); go_.className = z.w[1] === 'you' ? 'submit-btn' : 'jf-second'; go_.dataset.key = 'o' + x.id; stop_.dataset.key = 's' + x.id; stop_.hidden = !z.going; if (!z.going) stop_.disabled = false; if (!stop_.disabled) put(stop_, 'Stop'); put(more, z.extra ? z.extra[0] : ''); more.dataset.key = 'e' + x.id; more.hidden = !z.extra;
+      } };
     }
     // on top of My jobs: how many need them, one button for all of these, then the rows. Sent ones are the usual rows of My jobs below
     var topHead = el('h2'), topDay = el('p', 'ck__empty'), topAll = button('submit-btn', '', function () { doIt(nextUp()[0]); }, 'all'), topRows = el('div'), topStop = button('jf-second', '', stopAll, 'stopall'), topNote = el('p', 'ck__empty', ''), topTrouble = el('p', 'ap-trouble ck__empty'); topHead.tabIndex = -1;
