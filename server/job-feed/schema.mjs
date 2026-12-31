@@ -32,15 +32,19 @@ create or replace function public.job_feed_who(p_user uuid) returns jsonb langua
 $$;
 -- inside.mjs: a company's name for the rule "not this company": small letters, no accents, " ; " where a part of the name begins
 create or replace function public.job_feed_name(p text) returns text language sql immutable set search_path = public as $$
-  select trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(lower(normalize(coalesce(p, ''), NFKD)), '\\.(com|net|org|io|ai)\\M', ' \\1', 'g'), '[\\u0300-\\u036f''’.]', '', 'g'), '[][()|/,:;–—]| - ', ' ; ', 'g'), '[^a-z0-9;]+', ' ', 'g'), '\\mand\\M', ' ', 'g'), ' +', ' ', 'g'))
+  select trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(lower(normalize(translate(coalesce(p, ''), '™℠®', ''), NFKD)), '\\.(com|net|org|io|ai)\\M', ' \\1', 'g'), '[\\u0300-\\u036f''’.]', '', 'g'), '[][()|/,:;–—]| - ', ' ; ', 'g'), '[^a-z0-9;]+', ' ', 'g'), '\\mand\\M', ' ', 'g'), ' +', ' ', 'g'))
 $$;
 -- The search with the rules a person gave Autopilot. Every doubt leaves a job out: a rule that asks for something the posting does not say (its date, its pay), an address or a company and title that were applied to before, in any place.
 create or replace function public.job_feed_fit_ruled(p_user uuid, p jsonb, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean) language sql stable set search_path = public as $$
-  with u as materialized (select distinct lower(job_feed_link(x)) as link from jsonb_array_elements_text(p->'links') x), d as materialized (select distinct x->>'firm' as firm, job_feed_plain(x->>'title') as title from jsonb_array_elements(p->'pairs') x)
+  with l as materialized (select distinct job_feed_link(lower(x)) as link from jsonb_array_elements_text(p->'links') x),
+    -- what stands after the "?" counts only when both addresses have it: "?ref=linkedin" is no other job
+    u as materialized (select link from l where link is not null union select split_part(split_part(link, '#', 1), '?', 1) from l where link is not null),
+    d as materialized (select distinct x->>'firm' as firm, nullif(x->>'name', '') as name, job_feed_plain(x->>'title') as title from jsonb_array_elements(p->'pairs') x)
   select f.id, f.posted, f.step, f.remote from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id where (not (p->>'exact')::boolean or f.step = 1)
     and (jsonb_typeof(p->'systems') <> 'array' or p->'systems' ? j.system) and (p->>'days' is null or j.posted >= current_date - (p->>'days')::int)
     and (not (p->>'pay')::boolean or (coalesce(j.pay_max, j.pay_min) is not null and j.pay_unit is not null)) and (p->>'names' is null or job_feed_name(j.company) !~ (p->>'names'))
-    and not exists (select 1 from u where u.link = lower(job_feed_link(j.url))) and not exists (select 1 from u where u.link = lower(job_feed_link(j.apply_url))) and not exists (select 1 from d where d.firm = j.firm and d.title = job_feed_plain(j.title))
+    and not exists (select 1 from (values (job_feed_link(lower(j.url))), (job_feed_link(lower(j.apply_url)))) a(link) where a.link in (select link from u) or split_part(split_part(a.link, '#', 1), '?', 1) in (select link from l))
+    and not exists (select 1 from d, lateral (select replace(job_feed_name(j.company), '; ', '') as name) n where d.title = job_feed_plain(j.title) and (d.firm = j.firm or n.name = d.name or n.name like d.name || ' %' or (n.name <> '' and d.name like n.name || ' %')))
 $$;
 create or replace function public.job_feed_pool_ruled(p_user uuid, p_max int, p jsonb, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
   with a as materialized (select * from job_feed_fit_ruled(p_user, p, p_not)),
