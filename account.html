@@ -68,7 +68,7 @@
       var feed = false; try { var mine = localStorage.getItem('atsJobFeed'); if (mine) { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t.currentSession || t; feed = t.user.id === mine; } } catch (e) {}   // "Jobs for you" was on at this member's last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
       try { var au = localStorage.getItem('atsAutopilot'), who = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); who = who.currentSession || who; if (au && au.split('|')[0] === who.user.id) d.setAttribute('data-auto', ''); } catch (e) {}   // Autopilot was on offer at the last visit
-      d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : /^autopilot(\/|$)/.test(h) && !/^autopilot\/do\//.test(h) ? 'auto' : feed && (!h || /^(feed(\/|$)|answers$)/.test(h)) ? 'feed' : 'jobs');
+      d.setAttribute('data-tab', api || /^(search|privacy)$/.test(h) ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : /^autopilot(\/|$)/.test(h) && !/^autopilot\/do\//.test(h) ? 'auto' : feed && (!h || /^(feed(\/|$)|answers$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
       // The open tab's own files are asked for now, side by side, not one after another once the account is read. Members only.
@@ -108,10 +108,10 @@
                     <i class="glide" id="tabGlide" role="presentation" aria-hidden="true"></i>
                 </div>
                 <script>
-                // Tabs work from the first paint, before any account data. The address (#feed, #jobs, #autopilot, #resumes) says which tab is open; #plan and #settings are pages of the account menu, with no tab of their own; #job/... is the page of one job, and #api the API part of Settings.
+                // Tabs work from the first paint, before any account data. The address (#feed, #jobs, #autopilot, #resumes) says which tab is open; #plan and #settings are pages of the account menu, with no tab of their own; #job/... is the page of one job; #search, #api and #privacy are parts of Settings.
                 (function () {
                   var root = document.documentElement, list = document.getElementById('accountTabs'), all = [].slice.call(list.querySelectorAll('[role="tab"]')), tabs = all, glide = document.getElementById('tabGlide');
-                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : /^(apply|autopilot\/do)\//.test(h) ? /^(feed|auto)$/.test(root.getAttribute('data-tab')) ? root.getAttribute('data-tab') : 'jobs' : /^autopilot(\/|$)/.test(h) ? 'auto' : h === 'api' ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^(feed(\/|$)|answers$)/.test(h)) ? 'feed' : 'jobs'; }
+                  function fromHash() { var h = location.hash.slice(1); return /^edit\//.test(h) ? root.getAttribute('data-tab') || 'resumes' : /^(apply|autopilot\/do)\//.test(h) ? /^(feed|auto)$/.test(root.getAttribute('data-tab')) ? root.getAttribute('data-tab') : 'jobs' : /^autopilot(\/|$)/.test(h) ? 'auto' : /^(api|search|privacy)$/.test(h) ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : root.hasAttribute('data-feed') && (!h || /^(feed(\/|$)|answers$)/.test(h)) ? 'feed' : 'jobs'; }
                   function mark(name) {
                     root.setAttribute('data-tab', name);
                     var some = tabs.some(function (t) { return t.dataset.tabName === name; }), first = shown()[0];      // on Plan and Settings no tab is chosen, the first one takes the keyboard
@@ -165,14 +165,20 @@
                     show(fromHash());
                     if (job) return;
                     if (window.scrollY > 0 && !root.hasAttribute('data-job') && !back) window.scrollTo(0, 0);
-                    if (location.hash !== '#api' && (list.contains(document.activeElement) || document.activeElement === document.body)) { var on_ = list.querySelector('[aria-selected="true"]') || document.querySelector('#' + fromHash() + 'View h1'); if (on_) { if (!on_.hasAttribute('role')) on_.tabIndex = -1; on_.focus({ preventScroll: true }); } }
+                    if (!/^#(api|search|privacy)$/.test(location.hash) && (list.contains(document.activeElement) || document.activeElement === document.body)) { var on_ = list.querySelector('[aria-selected="true"]') || document.querySelector('#' + fromHash() + 'View h1'); if (on_) { if (!on_.hasAttribute('role')) on_.tabIndex = -1; on_.focus({ preventScroll: true }); } }
                   });
                   // Data that never comes: say so, keep the skeleton, never show made-up numbers.
                   window.ATSDashSlow = setTimeout(function () { document.getElementById('dashboard').classList.add('is-stuck'); }, 12000);
                 })();
                 </script>
 <div class="bar__facts" id="barFacts"></div>
-<!-- the button of the jump box (assets/jump.js); a phone shows only its icon --><button type="button" class="bar__jump" id="jumpPlace" aria-haspopup="dialog" aria-label="Search or jump to" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Search or jump to</span><kbd aria-hidden="true">Ctrl K</kbd></button><script>if(/Mac|iP/.test(navigator.platform))document.querySelector('#jumpPlace kbd').textContent='\u2318 K'</script>
+<!-- the button of the jump box (assets/jump.js); a phone shows only its icon --><button type="button" class="bar__jump" id="jumpPlace" aria-haspopup="dialog" aria-label="Search or jump to" aria-keyshortcuts="Control+K Meta+K /"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Search or jump to</span><kbd aria-hidden="true">Ctrl K</kbd></button><script>if(/Mac|iP/.test(navigator.platform))document.querySelector('#jumpPlace kbd').textContent='\u2318 K';
+/* Ctrl K, "/" and the button open the jump box. They are heard from the first paint on; its file comes later (the end of the big script below) */
+(function(){var wanted=false;function open(){if(window.ATSJumpOpen)ATSJumpOpen();else wanted=true;}window.ATSJumpWanted=function(){var w=wanted;wanted=false;return w;};
+document.getElementById('jumpPlace').addEventListener('click',open);
+document.addEventListener('keydown',function(e){if(e.defaultPrevented||e.isComposing||e.repeat)return;var k=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k',s=e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey;if(!k&&!s)return;
+var t=e.target,other=document.querySelector('dialog[open]:not(.jump)')||[].some.call(document.querySelectorAll('.modal,[aria-modal=true]'),function(m){return m.getClientRects().length;});      // another window is open: it goes first
+if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false]),iframe')))return;e.preventDefault();if(!other)open();});})();</script>
 <div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
@@ -579,8 +585,10 @@
         function land() { if (location.hash !== '#api') return; if (!part.open) part.open = true; requestAnimationFrame(function() { part.scrollIntoView({ block: 'start', behavior: 'instant' }); var at = window.scrollY; setTimeout(function() { if (location.hash === '#api' && Math.abs(window.scrollY - at) < 2) part.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 150); }); }
         part.addEventListener('toggle', sync);
         document.addEventListener('atshack:tab', sync);
-        window.addEventListener('hashchange', land);
-        window.ATSDashLandApi = land;
+        // #search and #privacy: until Settings has its side menu (#setMenu, assets/settings-page.js) the page goes to that part. From then on the menu does it
+        function landPart() { var h = { '#search': 'setJobsH', '#privacy': 'setDataH' }[location.hash]; if (h && document.getElementById('setMenu').hidden) requestAnimationFrame(function() { document.getElementById(h).scrollIntoView({ block: 'start', behavior: 'instant' }); }); }
+        window.addEventListener('hashchange', land); window.addEventListener('hashchange', landPart);
+        window.ATSDashLandApi = function() { land(); landPart(); };
         if (part.open) sync();   // a refresh starts from the last frame
         land();
     })();
@@ -759,7 +767,7 @@
     var totalCredits = packsR.total_credits;
     // Plan and billing: the page, the plan in the bar, checkout, 10-packs and their codes (assets/plan-page.js)
     ATSPlanPage.mount({ sb: sb, user: user, sub: sub, isPro: isPro, proLeft: proLeft, failed: planFailed, payFailed: payFailed, packs: packsR.packs, credits: totalCredits, lifetime: lifetimeCount, wantsCancel: wantsCancel, webhook: WEBHOOK, token: packToken, rests: rests, say: say, fmtDate: fmtDate, windowStart: getCapWindowStart,
-        left: function(n) { proLeft = n; }, drawn: function() { if (jobsPage) jobsPage.draw(); } });      // left: read again when the person comes back to this browser tab
+        left: function(n) { proLeft = n; if (window.__atsPlan) { window.__atsPlan.proLeft = n; document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan })); } }, drawn: function() { if (jobsPage) jobsPage.draw(); } });      // left: read again when the person comes back to this browser tab
     document.getElementById('dashboard').classList.toggle('plan-failed', planFailed);
     if (upgradeJustDone && isPro) {
         document.getElementById('upgradeOkText').textContent = 'You have ' + proLeft + ' tailorings available this billing period.';
@@ -768,7 +776,7 @@
 
     // Tell the shared menu bar the plan, so its Tailor button says the same thing as this page (12-11).
     if (!planFailed) {
-        window.__atsPlan = { pro: isPro, proLeft: isPro ? proLeft : null, packCredits: totalCredits };
+        window.__atsPlan = { pro: isPro, proLeft: isPro ? proLeft : null, packCredits: totalCredits, late: payFailed };
         document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan }));
         rememberShape({ pro: isPro ? 1 : 0 });
     }
@@ -941,10 +949,11 @@
         searchNow = r.prefs || {}; say.textContent = searchNow.title ? searchWords(searchNow) : 'You have no search yet.'; go.textContent = searchNow.title ? 'Change my search' : 'Start my search';
         if (searchNow.title && stepsOn() && jobsPage) jobsPage.draw();
     }
-    document.getElementById('setFeedGo').addEventListener('click', function() {
+    function changeSearch() {
         var change = !searchNow || !!searchNow.title, tries = 0; window.location.hash = '#feed';
         if (change) (function look() { var b = document.querySelector('#feedView .jf-change'); if (window.ATSDashTabs.name() !== 'feed') { if (tries++ < 10) setTimeout(look, 50); return; } if (b && b.getClientRects().length) return b.click(); if (tries++ < 200) setTimeout(look, 50); })();
-    });
+    }
+    document.getElementById('setFeedGo').addEventListener('click', changeSearch);
     document.addEventListener('atshack:tab', function(e) { if (e.detail === 'settings' && askSearch) readSearch(); });
     function stepsOff() {
         try { if (localStorage.getItem('atsStepsOff') === user.id) return true; } catch (e) {}
@@ -1028,7 +1037,8 @@
 
     // ── APPLYING (assets/apply.js) ─────────────────────────────────────────
     // Chosen accounts first, like Jobs for you: without the mark apply nothing is loaded and nothing is asked. The apply server reads the same mark itself.
-    var jobFeed = null, autoRow = null;
+    var jobFeed = null, autoRow = null, applyCalls = null, settingUp = null;
+    function loadSetup() { return settingUp = settingUp || Promise.all([filePart('/extension/src-apply/apply/questions-data.js'), filePart('/extension/src-apply/apply/person.js'), filePart('apply-setup.css')]).then(function() { return filePart('apply-setup.js'); }).catch(function(e) { settingUp = null; throw e; }); }
     function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title stands where it does on every tab
     function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && autoRow) { autoRow.remove(); autoRow = null; } if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
     function autoFailed() { if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); else if (window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }      // no answer is not a no: a member who had Autopilot at the last visit keeps the tab, and it says so
@@ -1039,11 +1049,11 @@
         try {
             await when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true);      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
             await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('answers-page.js')), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
-            var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
+            var calls = applyCalls = ATSApplyCalls.make({ base: window.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on || on.autopilot !== true) autoTab(false); if (!on || !on.on) return jobsPage.live(null);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
             window.ATSApplySetup = { open: async function(x) {
-                try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', ATSFile('/extension/src-apply/apply/questions-data.js')), part('script', ATSFile('/extension/src-apply/apply/person.js')), part('link', ATSFile('apply-setup.css'))]); await part('script', ATSFile('apply-setup.js')); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
+                try { if (!window.ATSApplySetupScreen) await loadSetup(); } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
                 ATSApplySetupScreen.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); } }));
             } };
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
@@ -1054,7 +1064,7 @@
                     return d.resume_docx_base64 ? { name: names.docx, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', base64: d.resume_docx_base64 } : null;
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
-            applying.look().then(function() { jobsPage.live(applying); });
+            applying.look().then(function() { jobsPage.live(applying); }); document.dispatchEvent(new CustomEvent('atshack:can'));
             part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
@@ -1109,6 +1119,38 @@
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
     })();
+
+    // ── WHAT THIS PERSON CAN OPEN: the menu under the picture (assets/account-menu.js) and the jump box (assets/jump.js) ask here ──────────
+    // ATSDash.can(name)  feed, jobs, auto, resumes, plan, settings, api, answers, search.   ATSDash.missing(n)  My answers says how many are still missing (null: nobody knows); read here when the menu opens.
+    // ATSDash.changeSearch()  to Jobs, with Change search open.   The event atshack:can says that one of them changed.
+    var missing = null, missingAt = 0;
+    function told() { document.dispatchEvent(new CustomEvent('atshack:can')); }
+    window.ATSDash = {
+        can: function(n) { var r = document.documentElement; return n === 'feed' || n === 'search' ? r.hasAttribute('data-feed') : n === 'auto' ? r.hasAttribute('data-auto') : n === 'answers' ? !!applying : true; },
+        missing: function(n) { if (n === undefined) return missing; missing = n; missingAt = Date.now(); told(); }, changeSearch: changeSearch
+    };
+    new MutationObserver(told).observe(document.documentElement, { attributes: true, attributeFilter: ['data-feed', 'data-auto'] });
+    function filePart(n) { return new Promise(function(yes, no) { var css = /\.css$/.test(n), x = document.createElement(css ? 'link' : 'script'); if (css) { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); x.onload = yes; x.onerror = function() { x.remove(); no(new Error('no file')); }; document.head.append(x); }); }
+    // How many answers are missing: what the person approved, counted by the setup's own rule. Not for who never did the setup, and never a guess: without an answer no number.
+    async function countMissing() {
+        if (!applying || Date.now() - missingAt < 20000) return; missingAt = Date.now();
+        try {
+            var got = await applyCalls.me(), me = got && got.me; if (!me || !me.approved) return;
+            if (!window.ATSApplySetupScreen) { await loadSetup(); }
+            var S = window.ATSApplySetupScreen, n = S.items(S.make(me, S.collect([]), { email: user.email || '' }, String(got.yesWords || ''))).filter(function(i) { return !i.done; }).length; if (n !== missing) window.ATSDash.missing(n);
+        } catch (e) { missingAt = 0; }
+    }
+    document.addEventListener('atshack:menu', countMissing);
+    var jumping = null;
+    function jump() {
+        return jumping = jumping || Promise.all([filePart('jump.js'), filePart('jump.css')]).then(function() {
+            return ATSJump.mount({ host: document.getElementById('jumpHost'), can: window.ATSDash.can, go: function(h) { window.location.hash = h; }, search: changeSearch, resume: showResume,
+                jobs: function() { return jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; }, total: function() { return +(document.getElementById('feedCount').textContent.replace(/\D/g, '')) || 0; },
+                applications: function() { return canUse && !jobStore.failed ? jobStore.jobs() : []; }, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); } });
+        }).catch(function(e) { jumping = null; throw e; });
+    }
+    window.ATSJumpOpen = function() { jump().then(function(j) { j.open(); }, function() { say('That did not load. Check your connection and try again.'); }); };
+    if (window.ATSJumpWanted()) window.ATSJumpOpen(); quiet_.then(jump).catch(function() {});
 
     // The height of each part, kept for the next visit's outline. Only in the plain state a visit opens in.
     function keepHeights() {
