@@ -128,7 +128,7 @@ export async function answer(ctx, user, body) {
   if (act === 'save') {
     const p = body.prefs || {}, title = (Array.isArray(p.titles) ? p.titles.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim()).join(', ') : typeof p.title === 'string' ? p.title : '').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s+/g, ' ').trim(), place = typeof p.place === 'string' ? p.place.trim().slice(0, 80) : '';
     if (Array.isArray(p.titles) && (p.titles.length > 6 || p.titles.some((t) => typeof t !== 'string' || t.trim().length > 60))) return bad(p.titles.length > 6 ? 'titles' : 'title');      // said, never cut in silence
-    if (title.length < 2 || title.length > (Array.isArray(p.titles) ? 400 : 120) || !/[\p{L}\p{N}]/u.test(title)) return bad('title');
+    if (title.length < 2 || title.length > (/[,;/\n]/.test(title) ? 400 : 120) || !/[\p{L}\p{N}]/u.test(title)) return bad('title');
     const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', spot = place ? await firstOf(spots(place), (q) => rpc('job_feed_place', { q })) : null;
     if (!spot && remote !== 'only') return bad('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);

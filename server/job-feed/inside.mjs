@@ -28,7 +28,7 @@ export function read(b) {
   if ((x = only(b, ['person', 'search', 'resume', 'rules', 'applied', 'page']))) return no('body', x);
   if (typeof b.person !== 'string' || b.person.length < 8 || b.person.length > 200) return no('person');
   if (!plain(s)) return no('search'); if ((x = only(s, ['title', 'place', 'miles', 'remote', 'pay', 'pay_unit']))) return no('search', x);
-  if (typeof s.title !== 'string' || s.title.includes('\0') || s.title.trim().length < 2 || s.title.length > 120) return no('title');
+  if (typeof s.title !== 'string' || s.title.includes('\0') || s.title.trim().length < 2 || s.title.length > 400) return no('title');
   if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || s.place.includes('\0') || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && ![10, 25, 50, 100].includes(s.miles)) return no('place', 'miles');
   if (s.pay != null && (typeof s.pay !== 'number' || !(s.pay > 0 && s.pay < 10000000) || !['hour', 'year'].includes(s.pay_unit))) return no('pay');
   if (typeof b.resume !== 'string' || b.resume.trim().length < 50) return no('resume');
