@@ -105,7 +105,7 @@
     if (f.allCerts) facts.certs = f.certs.map(function (c) { return c.state ? { id: c.id, state: c.state } : { id: c.id }; });
     var langs = f.languages.filter(function (l) { return l.level; }); if (langs.length && langs.length === f.languages.length) facts.languages = langs;
     var left = f.leaving.filter(function (l) { return String(l.reason || '').trim(); }); if (left.length) facts.leaving = left;
-    PRIVATE.forEach(function (k) { facts[k] = facts[k] || 'decline'; });
+    PRIVATE.forEach(function (k) { facts[k] = facts[k] || 'decline'; }); facts.setup = 2;      // approved with these rules: what stood there was kept
     return Object.assign({}, me, { profile: profile, facts: facts, yes: f.yes ? { words: yesWords, at: f.yes.at || now } : null, approved: now });
   }
 

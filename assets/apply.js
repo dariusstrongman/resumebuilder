@@ -126,7 +126,7 @@
       return start(job);
     }
     // before this release the setup dropped what two resumes disagreed on and said nothing. Who approved then sees it once more, filled in, for one approval
-    function leftOut() { var p = me.profile || {}, f = me.facts || {}; return me.approved < Date.parse('2026-12-31T06:00:00Z') && (['email', 'phone', 'city', 'state', 'zip', 'linkedin'].some(function (k) { return !p[k]; }) || !f.site || !f.avail); }
+    function leftOut() { var p = me.profile || {}, f = me.facts || {}; return !f.setup && (['email', 'phone', 'city', 'state', 'zip', 'linkedin'].some(function (k) { return !p[k]; }) || !f.site || !f.avail); }
     function forSetup(resume, more) { return Object.assign({ me: me, yesWords: yesWords, about: function () { return Promise.resolve(resume ? o.text(resume) : '').then(about); }, save: async function (next) { var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; if (view === 'answers') answers(); } }, more); }
     // It is added and runs by itself: the person stays where they are. Undo takes it out again
     function added(p) {
@@ -194,14 +194,14 @@
 
     // ================================================================ the short line over the list, and the button on a saved job
     // One bar at the bottom of every page of the dashboard: how many run, how many need the person. With a code on its way it says which company and how long
-    var barBox = el('div', 'ap-bar'), titleWas = ''; barBox.hidden = true; barBox.setAttribute('role', 'region'); barBox.setAttribute('aria-label', 'Your applications'); document.body.append(barBox);
+    var barGo = button('jf-second', '', function () { var l = openOnes(), k = l.filter(wants)[0]; if (k) open(k.id); else if (l.length === 1) open(l[0].id); else go('#applying'); }, 'bar'), barWords = el('p', 'ap-bar__w'), barBox = el('div', 'ap-bar'), titleWas = ''; barBox.hidden = true; barBox.setAttribute('role', 'region'); barBox.setAttribute('aria-label', 'Your applications'); barWords.setAttribute('role', 'status'); barBox.append(add(el('div', 'ap-bar__in'), el('i', 'ap-bar__dot'), barWords, barGo)); document.body.append(barBox);
     function line() {
       var list = openOnes(), code = list.filter(wants)[0], c = { you: 0, ask: 0, bad: 0, wait: 0, run: 0 }; list.forEach(function (x) { c[wordOf(x)[1]]++; });
       title(code); var off = !list.length || view === 'apply' || view === 'applying' || view === 'answers'; barBox.hidden = off; html.toggleAttribute('data-applying', !off); if (off) { line.was = ''; return; }
       var said = code ? [(code.company || 'The company') + ' emailed you a code', minutes(code)] : [[c.run && c.run + ' applying', c.you && c.you + (c.you === 1 ? ' needs you' : ' need you'), c.ask && c.ask + ' not confirmed', c.bad + c.wait && c.bad + c.wait + ' not sent'].filter(Boolean).join(', '), ''], go_ = code ? 'Type the code' : c.you ? 'Finish' : 'See';
-      var same = [said.join('|'), go_, !!code].join('|'); if (same === line.was) return; line.was = same; var had = barBox.contains(document.activeElement);
-      barBox.className = 'ap-bar' + (code ? ' ap-bar--code' : c.you ? ' ap-bar--you' : ''); var words = add(el('p', 'ap-bar__w'), el('b', '', said[0]), said[1] && el('span', '', said[1])); words.setAttribute('role', 'status');
-      barBox.replaceChildren(add(el('div', 'ap-bar__in'), c.run && !code ? el('i', 'ap-bar__dot') : null, words, button(code || c.you ? 'submit-btn' : 'jf-second', go_, function () { var l = openOnes(), k = l.filter(wants)[0]; if (k) open(k.id); else if (l.length === 1) open(l[0].id); else go('#applying'); }, 'bar'))); if (had) barBox.querySelector('button').focus({ preventScroll: true });
+      var same = [said.join('|'), go_, !!code].join('|'); if (same === line.was) return; line.was = same;      // the button stays the same one, so it is never swapped under a finger
+      barBox.className = 'ap-bar' + (code ? ' ap-bar--code' : c.you ? ' ap-bar--you' : '');
+      barBox.querySelector('.ap-bar__dot').hidden = !c.run || !!code; barWords.replaceChildren(el('b', '', said[0])); if (said[1]) barWords.append(el('span', '', said[1])); barGo.textContent = go_; barGo.className = code || c.you ? 'submit-btn' : 'jf-second';
     }
     function title(code) { var t = code ? 'Code needed' + (minutes(code) ? ' (' + minutes(code).toLowerCase() + ')' : '') + ': ' + (code.company || 'your application') : ''; if (!titleWas && t) titleWas = document.title; if (t) { if (document.title !== t) document.title = t; } else if (titleWas) { document.title = titleWas; titleWas = ''; } }
 

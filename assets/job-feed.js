@@ -329,7 +329,7 @@
       add(main, start, tailor, save, url ? out('jf-second', 'Open the company\u2019s page', url) : null);
       if (have) { var a = el('a', '', 'See it there'); a.href = '#job/' + encodeURIComponent(have.id); under.append(add(el('p', 'jf-small jf-kept', 'This job is in My jobs. '), a)); }
       if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. The company\u2019s page says so.'));
-      return add(bar, main, under);
+      bar.dataset.now = !!ap + (how ? how.word : '') + (have ? have.stage : ''); return add(bar, main, under);
     }
     // after "Apply for me": the job stays in the list with how it stands, and the next one opens
     function onto(id) {
