@@ -107,12 +107,12 @@
       if (!mine.title) tIn.value = known.title || own.title;
       if (!mine.company) cIn.value = known.company || own.company;
       var some = !!read.kind, link = read.kind === 'link';
-      more.hidden = !some && !noPro; $('addFields').hidden = !o.open;
+      more.hidden = !some && !o.open; $('addClear').hidden = o.open && !some; $('addFields').hidden = !o.open;
       if (!o.open) {
         go.textContent = 'Tailor my resume' + o.price();
         hint.textContent = !some ? '' : link ? 'We can\u2019t open links from here. Open the posting, copy its text and paste it here.' : read.kind === 'title' ? 'Paste the posting itself, so your resume can use its words.' : own.title ? 'We read this as ' + M.nameOf(own) + '.' : 'Got it. We bring this posting along.';
       } else {
-        go.textContent = 'Save this job';
+        go.textContent = 'Add it';
         hint.textContent = !some ? '' : read.cut ? 'This is very long, so we keep the first 20,000 characters.' : link ? 'Now paste the posting\u2019s text under the link. Your match needs it.'
           : read.kind === 'title' ? 'You can add the posting later, on the job\u2019s own page.' : own.title && own.company ? 'We read these from the posting. Correct them if they are off.' : own.title ? 'We could not find the company. Add it if you know it.' : own.company ? 'We could not find the job title. Add it here.' : 'We could not find the title or the company. Add them here.';
       }
@@ -120,14 +120,17 @@
       grow(); keepDraft();
     }
     // for the people who have the list the form stands in a panel at the side, with a head and a way out like the others
-    var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); $('addOpen').focus({ preventScroll: true }); }), whenIn = el('select'), whenBox = el('div', 'field add__when');
-    if (o.open) { $('addTitle').firstChild.textContent = noPro ? 'The posting or its link, if you still have it' : 'The posting, its link, or just the job title'; var t_ = el('div'); t_.append(el('b', '', noPro ? 'Add a job you applied to' : 'Add a job'), el('span', '', 'So everything is in one place')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
-      var wl = el('label', 'field-label', 'When did you apply?'); wl.htmlFor = whenIn.id = 'addWhen'; [['Today', 0], ['Yesterday', 1], ['2 days ago', 2], ['A week ago or more', 7]].forEach(function (x) { whenIn.append(new Option(x[0], x[1])); }); whenBox.append(wl, whenIn); whenBox.hidden = true; form.querySelector('.add__sent').after(whenBox); form.addEventListener('change', showWhen); }
-    function showWhen() { whenBox.hidden = form.elements.sent.value !== 'yes'; }
+    var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); $('addOpen').focus({ preventScroll: true }); }), whenIn = el('select'), whenBox = el('div', 'field add__when'), paste = null, pasteGo = null;
+    if (o.open) { $('addTitle').firstChild.textContent = 'The posting or its link'; var t_ = el('div'); t_.append(el('b', '', 'Add a job you applied to'), el('span', '', 'So everything is in one place')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
+      var wl = el('label', 'field-label', 'When did you apply?'); wl.htmlFor = whenIn.id = 'addWhen'; [['Today', 0], ['Yesterday', 1], ['2 days ago', 2], ['A week ago or more', 7], ['Not yet, keep it for later', -1]].forEach(function (x) { whenIn.append(new Option(x[0], x[1])); }); whenBox.append(wl, whenIn); form.querySelector('.add__sent').after(whenBox); form.querySelector('.add__sent').hidden = true; whenIn.addEventListener('change', function () { form.elements.sent.value = +whenIn.value < 0 ? 'no' : 'yes'; }); tIn.placeholder = 'Like store manager';
+      // the job, the company and the day first. The posting or its link comes on one press, for whoever still has it
+      paste = el('div', 'add__paste'); paste.append($('addTitle'), box, hint); paste.hidden = true; pasteGo = button('jobs-more add__more', 'Paste the posting or its link', function () { showPaste(true); box.focus(); }); form.append(pasteGo, paste); }
+    function showPaste(on) { if (!paste) return; paste.hidden = !on; pasteGo.hidden = on; }
+    function showWhen() { if (form.elements.sent.value !== 'yes') whenIn.value = '-1'; else if (+whenIn.value < 0) whenIn.value = '0'; }
     function daysAgo(n) { var d = root.ATSDate.parse(today()); d.setDate(d.getDate() - n); return root.ATSDate.format(d); }
-    function addSide(on) { if (!o.open) return; [$('listPart'), $('jobsEmpty'), $('stepsPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); if (on && noPro && !box.value && form.elements.sent.value === 'no') { form.elements.sent.value = 'yes'; } showWhen(); }
+    function addSide(on) { if (!o.open) return; [$('listPart'), $('jobsEmpty'), $('stepsPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); showWhen(); if (on) { showPaste(!!box.value); setTimeout(function () { if (!addPart.hidden) (box.value ? box : tIn).focus({ preventScroll: true }); }); } }
     function openAdd(on) { $('addPart').hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); }
-    function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = 'no'; readBox(); }
+    function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = o.open ? 'yes' : 'no'; readBox(); }
     box.addEventListener('input', readBox);
     // A link alone: the reader opens it. While that is off, the next line is ready for the text, right after the paste.
     var readSays = null; reader = root.ATSReadLink ? root.ATSReadLink.mount(box, {
@@ -153,7 +156,7 @@
       var twin = store.jobs().filter(function (j) { return (read.url && j.url === read.url) || (title && company && M.plain(j.title) === M.plain(title) && M.plain(j.company) === M.plain(company)); })[0];
       if (twin && form.dataset.twin !== twin.id) {
         form.dataset.twin = twin.id; var a = el('a', '', 'Open it'); a.href = hash(twin.id);
-        msg.replaceChildren('You already have ' + M.nameOf(twin) + '. ', a, '. Press Save again to add it a second time.'); return;
+        msg.replaceChildren('You already have ' + M.nameOf(twin) + '. ', a, '. Press Add it again to add it a second time.'); return;
       }
       adding = true; go.textContent = 'Saving'; go.setAttribute('aria-disabled', 'true'); msg.textContent = '';
       var sent = form.elements.sent.value === 'yes', fields = { title: title, company: company, stage: sent ? 'applied' : 'saved', url: read.url, posting: read.posting }, id = form.dataset.id = form.dataset.id || store.newId();
@@ -163,12 +166,12 @@
         whenIn.value = '0'; o.say(sent ? 'Saved as applied.' : 'Job saved.', [sent ? ['Follow up in a week', function () { set(id, { follow_up: inAWeek() }, function () { o.say('Follow-up set for ' + sayDay(store.get(id).follow_up) + '.'); }); }] : ['Open it', function () { location.hash = hash(id); }]]);
         focusOn(id);
       } catch (er) { msg.textContent = 'The job was not saved. ' + trouble(er) + ' Nothing you typed is lost.'; }
-      adding = false; go.removeAttribute('aria-disabled'); go.textContent = 'Save this job';
+      adding = false; go.removeAttribute('aria-disabled'); go.textContent = 'Add it';
     });
     (function () {
       var d = null; try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (d && d.user !== uid) { sessionStorage.removeItem(DRAFT); d = null; } } catch (e) {}
-      if (d && (!box.value || box.value === box.defaultValue)) { box.value = d.text; tIn.value = d.title; cIn.value = d.company; mine = d.mine || mine; if (d.sent) form.elements.sent.value = d.sent; }
-      readBox(); if (!o.open) { openAdd(true); $('addOpen').hidden = true; } else if (box.value) openAdd(true);
+      if (d && (!box.value || box.value === box.defaultValue)) { box.value = d.text; tIn.value = d.title; cIn.value = d.company; mine = d.mine || mine; if (d.sent) form.elements.sent.value = d.sent; } else if (o.open) form.elements.sent.value = 'yes';
+      readBox(); if (!o.open) { openAdd(true); $('addOpen').hidden = true; } else if (box.value || tIn.value || cIn.value) openAdd(true);
     })();
 
     // ================================================================ the board

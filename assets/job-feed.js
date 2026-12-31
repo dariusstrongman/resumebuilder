@@ -513,7 +513,7 @@
     var SVG = 'http://www.w3.org/2000/svg';
     function draw_(tag, at, inside) { var e = document.createElementNS(SVG, tag); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); (inside || []).forEach(function (x) { e.append(x); }); return e; }
     function mainNode() {
-      var w = el('div', 'jf-main is-wait'), b = button('g-btn jf-go', null, function () { if (w.press && !w.busy) w.press(); }), a = out('g-btn jf-go jf-go--out', '', '#'), say = el('p', 'jf-step'), ring_ = [0, 1, 2, 3].map(function (i) { return draw_('circle', { cx: 24, cy: 24, r: 20, 'class': 'jf-seg', transform: 'rotate(' + (i * 90 - 90) + ' 24 24)' }); });
+      var w = el('div', 'jf-main is-wait'), b = button('g-btn jf-go', null, function () { if (w.press && !w.busy) w.press(); }), a = out('g-btn jf-go jf-go--out', '', '#'), say = el('p', 'jf-step'), ring_ = ['jf-seg jf-seg--bg', 'jf-seg jf-seg--fg'].map(function (c) { return draw_('circle', { cx: 24, cy: 24, r: 20, 'class': c, transform: 'rotate(-90 24 24)' }); });
       say.setAttribute('role', 'status'); b.append(draw_('svg', { viewBox: '0 0 48 48', 'class': 'jf-circle', 'aria-hidden': 'true', focusable: 'false' }, ring_), el('i', 'jf-dot'), add(el('span', 'jf-go__w'), draw_('svg', { viewBox: '0 0 24 24', 'class': 'jf-check', 'aria-hidden': 'true', focusable: 'false' }, [draw_('path', { d: 'M5 12.5l4.5 4.5L19 7.5' })]), el('span')));
       w.b = b; w.a = a; w.say = say; b.hidden = a.hidden = true; return add(w, el('i', 'jf-b jf-b--main'), b, a, add(el('div', 'jf-main__u'), say));
     }
@@ -523,7 +523,7 @@
       var w = mainOf(one); if (!w) return; x = x || { wait: true }; var url = !x.wait && x.url || '', held = document.activeElement, was = held === w.b || held === w.a, words = x.words || '';
       w.className = 'jf-main' + (x.wait ? ' is-wait' : '') + (x.kind ? ' is-' + x.kind : '') + (x.still ? ' is-still' : ''); w.b.hidden = !!x.wait || !!url; w.a.hidden = !url; w.press = x.press || null;
       if (url) { w.a.textContent = words; w.a.href = url; } else { var t = w.b.querySelector('.jf-go__w > span'); if (t.textContent !== words) t.textContent = words; if (x.name) w.b.setAttribute('aria-label', x.name); else w.b.removeAttribute('aria-label'); }
-      w.b.querySelectorAll('.jf-seg').forEach(function (s, i) { s.setAttribute('class', 'jf-seg' + (i < x.done ? ' is-done' : i === x.now ? ' is-now' : '')); });
+      { var line_ = w.b.querySelector('.jf-seg--fg'); line_.dataset.done = x.done || 0; line_.dataset.now = x.now === undefined ? -1 : x.now; line_.style.strokeDashoffset = x.now >= 0 || x.done ? 126 - 126 * Math.min(4.5, (x.done || 0) + .5) / 4.5 : 126; }      // one line that fills by the steps our server has reported
       if (w.say.textContent !== (x.say || '')) w.say.textContent = x.say || ''; if (was) { var f = url ? w.a : w.b; if (held !== f && !f.hidden) f.focus({ preventScroll: true }); }
     }
     function works(say, f) {      // one press at a time; the button says what it is doing

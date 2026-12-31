@@ -947,7 +947,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         searchAsked = true; var say = document.getElementById('setFeedSay'), go = document.getElementById('setFeedGo'), r = null;
         try { for (var i = 0; i < 20 && askSearch; i++) { r = await askSearch({ action: 'list', sort: 'best' }); if (!r.checking) break; } } catch (e) { r = null; }
         if (!r || !r.ok) { say.textContent = 'We could not load your search. It is still saved.'; return; }
-        searchNow = r.prefs || {}; document.dispatchEvent(new CustomEvent('atshack:search', { detail: searchNow })); say.textContent = searchNow.title ? searchWords(searchNow) : 'You have no search yet.'; go.textContent = searchNow.title ? 'Change search' : 'Start my search';
+        searchNow = r.prefs || {}; Object.defineProperty(searchNow, 'knows', { value: r.knows || [] }); document.dispatchEvent(new CustomEvent('atshack:search', { detail: searchNow })); say.textContent = searchNow.title ? searchWords(searchNow) : 'You have no search yet.'; go.textContent = searchNow.title ? 'Change search' : 'Start my search';
         if (searchNow.title && stepsOn() && jobsPage) jobsPage.draw();
     }
     function changeSearch() {
