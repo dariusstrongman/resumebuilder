@@ -10,13 +10,13 @@ Joined so far: `apply-line-1230` at 4e3834a6. The calls for the page are in `app
 | `autopilot-web.test.mjs` | 16 good, 0 bad |
 | practice `three people` (3 people, 30 jobs) | 13 good, 0 bad |
 | practice `real line`, `refused`, `plan` | 10, 2, 4 good, 0 bad |
-| practice `standard form` | 12 good, 2 bad, and one of the good ones proved nothing (open point 2) |
+| practice `standard form` | 13 good, 1 bad (open point 1) |
 | older `apply-sends`, `check`, `modes` | 51, 32, 35 good, 0 bad |
 | older `first-try` | no result on the joined version |
 
 ## Open
-1. The plain truth box (form 33: "I certify that the information in this application is true and complete.") ends "yours sign". It should be ticked and sent. Cause not known. To check first: what `standard()` in `src/standing.mjs` gets as `ask`; the test puts the box right after the "Voluntary Self-Identification" part, so that heading may count as its name. The test now prints the card ("box ...").
-2. "Left empty" and "saved choice is filled in" are NOT proven: the test asked for the copy with a wrong number and got a 404. Fixed in the test, no result read yet. Then look at the copy for 31 (Ann: no private answer; `leftEmpty` lists them) and 31, 32 (Ben: his "decline", `picked: true`).
+1. The plain truth box (form 33) ends "yours sign". It should be ticked and sent. Cause found: the card's text is "I certify that the information in this application is true and complete.*\nSubmit application". The words of the button next to it are read as part of the box, so `standard()` says no. Fix where the text of a box is read (its own label first, never a button's words), not by loosening `standard()`. Partly the test's own layout: `box()` in `autopilot-world.mjs` puts the label right before the button. Keep that case, and add one with the box in a part of its own.
+2. "Left empty" and "saved choice is filled in": the repeated run (7:31 PM), which now really reads the copies, has both good. Repeat them on the final version.
 3. `first-try` has to be run. Before the join it had 2 bad ("browser closed" in 'live', perhaps too little memory).
 4. The account-delete test fails against this branch (reported by the coordinator, not looked at here). First guess, not checked: a table, column or file it does not know. Unknown ones must stay a failure until each is either deleted with the person or named with a reason.
 5. The line gets new commits after 4e3834a6: `mayGo` is asked before the page is opened and again before Submit; new codes `rules-off` and `rules-day` (`endOf` in `src/autopilot.mjs` knows both, only tested with the stand-in); a short list of names allowed above the truth box. Join its final hash, then the last form-filling commit (`apply-ask-1230`), then repeat EVERY set.
