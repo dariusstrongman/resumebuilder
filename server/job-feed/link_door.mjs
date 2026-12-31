@@ -8,7 +8,7 @@ import { limiter } from './limits.mjs';
 import { barred, linkOf, MOST, payOf, spellings } from './links.mjs';
 
 const HOUR = 3600000, DAY = 24 * HOUR, KEEP = 600000, LONG = 11000;
-export const LINKS = { person: [10, 60000], personDay: [100, DAY], guest: [4, 60000], guestDay: [20, DAY], guests: [60, 60000], host: [60, 60000], atOnce: { person: 8, guest: 4 } };
+export const LINKS = { person: [10, 60000], personDay: [100, DAY], guest: [4, 60000], guestDay: [20, DAY], guests: [60, 60000], host: [60, 60000], atOnce: { person: 8, guest: 8 } };
 
 /** One row of our own list as a job. null: its text was cut or is thin, the company's own page is better. */
 export function fromList(r) {

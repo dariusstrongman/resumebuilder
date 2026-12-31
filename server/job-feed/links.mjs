@@ -134,14 +134,14 @@ export function fromPage(page, u, now = Date.now(), first = u) {      // first: 
 }
 
 // What a link can carry about the person who got it. SURE goes always. MAYBE is a job's own number on some sites (Greenhouse: token=4001): it goes only when it does not look like one and the rest still names the job
-const SURE = /^(e-?mail|mail|user-?e?-?mail|(candidate|applicant|recipient|contact|to)-?e?-?mail|(first|last|full|user|given|family)-?name|user|user-?id|candidate-?id|applicant-?id|recipient-?id|contact-?id|person-?id|profile-?id|subscriber-?id|password|passwd|pwd|secret|otp|jwt|bearer|(access|auth|id|refresh|login|session|user|security|csrf|xsrf|magic|invite|candidate|api|sso)-?(token|key|code)|auth|authorization|sig|signature|hmac|x-amz-.*|session|session-?id|jsessionid|phpsessid|asp\.net-sessionid|mc-eid|mkt-tok|-?hsenc|-?hsmi|vero-id)$/i, MAYBE = /^(token|key|t|k|sid|hash|h|code|pass|ticket|state|nonce|uid)$/i, MAIL = /[^\s@\/=&?]+@[^\s@\/=&?]+\.[a-z]{2,}/i;
+const SURE = /^(e-?mail|mail|user-?e?-?mail|(candidate|applicant|recipient|contact|to)-?e?-?mail|(first|last|full|user|given|family)-?name|user|user-?id|candidate-?id|applicant-?id|recipient-?id|contact-?id|person-?id|profile-?id|subscriber-?id|password|passwd|pwd|secret|otp|jwt|bearer|(access|auth|id|refresh|login|session|user|security|csrf|xsrf|magic|invite|candidate|api|sso)-?(token|key|code)|auth|authorization|sig|signature|hmac|x-amz-.*|session|session-?id|jsessionid|phpsessid|asp\.net-sessionid|mc-eid|mkt-tok|-?hsenc|-?hsmi|vero-id)$/i, MAYBE = /^(token|key|t|k|sid|hash|h|code|pass|ticket|nonce|uid)$/i, MAIL = /[^\s@\/=&?]+@[^\s@\/=&?]+\.[a-z]{2,}/i;
 /** Takes them off. u.taken says how many: a page that does not open without them is not called closed. */
 export function clean(u) {
   let taken = 0; const mail = (v) => { let t = v; for (let i = 0; i < 2; i++) try { t = decodeURIComponent(t); } catch { break; } return MAIL.test(t) || MAIL.test(v); }, drop = (k) => { u.searchParams.delete(k); taken++; };
   if (/;(jsessionid|sessionid|sid|phpsessid)=/i.test(u.pathname)) { u.pathname = u.pathname.replace(/;(jsessionid|sessionid|sid|phpsessid)=[^\/;]*/gi, ''); taken++; }
   const segments = u.pathname.split('/'); if (segments.some(mail)) { u.pathname = segments.filter((x) => !mail(x)).join('/') || '/'; taken++; }
   const all = [...new Set(u.searchParams.keys())]; for (const k of all) if (SURE.test(k.replace(/_/g, '-')) || u.searchParams.getAll(k).some((v) => mail(v) || (/phone|mobile/i.test(k) && v.replace(/\D/g, '').length > 6))) drop(k);
-  for (const k of all) if (MAYBE.test(k) && u.searchParams.has(k)) { const v = u.searchParams.get(k), rest = new URL(u.href); rest.searchParams.delete(k); if (!/^\d{1,14}$/.test(v) && /^[\w.~+\/=%-]{8,}$/.test(v) && namesOf(rest).size) drop(k); }
+  for (const k of all) if (MAYBE.test(k) && u.searchParams.has(k)) { const v = u.searchParams.get(k), rest = new URL(u.href); rest.searchParams.delete(k); if (!/^\d{1,14}$/.test(v) && (/^token$/i.test(k) || /^[\w.~+\/=%-]{8,}$/.test(v)) && namesOf(rest).size) drop(k); }
   return Object.assign(u, { taken });
 }
 /** The link as a person pastes it, as an address we may look at, without what is about them. null: not a link. */
