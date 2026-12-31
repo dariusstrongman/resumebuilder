@@ -105,7 +105,7 @@
     shut.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>');
     add(box, add(el('div', 'pn__bar'), chip, shut), line, body, status); doc.body.append(box);
     box.addEventListener('cancel', function (e) { if (e.target !== box) return; e.preventDefault(); if (frame) closeLive(); else close(); });
-    box.addEventListener('close', function (e) { if (e.target === box && cur) close(); });      // the browser closed it by itself
+    box.addEventListener('close', function (e) { if (e.target === box && cur && !box.open) close(); });      // the browser closed it by itself. The event comes late: by then it may be open again
     function outside(e) { var r = box.getBoundingClientRect(); return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }
     box.addEventListener('pointerdown', function (e) { pressed = outside(e); }); box.addEventListener('click', function (e) { if (pressed && outside(e)) close(); pressed = false; });
     root.addEventListener('popstate', function (e) {
@@ -166,7 +166,7 @@
   // one press at a time for one application. A second tap, on this button or another, does nothing until the first is answered
   async function act(a, b, words, f) {
     if (a.busy) return; if (offline()) { offLine(); return say(OFFLINE); }
-    var had = b && b.lastChild && b.lastChild.nodeValue; a.busy = '1'; if (b) { b.setAttribute('aria-disabled', 'true'); if (words) b.lastChild.nodeValue = words; }
+    var had = b && b.lastChild && b.lastChild.nodeValue; a.busy = '1'; status.textContent = ''; if (b) { b.setAttribute('aria-disabled', 'true'); if (words) b.lastChild.nodeValue = words; }
     try { await f(); } catch (e) { if (cur === a) say(/signed-out/.test(e.message) ? SIGNED_OUT : e.say || (lost(e) ? 'We could not tell if that went through. We are checking where it stands.' : 'That did not work. Try again.')); }
     a.busy = ''; if (b && b.isConnected) { b.removeAttribute('aria-disabled'); if (words) b.lastChild.nodeValue = had; } if (cur === a) paint();
   }
@@ -312,8 +312,8 @@
     },
     closed: function (a, x, c, h) { h('This job has closed'); add(c, p('The company is not taking applications for it any more.'), x.state && p(reach(x)), acts(out('Open the posting', x.link || job(a).url), x.state && bye())); },
     interview: function (a, x, c, h) { var at = job(a).interview_at, d = moment(at), past = d && (d.only ? dayKey(d) < dayKey(new Date()) : d < Date.now()); h(past ? 'You had an interview' : 'You have an interview'); add(c, p(at ? when(at) : 'No day yet.', at ? 'pn-when' : ''), calls.save && !a.askDay && acts(button(at ? 'Change the day' : 'Add the day and time', function () { if (d && !a.draft.day) { a.draft.day = dayKey(d); a.draft.time = d.only ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); } a.askDay = true; a.news = null; a.focus = 'day'; paint(); }, 'editday'))); },
-    offer: function (a, x, c, h) { h('They made you an offer'); add(c, p('What you sent them is below, if you want to look at it again.')); },
-    no: function (a, x, c, h) { var r = job(a).reason; h(r === 'accepted' ? 'You took the job' : r === 'ghosted' ? 'No reply' : r === 'withdrawn' ? 'You withdrew' : r === 'rejected' ? 'They said no' : 'This one is closed'); add(c, p(r === 'accepted' ? 'Congratulations.' : r === 'rejected' ? 'This one is over. It stays here with what you sent.' : 'It stays here with what you sent.')); },
+    offer: function (a, x, c, h) { h('They made you an offer'); add(c, p(x.state ? 'What you sent them is below, if you want to look at it again.' : 'It is with your offers now.')); },
+    no: function (a, x, c, h) { var r = job(a).reason, stays = x.state ? 'It stays here with what you sent.' : 'It stays here.'; h(r === 'accepted' ? 'You took the job' : r === 'ghosted' ? 'No reply' : r === 'withdrawn' ? 'You withdrew' : r === 'rejected' ? 'They said no' : 'This one is closed'); add(c, p(r === 'accepted' ? 'Congratulations.' : r === 'rejected' ? 'This one is over. ' + stays : stays)); },
     taken: function (a, x, c, h) { h('Taken out'); add(c, p(a.taken), acts(button('Close', close, 'done'))); },
     missing: function (a, x, c, h) { h('This application is not here any more'); add(c, p('Our server does not have it now. You can look it up in your list.'), acts(button('Close', close, 'done'))); },
     none: function (a, x, c, h) { h('Not applied yet'); add(c, p('This job is in your list.'), acts(out('Open the job', x.link || job(a).url))); }
@@ -347,13 +347,13 @@
 
   // ---------------------------------------------------------------- the parts under it
   function newsPart(a, k) {
-    var s = section(k === 'sent' || k === 'yours' ? 'Any news?' : k === 'interview' ? 'What happened next?' : 'Did that change?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait')); });
+    var s = section(k === 'offer' || k === 'no' ? 'Did that change?' : 'Any news?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait')); });
     if (m) { var w = el('p', '', m.words); w.tabIndex = -1; w.dataset.key = 'said'; s.append(add(el('div', 'pn-said'), w, m.was && button('Undo', undo, 'undo'))); }
     if (a.askDay && k === 'interview') {
       var f = el('form', 'pn-day'), d = el('input'), t = el('input'), ld = el('label', '', 'Day'), lt = el('label', '', 'Time'), ok = el('button', 'g-btn g-btn--go', 'Save the day'), bad = p(a.dayNote, 'pn-bad'); f.noValidate = true; d.type = 'date'; t.type = 'time'; d.value = a.draft.day || ''; t.value = a.draft.time || ''; d.dataset.key = 'day'; t.dataset.key = 'time'; ok.type = 'submit'; ok.dataset.key = 'saveday';
       if (bad) { bad.id = 'pnDayBad'; bad.setAttribute('role', 'alert'); d.setAttribute('aria-invalid', 'true'); d.setAttribute('aria-describedby', bad.id); }
       ['input', 'change'].forEach(function (e) { d.addEventListener(e, function () { a.draft.day = d.value; }); t.addEventListener(e, function () { a.draft.time = t.value; }); }); f.addEventListener('submit', function (e) { e.preventDefault(); a.draft.day = d.value; a.draft.time = t.value; saveDay(a, ok); });
-      s.append(add(f, el('h4', '', 'When is it?'), add(el('div', 'pn-two'), add(ld, d), add(lt, t)), bad, acts(ok, button('Skip', function () { a.askDay = false; a.dayNote = ''; a.draft.day = a.draft.time = ''; a.focus = a.news ? 'said' : 'editday'; paint(); }, 'skip')))); return s;
+      s.append(add(f, el('h4', '', 'When is it? You can skip this.'), add(el('div', 'pn-two'), add(ld, d), add(lt, t)), bad, acts(ok, button('Skip', function () { a.askDay = false; a.dayNote = ''; a.draft.day = a.draft.time = ''; a.focus = a.news ? 'said' : 'editday'; paint(); }, 'skip')))); return s;
     }
     if ((k === 'offer' || k === 'no') && !a.more) { s.append(acts(button('Change it', function () { a.more = true; a.focus = 'news-' + list[0][0]; paint(); }, 'more'))); return s; }
     var g = el('div', 'pn-news'); g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'pn-news'); list.forEach(function (z) { g.append(button(z[1], function (y, b) { news(y, z[0], b); }, 'news-' + z[0])); }); s.append(g); return s;
@@ -378,7 +378,7 @@
   function linePart(a, k) {
     if (/^(taken|missing|none|refused)$/.test(k)) return null; var x = a.x, j = job(a), l = [], sent = x.state === 'sent', own = !x.state;
     function put(words, at, kind) { l.push([words, at ? when(at, true) : '', kind || '']); }
-    if (j.created_at) put('You added this job', String(j.created_at)); if (x.fileOut > 0) put('Your resume went to the company\u2019s page', x.fileOut); if (wants(x) || x.state === 'checking' || x.code === 'nocode') put('They emailed you a code');
+    if (j.created_at && !(j.applied && dayKey(moment(j.created_at)) > j.applied)) put('You added this job', String(j.created_at)); if (x.fileOut > 0) put('Your resume went to the company\u2019s page', x.fileOut); if (wants(x) || x.state === 'checking' || x.code === 'nocode') put('They emailed you a code');
     if (sent) put('Sent, and their page confirmed it', x.at, 'good'); else if (x.state === 'not confirmed') { put('We pressed Submit, their page showed no confirmation'); if (j.stage && j.stage !== 'saved') put('You told us it went through'); } else if (own && j.applied) put('You sent it', j.applied, 'good');
     if (k === 'stopped') put('You stopped it'); if (k === 'failed') put('It did not go through'); if (k === 'closed') put('The job closed');
     String(j.notes || '').split('\n').forEach(function (t) { var m = ASKED.exec(t.trim()); if (m) put('They asked a question', dayKey(new Date(m[1]))); });
