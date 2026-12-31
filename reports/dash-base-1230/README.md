@@ -8,11 +8,11 @@ See it: `sh scripts/dashboard_all.sh`, then http://127.0.0.1:4800 (five invented
 ## What is joined
 | Branch | Newest commit in it | Brings |
 |---|---|---|
-| cloud/dash-polish-1230 (holds cloud/dash-all-1230) | 0d9523d4 | Movement, circle, bars, calmer board, five people |
-| cloud/dash-resumes-1230 | a56183f5 | Resumes shelf, numbers inside the tabs, new order of a job |
+| cloud/dash-polish-1230 (holds cloud/dash-all-1230) | ec7effe1 | Movement, circle, bars, calmer board, five people |
+| cloud/dash-resumes-1230 | 951ef698 | Resumes shelf, numbers inside the tabs, new order of a job |
 | main | 93a4d361 | Several kinds of work in one search, the new match number, job server code, deleting an account |
 
-Both dashboard branches moved on during the work. Their new commits are in too.
+Both dashboard branches moved on during the work. Their new commits were taken in four more times, the last time at 6:03 AM UTC.
 
 ## Conflicts and how they were solved
 | File | Both sides wanted | Now |
@@ -35,7 +35,25 @@ Both dashboard branches moved on during the work. Their new commits are in too.
 Every file `account.html` and its scripts name exists. Nothing is loaded twice or in two versions: checked in the page source and in the browser, going through all nine addresses (44 files).
 
 ## Tests
-@@TESTS@@
+`node scripts/test-dash-all.mjs`: every page test of the dashboard in pieces, side by side.
+
+| | 1440 | 390 | 1024 |
+|---|---|---|---|
+| Chromium, final code, everything | 5,028 of 5,028 | 4,925 of 4,925 | 3,114 of 3,114 |
+| WebKit, everything, one join earlier | 4,988 of 4,988 | 4,877 of 4,877 | 3,072 of 3,073 |
+| WebKit, final code: jobs, premium, dashboard, joined, board | 1,700 of 1,701 | 1,723 of 1,723 | 1,701 of 1,701 |
+
+The last join changed `job-feed.js` and three lines of `account.html` (a refresh keeps the list on the screen). WebKit was run again only for what that touches.
+
+The two misses in WebKit were in the tests:
+- 1024, dashboard: a place was measured while the board still moved. A newer commit of dash-polish mends it, and it passes in the last run.
+- 1440, "can be pressed again" after a refresh: it counted the picture of the old job, which fades for 0.2 seconds and must not be pressed. The test leaves it out now; the page was fine in 16 of 16 looks. Passes since, see the last commit.
+
+One odd result in Chromium at 390 came once and not again in 11 runs: "five in the background" handed one of five jobs over twice. Both had the same number, and the server refuses a second one with the same number, so nothing would go out twice.
+
+Other tests, all pass: job-feed 274, match-number 365, inside 141, job-types 84, applied-out 96, order-page 347, `tests/*.test.mjs` 33, server/job-feed, job-match, cleanup-letter, cover-email, edit-link, editor-parse, grade-fix, grade-who, grader-fixes, grader-relay, late-order, left-early, so-attrib, tailor-bugs, old-safari.
+- `test-late-pdf`: 498 of 500. The two need Playwright's own WebKit, which is not on this machine. Same on main.
+- `test-dates` needs `TZ=America/Chicago` in front, then it passes. Same on main.
 
 **Old tests that had to change, and why**
 | Test | Why |
@@ -48,6 +66,7 @@ Every file `account.html` and its scripts name exists. Nothing is loaded twice o
 | Apply page: 84 miles | The server sends `miles` now, not only `far` |
 | Dashboard: one button on each card | Sent and Interview have none since the premium pass (point 5) |
 | Premium: ring and bars | "2 years" is no longer one of the things counted: 4 and 6 of 7, before 5 and 7 of 8. The ring is compared with the number the server sent |
+| Apply page: leaving and coming back | On a phone the bar goes when this job is the only one running. The test pressed it in the moment before. It presses the job's own button now |
 | Autopilot look: the tabs did not move | Its returning member had no remembered numbers. A real one has |
 
 New checks: years from the posting (5 cases), the server's first line is not taken for the posting.

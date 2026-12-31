@@ -1,15 +1,17 @@
 # From the joined dashboard to the master design
 
-**Master:** `reports/glide-1230/look/dashboard.html` on origin/glide-base-1230 (416a743d, 10:49 PM). Not approved yet. Nothing of it is built here.
+**Master:** `reports/glide-1230/look/dashboard.html` on origin/glide-base-1230 (81d38876, 12-31, 12:39 AM). Not approved yet: PLAN.md says "NOT locked. Build after his next go". Nothing of it is built here.
 **Real page:** `account.html` and `assets/` on `cloud/dash-base-1230`. Line numbers are from commit c34427d5.
-The master was opened and clicked through at 1440 and 390, as Pro, 10-pack and no plan, with Autopilot new, on and paused.
+The master was opened and clicked through at 1440 and 390, as Pro, Pro with 0 left, 10-pack and no plan, with Autopilot new, on and paused. It changed three times during this work; this is the state of 81d38876.
 
 ## Decide first
-1. **Order of the job page.** Master: tailoring strip, facts, About this job, Save, You have. The real page has facts, About this job, tailoring, You have, Checked against, Save. That order was asked for in PLAN.md at 9:45 PM ("At 1440 x 900 its heading and first lines show without scrolling") and tests guard it. PLAN.md's newer note (10 PM) follows the master.
-2. **"Tailoring adds the other 2."** Real tailoring does not get the answers saved under "I have done this", and nobody checks the result against that count. The bars today say what the check finds (`near`). The master sentence promises more. "Tailoring can show the other 2" would be true.
-3. **More filters and the live count** wait for origin/search-filters-1230 to be installed on the job server. Say when, or the search is built without them first.
-4. **Autopilot tab for everybody.** The master shows it to 10-pack and no plan, as an example. Today it shows only when the server says `autopilot: true`.
-5. **Things the master has no place for** (list below, "Not in the master"): saved jobs, search on the board, All / Near you / Remote, kinds of work, "Checked against". Each needs a yes or a place.
+1. **Order of the job page.** Master: tailoring strip, facts, About this job, Save, You have. The real page has facts, About this job, tailoring, You have, Checked against, Save. That order was asked for in PLAN.md at 9:45 PM ("At 1440 x 900 its heading and first lines show without scrolling") and tests guard it. In the master the heading of About this job still shows at 1440 x 900.
+2. **Install the search filters?** origin/search-filters-1230 (85a4ddec) has them, the live count and any distance from 1 to 250. Without it: no "More filters", no count, only 10, 25, 50 and 100 miles.
+3. **Applications for people without Pro.** The master makes it everybody's own tracker. Today the switch `WHO_CAN_USE_JOBS` at the top of `assets/jobs.js` gives the list to Pro only. Opening it is a business decision, not a look.
+4. **Autopilot tab for everybody.** The master shows it to 10-pack and no plan, with an offer. PLAN.md: the whole tab still waits for the server's `autopilot: true`.
+5. **Things the master has no place for:** All / Near you / Remote, kinds of work, "Checked against", Select and delete resumes. Each needs a yes or a place.
+
+Answered since the first version of this list: the tailoring sentence now says "can show", saved jobs and the search on the board have their place.
 
 ---
 
@@ -33,13 +35,15 @@ Watch on a phone: the bottom of the screen already holds the main button of a jo
 | Part | Where today | Change | Already there |
 |---|---|---|---|
 | List and job scroll on their own from 901px | `assets/job-feed.css:114-116`, `job-feed.js:379` `choose`, `:366` `leave` | Fixed height, title and button sticky inside the card. `choose()` scrolls the window today and must scroll the card | Main button already stays in view |
-| Rows | `job-feed.js:310` `rowOf`, `job-feed.css:14-33` | Tile grey, match as a plain number instead of a ring, blue dot "New today" | Date is sent |
+| Rows | `job-feed.js:310` `rowOf`, `job-feed.css:14-33` | Three short lines, match and miles on the right, blue dot "New today" | Date and miles are sent |
+| "1 to 7 of 21 jobs" under the list | `job-feed.js:326-356` | New. A press goes one screen down, at the end back to the top. A page is 30 jobs, so it has to load the next ones on the way: today "Show more (N left)" | `more()` `job-feed.js:209` |
 | Sort as a dropdown | `job-feed.js:341-344`, `choice()` `:317` | Newest, Best match | Both |
 | Sort by **Closest** | | **Server.** Only `best` and `new` exist (`core.mjs`, action `list`). A page is 30 jobs, so sorting in the page would be wrong | `miles` is sent |
 | Press selects at once, arrow keys, J and K | `job-feed.js:310`, `:379` | New. Off while typing, in a dialog, in the select | |
 | Chips under the title, press opens the search | `job-feed.js:290` `chips` | One sentence becomes chips | All values |
 | Facts with icons | `job-feed.js:441` `facts` | Icons, "Not listed" in grey stays | |
-| Tailoring strip | `job-feed.js:577` `offerFor`, `:587` `lift`, `:596` `actions`; `job-feed.css:49-76` | Beige box and two bars become one strip with blocks | Three cases, switch, study line, price by plan |
+| Tailoring strip | `job-feed.js:577` `offerFor`, `:587` `lift`, `:596` `actions`; `job-feed.css:49-76` | Two bars become one strip with blocks. The same size in every plan, on and off (PLAN.md, "Nothing moves") | Three cases, switch, study line, price by plan |
+| 0 left this month | `job-feed.js:553` `wants`, `:571` `deal`; `account.html` `offer:` in the Jobs part | Tailoring off by itself, "$1 until Jan 19", button "Tailor for $1 and apply" | The price is known. That the switch starts off, and the date, are new |
 | Circle on the button | `job-feed.js:512-549` | Colours only | Real steps |
 | Undo in the small message | `account.html:1445` `say(text, actions)` | Use it for Save | Undo exists for other actions |
 
@@ -62,15 +66,16 @@ Watch on a phone: the bottom of the screen already holds the main button of a jo
 ## 3. Change search
 Today: a form in the page, `assets/job-feed.js:219-288`, styles `assets/job-feed.css:87-95`. Master: a dialog with a live count.
 
-**The server part is written but not installed:** origin/search-filters-1230 (94d2040b). It is not in this join, because the live server does not have it. Measured there on 1.17 million jobs; PLAN.md (10:49 PM) says what to show.
+**The server part is written but not installed:** origin/search-filters-1230 (85a4ddec). It is not in this join, because the live server does not have it. Measured there on 1.17 million jobs; PLAN.md ("SEARCH FILTERS", "ANY NUMBER", "ONE RESULT FOR EVERYTHING", "EMPTY CITY") says what to show.
 
 | Part | Exists today | With search-filters-1230 | Still missing |
 |---|---|---|---|
 | Jobs as tags | Yes, from main: up to 6, Enter, comma, pasted list, 60 letters | | The look. The master stops suggesting at 5; the limit is 6 |
 | "Your resume also fits" | Sent only when nothing fits (`offer`) | same | **Server:** send the titles from the resume always |
 | Place, near / remote / both | Yes, with towns suggested while typing | | Keep the suggestions, the master has none |
-| Distance 5, 10, 25, 50, 100 | 10, 25, 50, 100 | 5 too | |
-| Lowest pay as a slider, hour or year | A number field | | $13 to $50 an hour in the master. Higher pay must stay possible: keep a field |
+| Distance, typed, 1 to 250, minus and plus, slider | 10, 25, 50, 100 | Any whole number from 1 to 250 | Autopilot still takes only 10, 25, 50, 100 (`autopilot-rules.mjs`, not in this repo) |
+| Lowest pay, typed, up to 400 an hour or 900,000 a year; hour and year convert | A number field and a choice | | Only the look and the converting |
+| Empty city | "Type your city and state" | | In the master it is allowed: then only remote jobs count. The server says no (`place`) unless the search is only remote |
 | Keep jobs without pay | Always kept | `keep_no_pay` | |
 | Hours, level | | `hours` (full, part), `level` (entry, lead, manager, director) | |
 | Posted | | `days` 7 or 3 | Do not show "Today" |
@@ -78,26 +83,36 @@ Today: a form in the page, `assets/job-feed.js:219-288`, styles `assets/job-feed
 | Never show | | `never`, up to 30 | Say that it checks company and job title only |
 | Live count, per job | | `action: "count"`, 300 ms after the last move | |
 | "Posted date hides 5 jobs", Change | | `hides`, `back` | Never for distance |
-| Best right now, 3 jobs | | | **Server:** `count` sends numbers only. Leave the list out or ask for it |
+| Best right now, 3 jobs | | | **Server:** `count` sends numbers only. PLAN.md wants the same result behind the count and these three, so the call has to send them |
 | "Not listed" on a card | | `unlisted` for each job | Its place in the row is not in the master |
 | Start over | "Clear my search" with Undo | | Keep Undo |
 
 While the live server does not know the filters, the button "More filters" must not be there. The page has to learn that from the server's answer, not from a date.
 
 **Must not get lost:** first visit without any search (no Cancel, other words), filled from the profile, all field errors with `aria-invalid`, place not found, not saved, signed out meanwhile, a slow list that may not close the form.
-**Faults in the master:** opened, the focus stands on the close button; it belongs on the first field or the title. "Best right now" shows the same three jobs whatever is chosen.
+**Fault in the master:** opened, the focus stands on the close button; it belongs on the first field or the title.
 
 ## 4. Applications
-| Part | Where today | Change |
-|---|---|---|
-| Board, 4 columns, stacks, Past | `assets/apps-board.js:37-98`, `assets/apps-board.css`, `assets/jobs-page.js:178-235` | Mostly colours: grey columns, flat cards, letter tiles grey |
-| "Two need a quick answer from you." | `account.html:200` `#appsSay` | Real count, other words for 0 and 1 |
-| Side panel | `assets/jobs-page.js:238-300`, `assets/app-panel.css`, questions in `assets/apply.js:402-470` | Look. Yes / No as buttons, "Use this" for a better wording |
-| Phone: columns under each other | `account.html:220` `#boardTabs`, `apps-board.css:60-86` | Today a phone shows one column at a time. The master shows all, one under the other |
+| Part | Where today | Change | Already there / missing |
+|---|---|---|---|
+| Board, 4 columns, stacks, Past | `assets/apps-board.js:37-98`, `assets/apps-board.css`, `assets/jobs-page.js:178-235` | Grey columns, flat cards | All data |
+| "2 need an answer from you. 5 to follow up." | `account.html:200` `#appsSay` | Real counts, other words for 0 and 1 | Counts exist |
+| Needs you: "Answer now", "Enter the code" | `assets/jobs-page.js:176-188` | Look | Exists |
+| "Follow up" after 7 days, also on the closed stack | `assets/jobs-page.js:84`, `apps-board.js:46-59` | New rule | Today a follow-up day comes from the person ("Not yet" sets it in a week). Both must live side by side |
+| Search over all columns | `account.html:221` | Moves into the title | Exists |
+| Saved, a closed row | `apps-board.js` (row under the board) | Look | Exists |
+| One side panel for every card | `assets/jobs-page.js:238-300`, questions in `assets/apply.js:402-470` | Did they answer, What we sent, What happened | `assets/app-panel.js` has nearly all of it and is tested, but **no page loads it**. Use it instead of writing a third panel |
+| What we sent: resume, letter, answers | `apply-calls.js` `copy`, `resume` | | Exists for jobs we sent. A letter: the call has no file for it |
+| What happened, with times | `assets/app-panel.js` | | No time for "They emailed you a code", "You stopped it", an offer or a no (`reports/glide-panel-1230`, Open 5) |
+| "Add to my calendar" | | New: a file made in the page | Interview day and time exist |
+| The note for a follow-up | | "We write the note" | A fixed text, or a **server** call. Nothing exists |
+| Emailed code: who, where, how long | `assets/apply.js:542-580` | Look, running clock | All six fields are sent (`codeSentTo`, `codeFrom`, `codeTill`, `codeKind`, `codeTries`, `codeSays`) |
+| Without Pro: "Did you apply?" | | New column and new note: which company page was opened, and when | Nothing keeps that today; "Apply on their site" is only a link (`job-feed.js:554`). Also needs the switch in `assets/jobs.js` |
+| Phone: columns under each other | `account.html:220` `#boardTabs`, `apps-board.css:60-86` | Today a phone shows one column at a time. The master shows all | |
 
-All data exists. Nothing new from the server.
+**Two panels in the master:** "Needs you" opens an older, plain one (no company, other close button), every other card the new one. PLAN.md wants one.
 
-**Not in the master, must stay:** Saved jobs (row under the board), search in the board, the page of one job (`#job/`), Getting started, Find jobs like this, "Any news?" inside a card, follow-up dates and "3 days late", interview day, offer first; emailed code with its time limit; "See what happened", not confirmed, stopped, kept for tomorrow, how many wait before it; Stop all; the first 3 of Needs you in full; no applications yet; the list did not load; not saved, two tabs changed the same job; 300 applications; very long titles; no Pro ("Want one list for every job").
+**Not in the master, must stay** (PLAN.md agrees): the page of one job (`#job/`), Getting started, Find jobs like this, "3 days late", offer first; emailed code with its time limit; "See what happened", not confirmed, stopped, kept for tomorrow, how many wait before it; Stop all; the first 3 of Needs you in full; no applications yet; the list did not load; not saved, two tabs changed the same job; 300 applications; very long titles.
 
 ## 5. Autopilot
 | Part | Where today | Change / data |
@@ -107,10 +122,12 @@ All data exists. Nothing new from the server.
 | On / Paused switch | `:318` | Exists as a button. Paused also has to say "one is already on its way" |
 | Waiting for your OK, one card at a time, Send all | `:338-414` | Exists as a list. Undo for "No": **server**, there is no call to take a "no" back. Send only after the message is gone, or leave Undo out |
 | When to ask me, 3 modes | `:149-157`, words from the server | Exists, a freer mode asks for consent again |
-| Rules as dropdowns | `:180-248`, a setup in steps | Exists: jobs, place, distance, remote, pay, hours, shifts, match, most a day, skip. The master's Job field takes one job, the real one up to 5 with a level |
+| Rules on one card: up to 5 jobs, distance, pay, most a day; the rest under More rules | `:180-248`, a setup in steps | Exists: jobs with a level, place, distance, remote, pay, hours, shifts, match, `unsaid`, most a day, skip. A saved shift must not get lost: the master has none |
+| What goes on every application, missing answers with Yes and No | `assets/apply.js:601-640`, `apply-setup.js:94` `items` | Data exists. New place. Saving is one call for all answers |
+| Without Pro: "9 of your 21 jobs could be sent for you" | | **Server:** no such count. PLAN.md: leave the number out until it comes |
 | "21 jobs fit. Autopilot can send 8." | `:131-148` `recount` | Exists |
-| Activity with filters | `:347-357` | Exists, in separate lists. Joined by day in the page |
-| First time | `:220-300`, one screen a step | One page with three steps |
+| Activity with filters | `:347-357` | Exists, in separate lists. Newest 5, older ones in their own box. The counts for the filters need all of them: the log comes in pages |
+| First time | `:220-300`, one screen a step | One page with four steps |
 
 **Must not get lost:** the consent text comes from the server word for word. The text in the master is not the live one. The list "What we never do". What to do when a job does not say it (ask, skip, apply). "You could finish these" with 7 kinds (`:337-470`): signature, code, person check, account and so on. "Not sure it arrived". Permission changed. Plan ended. Take back the permission. Offline: "This is how it stood at 7:37 PM". No number for today. 60 rows. Limit reached. Keyboard: the permission scrolls into view before the box.
 **Master colours:** "Start Autopilot" is yellow; PLAN.md keeps yellow for tailoring, applying and paying.
@@ -137,7 +154,9 @@ Nearly the same page. `assets/saved-resumes.js:657-1115`, `assets/glide-resumes.
 | Slider with three price bars | Slider and one sentence | Same sums. A tie (15 resumes: Pro or two packs) and "you have enough" need their words |
 | I have a code | Yes | Show my code and copy it: missing in the master |
 
-**Must not get lost:** payment failed ("Fix my payment", open bill), canceled but still running, period over ("Start Pro again"), used up (what the next one costs), 1 to 5 left, two packs, Pro with pack credits left, the plan did not load, paid but not active yet with "Retry now" and the session id (`:178-192`), "You have Pro. Nothing was charged.", refund terms, 10-day money-back guarantee, prices rest for a while (`rests()` `:970`).
+| 5 or fewer left, 0 left | Both have their words (`account.html:1186-1194`) | The amber edge of the badge |
+
+**Must not get lost:** payment failed ("Fix my payment", open bill), canceled but still running, period over ("Start Pro again"), two packs, Pro with pack credits left, the plan did not load, paid but not active yet with "Retry now" and the session id (`:178-192`), "You have Pro. Nothing was charged.", refund terms, 10-day money-back guarantee, prices rest for a while (`rests()` `:970`).
 
 ## 8. My answers
 Today a page of its own: `assets/apply.js:601-640` (`#answers`), first setup in `assets/apply-setup.js`. Master: first part of Settings, one row for each answer, changed in place.
@@ -176,6 +195,8 @@ New: Ctrl K, `/`, a button in the bar, on a phone an icon. New file, nothing lik
 ---
 
 ## How to cut the work: 6 lanes
+**Rules for every lane, from PLAN.md:** never `startViewTransition` (the real page has none); a menu or panel that is open stays still while cards move; parts glide when their height changes, not with reduced motion. The checks in `look/tests/` have to pass on the real page too: `sm`, `mo`, `st`, `lf`, `lo`, `ci`. They are written for the master's own names (`#det`, `#c0`), so each lane has to carry over the ones of its part.
+
 **Before them, one short job (half a lane, alone):** in one commit
 1. Move the search form out of `job-feed.js:219-288` into `assets/job-search.js` and its styles into `assets/job-search.css`.
 2. Move the plan code (`account.html:1038-1230`) into `assets/plan-page.js` and the settings code (`:712-938`, `:1600-1620`) into `assets/settings-page.js`.
