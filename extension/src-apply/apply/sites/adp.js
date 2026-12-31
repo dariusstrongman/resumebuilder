@@ -4,7 +4,7 @@
 (() => {
   const words = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
   const button = () => document.querySelector('#ja_sv_cw_next_footer_btn,#submitApplication');
-  const form = () => { let box = button(); while (box && box !== document.body && !box.querySelector('input:not([type="hidden"]),textarea,select,sdf-radio-group')) box = box.parentElement; return box && box !== document.body ? box : null; };
+  const form = () => { let box = button(); while (box && box !== document.body && !box.querySelector('input:not([type="hidden"]),textarea,select,sdf-radio-group')) box = box.parentElement; return box && box !== document.body ? box : button() && [...document.querySelectorAll('h1,h2,h3')].some((head) => /^review\b/i.test(words(head)) && head.getClientRects().length) ? button().closest('main,form,[role="main"]') || button().parentElement : null; };   // the last look has nothing to fill in
   const LIST = 'wfn-dropdown-list', RADIO = 'sdf-radio-group', SELECT = 'sdf-select-simple';
   const listed = (el) => { const now = words((el.shadowRoot || el).querySelector('#selected-label')); return /^(choose|select)\b/i.test(now) ? '' : now; };
   const picked = (el) => words(el.closest('.MDFSelectBox__value-container')?.querySelector('[class*="single-value"]'));
@@ -46,6 +46,8 @@
       return FIXED[id] || (/^PersonalAddress|^desiredSalary|^add_info/.test(id) || id === 'electronicSignature' ? 'none' : undefined);
     },
     options: `${LIST},sdf-radio-button,input[role="combobox"],[id^="react-select-"][id*="-option-"]`,
+    optionText: (row) => bare(words(row)),
+    choices: ({ el }) => el.matches(RADIO) ? [...el.querySelectorAll('sdf-radio-button')].map((each) => each.getAttribute('label') || words(each)) : [],
     value: (item) => { const { el } = item; return el.matches(LIST) || el.matches(SELECT) ? listed(el) : el.matches(RADIO) ? el.querySelector('sdf-radio-button[aria-checked="true"]')?.getAttribute('label') || '' : item.kind === 'pick' ? picked(el) : item.kind === 'choice' ? el.checked ? 'Yes' : '' : el.type === 'tel' || /MobileNumber/.test(el.id) ? el.value.replace(/^\+1$/, '') : undefined; },
     fill: async (item, want, key, tools) => {
       const { el } = item, { press, put, until, wait } = tools;

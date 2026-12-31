@@ -27,7 +27,7 @@ if (!real) {   // the door brings the way as for a real job, by the same code; o
 }
 const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => ways.get(id) || null, trust: real ? false : 'fake', name: 'dash', slots: +env.RUNNER_SLOTS || 3, perHost: +env.RUNNER_SLOTS || 3, mostWaiting: 2, holdMs: 15 * 60000, temp: env.RUNNER_TEMP || '/tmp/apply-runner', robots: true,
   hooks: { error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 160) })) } });
-const web = dashboard({ store, beside, runner, secret, ways, systems, real });
+const web = dashboard({ limit: +env.RUNNER_DAILY || 3, store, beside, runner, secret, ways, systems, real });
 fs.rmSync(env.RUNNER_SOCKET, { force: true });
 await web.listen(env.RUNNER_SOCKET); fs.chmodSync(env.RUNNER_SOCKET, 0o666);
 runner.start();

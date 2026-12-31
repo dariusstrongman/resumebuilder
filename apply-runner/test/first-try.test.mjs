@@ -114,7 +114,7 @@ const cases = {
       t.ok(say.every((each) => each === 'site') && !w.front.ways.size && !w.company.log.length, 'any other address: refused, and no way opens', say);
       const clock = await w.apply(ANN, 5304, { approvedAt: Date.now() + 600000 }), out = await w.call(ANN, 'DELETE', `jobs/${uuid(5304)}`); await until(async () => { const gone = await w.call(ANN, 'DELETE', `jobs/${uuid(5304)}`); return gone.status === 404 || gone.ok; }, 40000); const back = await w.apply(ANN, 5304);
       t.ok(clock.ok && back.ok, 'a computer whose clock is wrong can apply, and taken out means it can start again at once', [clock, out, back]); await w.call(ANN, 'POST', 'stop', {}); await until(() => !w.front.ways.size, 25000);
-      const pair = await Promise.all([w.apply(ANN, 5303), w.apply(ANN, 5303)]); t.ok(pair.filter(({ ok }) => ok).length === 1 && w.front.ways.size === 1, 'two presses in the same moment: one way, one job', pair.map(({ ok, refused }) => [ok, refused])); await w.call(ANN, 'POST', 'stop', {}); await until(() => !w.front.ways.size, 25000);
+      const pair = await Promise.all([w.apply(ANN, 5303), w.apply(ANN, 5303)]); t.ok(pair.filter(({ ok }) => ok).length === 1 && await until(() => w.front.ways.size === 1, 5000), 'two presses in the same moment: one way, one job', pair.map(({ ok, refused }) => [ok, refused])); await w.call(ANN, 'POST', 'stop', {}); await until(() => !w.front.ways.size, 25000);
       w.company.plan[5302] = { tail: '<script>addEventListener("load", () => setTimeout(() => { location.href = "/acme/jobs/5399"; }, 50));</script>' };
       await w.apply(ANN, 5302); const now = await w.comes(ANN, 5302, ['needs you', 'check'], 40000);
       t.ok(now?.state === 'needs you' && !w.company.log.some(({ path: at }) => /5399/.test(at)) && !w.company.uploads.length, 'a page that goes on to another job: that one never opens, and it ends there', [now?.state, now?.code, now?.why]);
@@ -295,7 +295,7 @@ const cases = {
     const none = await make({}), here = await make({ stand });
     try {
       const no = await press(none, 5851); t.ok(no.refused?.[0]?.reason === 'server-off' && !none.ways.size, 'locked, and no stand-in: no way opens', no);
-      const yes = await press(here, 5852), one = [...here.ways.values()][0]; await until(() => calls > 0, 20000);
+      const yes = await press(here, 5852), one = await until(() => [...here.ways.values()][0], 8000); await until(() => calls > 0, 20000);
       t.ok(yes.ok && one?.gate && calls > 0, 'locked: the way is opened by the same code, and the stand-in picks up', [yes, calls]);
     } finally { none.stop(); here.stop(); net_.close(); await w.shut(); }
   },
@@ -345,7 +345,7 @@ const cases = {
       await w.call(ANN, 'PUT', 'me', { me: { profile: { firstName: 'Robin' }, facts: { gender: 'woman', veteran: 'ask' }, approved: 1700000000000, yes: { words: STANDING_WORDS } } }); const mine = (await w.call(ANN, 'GET', 'me')).me;
       t.ok(mine.facts.gender === 'woman' && mine.facts.race === 'decline' && mine.facts.veteran === 'ask' && mine.yes.words === STANDING_WORDS && mine.yes.at > 0 && mine.approved === 1700000000000 && (await w.call(BEN, 'GET', 'me')).me === null, 'their own choices are kept, everything private else is "decline", and nobody else sees it', mine);
       const got = []; for (const n of [5601, 5602, 5603, 5604]) got.push((await w.apply(ANN, n)).refused?.[0]?.reason || 'taken');
-      t.ok(got.join() === 'taken,taken,taken,limit', 'three a day', got);
+      t.ok(got.join() === 'taken,taken,taken,daily', 'three a day', got);
       await w.comes(ANN, 5601, ['check'], 60000); w.company.log.length = 0;
       t.ok((await w.call(ANN, 'DELETE', 'me')).ok && !(await w.call(ANN, 'GET', 'jobs')).jobs.length && (await w.call(ANN, 'GET', 'me')).me === null, 'delete everything');
       await sleep(1500); w.store.db.exec('pragma wal_checkpoint(truncate)');

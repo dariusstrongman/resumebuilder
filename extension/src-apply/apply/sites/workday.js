@@ -469,10 +469,12 @@ const SAME = {
   lang: ({ values: v }, language) => canon(v.name) && canon(v.name) === canon(language.name) ? 2 : 0,
   web: ({ values: v }, link_) => v.url && v.url.replace(/\/$/, '') === link_.url.replace(/\/$/, '') ? 2 : 0
 };
+const placed = {};   // which entry holds which job or school. Gone through a second time, on the same step, nothing is added again
 async function entries(list, mine, ctx) {
-  const map = ctx.map[list] = new Map();
+  const map = ctx.map[list] = new Map(), before = placed[list]; placed[list] = map;
   if (!mine.length || !sectionFor(list)) return;
   let there = entriesOf(list);
+  if (before) for (const [entry, was] of before) { const one = mine.find((each) => JSON.stringify(each) === JSON.stringify(was) && ![...map.values()].includes(each)); if (one && there.has(entry)) map.set(entry, one); }
   const pairs = [...there].flatMap(([entry, each]) => mine.map((one) => ({ entry, one, score: SAME[list](each, one) }))).filter((pair) => pair.score).sort((a, b) => b.score - a.score);
   for (const { entry, one } of pairs) if (!map.has(entry) && ![...map.values()].includes(one)) map.set(entry, one);
   const free = [...there].filter(([entry, each]) => each.blank && !each.theirs && !map.has(entry)).map(([entry]) => entry);
@@ -572,11 +574,11 @@ async function run(input, tools, turn = 0) {
       if (!names.length || others.length) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: others.length > 0 && !mine });
       continue;
     }
-    if (want?.ok(value) && !mine) { report.filled.push({ ...row, el: item.el, key: meaning(field) || 'saved', value: value === false ? 'No' : say(value) }); plan.set(id, { label: shown, ok: want.ok }); if (field.kind === 'file' && value.some((name) => !want.names.includes(name))) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: true }); continue; }
+    if (want?.ok(value) && !mine) { report.filled.push({ ...row, el: item.el, key: field.kind === 'file' && value.includes(input.resume?.name) ? 'resumeFile' : meaning(field) || 'saved', value: value === false ? 'No' : say(value) }); plan.set(id, { label: shown, ok: want.ok }); if (field.kind === 'file' && value.some((name) => !want.names.includes(name))) report.left.push({ ...row, el: item.el, why: '', open: false, byPage: true }); continue; }
     if (mine && complete(field, value)) continue;   // done by the person
     if (!isEmpty(value) && want && !mine && /^(text|long)$/.test(field.kind)) { tools.put($('textarea,input:not([type="hidden"])', field.box), ''); tools.send($('textarea,input:not([type="hidden"])', field.box) || field.box, 'blur', 'focusout'); }   // half a value is worse than none
     const now = find(id) ? read(find(id)) : value;
-    if (/^selfIdentified\w*--disabilityForm/.test(field.code) && !isEmpty(now)) continue;   // the form's own language
+    if (/^selfIdentified\w*--disabilityForm/.test(field.code) && !isEmpty(now)) { if (globalThis.applyFill?.told) report.filled.push({ ...row, el: item.el, key: 'page', value: say(now) }); continue; }   // the form's own language
     const never = tools.decide?.({ el: field.box, kind: field.kind === 'file' ? 'file' : 'select', ask: field.ask, section: field.section, name: '' })?.never || (kindOf(step) === 'private' && field.required ? 'Your own answer' : '');
     if (field.list && want?.text && isEmpty(now)) row.label += ` (${want.text})`;   // which school this entry is for, when the page's list does not have it
     report.left.push({ ...row, el: item.el, why: isEmpty(now) || never ? never : '', open: field.kind === 'long' && !never, byPage: !isEmpty(now) && !mine });
@@ -619,6 +621,59 @@ function send({ allowed } = {}) {
   const button = footer();
   return button && /^submit$/i.test(textOf(button)) ? button : null;
 }
+// ---- for a person who answers away from the page: each field as one question, with its choices ----
+const shownLabel = (field) => field.list && field.groups[0] ? `${field.groups[0]}: ${field.label}` : /^(upload a file|upload either)/i.test(field.label) ? field.section || (/^resume/i.test(field.code) ? 'Resume' : field.label) : field.label;
+const questions = () => collect().map((field) => ({ el: field.box, ask: (field.kind === 'box' && field.notice ? field.ask : shownLabel(field)) + (field.required ? ' *' : ''), name: field.code, section: field.section, required: field.required, workday: field.id, step: stepName(), covers: $$('*', field.box),
+  kind: { text: 'text', long: 'long', file: 'file' }[field.kind] || 'own', type: { box: 'tick', radio: 'one', boxes: 'many', list: 'list', prompt: 'list' }[field.kind] || field.kind, many: field.kind === 'boxes',
+  ...(field.kind === 'radio' ? { options: $$('input[type="radio"]', field.box).map(optionLabel) } : field.kind === 'boxes' ? { options: $$('input[type="checkbox"]', field.box).map(optionLabel) } : {}) }));
+async function every(area, tools) {   // all rows of a list, also of one that draws only those in view
+  const box = [area, ...$$('*', area)].find((el) => el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)), out = new Map();
+  for (let i = 0; i < 80; i++) {
+    for (const { name, inside } of rowsOf(area)) out.set(name, inside);
+    if (!box || box.scrollTop + box.clientHeight >= box.scrollHeight - 2) return out;
+    box.scrollTop += Math.max(40, box.clientHeight - 40); await tools.wait(50);
+  }
+  return new Map();   // too long to show in full
+}
+async function choices(item, tools) {
+  const field = item.workday && find(item.workday);
+  if (!field || !isEmpty(read(field))) return [];
+  if (field.kind === 'list') {
+    const button = $(LIST_BUTTON, field.box);
+    if (button.disabled || !tools.touch(button, 'list')) return [];
+    const area = () => { const id = $(LIST_BUTTON, find(item.workday)?.box || document)?.getAttribute('aria-controls'), named = id && document.getElementById(id); return named && seen(named) ? named : popup(field); };
+    await stable(tools, () => { const now = area(); return now ? rowsOf(now) : null; }, 2500);
+    const out = area() ? [...(await every(area(), tools)).keys()] : [], open = $(LIST_BUTTON, find(item.workday)?.box || document);
+    if (area() && open) tools.touch(open, 'close');
+    await quiet(tools, 120, 800);
+    return out.filter((name) => !/^select one$/i.test(name));
+  }
+  if (field.kind !== 'prompt') return [];
+  const input = () => $(SEARCH, find(item.workday)?.box || document.createElement('i')), area = () => popup(find(item.workday) || field), names = [];
+  const open = async () => { const box = input(); if (!box) return null; box.focus({ preventScroll: true }); tools.put(box, ''); tools.touch(box, 'search'); await stable(tools, () => { const now = area(); return now ? rowsOf(now) : null; }, 2500); return area(); };
+  const shut = async () => { const box = input(); if (box) tools.touch(box, 'close'); await quiet(tools, 120, 700); };
+  const first = await open(), rows = first ? await every(first, tools) : new Map(), kinds = [...rows].filter(([, inside]) => inside).map(([name]) => name);
+  names.push(...[...rows].filter(([, inside]) => !inside).map(([name]) => name));
+  if (kinds.length > 15) names.length = 0; else for (const kind of kinds) {   // "Job Board", then "LinkedIn"
+    await shut();
+    const row = (await open()) && rowsOf(area()).find((each) => each.name === kind);
+    if (!row) { names.length = 0; break; }
+    tools.press(row.el); await quiet(tools, 200, 1500);
+    if (area()) names.push(...[...(await every(area(), tools))].filter(([, inside]) => !inside).map(([name]) => name));
+  }
+  await shut();
+  return [...new Set(names)];
+}
+async function answer(item, want, tools) {   // their own answer to exactly this question
+  const field = find(item.workday), ok = (now) => typeof now === 'boolean' ? now : want.all ? want.all(say(now)) : want.test(say(now)) || !!want.also?.(say(now));
+  if (!field) return false;
+  const parts = want.when && { Month: want.when.month, Day: want.when.day, Year: want.when.year };
+  if (/^(date|month|year)$/.test(field.kind) && !parts) return false;
+  await put(item.workday, field.kind === 'box' ? { on: true, ok } : parts ? { parts, ok } : { text: field.kind === 'prompt' || /^(text|long)$/.test(field.kind) ? want.text : '', deep: true, ok, all: field.kind === 'boxes' ? want.values || [want.text] : undefined }, tools);
+  await quiet(tools, 200, 2000);
+  const now = find(item.workday);
+  return !!now && !isEmpty(read(now)) && ok(read(now));
+}
 const formOf = () => { if (stop() || !footer()) return null; const page = $(auto('applyFlowPage')); return page && seen(page) ? page : progress() ? footer().closest('main') || progress().parentElement : null; };
 
 (globalThis.applySites ||= {}).workday = {
@@ -631,14 +686,18 @@ const formOf = () => { if (stop() || !footer()) return null; const page = $(auto
   step: () => stepName(),
   submit: () => send(),   // null while SEND is off
   next: nextButton,
-  done: () => leave().ok,
+  done: () => globalThis.applyFill?.told && kindOf(stepName()) === 'review' ? !stop() && !errorsNow().length : leave().ok,
   received, stop, start, where, now, leave, send, run,
   isSend: (el) => kindOf(stepName()) === 'review' && !!footer()?.contains(el),
+  extra: () => globalThis.applyFill?.told ? questions() : [],
+  isDay: (item) => item.type === 'date',
+  choices,
   options: 'input[type="radio"],input[type="checkbox"]',
   question: (el) => { const box = el.closest('[data-automation-id^="formField-"]'); return box ? (/^upload a file/i.test(tidy(labelOf(box)?.textContent)) ? groupsOf(box)[0]?.title : labelOf(box)?.textContent) || '' : ''; },
   value: (item) => { if (!item.workday) return undefined; if (item.workday === 'none' || item.step !== stepName()) return ''; const field = find(item.workday); return field ? say(read(field)) : ''; },
   // Only used while the engine has no site.run (see REPORT.md): plain text boxes, and in a repeated part the first entry only
-  fill: (item, want, key) => {
+  fill: (item, want, key, tools) => {
+    if (item.workday) return answer(item, want, tools);
     const field = collect().find((each) => each.box.contains(item.el));
     if (!field) return undefined;
     const step = kindOf(stepName()), means = meaning(field);

@@ -101,6 +101,7 @@ export class Store {
     const packet = this.engine.packetOf(raw);
     if (packet.reason) return { ok: false, reason: packet.reason };
     if (!(raw.approvedAt > this.now() - DAY && raw.approvedAt <= this.now() + 60000)) return { ok: false, reason: 'approval' };
+    if (this.never(person, facts, packet.company, raw.url || packet.site.url)) return { ok: false, reason: 'never-apply' };
     const site = { ...packet.site }, { state } = this.switchOf(site.id, site.host);
     if (state !== 'on') return { ok: false, reason: state === 'chrome' ? 'chrome-only' : 'server-off' };
     const { key, wrapped } = this.box.newJob(person, packet.id);
@@ -125,6 +126,15 @@ export class Store {
       });
     } catch (error) { if (/UNIQUE/.test(error.message)) return { ok: false, reason: 'busy' }; throw error; }
     return { ok: true, id: packet.id, applies: !!press, ...(reason ? { applyReason: reason } : {}) };
+  }
+  // The companies they never want to apply to, from their setup or their account. Looked at before anything is opened, and rather one too many:
+  // "Harbor" also stops "Harbor Foods LLC" and harborfoods' own page, because an employer that hears of a job hunt can't be made to forget it
+  never(person, facts, company, url) {
+    const row = this.get('select skip from people where id = ?', person), skip = row?.skip ? this.box.open(this.box.key('person', person), 'skip|' + person, row.skip) : [];
+    const words = (text) => String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const bare = (text) => words(text).replace(/^the /, '').replace(/( (inc|incorporated|llc|ltd|limited|corp|corporation|co|company|plc|lp|llp))+$/, '');
+    const here = bare(company), parts = String(url || '').toLowerCase().split(/[^a-z0-9]+/);
+    return [...skip, ...(Array.isArray(facts?.neverApply) ? facts.neverApply : [])].map(bare).filter(Boolean).some((name) => ` ${here} `.includes(` ${name} `) || !!here && here.length > 3 && ` ${name} `.includes(` ${here} `) || name.length > 3 && parts.some((part) => part === name.replace(/ /g, '')));
   }
   keyOf(person, job) { return this.engine.keyOf({ system: job.site.id, jobKey: this.box.mark(person, job.site.key), place: this.engine.placeOf(job.site) && this.box.mark(person, this.engine.placeOf(job.site)) }); }
   // who pressed Apply, when, on which job and under which words. Kept as long as the list of sent jobs
@@ -337,16 +347,16 @@ export class Store {
       if (kind === 'many') { const on = Array.isArray(answers?.[ask]) ? answers[ask] : []; return { ask, many: true, answer: on.length && on.every((each) => options.includes(each)) ? options.filter((each) => on.includes(each)) : '' }; }
       const said = asField(kind, answers?.[ask]).slice(0, max || 5000); return { ask, answer: options.length && !options.includes(said) ? '' : said };
     });
-    const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : String(said ?? '').trim().slice(0, 200) }; });
+    const signed = card.agreements.map((each, i) => { const said = agreed?.[i]; return { ...each, answer: each.kind === 'tick' ? said === true : each.kind === 'pick' ? each.options.find((option) => option === said) || '' : each.kind === 'day' ? /^\d{4}-\d\d-\d\d$/.test(said) ? said : '' : String(said ?? '').trim().slice(0, 200) }; });
     const left = [...given, ...signed].filter(({ answer }) => !answer).map(({ ask }) => ask);
     if (left.length) return { ok: false, reason: 'questions', left };
     const go = { at: this.now(), shown: [...card.plan.filter(([ask]) => !given.some((each) => each.ask === ask)), ...given.map(({ ask, answer }) => [ask, answer]), ...signed.filter(({ kind }) => kind !== 'tick').map(({ ask, answer }) => [ask, answer])], agreed: [...(packet.agreed || []), ...signed].filter(({ kind }) => kind === 'tick').map(({ ask }) => ask) };
-    // the page is still open and only waits for this
-    if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), id).changes === 1 };
     packet.give = true;   // they have seen everything and pressed Send: from now on the file may go to the page
     packet.given = [...packet.given.filter((each) => !given.some(({ ask }) => ask === each.ask)), ...given.map(({ ask, answer }) => ({ ask, answer: [].concat(answer).join(', ') }))];
     // kind "own": their answer to exactly this question, given while they looked at it. It also counts where a saved answer would not
     packet.agreed = [...(packet.agreed || []).filter((each) => each.kind === 'own' ? !given.some(({ ask }) => ask === each.ask) : !signed.some(({ ask, text }) => ask === each.ask && text === each.text)), ...signed, ...given.map(({ ask, answer, many }) => ({ ask, kind: 'own', said: answer, ...(many ? { many } : {}) }))];
+    // the page is still open and only waits for this
+    if (held.row.step === 'filling') return { ok: this.run("update jobs set go = ?, packet = ? where id = ? and step = 'filling' and wait = 'review' and go is null", this.box.seal(held.key, 'go|' + id, go), this.box.seal(held.key, 'packet|' + id, packet), id).changes === 1 };
     return this.again(held, packet, go);
   }
   // One answer, kept with the job the moment it is given: a closed page or a locked phone loses nothing. Nothing is sent by it, and it can be given again

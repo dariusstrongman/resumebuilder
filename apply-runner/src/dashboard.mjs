@@ -53,6 +53,8 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
     const { tz } = store.get('select tz from people where id = ?', person), day = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(at), now = day(store.now());
     return store.all("select at from claims where person = ? and at > ?", person, store.now() - 2 * 86400000).filter(({ at }) => day(at) === now).length;
   };
+  // on the way or waiting for them. These count for the day too, so that nobody ends with ten cards and a limit of three
+  const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait not in ('', 'again'))", person).length;
   const way = (id, raw) => { let at; try { at = JSON.parse(raw); } catch (_) { return; } if (ways && at) ways.set(id, { ...at, at: Date.now() }); };
   const kept_ = (person) => store.kept(person).consentAll;
   const LOOK = "step in ('opening','filling','SUBMITTING') or live != ''";   // somebody works on it, or its page is open for the person
@@ -142,7 +144,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       if (method === 'POST' && !id) {
         const said = await body(request, 8e6), [raw] = Array.isArray(said.applications) ? said.applications : [], kept = store.kept(person), refuse = (reason) => reply(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] });
         if (!raw || said.applications.length !== 1) return reply(400, { ok: false, reason: 'fields' });
-        if (today(person) >= limit) return refuse('daily');
+        if (today(person) + moving(person) >= limit) return refuse('daily');
         if (store.waiting(person) >= line) return refuse('line-full');
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const { press, ...application } = raw;   // "Apply means send" is not for this door

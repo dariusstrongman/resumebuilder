@@ -13,28 +13,31 @@ const gone = new Set();   // sent or put away on this phone a moment ago. The ne
 // An answer they gave a minute ago to the very same question stands there again, marked, and can be changed. Not where it may be another one at another company
 const HERE = /\b(here|us|our|we|this (company|position|role|job|employer|location|store|facility)|company|why|salary|pay|wage|rate|start|commut|locat|relocat|travel|shift|schedule|hours)\b/i, given = new Map();
 const same = (each) => each.ask.replace(/\s+/g, ' ').trim().toLowerCase() + '|' + each.options.join('|');
-const before = (each) => each.kind === 'many' || each.aboutUs ? '' : each.now && (!each.options.length || each.options.includes(each.now)) ? each.now : !HERE.test(each.ask) && given.get(same(each)) || '';
+const before = (each) => each.kind === 'many' || each.aboutUs ? '' : each.paper && (!each.options.length || each.options.includes(each.paper)) ? each.paper : each.now && (!each.options.length || each.options.includes(each.now)) ? each.now : !HERE.test(each.ask) && given.get(same(each)) || '';
 const bigChoice = (legend, options, done, className = '', first = '') => {
   const box = make('fieldset', { className }, legend), buttons = options.map((option) => { const one = make('button', { type: 'button', className: 'choice', textContent: option, onclick: () => { for (const each of buttons) each.setAttribute('aria-pressed', String(each === one)); done(option); } }); one.setAttribute('aria-pressed', String(option === first)); return one; });
   box.append(make('div', { className: buttons.length <= 2 ? 'two' : 'many' }, ...buttons));
   return box;
 };
+const noteOf = (each) => each.note && make('p', { className: 'hint', textContent: each.note });   // the company's own words under the question: they can turn it round
 const hintOf = (each) => each.aboutUs && make('p', { className: 'hint', textContent: 'A program fills in this form for you. Please answer truthfully.' });
 function question(each, id, done, first = '') {
-  const note = first && make('p', { className: 'hint', textContent: each.now ? 'The company\'s page filled this in. Is it right?' : 'Your answer from before. Change it if it is different here.' });
-  if (each.kind === 'many') { const on = new Set(); return make('fieldset', {}, make('legend', { textContent: each.ask }), make('p', { className: 'hint', textContent: 'Tick all that apply.' }), ...each.options.map((option) => { const tick = make('input', { type: 'checkbox' }); tick.addEventListener('change', () => { if (tick.checked) on.add(option); else on.delete(option); done(on.size ? [...on] : ''); }); return make('label', { className: 'pick' }, tick, make('span', { textContent: option })); }), hintOf(each)); }
-  if (each.options.length && each.options.length <= 8) { const box = bigChoice(make('legend', { textContent: each.ask }), each.options, done, '', first); if (note) box.append(note); if (each.aboutUs) box.append(hintOf(each)); return box; }
+  const note = first && make('p', { className: 'hint', textContent: each.paper ? 'From your resume. Is it right?' : each.now ? 'The company\'s page filled this in. Is it right?' : 'Your answer from before. Change it if it is different here.' });
+  if (each.kind === 'many') { const on = new Set(); return make('fieldset', {}, make('legend', { textContent: each.ask }), noteOf(each), make('p', { className: 'hint', textContent: 'Tick all that apply.' }), ...each.options.map((option) => { const tick = make('input', { type: 'checkbox' }); tick.addEventListener('change', () => { if (tick.checked) on.add(option); else on.delete(option); done(on.size ? [...on] : ''); }); return make('label', { className: 'pick' }, tick, make('span', { textContent: option })); }), hintOf(each)); }
+  if (each.options.length && each.options.length <= 8) { const box = bigChoice(make('legend', { textContent: each.ask }), each.options, done, '', first); if (each.note) box.firstElementChild.after(noteOf(each)); if (note) box.append(note); if (each.aboutUs) box.append(hintOf(each)); return box; }
   const box = each.options.length ? make('select', { id }, make('option', { value: '', textContent: 'Choose' }), ...each.options.map((option) => make('option', { value: option, textContent: option, selected: option === first })))
-    : make(each.kind === 'long' ? 'textarea' : 'input', { id, value: first, ...(each.max ? { maxLength: each.max } : {}), ...(each.kind === 'long' ? { rows: 5 } : { type: 'text' }) });
+    : make(each.kind === 'long' ? 'textarea' : 'input', { id, value: first, ...(each.max ? { maxLength: each.max } : {}), ...(each.kind === 'long' ? { rows: 5 } : { type: each.kind === 'date' ? 'date' : 'text' }) });
   box.addEventListener('input', () => done(box.value.trim()));
-  return make('div', {}, make('label', { htmlFor: id, textContent: each.ask }), box, note, hintOf(each));
+  return make('div', {}, make('label', { htmlFor: id, textContent: each.ask }), noteOf(each), box, note, hintOf(each));
 }
 // the company's own words, all of them, and a tick that nobody sets but the person
 function agreement(each, id, done) {
-  const box = make('section', { className: 'agree' }, make('h3', { textContent: each.kind === 'sign' ? 'Your signature' : 'Only you can agree to this' }), make('div', { className: 'words', tabIndex: 0, textContent: each.text }));
+  const box = make('section', { className: 'agree' }, make('h3', { textContent: /^(sign|day)$/.test(each.kind) ? 'Your signature' : 'Only you can agree to this' }), make('div', { className: 'words', tabIndex: 0, textContent: each.text }));
   for (const link of each.links) box.append(make('a', { href: link.href, target: '_blank', rel: 'noopener noreferrer', textContent: `Read: ${link.text} (${new URL(link.href).host})` }));
   if (each.kind === 'tick') { const tick = make('input', { type: 'checkbox', id }); tick.addEventListener('change', () => done(tick.checked)); box.append(make('label', { className: 'pick' }, tick, make('span', { textContent: 'I have read this and I agree' }))); }
+  else if (each.kind === 'pick' && each.options.length > 8) { const list = make('select', { id }, make('option', { value: '', textContent: 'Choose' }), ...each.options.map((option) => make('option', { value: option, textContent: option }))); list.addEventListener('input', () => done(list.value)); box.append(make('label', { htmlFor: id, textContent: 'Your choice' }), list); }
   else if (each.kind === 'pick') box.append(bigChoice(make('legend', { textContent: 'Your choice' }), each.options, done));
+  else if (each.kind === 'day') { const line = make('input', { type: 'date', id }); line.addEventListener('input', () => done(line.value)); box.append(make('label', { htmlFor: id, textContent: `${each.ask}: pick the day` }), line); }
   else { const line = make('input', { type: 'text', id, autocomplete: 'off' }); line.addEventListener('input', () => done(line.value.trim())); box.append(make('label', { htmlFor: id, textContent: 'Type your full name to sign' }), line); }
   return box;
 }
@@ -47,7 +50,7 @@ async function openResume(job, box) {
 }
 function review(job, at, of) {
   const { card } = job, answers = Object.fromEntries(card.asks.map((each) => [each.ask, before(each)])), agreed = card.agreements.map(() => ''), send = make('button', { className: 'send', type: 'button' }), open = () => card.asks.filter((each) => !answers[each.ask]).length + agreed.filter((each) => !each).length;
-  const look = () => { const left = open(); send.disabled = left > 0; send.textContent = left ? `${left} left for you` : 'Send'; };
+  const look = () => { const left = open(); send.disabled = left > 0; send.textContent = left ? `${left} left for you` : card.more ? 'Go on to the next page' : 'Send'; };
   const file = make('button', { type: 'button', className: 'file', textContent: card.resume, onclick: () => openResume(job, file) });
   const one = make('article', { className: 'yours big' }, make('p', { className: 'state', textContent: of > 1 ? `${at} of ${of} ready for you` : 'Ready for you' }), make('h2', { textContent: job.title }),
     make('p', { className: 'under', textContent: [job.company, job.place, `on ${job.site}`].filter(Boolean).join(', ') }), make('p', { className: 'pay', textContent: job.pay || 'Pay is not in the ad' }), make('p', { className: 'goes', textContent: card.letter ? `This resume goes, with the letter ${card.letter}:` : 'This resume goes:' }), file,

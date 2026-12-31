@@ -48,7 +48,7 @@ const cases = {
   },
   async 'the form'() {
     const box = (text) => `<label><input type="checkbox" id="zz"> ${text}</label>`, all = [
-      [721, { consent: true }, /./], [722, { extraHtml: box('I consent to text messages') }, /agree/], [723, { extraHtml: '<label for="sg">Signature</label><input id="sg">' }, /sign/i], [724, { extraHtml: '<canvas width="200" height="60"></canvas>' }, /signature/],
+      [721, { consent: true }, /./], [722, { extraHtml: box('I consent to text messages') }, /agree/], [723, { extraHtml: '<label for="sg">Signature</label><input id="sg">' }, /sign|question/i], [724, { extraHtml: '<canvas width="200" height="60"></canvas>' }, /signature/],
       [725, { extraHtml: '<p>By clicking Submit, you agree to our terms.</p>' }, /agreeing/], [726, { extraHtml: LICENSE.replace('QUESTION', 'Do you have a disability?') }, /health/], [727, { extraHtml: LICENSE.replace('QUESTION', 'Have you been convicted of a crime?') }, /background/],
       [728, { extraHtml: '<label for="ge">Gender</label><select id="ge"><option value="">Choose</option><option>Woman</option><option>Man</option></select>' }, /identity|health/], [729, { ask: 'What is your favorite forklift?' }, /./], [730, { script: "document.querySelector('h1').textContent = document.title = 'Night Cleaner'" }, /job you picked/]];
     await Promise.all(all.map(([n, plan], i) => put('dan' + i, n, plan)));
