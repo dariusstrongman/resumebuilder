@@ -257,9 +257,11 @@ export class Store {
       if (reason) return { ok: false, reason };
       // nobody pressed Send, but there is a consent for this one, it still holds, and the runner found nothing on the form that is the person's
       const lane = !mine.go && mine.consent === 1 && job.consent && this.lane(job.site.id), noted = lane && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.consent.at);
-      if (lane && job.consent.kind === 'rules' && (this.mayGo ? this.mayGo(row.person, job.id) : 'off')) return { ok: false, reason: 'stopped' };
+      const ruled = job.consent?.kind === 'rules';
+      if (lane && ruled && this.barred(row.person, job.id)) return { ok: false, reason: 'stopped' };
       if (lane && job.consent.kind === 'rules' && this.usedToday(row.person, 'rules') >= this.rulesDaily) return { ok: false, reason: 'daily' };   // Autopilot is asked at the last moment. Nobody there to ask is a no
-      if (!(applies && noted) && !covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && !alone(modeOf(person.mode, this.modes), job.match)
+      if (!(applies && noted) && !covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && (ruled || !alone(modeOf(person.mode, this.modes), job.match))   // what Autopilot brought goes out by Autopilot's yes or by the person's own Send, never by the mode of the dashboard
+       
         && !(applies && !mine.go && this.applySends && fresh(job.press, now) && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.press.at))) return { ok: false, reason: 'review' };
       this.run('insert into claims values (?, ?, ?, ?, ?)', row.person, engine.keyOf(ask), ask.company, now, lane && job.consent.kind === 'rules' ? 'rules' : 'runner'); job.claimedAt = now;   // the primary key is the last word: a second one is refused by the database itself
       engine.submitting(job, message);
@@ -268,19 +270,22 @@ export class Store {
       return { ok: true, token: randomBytes(16).toString('hex'), expiresAt: now + engine.TOKEN_MS };
     });
   }
+  // Autopilot's own question. Nobody there to ask, or an answer that breaks off (its file is locked, broken, gone), is a no
+  barred(person, id) { try { return this.mayGo ? this.mayGo(person, id) : 'off'; } catch (_) { return 'broken'; } }
   // Stop, in the moment between the yes and the click. Nobody has pressed anything yet, so the yes is taken back as if it had never been
   cancel(held) {
     const { job, row } = held;
     return this.step(() => {
-      const now = this.get("select stop from jobs where id = ? and runner = ? and step = 'SUBMITTING'", job.id, held.owner);
-      if (!now || !now.stop && !this.halted) return '';
+      const now = this.get("select stop, go, consent from jobs where id = ? and runner = ? and step = 'SUBMITTING'", job.id, held.owner);
+      const ended = now && job.consent?.kind === 'rules' && !now.go && (now.consent !== 1 || !this.lane(job.site.id) || !!this.barred(row.person, job.id));   // the plan, the account, our switch: they set no "stop", so they are asked about once more
+      if (!now || !now.stop && !this.halted && !ended) return '';
       this.run("delete from claims where person = ? and key = ? and at = ? and by in ('runner', 'rules')", row.person, this.keyOf(row.person, job), job.claimedAt);
       this.run('update presses set sent_at = null where job = ?', job.id);
       this.run('update jobs set copy = null where id = ?', job.id);
       held.copy = null; held.copied = false;
       Object.assign(job, { step: 'filling', clickedAt: 0 }); delete job.plan;
       this.write('', held);
-      return now.stop ? 'stopped' : 'off';
+      return now.stop || ended ? 'stopped' : 'off';
     });
   }
   // everything that went out, for the person: every answer and every file. It goes with the job after 7 days
@@ -400,7 +405,9 @@ export class Store {
     const held = this.one(id, person); if (!held || !this.canAgain(held)) return { ok: false, reason: 'closed' };
     const go = held.row.go && this.box.open(held.key, 'go|' + id, held.row.go); if (go && press) go.at = this.now();
     if (held.job.code === 'nocode') held.job.codes = (held.job.codes || 0) + 1;
-    return this.again(held, held.packet(), go || null);
+    const next = await this.again(held, held.packet(), go || null);
+    if (next.ok && !go && held.job.consent?.kind === 'rules') this.run("update jobs set consent = 2 where id = ? and step = 'queued'", id);   // Autopilot is done with it. Now it is theirs: they see the form and press Send
+    return next;
   }
   // the page is opened again, for something the person does on it
   reopen(person, id) { const held = this.one(id, person), packet = held?.packet(); return packet && held.row.step === 'needs' && held.row.wait === 'live' && !held.row.live ? this.again(held, packet) : { ok: false, reason: 'closed' }; }

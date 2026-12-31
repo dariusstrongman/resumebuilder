@@ -35,8 +35,8 @@ export function pressOf(raw, now) {
 export const fresh = (press, now) => !!press && press.words === APPLY_WORDS && now - press.at < DAY;
 
 // Questions only the person answers, also when we have an answer saved and also when the form does not insist
-const HEALTH = /disab|accommodat|health|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|surger|\bdrugs?\b|substance|alcohol|tobacco|smok|nicotine/i;
-const BACKGROUND = /convict|criminal|crime|felon|misdemeanou?r|arrest|probation|parole|background[ -](check|screen|investigation)|sex offender|terminated|discharged|\bfired\b|asked to resign|bankrupt|credit (check|history|report)|lawsuit|security clearance/i;
+const HEALTH = /disab|accommodat|health|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|surger|\bdrugs?\b|marijuana|cannabis|\bthc\b|\bhiv\b|\bmental|impairment|handicap|substance|alcohol|tobacco|smok|nicotine/i;
+const BACKGROUND = /convict|criminal|crime|felon|misdemeanou?r|arrest|guilty|no contest|offen[cs]e\b|indict|incarcerat|\bjail|\bprison|(pending|criminal) charges|charged with|\bdwi\b|\bdui\b|driving (record|history)|(traffic|moving) violation|(court|restraining) order|probation|parole|background[ -](check|screen|investigation)|sex offender|terminated|discharged|\bfired\b|asked to resign|bankrupt|credit (check|history|report)|lawsuit|security clearance/i;
 const IDENTITY = /gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|armed forces|religio|\bage\b|birth|\b(18|21|eighteen|twenty[- ]one)\b[^.?]{0,20}(older|over|years)|marital|national origin|nationality|citizen|immigration|\bvisa\b|social security|\bssn\b|passport|licen[cs]e (number|no\b|#)|government[- ]issued|proof of identity|maiden name|\bphoto(graph)?\b|selfie/i;
 const PERMIT = /authori[sz](ed|ation) to work|(legally|lawfully) (able|eligible|permitted|allowed|authori[sz]ed|work)|eligible to work|sponsor/i, WHICH = /citizen|\b(which|what|type)\b[^?]{0,40}\b(visa|status|permit)|immigration status/i;
 export function aboutThem(words) {

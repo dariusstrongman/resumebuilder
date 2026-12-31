@@ -9,6 +9,19 @@ export const flat = (text) => String(text || '').toLowerCase().normalize('NFKD')
 // "Amazon.com, Inc." and "Amazon" are one company
 export const firm = (text) => { const all = flat(text).replace(/ com\b/g, ''); return all.replace(/( (inc|incorporated|llc|llp|lp|ltd|limited|corp|corporation|co|company|plc|gmbh|holdings))+$/, '').replace(/^the /, '') || all; };
 
+const tight = (text) => firm(text).replace(/ /g, '');
+// one company, however it is spelled: "Wal-Mart Stores" and "Walmart", "7-Eleven" and "7Eleven"
+export const oneFirm = (text) => tight(text);
+// Is it one they do not want? Rather one too many, as in the line (store.never): the name anywhere in the company's, as whole words, or as the company's own corner of the hiring system
+function skipped(names, { company, url }) {
+  const words = firm(company).split(' '), all = new Set(); for (let from = 0; from < words.length; from++) for (let to = from + 1; to <= words.length; to++) all.add(words.slice(from, to).join(''));
+  try { const { hostname, pathname } = new URL(url); for (const each of [pathname.split('/')[1], ...hostname.split('.').slice(0, -2)]) if (tight(each).length > 3) all.add(tight(each)); } catch (_) { /* no address */ }
+  return names.some((each) => all.has(tight(each)));
+}
+// "Remote" in the list, and the posting's own title or place says that it is not
+const ONSITE = /\b(hybrid(?! cloud)|on ?site|in ?office|in the office|in person|not remote)\b/;
+export const away = (job) => job.remote === true && !ONSITE.test(flat(`${job.title} ${job.place || ''}`));
+
 // How senior a title is: 0 internship, 1 worker, 2 lead or senior, 3 runs a place or a team, 4 runs many, 5 the top, null: the title does not say.
 // The same order of checks as supabase/functions/_shared/job-feed/level.mjs; that file is not in this container
 const MANY = /\b(district|regional|region|area|zone|multi( ?(unit|store|site))?|division|divisional|market|national)\b.*\b(manager|mgr|director|leader|supervisor)\b|\bdirector\b|\bhead of\b/;
@@ -34,6 +47,9 @@ export function levelOf(title) {
 export const MODES = { auto: 'Every job we can send that fits your rules is sent without asking you.', hybrid: 'Strong matches are sent without asking you. The other jobs that fit wait for one tap.', review: 'Nothing is sent before you tap it.' };
 export const barOf = ({ mode, alone }) => mode === 'auto' ? 0 : mode === 'hybrid' ? alone : 101;   // the percent from which nobody is asked
 export const goes = (bar, job) => bar <= 100 && (bar === 0 || Number.isFinite(job.pct) && job.pct >= bar);
+
+// Rules from the disk: only what readRules itself would have written. One field missing (an older version, a broken save) would be a rule that nobody checks any more
+export function sound(rules) { const { rules: all } = readRules(rules, Infinity); return !!all && Object.keys(all).every((name) => JSON.stringify(all[name]) === JSON.stringify(rules[name])); }
 
 // -> { rules } in one fixed shape, or { field } that is wrong. Nothing is repaired in silence: a rule they did not mean is worse than an error
 export function readRules(raw, maxDay = 3) {
@@ -65,18 +81,17 @@ export function check(rules, job, want = null) {
   const out = [], say = (rule, ok) => out.push({ rule, ok });
   const wants = (want ? [want] : rules.titles).map(({ level }) => LEVELS[level]), level = levelOf(job.title);
   // a title without a word for it is a worker's job; it is no yes for somebody who wants to lead
-  say('level', wants.some((all) => !all || all.includes(level ?? 1)));
+  say('level', wants.some((all) => all === null || !!all?.includes(level ?? 1)));
   say('exact', job.step === undefined ? null : job.step === 1);   // a similar title, or farther away than asked: only the person can want that
-  if (job.remote === true) say('remote', rules.remote !== 'no');
+  if (away(job)) say('remote', rules.remote !== 'no');
   else say('remote', rules.remote !== 'only'), say('distance', !Number.isFinite(job.miles) ? null : job.miles <= rules.miles);
   if (rules.pay) {
-    const top = job.pay_max ?? job.pay_min, unit = YEAR[job.pay_unit];   // a range counts when its top reaches what they asked for, as in the search
-    say('pay', !Number.isFinite(top) || !unit ? null : top * unit >= rules.pay * YEAR[rules.pay_unit] * .999);
+    const top = job.pay_max ?? job.pay_min, unit = Object.hasOwn(YEAR, job.pay_unit) && YEAR[job.pay_unit];   // a million a year is a wrong unit ("45,000 an hour"), so it says nothing. A range counts when its top reaches what they asked for, as in the search
+    say('pay', !Number.isFinite(top) || !unit || top * unit >= 1e6 ? null : top * unit >= rules.pay * YEAR[rules.pay_unit] * .999);
   }
   if (rules.shifts.length) { const all = SAYS[job.shift]; say('shift', !job.shift ? null : !!all && all.every((each) => rules.shifts.includes(each))); }
   if (rules.hours.length) say('hours', !job.kind ? null : job.kind === 'Full time' ? rules.hours.includes('full') : job.kind === 'Part time' ? rules.hours.includes('part') : false);
-  const company = ` ${firm(job.company)} `;
-  say('company', !!company.trim() && !rules.skip.some((each) => company.startsWith(` ${firm(each)} `)));   // "Amazon" also keeps "Amazon Web Services" away
+  say('company', !!firm(job.company) && !skipped(rules.skip, job));   // "Amazon" also keeps "Amazon Web Services" away
   say('match', rules.match === 0 ? true : Number.isFinite(job.pct) ? job.pct >= rules.match : null);
   return out;
 }
