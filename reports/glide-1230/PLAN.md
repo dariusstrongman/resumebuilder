@@ -6,6 +6,13 @@
 > Check: text on the band at least 4.5:1, no flash of the light version while loading, no jump when switching tabs or when a tab's title is longer, band height the same on all tabs. Numbers in the band only when they are real; leave them out when they are zero or unknown.
 
 # Dashboard, one look (12-30)
+
+**Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
+- Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
+- Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
+- API is its own part of Settings (key, balance, credits, recent calls, example), same functions as assets/account-api.js.
+- Plan and billing keeps everything the real page does today: slider, Pro and 10-pack with "Costs least", code box, bill, Manage billing. Same price logic as account.html.
+
 The picked look: open `reports/glide-1230/look/look.html` (serve the folder), choice "1. Glide". Shared names: `assets/glide.css`.
 Top tabs: Jobs, Applications, Autopilot (only once it is switched on), Resumes. Plan and Settings sit under the account picture. Old addresses (#feed, #jobs, #plan ...) keep working.
 
