@@ -1395,7 +1395,7 @@
     if (window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
-            await Promise.all([part('script', '/assets/apply-calls.js?v=1230g'), part('script', '/assets/apply.js?v=1230r'), part('link', '/assets/apply.css?v=1230g'), document.querySelector('link[href*="job-feed.css"]') ? null : part('link', '/assets/job-feed.css?v=20261230tags')]);
+            await Promise.all([part('script', '/assets/apply-calls.js?v=1230g'), part('script', '/assets/apply.js?v=1230w'), part('script', '/assets/better-wording.js?v=1230b').catch(function() {}), part('link', '/assets/apply.css?v=1230h'), document.querySelector('link[href*="job-feed.css"]') ? null : part('link', '/assets/job-feed.css?v=20261230tags')]);
             var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on) return;
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
