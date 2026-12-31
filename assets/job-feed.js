@@ -85,7 +85,7 @@
     }
 
     // ================================================================ a job they applied to leaves this list, and comes back when that is undone
-    var out_ = {}, behind = false, instead = {}, left = [];      // out_: rows of My jobs that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
+    var out_ = {}, behind = false, instead = {}, left = [], wish = null;      // out_: rows of My jobs that are past Saved, as the server has them too. behind: the list here is older than that. instead: the job that opened in the place of one that left. left: said when this tab is looked at
     function past() { var now = {}, open_ = {}; if (!o.store) return now; o.store.unsaved().forEach(function (id) { open_[id] = 1; }); o.store.jobs().forEach(function (x) { if (open_[x.id] ? out_[x.id] : x.stage !== 'saved') now[x.id] = x; }); Object.keys(out_).forEach(function (id) { if (o.store.isLeaving(id)) now[id] = out_[id]; }); return now; }
     function moved() { var now = past(), a = Object.keys(now).sort().join(), same = a === Object.keys(out_).sort().join(), way = underWay().join(); out_ = now; if (way !== wayWas) { wayWas = way; same = false; } if (!same && list) { behind = true; renew(); } else if (list && !editing) marks(); }
     function has(l, id) { return l.jobs.some(function (j) { return j.id === id; }); }
@@ -100,7 +100,8 @@
         }
         next.sorted = sort; next.asked = side; var gone = old.jobs.filter(function (j) { return !has(next, j.id); }), went = Object.keys(out_).map(function (id) { return out_[id]; });
         gone.forEach(function (j, i) { var row = rowFor(j, went); if (row) left.push(row); else if (underWay().indexOf(j.id) < 0) return; for (var k = old.jobs.indexOf(j) + 1; k < old.jobs.length && !has(next, old.jobs[k].id); k++); instead[j.id] = k < old.jobs.length ? old.jobs[k].id : next.jobs.length ? next.jobs[next.jobs.length - 1].id : 0; });
-        var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (to && to !== open) { await Promise.race([fetchJob(to), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
+        var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (wish) { if (wish.at !== open) wish = null; else if (has(next, wish.id)) { to = wish.id; delete instead[to]; wish = null; } else wish.at = to; }      // taken back: the job they were on opens again
+        if (to && to !== open) { await Promise.race([fetchJob(to), new Promise(function (y) { setTimeout(y, 900); })]); if (mine !== turn) return; }
         var held = document.activeElement, at = held && host.contains(held) ? (held.closest('.jf-job') || { dataset: {} }).dataset.id || 'one' : '', moved_ = to !== open; list = next; o.on(true, sides(next) ? next.counts.all : next.total);
         if (moved_) { open = to; if (/^#feed\/\d/.test(root.location.hash)) root.history.replaceState(root.history.state, '', to ? '#feed/' + to : '#feed'); }
         draw(!moved_ && !phone()); if (at) { var f = host.querySelector(at === 'one' || moved_ ? '.jf-one h2' : '.jf-job[data-id="' + at + '"]'); if (f && (moved_ || at !== 'one')) f.focus({ preventScroll: true }); } tell();
@@ -355,6 +356,7 @@
         else { root.scrollTo(0, top); var b = host.querySelector('.jf-job[data-id="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }
       },
       moved: moved,
+      back: function (id) { id = +id; var at = id; for (var hop = 0; at && at !== open && instead[at] !== undefined && hop < 50; hop++) at = instead[at]; if (open && at === open) wish = { id: id, at: open }; },      // Undo: that job is about to come back
       paint: function () { if (!list || editing) return; if (underWay().join() !== wayWas) moved(); marks(); if (!open) return; var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), d = jobs[open], j = d && d.data && list.jobs.filter(function (x) { return x.id === open; })[0]; var url = d && d.data && link(d.data.job.url), have = url && saved(url), ap = o.apply && o.apply(), how = ap && have && ap.stand(have.id), now = nowOf(ap, how, have); if (bar && bar.dataset.now === now) return; if (bar && j && d.data.job.state !== 'closed') { var was = bar.contains(document.activeElement); bar.replaceWith(bar = actions(j, d.data, url, picked[open] || d.data.best)); bar.dataset.now = now; if (was) { var f = one.querySelector('.jf-bar button'); if (f) f.focus({ preventScroll: true }); } } },
       stale: function () { seen = false; }
     };
