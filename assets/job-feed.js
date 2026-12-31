@@ -31,9 +31,8 @@
     return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 30 ? days + ' days ago' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
   function posted(v) { var a = v && ago(v); return !a ? 'Date not given' : 'Posted ' + (/^[TY]/.test(a) ? a.toLowerCase() : a); }
-  // the company's first letter on a colour of its own: the same company always has the same one. White on each of them reads (4.5 : 1 or more)
-  var COLORS = ['#28548F', '#2B7550', '#A65A33', '#6A4C93', '#8A3B4A', '#A33C5B', '#24727F', '#3A5FC0'];
-  function tile(name) { var t = String(name || ''), c = /[\p{L}\p{N}]/u.exec(t), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; var e = el('span', 'g-tile jf-tile', c ? c[0].toUpperCase() : '?'); e.style.background = COLORS[h % COLORS.length]; e.setAttribute('aria-hidden', 'true'); return e; }
+  // the company's first letter on a colour of its own (assets/tile.js, the same on every page)
+  function tile(name) { var e = el('span', 'g-tile jf-tile', root.ATSTile.letter(name) || '?'); e.style.background = root.ATSTile.colour(name); e.setAttribute('aria-hidden', 'true'); return e; }
   function where(j) { return j.remote ? 'Remote' + (j.place ? ' (' + j.place + ')' : '') : j.place || ''; }
   // near + remote = all, over the whole search. Null: the server does not say it yet, or there is only one side to look at
   function sides(l) { var c = l.counts, f = function (x) { return typeof x === 'number' && x > 0; }; return c && f(c.near) && f(c.remote) && f(c.all) && l.prefs.remote !== 'no' && l.prefs.remote !== 'only' ? c : null; }
@@ -166,7 +165,13 @@
 
     // one job by its address: from a link, or back from Tailor. The server decides if this person may see it
     async function bring(id) { await Promise.race([fetchJob(id), new Promise(function (y) { setTimeout(y, 6000); })]); return !!jobOf(id); }
-    function lostJob(id) { var d = jobs[id], f = d && d.failed; open = 0; if (root.location.hash === '#feed/' + id) root.history.replaceState(root.history.state, '', '#feed'); if (f === 'gone' || f === 'limit') o.say(FAILED[f]); }
+    function lostJob(id) { var d = jobs[id], f = d && d.failed; if (f !== 'gone' && f !== 'limit') return nothing(id); open = 0; if (root.location.hash === '#feed/' + id) root.history.replaceState(root.history.state, '', '#feed'); o.say(FAILED[f]); }
+    // a job opened by its address that did not come: it keeps its place and its address, and says so. Never another job in its place without a word
+    var none_ = 0; function nothing(id) { open = none_ = id; var c = jobs[id] && jobs[id].coming; if (c) c.then(function () { if (none_ === id && open === id && jobOf(id) && !editing) { none_ = 0; draw(); } }); }
+    function didNot(one, id) {
+      var d = jobs[id], in_ = d && d.failed === 'sign-in', h = el('h2', '', in_ ? 'You were signed out' : 'This job did not load.'); h.tabIndex = -1; one.removeAttribute('aria-busy'); one.replaceChildren(); if (phone()) one.append(add(el('div', 'jf-top'), button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })));
+      one.append(add(el('div', 'jf-part jf-none'), h, el('p', '', in_ ? 'Sign in again to see this job.' : offline() ? 'You are offline. Connect to the internet, then try again.' : 'It is still at this address.'), in_ ? signIn('#feed/' + id) : button(GO, 'Try again', function () { delete jobs[id]; one.replaceChildren(waiting()); one.setAttribute('aria-busy', 'true'); bring(id).then(function (g) { if (open !== id || !list || editing) return; if (g) none_ = 0; else if (/^(gone|limit)$/.test((jobs[id] || {}).failed)) lostJob(id); else nothing(id); draw(); }); }))); live.textContent = 'This job did not load.';
+    }
     function jobOf(id) { var d = jobs[id]; return (list ? list.jobs.filter(function (x) { return x.id === id; })[0] : null) || (d && d.data ? d.data.job : null); }      // one that is not on the pages loaded so far too
     function remember() { try { if (side === 'all') root.localStorage.removeItem(KEEP); else root.localStorage.setItem(KEEP, side); } catch (e) {} }
     async function more(btn) {      // the next page, under the last job
@@ -281,7 +286,7 @@
       if (!shown.length && !two) {
         body.replaceChildren(box('Nothing fits this search right now', l.note ? '' : 'A wider area finds more.', [wider(p, GO), p.remote === 'no' && button('g-btn', 'Show remote jobs too', function () { widen({ remote: 'also' }); }), button('g-btn', 'Change my search', function () { form(p); })])); if (offer) body.querySelector('.jf-say p').after(offer); return;
       }
-      var was = open, here_ = !!open && (has(l, open) || !turned && !!jobOf(open)), stay = calm === true && !turned && !phone() && !!open; if (!stay && !here_) open = phone() || !shown.length ? 0 : shown[0].id;
+      var was = open, here_ = !!open && (has(l, open) || !turned && (!!jobOf(open) || open === none_)), stay = calm === true && !turned && !phone() && !!open; if (!stay && !here_) open = phone() || !shown.length ? 0 : shown[0].id;
       var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), col = el('div', 'jf-side'), card = el('div', 'g-card jf-card jf-list'), one = el('section', 'g-card jf-card jf-one'); one.setAttribute('aria-label', 'The job you picked'); single(phone() && !!open);      // a phone shows the job alone, from its top
       if (!l.resumes.length) { var a = el('a', 'g-btn', 'Add my resume'); a.href = '/tailor/'; a.className = GO; col.append(add(el('div', 'g-card jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
       var ways = el('div', 'jf-ways'); if (l.pro && l.resumes.length) {
@@ -313,7 +318,7 @@
     }
     // fresh: this job was just opened, so it comes in softly. Without it (another resume, a saved job) nothing moves
     function detail(one, id, fresh) {
-      var j = jobOf(id); if (!j) return; var d = jobs[id], r = d && d.data, soft = fresh ? ' jf-in' : '', h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1;
+      var j = jobOf(id); if (!j) return id === none_ ? didNot(one, id) : undefined; var d = jobs[id], r = d && d.data, soft = fresh ? ' jf-in' : '', h = el('h2', j.title.length > 60 ? 'jf-long' : '', j.title), use = r && resumeFor(j, r), m = use ? r.matches.filter(function (x) { return x.resume === use; })[0] : null, place = where(j); h.tabIndex = -1;
       one.replaceChildren(); if (phone()) one.append(add(el('div', 'jf-top'), button('jf-back', 'All jobs', function () { root.location.hash = '#feed'; })));
       var main = d && d.failed || r && r.job.state === 'closed' && !stepOf(j) ? null : mainNode(); one.append(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w' + soft), h, el('p', 'jf-sub', [j.company, place].filter(Boolean).join(', '))), main, ring(m || j, true)));
       if (d && d.failed) {
@@ -551,7 +556,7 @@
         if (/^#feed\/\d/.test(root.location.hash) && root.location.hash !== '#feed/' + id && instead[+root.location.hash.slice(6)] !== undefined) root.history.replaceState(root.history.state, '', id ? '#feed/' + id : '#feed'); setTimeout(tell); if (seen && behind) renew();
         if (!seen) { open = id; load(); return; }
         if (!list || editing) return;
-        if (id && !jobOf(id)) { bring(id).then(function (g) { if (root.location.hash !== '#feed/' + id || !list || editing) return; if (!g) return lostJob(id); open = id; draw(); if (phone()) root.scrollTo(0, 0); }); return; }      // not on the pages loaded so far
+        if (id && !jobOf(id)) { bring(id).then(function (g) { if (root.location.hash !== '#feed/' + id || !list || editing) return; if (g) open = id; else lostJob(id); draw(); if (phone()) root.scrollTo(0, 0); }); return; }      // not on the pages loaded so far
         if (!phone()) { if (id && id !== open) { open = id; draw(); } return; }
         if (id === was) return; open = id; draw();
         if (id) { root.scrollTo(0, 0); var h = host.querySelector('.jf-one h2'); if (h) h.focus({ preventScroll: true }); }

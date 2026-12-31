@@ -1,6 +1,6 @@
 /* assets/apps-board.css (12-30): the board of the tab Applications (assets/apps-board.js, assets/jobs-page.js) and the panel at its side */
 .jobs-home{position:relative;min-height:calc(100dvh - var(--bar) - 92px)}      /* the foot of the page stays under the edge, also while the board is on its way */
-.apps-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding-top:8px}.dash .apps-h h1{font:560 44px/50px var(--f-disp);letter-spacing:-.018em}.dash .apps-h .job-btn{grid-column:2;grid-row:1}.dash .apps-h p{grid-column:1/-1;min-height:26px;font-size:17px}.apps-h p a{display:inline-block;padding:4px 0;margin:-4px 0;font-weight:600;text-underline-offset:3px}
+.apps-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 16px}.dash .apps-h .job-btn{grid-column:2;grid-row:1}.dash .apps-h p{grid-column:1/-1;min-height:26px}.apps-h p a{display:inline-block;padding:4px 0;margin:-4px 0;font-weight:600;text-underline-offset:3px}
 .dash #jobsHome .job-btn,.jp-side .job-btn{border:0;border-radius:12px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line-2);transition:transform .18s var(--glide),box-shadow .18s,background .18s}.dash #jobsHome .job-btn:hover,.jp-side .job-btn:hover{box-shadow:inset 0 0 0 1.5px #C3CCDE,0 6px 16px rgba(11,31,58,.08)}.dash #jobsHome .job-btn:active,.jp-side .job-btn:active{transform:scale(.975)}
 .dash #jobsHome .job-btn.bc__go,.jp-side .job-btn.bc__go{background:var(--act);color:var(--act-ink)!important;box-shadow:0 6px 18px rgba(255,181,71,.33)}.dash #jobsHome .job-btn.bc__go:hover,.jp-side .job-btn.bc__go:hover{background:#FFBF5E}
 .dash #jobsHome>.board{position:static;padding:0;border:0;background:none;box-shadow:none}.dash .is-loading #jobsHome>.board{overflow:visible}
@@ -48,7 +48,7 @@
   .bd-wait i:nth-child(n+2){display:none}.is-loading .board .bd-wait,.board.is-wait .bd-wait{grid-template-columns:1fr}
   .bd-tabs{display:flex;gap:6px;margin-bottom:12px}
   .bd-tab{flex:1 1 auto;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:58px;padding:6px 5px;border:0;border-radius:13px;background:#fff;box-shadow:var(--soft-card);color:var(--ink);transition:background .25s,color .25s;font:600 13.5px/1.2 var(--f-text);cursor:pointer}.bd-tab[hidden]{display:none}.bd-tab b{font:700 19px/1.15 var(--f-text);font-variant-numeric:tabular-nums}.bd-tab--needs{background:#FFF1D2}.bd-tab[aria-pressed=true]{background:var(--act);color:var(--act-ink);box-shadow:none}
-  .bd{display:block}.bd__c:not(.is-on){display:none}.bd__c{min-height:180px}.dash .jobs-home .jobs-find{position:relative;top:auto;right:auto;display:block;width:auto;margin:0 0 12px}.dash .apps-h h1{font-size:33px;line-height:42px}.apps-h{padding-top:4px}
+  .bd{display:block}.bd__c:not(.is-on){display:none}.bd__c{min-height:180px}.dash .jobs-home .jobs-find{position:relative;top:auto;right:auto;display:block;width:auto;margin:0 0 12px}.dash .apps-h .job-btn{margin-bottom:-12px}
   .bc{padding:16px}.dash .bc h3{font-size:17px}.dash .bc__do .job-btn{min-height:48px;font-size:16px}
   .bd-past__l{grid-template-columns:minmax(0,1fr)}.bd-past__go{flex-wrap:wrap;gap:4px 12px}.bd-past__say{order:3;width:100%;margin:0}.bd-past__go::after{margin-left:auto}
 }

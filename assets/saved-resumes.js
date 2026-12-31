@@ -700,7 +700,7 @@
     function nameLines(x) {
       var box = el('div', 'svr-who'), sub = el('p', 'svr-sub'), score = x.r.score;
       box.dataset.act = 'open';      // for the mouse; the picture before it is the real button
-      if (x.lead) box.append(el('p', 'svr-kick', 'Your last resume'));
+      if (x.lead) box.append(el('p', 'svr-kick', 'Your newest resume'));
       box.append(el('h3', 'svr-name' + (x.d.pending ? ' name-wait' : ''), x.d.main));
       if (x.d.about) { var job = el('p', 'svr-job'); if (!x.d.derived) job.append('For '); job.append(el('span', 'svr-firm', x.d.about)); box.append(job); }
       [x.d.when, x.d.used].forEach(function (t) { if (t) sub.append(el('span', '', t)); });

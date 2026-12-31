@@ -1,10 +1,10 @@
 /* assets/glide-account.css (12-30): the Plan and Settings tabs of account.html in the Glide look. After glide.css, which holds the shared names (g-...); here is only what these two pages have to themselves.
    One dark card on Plan: what you have. Everything else is white and quiet. One amber button a page. */
-.plan-real{display:flex;flex-direction:column;gap:20px}.plan-failed .plan-real{display:none}#planView .acc-problem{border:0}:is(#planView,#settingsView) .page-h{padding:10px 0 6px}
+.plan-real{display:flex;flex-direction:column;gap:20px}.plan-failed .plan-real{display:none}#planView .acc-problem{border:0}
 
 /* what you have */
 .have{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:end;gap:24px 72px;padding:38px 40px 40px}.have__note{grid-column:1/-1}
-.have__plan{margin:0;font-weight:700;font-size:17px;color:var(--g-ondark)}.have__big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:14px}.have__big.is-words strong{font-size:40px;line-height:1.15;letter-spacing:-.018em}
+.have__plan{margin:0;font-weight:700;font-size:17px;color:var(--g-ondark)}.have .have__big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:14px}.have__big.is-words strong{font-size:40px;line-height:1.15;letter-spacing:-.018em}
 .have__bar{max-width:460px;margin-top:16px}.have__when{margin:14px 0 0;max-width:56ch;color:var(--g-ondark);font-size:16.5px;line-height:1.5}
 .have__do{display:flex;flex-direction:column;gap:14px}.have__do .btn{width:100%;min-height:52px;white-space:nowrap}.have__next{margin:0;text-wrap:balance;font-weight:600;line-height:1.45}
 
@@ -52,5 +52,5 @@
 @media (max-width:1100px){.is-bill{grid-template-columns:minmax(0,1fr)}.is-bill .bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.is-bill .bill div{border-top:0}.is-bill .incl:not([hidden])~#planCard .buy__do>.g-btn{flex:0 0 auto}.have{gap:24px 40px}.set{grid-template-columns:230px minmax(0,1fr);gap:12px 32px}}
 @media (max-width:900px){.set{grid-template-columns:minmax(0,1fr);padding:8px 0}.set__t{padding:0 4px}.have{grid-template-columns:minmax(0,1fr)}.pick__row{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.buys,.is-bill #packCard{grid-template-columns:minmax(0,1fr)}.buy.is-best{order:-1}.is-bill #packCard .buy__do{grid-column:1;grid-row:auto;padding-top:18px}.plan-real{gap:14px}}
-@media (max-width:640px){:is(#planView,#settingsView) .page-h{padding:6px 4px 2px}.have{padding:26px 22px 24px}.have__big.is-words strong{font-size:32px}.pick,.buy,.incl{padding:22px 20px 24px}.incl{padding-bottom:12px}.buy__do{width:100%}.dash .buy__do .g-btn,.dash .is-bill .incl~#planCard .buy__do>*.g-btn{flex:1 1 100%}.set__c{padding:4px 20px}.set .api-part summary{padding:14px 20px}.set .api-part .api-body{padding:4px 20px 20px}
+@media (max-width:640px){.have{padding:26px 22px 24px}.have__big.is-words strong{font-size:32px}.pick,.buy,.incl{padding:22px 20px 24px}.incl{padding-bottom:12px}.buy__do{width:100%}.dash .buy__do .g-btn,.dash .is-bill .incl~#planCard .buy__do>*.g-btn{flex:1 1 100%}.set__c{padding:4px 20px}.set .api-part summary{padding:14px 20px}.set .api-part .api-body{padding:4px 20px 20px}
   .incl li{flex-wrap:wrap}.incl li>div{flex:1 1 100%}.line--stack{flex-wrap:wrap}.line--stack>div{flex:1 1 100%}.fold__row,.code__row{flex-wrap:wrap}.fold__row input,.code__row input{flex:1 1 100%}.fold__row .g-btn,.code__row .g-btn,.gone__do>*{flex:1 1 100%}}

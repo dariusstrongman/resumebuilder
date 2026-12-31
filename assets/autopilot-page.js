@@ -117,13 +117,13 @@
       if (buttons && buttons.length) { var f = el('div', 'ck__foot au-foot'); add(f, o2.line); buttons.forEach(function (x) { if (x) f.append(x); }); box.append(f); }
       view.setAttribute('aria-label', 'Autopilot: ' + title); view.replaceChildren(add(el('div', 'view__bar'), b), box, live); h.focus({ preventScroll: true }); return card;
     }
-    // the page of the tab itself: a dark band on top, cards below, no Back. A quiet repaint keeps the focus and the place
-    function page(title, band_, parts, quiet_) {
-      again_ = null; stood = -1; var h = el('h1', 'au-h', title), box = el('div', 'au-home' + (quiet_ ? '' : ' au-in')); h.tabIndex = -1; band_.firstChild.prepend(h); add(box, band_); parts.forEach(function (p) { if (p) box.append(p); });
+    // the page of the tab itself: its title on the band of the dashboard like on every tab, then the dark card with where it stands, cards below, no Back. A quiet repaint keeps the focus and the place
+    function page(title, say_, band_, parts, quiet_) {
+      again_ = null; stood = -1; var h = el('h1', '', title), box = el('div', 'au-home' + (quiet_ ? '' : ' au-in')); h.tabIndex = -1; add(box, add(el('header', 'page-h g-head'), h, el('p', '', say_)), band_); parts.forEach(function (p) { if (p) box.append(p); });
       view.setAttribute('aria-label', 'Autopilot: ' + title); view.replaceChildren(box, live); if (!quiet_) h.focus({ preventScroll: true }); return h;
     }
     function waitFor() {      // the shape of the page before our server answered: no state and no number
-      if (/^(home|about)$/.test(at)) { var b = add(el('header', 'au-band is-wait'), add(el('div', 'au-band__w'), el('p', 'au-word', 'One moment'), el('p', 'au-sub', '\u00A0')), el('div', 'au-band__n'), el('div', 'au-band__b')); page('Autopilot', b, [el('div', 'au-part g-card is-wait')]); } else frame('One moment', []);
+      if (/^(home|about)$/.test(at)) { var b = add(el('section', 'au-band is-wait'), el('div', 'au-band__n'), add(el('div', 'au-band__w'), el('p', 'au-word', 'One moment'), el('p', 'au-sub', '\u00A0')), el('div', 'au-band__b')); page('Autopilot', '\u00A0', b, [el('div', 'au-part g-card is-wait')]); } else frame('One moment', []);
     }
     function progress(id, k) { var i = k === undefined ? way().indexOf(id) : id, of = k || way().length, p = el('div', 'au-prog'), bar = el('div', 'au-bar'), f = el('i'), to = Math.round((i + 1) / of * 100); f.style.width = (filled_ || to) + '%'; filled_ = to; root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { f.style.width = to + '%'; }); }); bar.setAttribute('aria-hidden', 'true'); bar.append(f); return add(p, el('p', '', (k ? '' : 'Step ') + (i + 1) + ' of ' + of), bar); }
 
@@ -218,9 +218,9 @@
 
     // ================================================================ 0. nothing set up yet: what it does, what it can not do, one button
     function about() {
-      var b = add(el('header', 'au-band au-band--new'), add(el('div', 'au-band__w'), el('p', 'au-word', 'Tell us once what you want.'), el('p', 'au-sub', 'We apply where automatic sending is allowed. Many jobs still need you.')), add(el('div', 'au-band__b'), button('au-switch au-switch--off', 'Set it up', function () { go(way()[0]); }), el('p', 'au-small', 'A few short screens. Nothing is sent before you press Start.')));
+      var b = add(el('section', 'au-band au-band--new'), add(el('div', 'au-band__w'), el('p', 'au-word', 'We apply where automatic sending is allowed.'), el('p', 'au-sub', 'Many jobs still need you.')), add(el('div', 'au-band__b'), button('au-switch au-switch--off', 'Set it up', function () { go(way()[0]); }), el('p', 'au-small', 'A few short screens. Nothing is sent before you press Start.')));
       function say_(title, cls, lines) { var u = el('ul', 'au-points ' + cls); lines.forEach(function (t) { u.append(el('li', '', t)); }); return add(el('section', 'au-part g-card'), el('h2', '', title), u); }
-      page('Autopilot applies for you', b, [add(el('div', 'au-pair'),
+      page('Autopilot applies for you', 'Tell us once what you want.', b, [add(el('div', 'au-pair'),
         say_('What it does', 'au-points--yes', ['It looks for jobs that fit your rules: the job, the place, the pay and the hours.', 'It fills in the company\u2019s form with your resume and the answers you saved, and sends it.', 'It shows you every job it sent and every job it skipped.', 'You can pause it at any time.']),
         say_('What it can not do', 'au-points--you', ['Many companies take no automatic applications. You open those yourself.', 'Some forms need you: a new question, your signature, a code from your email. We fill in the rest and you finish it.', 'It can not promise you an interview or a job.'])),
         add(el('section', 'au-part g-card'), never())]);
@@ -320,15 +320,15 @@
         try { var a = await sure(on ? A.pause() : A.resume()); pressed(); st.state = on ? 'paused' : 'running'; st.note = ''; stuck = ''; seen = Date.now(); lost = false; busy = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + st.state); } catch (e) {} if (at !== 'home') return; paint(true); view.querySelector('.au-switch').focus({ preventScroll: true }); live.textContent = on ? 'Paused. Nothing new is sent.' : 'Autopilot is on.'; if (a.sending) o.say('Paused. One was already going out: ' + a.sending.title + ', ' + a.sending.company + '.'); }
         catch (e) { busy = false; pressed(); if (e.reason === 'agree') return go('agree'); if (at === 'home') { stuck = e.reason === 'plan' ? 'plan' : ''; paint(true); view.querySelector('.au-switch').focus({ preventScroll: true }); } o.say((on ? 'It is not paused yet. ' : 'It is not on yet. ') + why(e), null, true); }
       }); b.dataset.key = 'switch';
-      var sub = el('p', 'au-sub'), head = add(el('div', 'au-band__w'), el('p', 'au-word', done ? 'Done for today' : on ? 'It applies for you, even with this page closed.' : 'Nothing new is sent while it is paused.'), sub);
+      var sub = el('p', 'au-sub'), head = add(el('div', 'au-band__w'), el('p', 'au-word', done ? 'Done for today' : on ? 'Pause it whenever you want.' : 'Turn it on when you are ready.'), sub);
       if (lost) { sub.classList.add('is-lost'); sub.textContent = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; }
       else if (stuck === 'plan' && !on) { var a_ = el('a', '', 'See plans'); a_.href = '#plan'; add(sub, 'Your plan has ended. Autopilot needs a plan. ', a_); }
-      else sub.textContent = st.note || (old && !on ? 'The words of your permission have changed, so we need your OK again.' : done ? 'You can close this page.' : on ? 'Pause it whenever you want.' : 'Turn it on when you are ready.');
+      else sub.textContent = st.note || (old && !on ? 'The words of your permission have changed, so we need your OK again.' : done ? 'You can close this page.' : '\u00A0');
       if (say4()) head.append(el('p', 'au-today', say4()));
       var more = [num(t.skipped) && t.skipped ? n(t.skipped) + ' skipped' : '', t.yours ? n(t.yours) + (t.yours === 1 ? ' needs you' : ' need you') : '', t.waiting ? n(t.waiting) + ' on the way' : ''].filter(Boolean), box = el('div', 'au-band__n'), bar = el('div', 'au-fill'), i_ = el('i');
       if (num(t.sent)) { var big = add(el('p', 'au-big'), el('b', '', n(t.sent)), el('span', '', 'sent today')); big.setAttribute('aria-hidden', 'true'); box.append(big); if (lim) { i_.style.width = Math.min(100, Math.round(t.sent / lim * 100)) + '%'; bar.setAttribute('aria-hidden', 'true'); box.append(add(bar, i_)); } } else box.append(el('p', 'au-big au-big--no', 'No number for today yet'));
       if (lim) box.append(el('p', 'au-small', 'At most ' + n(lim) + ' a day')); if (more.length) { var m_ = el('p', 'au-mini', more.join(', ')); m_.setAttribute('aria-hidden', 'true'); box.append(m_); }
-      return add(el('header', 'au-band ' + (done ? 'is-done' : on ? 'is-on' : 'is-paused')), head, box, add(el('div', 'au-band__b'), b));
+      return add(el('section', 'au-band ' + (done ? 'is-done' : on ? 'is-on' : 'is-paused')), box, head, add(el('div', 'au-band__b'), b));
     }
     function part(name, title, say_, act) { var s = el('section', 'au-part g-card'), h = add(el('div', 'au-head'), add(el('div'), el('h2', '', title), say_ && el('p', 'au-say', say_)), act); s.dataset.part = name; return add(s, h); }
     function some(name, jobs, max) { return wide[name] || jobs.length <= max + 2 ? jobs : jobs.slice(0, max); }      // a long list starts short
@@ -349,14 +349,13 @@
       if (skipped.length) { var d = el('details', 'au-part g-card au-skipped'), k = el('ul'); d.id = 'auSkipped'; d.dataset.part = 'skipped'; skipped.forEach(function (j) { k.append(add(el('li'), el('b', '', j.title + ', ' + j.company), el('span', '', j.say || 'We did not send it.'))); }); d.open = opened.indexOf('auSkipped') >= 0; parts.push(add(d, el('summary', '', 'What we skipped'), k)); }
       parts.push(add(part('rules', 'What you asked for'), sum(), st.agreed && button('jf-plain au-end', 'Take back my permission', end)));
       if (asks.length) had.asks = true; if (yours.length) had.yours = true;
-      var h = page(on ? 'Autopilot is on' : 'Autopilot is paused', card, parts, calm); shared(); drawn = sign(); if (!calm) return; root.scrollTo({ top: top, left: 0, behavior: 'instant' });
+      var h = page(on ? 'Autopilot is on' : 'Autopilot is paused', on ? 'It applies for you, even with this page closed.' : 'Nothing new is sent while it is paused.', card, parts, calm); shared(); drawn = sign(); if (!calm) return; root.scrollTo({ top: top, left: 0, behavior: 'instant' });
       held_ = null; if (!act_ && lent && document.activeElement === document.body) { act_ = h; was = lent[0]; wasIn = lent[1]; }
       if (act_ && !view.contains(document.activeElement)) { var can_ = [].slice.call(view.querySelectorAll('button,a,summary')).filter(function (x) { return !x.disabled && x.getClientRects().length; }), f = can_.filter(function (x) { return keyOf(x) === was; })[0] || can_.filter(function (x) { return wasIn && x.closest('[data-part="' + wasIn + '"]'); })[0] || h; f.focus({ preventScroll: true }); }
       glide(from);
     }
-    // a small sign in front of a row: the first letter of the company, in one of six calm colors. For the eye only
-    var INK = ['#28548f', '#2d7a57', '#b0623a', '#6a4c93', '#8a3b4a', '#2b7f8c'];
-    function face(li, name) { name = String(name || ''); var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 9973; li.dataset.face = (/[A-Za-z0-9]/.exec(name) || [''])[0].toUpperCase(); li.style.setProperty('--face', INK[h % 6]); return li; }
+    // a small sign in front of a row: the first letter of the company on its colour (assets/tile.js, the same on every page). For the eye only
+    function face(li, name) { li.dataset.face = root.ATSTile.letter(name); li.style.setProperty('--face', root.ATSTile.colour(name)); return li; }
     function faces(node) { [].forEach.call(node.querySelectorAll('.ap-list>li'), function (li) { var w = li.querySelector('.ap-list__w span'); face(li, w && w.textContent); }); }
     // ================================================================ one tap: jobs that fit and wait for a yes
     function asking(asks) {

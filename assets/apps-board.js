@@ -13,9 +13,8 @@
   function put(node, words) { if (node.textContent !== words) node.textContent = words; }
   function button(cls, f) { var b = el('button', cls); b.type = 'button'; b.addEventListener('click', f); return b; }
 
-  // the letter tile: the same colour for the same company, always. A letter, never a made-up logo
-  var INK = ['#28548F', '#2D7A57', '#A8562F', '#6A4C93', '#8A3B4A', '#1F6F78', '#5B6320', '#3F4A6B'];
-  function tile(node, name) { var s = String(name || '').trim(), k = 0; for (var i = 0; i < s.length; i++) k = (k * 31 + s.charCodeAt(i)) >>> 0; var m = /[\p{L}\p{N}]/u.exec(s); put(node, m ? m[0].toUpperCase() : ''); node.style.background = INK[k % INK.length]; node.hidden = !m; }
+  // the letter tile of a company: letter and colour come from assets/tile.js, the same on every page
+  function tile(node, name) { var c = root.ATSTile.letter(name); put(node, c); node.style.background = root.ATSTile.colour(name); node.hidden = !c; }
 
   function card(id) {
     var z = null, c = { li: el('li', 'bc'), name: el('a', 'bc__t'), co: el('p', 'bc__co'), line: el('p', 'bc__line'), tag: el('span'), small: el('span', 'bc__small'), logo: el('span', 'bc__logo'), who: el('div', 'bc__who'), top: el('div', 'bc__top'), steps: el('span', 'bc__steps'), do_: el('div', 'bc__do'), act: null, two: null, no: null, noWas: '', col: '' }, h = el('h3');

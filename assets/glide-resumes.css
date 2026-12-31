@@ -5,7 +5,7 @@
 #resumesView .quiet-line{padding:0;max-width:82ch}
 
 /* the bar on top */
-.svr-top{display:flex;align-items:center;gap:8px 20px;min-height:48px;margin-bottom:14px}
+.svr-top{display:flex;align-items:center;gap:8px 20px;min-height:56px;margin-bottom:14px;padding:4px 20px;border-radius:16px;background:#fff;box-shadow:var(--soft-card,none)}      /* it stands over the edge of the dark band, so it has a ground of its own */
 .svr-top__name{display:flex;align-items:baseline;gap:12px;margin-right:auto}
 .svr .svr-title{color:var(--ink);font:600 var(--fs-h2)/1.1 var(--f-disp);letter-spacing:-.01em}
 .svr-count{color:var(--g-soft);font-size:16px;white-space:nowrap}
@@ -61,7 +61,7 @@
 .svr .svr-btn--go:hover{border-color:#c9d1e2;box-shadow:0 6px 16px #0b1f3a14}
 .svr .svr-btn--go:active{transform:scale(.985)}
 .svr-foot{padding:4px 8px 8px 20px}
-.svr-row .svr-acts{align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:0 10px}
+.svr-row .svr-acts{align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px}
 .svr-foot .svr-file,.svr-foot .svr-note{margin-right:12px}
 .svr-foot .svr-file{margin-top:2px}
 
@@ -163,7 +163,7 @@
 }
 @media (max-width:1080px){.svr-list,.svr-wait,.resumes-wait{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
-  .svr-top{flex-wrap:wrap;padding:0 4px}
+  .svr-top{flex-wrap:wrap;padding:4px 16px}
   .svr-find{order:3;flex:1 0 100%}
   .svr-list,.svr-wait,.resumes-wait{grid-template-columns:minmax(0,1fr);gap:16px}
   .svr .svr-open{height:250px;padding:16px 16px 0}

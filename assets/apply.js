@@ -297,9 +297,9 @@
     // For the board of Applications (assets/jobs-page.js): every application in our hands, and the sent ones, each with what stands on its card
     function cards() {
       var P = root.ATSAutopilotPage; return openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).map(function (x) {
-        var w = wordOf(x), you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', time = need && P.time && x.secs ? P.time(x.secs) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
-        return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: w[1] === 'run' ? Math.max(0, STEPS.findIndex(function (z) { return z[0] === x.step; })) : -1,
-          word: code ? 'They emailed you a code' : auto(x) && you ? 'By Autopilot' : w[1] === 'run' && s !== 'checking' && !inLine(x) && x.state !== 'queued' ? (STEPS.filter(function (z) { return z[0] === x.step; })[0] || STEPS[1])[1] : w[0],
+        var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', time = need && P.time && x.secs ? P.time(x.secs) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
+        return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_,
+          word: code ? 'They emailed you a code' : auto(x) && you ? 'By Autopilot' : at_ >= 0 ? pr.words : w[1] === 'run' && x.state === 'queued' ? 'Waiting its turn' : w[0],
           go: need || (code ? 'Type the code' : k ? 'Answer ' + n(k, 'question') : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code ? minutes(x) : time || waitsFor(x) || untilDay(x) };
       });
     }
@@ -454,8 +454,9 @@
       tell(); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, button('jf-second', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
     }
     function forAll() { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); }
-    var STEPS = [['open', 'Opening the job'], ['fill', 'Filling in your details'], ['attach', 'Attaching your resume'], ['submit', 'Sending it']];
-    function steps(at, from) { var l = el('ol', 'ap-steps'), i = STEPS.findIndex(function (s) { return s[0] === at; }); STEPS.forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', s[1]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
+    // the steps in the order our server takes them for this application, and the one it is at: progress() below, the same as in the circle on the Jobs page and on the card of the board
+    var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']], STEP_OF = { opening: STEPS[0][1], answers: STEPS[1][1], resume: STEPS[2][1], sending: STEPS[3][1] };
+    function steps(x) { var p = progress(x.id), l = el('ol', 'ap-steps'), i = p ? p.order.indexOf(p.step) : -1; (p ? p.order : ['opening', 'answers', 'resume', 'sending']).forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', STEP_OF[s]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
     function page(top, note) {
@@ -474,7 +475,7 @@
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); add(c, more(x.id), el('p', 'ck__empty ap-wait', 'Nothing is lost if you leave. We keep this open for you.'));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
         var going = s === 'sending', held = going && x && inLine(x), put_ = !!x && later(x); words(put_ ? 'Kept for ' + (dayOf(x.from) === 'tomorrow' ? 'tomorrow' : 'later') : held ? 'In line to send to ' + co : going ? 'Sending it to ' + co : 'Applying to ' + co); add(acts, button('jf-second', 'Stop', stop, 'stop'));
-        add(c, h, facts, put_ ? null : steps(going && x.step !== 'submit' ? 'attach' : (x && x.step) || (going ? 'attach' : s === 'queued' && !x ? 'open' : s === 'queued' ? 'open' : 'fill')), el('p', '', put_ ? waitsFor(x) + '. You can close this page. ' + (going ? 'Stop works until it is sent.' : x.consent ? 'We send it when it is ready, as you agreed.' : 'Nothing is sent before you press Send.') : held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : p && p.unsure ? waitsFor(p) + ' ' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
+        add(c, h, facts, put_ ? null : s === 'queued' && x && !waitsFor(x) ? el('p', 'ap-count', 'Waiting its turn') : null, put_ ? null : steps(x || p), el('p', '', put_ ? waitsFor(x) + '. You can close this page. ' + (going ? 'Stop works until it is sent.' : x.consent ? 'We send it when it is ready, as you agreed.' : 'Nothing is sent before you press Send.') : held ? waitsFor(x) + '. It goes out by itself, you can close this page. Stop works until it is sent.' : going ? 'This takes up to a minute.' : p && p.unsure ? waitsFor(p) + ' ' : (waitsFor(x || {}) ? waitsFor(x) + '. ' : 'This takes about a minute. ') + 'You can go on and add other jobs, or close this page. ' + (x && x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.')), acts); if (!going && x && x.consent) acts.append(button('jf-plain', 'Ask me before you send it', function (b) { askFirst(b, x); }));
       } else if (s === 'refused') {
         words(p.full ? 'That is all for today' : 'It did not start'); add(c, h, facts, el('p', '', p.why), p.box ? p.job.agree = agreeBox(p.job) : null, add(acts, p.full ? button('submit-btn', 'Keep it for tomorrow', function () { keepIt(p); }) : button('submit-btn', 'Try again', function () { again(p); }), button('jf-second', 'Take it out', function () { leave(); undo(p); }), /My answers/.test(p.why) && button('jf-second', 'My answers', function () { go('#answers'); })));
       } else if (s === 'check') foot = check(x, c, h, note);
@@ -661,9 +662,9 @@
       else if (stopped(x)) { step = 'stopped'; words = 'Stopped. ' + stopWords(x); }
       else if (later(x)) { step = 'later'; words = 'Kept for ' + dayOf(x.from); }
       else if (s === 'sending' && x.state === 'check') { step = 'line'; words = 'Handing it over'; }      // Send was pressed, our server has not said yes yet
-      else if (inLine(x) || s === 'queued' && (x.line > 0 || x.waits)) { step = 'line'; words = waitsFor(x) || 'Waiting for its turn'; }
-      else if (s === 'queued' || s === 'working') { step = { fill: first ? 'resume' : 'answers', attach: first ? 'answers' : 'resume' }[x.step] || 'opening'; words = { opening: 'Opening their form', answers: 'Filling in your answers', resume: 'Adding your resume' }[step]; }
-      else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? first ? 'answers' : 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = { opening: 'Opening their form', answers: 'Filling in your answers', resume: 'Adding your resume', sending: 'Sending it' }[step]; }
+      else if (inLine(x) || s === 'queued') { step = 'line'; words = waitsFor(x) || 'Waiting its turn'; }
+      else if (s === 'working') { step = { fill: first ? 'resume' : 'answers', attach: first ? 'answers' : 'resume' }[x.step] || 'opening'; words = STEP_OF[step]; }
+      else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? first ? 'answers' : 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = STEP_OF[step]; }
       else if (s === 'checking') { step = 'sending'; words = 'Checking the code'; }
       else if (wants(x)) { step = 'needs-you'; words = 'Type the code they emailed you'; }
       else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : 'Look it over and send it'; }

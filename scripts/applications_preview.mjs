@@ -6,7 +6,7 @@ import { world, day, job, manyJobs, resume, sessions, PRO, NAME } from './dashbo
 import { applyWorld } from './job_feed/apply_world.mjs';
 import { applyStub } from './job_feed/apply_stub.mjs';
 import { autopilotStub } from './job_feed/autopilot_stub.mjs';
-const ME = { profile: { firstName: 'Marisol', lastName: 'Vega', email: 'marisol.vega@example.com', phone: '214-555-0136', city: 'Dallas', state: 'TX', zip: '75201' }, facts: { setup: 2 }, yes: null, approved: 1 };
+export const ME = { profile: { firstName: 'Marisol', lastName: 'Vega', email: 'marisol.vega@example.com', phone: '214-555-0136', city: 'Dallas', state: 'TX', zip: '75201' }, facts: { setup: 2 }, yes: null, approved: 1 };
 const LONG = 'Senior Regional Operations and Overnight Replenishment Manager, Multi-Unit Distribution (Weekend Rotation, Second Shift, Bilingual Preferred) for the Greater Dallas and Fort Worth Area';
 export const some = (n) => {
   const a = n > 3 ? manyJobs(n) : [job(1), job(2, { status: 'saved', applied_at: null }), job(3)].slice(0, n), at = (i, x) => a[i] && Object.assign(a[i], x); if (n < 10) return a;
@@ -14,7 +14,7 @@ export const some = (n) => {
   at(0, { applied_at: day(0) + 'T00:00:00+00:00', notes: 'Ask about the parking.\n\nWhat was sent on ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '\nFirst name: Marisol\nAre you authorized to work in the United States?: Yes\nLinkedIn: Left empty' }); at(3, { interview_at: day(7) + 'T14:00:00' }); at(6, { role: LONG, company: 'The Invented Consolidated Warehousing and Refrigerated Transportation Company of North Texas' }); return a;
 };
 // what our apply server has in hand: a code to type, a form with questions, one being filled in, one in line. They stay as they are until someone answers or stops them
-const RUNS = (stub) => {
+export const RUNS = (stub) => {
   const put = (id, title, company, kind, x) => stub.jobs.set(id, { id, feed: 0, title, company, link: 'https://job-boards.greenhouse.io/madeup/jobs/9' + stub.jobs.size, place: 'Dallas, TX', pay: '', resume: 'Resume.pdf', tailored: null, state: 'queued', step: 'open', code: '', why: '', proof: '', at: Date.now(), made: Date.now() + 1e10, rows: [], asks: [], agrees: [], picture: false, live: false, copy: false, fileOut: 0, kind, packet: { profile: ME.profile }, facts: {}, ...x });
   put('l-code', 'Shift Lead', 'Copper Lane', 'emailed', { state: 'confirm with employer', live: true, code: 'emailed', codeTries: 0, codeNew: 0, codeTill: Date.now() + 1.1e6, codeSentTo: ME.profile.email, codeKind: { length: 8, letters: true }, codeAgain: true });
   put('l-ask', 'Store Manager', 'Northgate Home', 'one', { state: 'check', seen: 's0', rows: [['First name', 'Marisol'], ['Last name', 'Vega']], asks: [{ ask: 'Can you work weekends?', kind: 'yesno', options: ['Yes', 'No'] }, { ask: 'Why do you want to work at our stores?', kind: 'long', options: [], max: 600, aboutUs: true }] });

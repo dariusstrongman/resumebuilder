@@ -20,9 +20,8 @@
     'server-off': 'We are busy right now. Try again in a few minutes.', 'line-full': 'You have as many applications open as we can hold. Finish or stop one, then try again.', site: 'We can\u2019t fill in this company\u2019s form.', fields: 'Something is missing in My answers. Look them over and try again.', resume: 'This resume has no file or text we can use. Choose another one.', approval: 'That took too long. Press Apply again.', changed: 'The company\u2019s form changed. Look at it once more.', questions: 'Something is still open.' };
   var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', closed: 'The company\u2019s page is closed.' };
   var SIGNED_OUT = 'You were signed out. Sign in again, then try once more.', OFFLINE = 'You are offline. That did not go through. Try again when you are back.';
-  var STEPS = [['open', 'Opening the job'], ['fill', 'Filling in your details'], ['attach', 'Attaching your resume'], ['submit', 'Sending it']];
+  var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']];      // the words of assets/apply.js
   var NEWS = [['wait', 'Not yet'], ['interview', 'Interview'], ['question', 'They asked a question'], ['offer', 'Offer'], ['no', 'They said no']];
-  var TINTS = ['#28548f', '#2d7a57', '#b0623a', '#6a4c93', '#8a3b4a', '#a33c5b', '#2b7f8c', '#3a5fc0'];
   var ASKED = /^They asked a question on (.+)$/;
 
   // ---------------------------------------------------------------- small helpers
@@ -47,7 +46,6 @@
   function heard(t) { t = String(t); var at = t.search(/thank(s| you)\b|(your )?(application|submission) (has been|was|is) (received|submitted|sent)/i), two = ((at < 0 ? t : t.slice(at)).match(/[^.!?]+[.!?]*/g) || [t]).slice(0, 2).join('').trim(); return two.length > 220 ? two.slice(0, 220).replace(/\s+\S*$/, '') + '\u2026' : two; }
   function bare(v) { return String(v).replace(/[\s\u2010-\u2015-]/g, ''); }
   function lost(e) { return offline() || !!e && (e.name === 'TypeError' || e.name === 'AbortError'); }
-  function tint(name) { var h = 0; String(name).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return TINTS[h % TINTS.length]; }
   function rowsOf(list) { return (Array.isArray(list) ? list : []).map(function (r) { return Array.isArray(r) ? r : [r.ask, r.answer]; }).filter(function (r) { return r[0]; }).map(function (r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : r[1] === true ? 'Yes' : String(r[1] || '')]; }); }
 
   // ---------------------------------------------------------------- how an application stands. a = one application: { x: the facts, draft: what was typed, ... }
@@ -246,7 +244,7 @@
     var key = JSON.stringify([a.id, k, k === 'ask' ? [todo(x).length, todo(x)[0]] : k === 'code' ? [mark(x), x.codeAgain, x.live, x.codeSentTo, x.codeSays, a.codeNote] : x, x.job, a.sure, a.askDay, a.news, a.more, a.note, a.taken, a.show, !!a.copy, a.copyBad, a.resumeAt, a.dayNote, a.full, !!a.sending]); if (key === shown && !a.focus) return;
     var was = a.drawn, first = top || !shown, held = body.contains(doc.activeElement) && doc.activeElement !== doc.body && doc.activeElement.dataset.key, inside = body.contains(doc.activeElement), sel = null, y = body.scrollTop; shown = key; a.drawn = k; unplug();
     try { if (held && doc.activeElement.selectionStart !== undefined) sel = [doc.activeElement.selectionStart, doc.activeElement.selectionEnd]; } catch (e) {}
-    var name = el('h2', '', x.title || job(a).title || 'Your application'); name.id = 'pnTitle'; name.tabIndex = -1; var tile = el('span', 'g-tile', (co(a).match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase()); tile.style.background = tint(co(a)); tile.setAttribute('aria-hidden', 'true');
+    var name = el('h2', '', x.title || job(a).title || 'Your application'); name.id = 'pnTitle'; name.tabIndex = -1; var tile = el('span', 'g-tile', (co(a).match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase()); tile.style.background = root.ATSTile.colour(co(a)); tile.setAttribute('aria-hidden', 'true');
     var head = add(el('div', 'pn-head'), tile, add(el('div'), name, p([x.company || job(a).company, x.place].filter(Boolean).join(', ')), p(x.pay)));
     var card = el('section', 'pn-card pn-card--' + c[1]), h = el('h3'); h.id = 'pnState'; card.setAttribute('aria-labelledby', 'pnState'); card.append(h); VIEW[k](a, x, card, function (w) { h.textContent = w; });
     body.replaceChildren(); add(body, head, card, /^(sent|yours|interview|offer|no)$/.test(k) && calls.save && newsPart(a, k), /^(sent|yours|interview|offer|no)$/.test(k) && sentPart(a, k), linePart(a, k));
@@ -281,7 +279,8 @@
     },
     checking: function (a, x, c, h) { h('Checking the code'); add(c, steps([['one', 'Waiting for ' + co(a) + '\u2019s answer']], 'one'), p('This usually takes a few seconds. If the company\u2019s page is slow, it can take some minutes.'), p('You can close this. The answer will be here.', 'pn-soft')); },
     run: function (a, x, c, h) {
-      var going = !!a.sending || x.state === 'sending'; h(going ? 'Sending it to ' + co(a) : 'Applying to ' + co(a)); c.append(steps(STEPS, going ? x.step === 'submit' ? 'submit' : 'attach' : x.step || (x.state === 'queued' ? 'open' : 'fill')));
+      var going = !!a.sending || x.state === 'sending'; h(going ? 'Sending it to ' + co(a) : 'Applying to ' + co(a)); if (x.state === 'queued') c.append(p('Waiting its turn', 'pn-strong')); var first = !!x.consent, inOrder = first ? [STEPS[0], STEPS[2], STEPS[1], STEPS[3]] : STEPS;      // with the box ticked the resume goes in before the answers, without it only after they pressed Send: the order of progress() in assets/apply.js
+      c.append(steps(inOrder, x.state === 'queued' ? '' : going && x.step !== 'submit' ? first ? 'fill' : 'attach' : going ? 'submit' : first ? { fill: 'attach', attach: 'fill' }[x.step] || 'open' : x.step || 'open'));
       add(c, p(going ? 'This takes up to a minute.' : 'This takes about a minute. You can close this page, we go on.'), !going && p(x.consent ? 'We send it when it is ready, as you agreed. You can stop it until then.' : 'Nothing is sent before you press Send.'), a.sending ? null : acts(calls.stopOne && button('Stop', stop, 'stop'), !going && x.consent && calls.unconsent && plain('Ask me before you send it', askFirst, 'first')));
     },
     line: function (a, x, c, h) {
@@ -300,7 +299,7 @@
     yours: function (a, x, c, h) { var d = job(a).applied; h(x.state ? 'You told us it went through' : 'You sent this one'); add(c, p(d && when(d), 'pn-when'), x.state && p('The company\u2019s page showed no confirmation. Their email is your proof, so keep it.'), acts(out('Open the job', x.link || job(a).url))); },
     unsure: function (a, x, c, h) {
       h('We are not sure it arrived'); var l = el('ol', 'pn-do'); [['Look in your email for a message from ' + co(a) + '. Check spam too.'], ['If it is there, press \u201cIt went through\u201d.'], ['If nothing comes, open the job and look there, or ask the company.']].forEach(function (t) { l.append(el('li', '', t[0])); });
-      add(c, p(x.why || 'We pressed Submit, but the company\u2019s page showed no confirmation.'), el('h4', '', 'What to do'), l, p('We will not send it a second time.', 'pn-strong'), acts(calls.save && go('It went through', went, 'went'), x.picture && calls.picture && button('See the company\u2019s page', picture, 'picture'), out('Open the job', x.link || job(a).url))); pictureBox(a, c);
+      add(c, p(x.why || 'We pressed Submit, but the company\u2019s page showed no confirmation.'), el('h4', '', 'What to do'), l, p('We will not send it a second time.', 'pn-strong'), acts(x.picture && calls.picture && go('See the company\u2019s page', picture, 'picture'), out('Open the job', x.link || job(a).url, x.picture && calls.picture ? '' : 'g-btn--go'), calls.save && button('It went through', went, 'went')));      // look first: nobody says it arrived by habit pictureBox(a, c);
     },
     stopped: function (a, x, c, h) { h('You stopped this one'); add(c, p(reach(x)), acts(calls.restart && go('Start again', restart, 'again'), out('Open the company\u2019s page', x.link || job(a).url), bye())); },
     failed: function (a, x, c, h) { h('It was not sent'); add(c, p(reach(x.why ? x : Object.assign({}, x, { why: 'Something went wrong on the company\u2019s page.' }))), acts(calls.restart && go('Start again', restart, 'again'), out('Open the company\u2019s page', x.link || job(a).url), bye())); },

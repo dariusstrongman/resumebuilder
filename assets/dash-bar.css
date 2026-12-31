@@ -8,8 +8,14 @@ html{--band:300px;background:linear-gradient(180deg,#081629,#12305c) 0 0/100% va
 html[data-job],html[data-view=edit],html[data-view]:not([data-tab=jobs]):not([data-tab=auto]){--band:var(--bar)}
 @media (max-width:860px){html[data-tab=jobs][data-view]{--band:var(--bar)!important}}
 .jf-head+.au-row{margin:0}
-.dash :is(.page-h,.jf-head) h1{color:#fff}.dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:#C1CDE2}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:#fff}
-.settings-view>.set{padding:26px 28px;border:0;border-radius:20px;background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* its parts stand over the edge too, so each is a card */
+.dash :is(.page-h,.jf-head) h1{color:#fff}
+/* the title of every tab: the same letters in the same place, whatever stands beside or under it. Only here, no page has its own */
+.dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:560 44px/1.1 var(--f-disp);letter-spacing:-.018em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:8px 0 0;font-size:17px;line-height:1.5}
+.dash.dash .page-h h1:is(:focus,:focus-visible){outline:0}      /* it only takes the focus so that a screen reader starts there */
+@media (max-width:900px){.dash.dash :is(.page-h,.jf-head){padding:4px 4px 0}.dash.dash :is(.page-h,.jf-head) h1{font-size:33px}.dash.dash :is(.page-h,.jf-head .jf-title)>p{font-size:16px}}
+.dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:#C1CDE2}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:#fff}
+.settings-view>.set{padding:26px 28px;border:0;border-radius:20px;background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* its parts stand over the edge too, so each is a card: what it is about on the left, the thing itself on the right, no card in the card */
+.settings-view>.set>.set__c{padding:0;border-radius:0;background:none;box-shadow:none}.settings-view>.set>.set__t{padding-top:17px}.dash .settings-view .api-part summary{padding-inline:0}.settings-view .set .api-part .api-body{padding-inline:0}.settings-view .set .api-part .api-note{margin-inline:0}
 .toast{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 18px 40px -14px rgba(11,31,58,.6)}
 .plan-real .have{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 50px -20px rgba(11,31,58,.5)}
 .acc-tabs{position:relative;display:flex;align-items:center;gap:4px}
@@ -54,4 +60,4 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   .apps-n{top:-5px;right:0}
 }
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
-@media (max-width:640px){.feed-n{display:none}.settings-view>.set{padding:20px 16px}}
+@media (max-width:640px){.feed-n{display:none}.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}

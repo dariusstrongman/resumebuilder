@@ -106,7 +106,8 @@ export async function world(seed = {}) {
 
 // ---- one driver, two engines. tab: go, js, click, type, key, shot, until, close
 const KEY = { Enter: '\uE007', Escape: '\uE00C', Tab: '\uE004', Space: ' ', ArrowDown: '\uE015', ArrowUp: '\uE013', ArrowRight: '\uE014', ArrowLeft: '\uE012', Backspace: '\uE003' };
-export async function engine(name, lane = 0) {   // lane: WebKitGTK runs one window per driver, so each lane has its own screen and port
+export async function engine(name, lane = 0) {
+  if (process.env.DASH_LANE) lane = +process.env.DASH_LANE * 10 + lane % 10;      // scripts/test-dash-all.mjs gives each of its processes ten of its own
   const { chromium, webkit } = createRequire(import.meta.url)('playwright'), own = name === 'webkit' ? webkit : chromium;
   if (existsSync(own.executablePath())) return viaPlaywright(own);
   if (name === 'webkit' && existsSync('/usr/bin/WebKitWebDriver')) return viaDriver(lane);   // WebKitGTK: apt install webkit2gtk-driver xvfb

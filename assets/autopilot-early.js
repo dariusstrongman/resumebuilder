@@ -11,10 +11,10 @@
   }
   var host = el('section', 'view view--check au'); host.id = 'autopilotHost'; host.hidden = true; host.setAttribute('aria-label', 'Autopilot'); document.getElementById('applyHost').after(host);
   function shape() {
-    var home = /^#autopilot(\/about)?$/.test(location.hash), box = el('div', 'au-home'), band = el('header', 'au-band ' + (bad ? 'is-bad' : 'is-wait')), w = el('div', 'au-band__w'), sub = el('p', 'au-sub', '\u00A0'), b;
-    w.append(el('h1', 'au-h', bad ? 'This did not load' : 'Autopilot'), el('p', 'au-word', bad ? 'Our server did not answer.' : 'One moment'), sub); band.append(w, el('div', 'au-band__n'), b = el('div', 'au-band__b'));
+    var home = /^#autopilot(\/about)?$/.test(location.hash), box = el('div', 'au-home'), band = el('section', 'au-band ' + (bad ? 'is-bad' : 'is-wait')), w = el('div', 'au-band__w'), sub = el('p', 'au-sub', '\u00A0'), top = el('header', 'page-h g-head'), b;
+    w.append(el('p', 'au-word', bad ? 'Our server did not answer.' : 'One moment'), sub); top.append(el('h1', '', bad ? 'This did not load' : 'Autopilot'), el('p', '', '\u00A0')); band.append(el('div', 'au-band__n'), w, b = el('div', 'au-band__b'));
     if (bad) { var again = el('button', 'au-switch au-switch--off', 'Try again'); again.type = 'button'; again.onclick = function () { location.reload(); }; b.append(again); }
-    if (home || bad) { box.append(band); if (!bad) box.append(el('div', 'au-part g-card is-wait')); } else box.append(el('div', 'au-part g-card is-wait is-step'));
+    if (home || bad) { box.append(top, band); if (!bad) box.append(el('div', 'au-part g-card is-wait')); } else box.append(el('div', 'au-part g-card is-wait is-step'));
     host.replaceChildren(box); clearTimeout(slow); if (!bad) slow = setTimeout(function () { sub.textContent = 'This takes longer than usual. We are still trying.'; }, 6000);
   }
   function route() {

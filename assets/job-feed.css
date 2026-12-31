@@ -66,7 +66,7 @@
 .jf-tags{margin-bottom:22px}.jf-tags:last-child{margin-bottom:0}.jf-tags p{margin:0;color:var(--g-soft)}.jf-tags ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .jf-one .g-chip{overflow-wrap:anywhere;min-width:0}.jf-one .jf-chip{background:var(--g-tint);color:var(--ink)}.jf-chip--near{background:#FFF0CF;color:var(--g-warn)}
 .jf-moretags button{min-height:34px;padding:0 8px;border:0;background:none;color:var(--kick);font:700 15px/1 var(--f-text);cursor:pointer}.jf-moretags button:hover{text-decoration:underline}
-.jf-tags.jf-asks ul{display:block}.jf-asks li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:5px 0}.jf .jf-did{min-height:40px;padding:0 14px;font-size:15px}.jf-own{min-width:0;color:var(--g-soft);font-size:15.5px;overflow-wrap:anywhere}
+.jf-tags.jf-asks ul{display:block}.jf-asks li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:5px 0}.jf .jf-did{min-height:44px;padding:0 14px;font-size:15px}.jf-own{min-width:0;color:var(--g-soft);font-size:15.5px;overflow-wrap:anywhere}
 .jf-ask{flex:1 1 100%;padding:14px 16px 16px;border-radius:14px;background:#F7F9FD}.jf-ask label{display:block;margin-bottom:8px;font-weight:600}.jf-ask__line{display:flex;gap:8px;flex-wrap:wrap}.dash .jf-ask input{flex:1 1 240px;width:auto;min-width:0;min-height:46px;border-radius:12px;background:#fff}.dash .jf-ask [aria-invalid=true]{border-color:var(--bad)}
 .jf-asks .jf-small{margin-top:10px}
 .jf-closed{padding:18px 20px;border-radius:16px;background:var(--bad-soft)}.jf-closed p{margin:2px 0 12px}
@@ -114,3 +114,5 @@
   .jf-bar .jf-acts .g-btn{flex:1 1 auto;padding:0 12px}.jf-resume{display:block}.jf-resume label{display:block;margin-bottom:6px}.jf-resume .jf-count{display:block}.jf-ask__line .g-btn{flex:1}.jf-b--up{height:170px}
 }
 @media (prefers-reduced-motion:reduce){.jf-bone i,.jf-b,.jf-in,.jf-ring.is-wait,.jf-grid.is-one .jf-one,.jf-seg.is-now,.is-run .jf-dot,.is-ok .jf-check path{animation:none}.jf .jf-go,.jf-go__w,.jf-circle,.jf-seg,.jf-switch i,.jf-switch i::after{transition:none}.jf .jf-go:active{transform:none}.jf-job,.jf-ways button,.jf-know .is-old{transition:none}.jf-ways button:active{transform:none}}
+/* one job alone on a phone: nothing of the list stands above it, also not the line about Autopilot */
+@media (max-width:900px){.is-job>.au-row{display:none}}
