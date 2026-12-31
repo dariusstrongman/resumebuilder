@@ -97,10 +97,10 @@ $$;
 
 -- Every open job that fits what one person looks for: the words of the title they typed, or the same kind of work, near enough.
 -- Pay never hides a job that does not list it. The count and the list come from this one place, so they cannot disagree.
--- Fewer than 20: it widens by itself, one step at a time, until there are 20. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
+-- Fewer than 20: it widens by itself, one step at a time, until there are 20. Pay and filters have no say in that: they only take jobs away, so asking for more never shows more, and what one of them hides is exactly what comes back without it. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
 -- 3 and 4: the same two farther away, 5 to 8: farther still. The page says so on each job. Pay, "no remote" and "only remote" are never widened.
 -- p_not: the jobs this person applied to (job_feed_applied). They are out before anything is counted, so the widening, the counts, the pages and the free day all agree.
-drop function if exists public.job_feed_fit(uuid); drop function if exists public.job_feed_fit(uuid, bigint[]);
+drop function if exists public.job_feed_fit(uuid); drop function if exists public.job_feed_fit(uuid, bigint[]); drop function if exists public.job_feed_fit_of(public.job_feed_prefs, bigint[], boolean);
 -- rel: a relative of the typed job, not the job itself ("Accounting Specialist" for an accountant): it stands under all that hold the word itself (forms.mjs)
 -- a company's name for "not this company" (filters.mjs, inside.mjs): small letters, no accents, " ; " where a part of the name begins
 create or replace function public.job_feed_name(p text) returns text language sql immutable set search_path = public as $$
@@ -135,8 +135,9 @@ create or replace function public.job_feed_hid(kind text, shift text, lvl int, p
     + case when floor_year is not null and pay_unit is not null and pay * case pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end < floor_year then 64 else 0 end
 $$;
 -- The search itself. p: a saved search or one that is only being tried out. un: the posting does not say something a filter asks for; such a job stays, under those that do.
+-- np: they asked for a lowest pay and this job does not say what it pays: it stands under those that do (job_feed_pool_of).
 -- hid: 0, or which filters leave this job out (1 hours, 2 shift, 4 level, 8 posted, 16 never show, 32 no pay listed, 64 pay too low). Left out here, unless p_all asks for them too: for job_feed_count
-create or replace function public.job_feed_fit_of(p job_feed_prefs, p_not bigint[] default '{}', p_all boolean default false) returns table (id bigint, posted date, step int, remote boolean, rel boolean, un boolean, hid int)
+create or replace function public.job_feed_fit_of(p job_feed_prefs, p_not bigint[] default '{}', p_all boolean default false) returns table (id bigint, posted date, step int, remote boolean, rel boolean, un boolean, hid int, np boolean)
 language plpgsql stable set search_path = public set plan_cache_mode = force_custom_plan as $$
 declare f jsonb := p.filters; hours text[]; shifts text[]; levels int[]; since date; never text; never_name text; never_first text; must_pay boolean := coalesce(not (p.filters->>'keep_no_pay')::boolean, false); want tsquery; near tsquery; want_wide tsquery; near_wide tsquery; all_ tsquery; near_all tsquery; own tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; got int := 0; doers boolean := coalesce((p.find->>'doers')::boolean, false);      -- who recruits drivers drives no truck (find.mjs)
   now_step int; reach real; before real := -1;
@@ -162,7 +163,7 @@ begin
       select coalesce(array_agg(distinct s.state), '{}') into near_states from job_feed_places s where s.lat between p.lat - dlat and p.lat + dlat and s.lon between p.lon - dlon and p.lon + dlon;
     end if;
     continue when now_step % 2 = 0 and numnode(near) = 0 and near_fams = '{}';
-    for id, posted, step, remote, rel, un, hid in with c as materialized (select j.id, j.posted, j.remote, now_step % 2 = 1 and own is not null and numnode(want) > 0 and not (to_tsvector('simple', j.title) @@ own) and not coalesce(j.family = any (p.families), false) as rel, j.kind, j.shift, j.title, j.firm, j.company, j.pay_unit, coalesce(j.pay_max, j.pay_min) as pay, case when levels is not null then job_feed_level(j.title) end as lvl from job_feed_jobs j
+    for id, posted, step, remote, rel, un, hid, np in with c as materialized (select j.id, j.posted, j.remote, now_step % 2 = 1 and own is not null and numnode(want) > 0 and not (to_tsvector('simple', j.title) @@ own) and not coalesce(j.family = any (p.families), false) as rel, j.kind, j.shift, j.title, j.firm, j.company, j.pay_unit, coalesce(j.pay_max, j.pay_min) as pay, case when levels is not null then job_feed_level(j.title) end as lvl from job_feed_jobs j
       where j.closed_at is null and not (j.id = any (p_not))
         and case when now_step % 2 = 1 then (((to_tsvector('english', j.title) @@ want and (all_ is null or to_tsvector('simple', j.title) @@ all_)) or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or j.family = any (p.families)
           else ((to_tsvector('english', j.title) @@ near and (near_all is null or to_tsvector('simple', j.title) @@ near_all)) or j.family = any (near_fams))
@@ -173,50 +174,68 @@ begin
             and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
             and 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) <= reach
             and (now_step < 3 or 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) > before)))
-        and (floor_year is null or p_all or j.pay_unit is null
-          or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year))
-      select c.id, c.posted, now_step, c.remote, c.rel, f is not null and ((hours is not null and (c.kind is null or c.kind not in ('Full time', 'Part time'))) or (shifts is not null and c.shift is null) or (levels is not null and c.lvl is null)), h.hid
-      from c cross join lateral (select case when f is null and not p_all then 0 else job_feed_hid(c.kind, c.shift, c.lvl, c.posted, c.title, c.firm, c.company, c.pay_unit, c.pay, hours, shifts, levels, since, never, never_name, never_first, must_pay, case when p_all then floor_year end) end as hid) h
-      where (p_all or h.hid = 0) and not (doers and c.title ~* '\m(recruiters?|recruiting (partner|specialist|coordinator|manager|assistant|agent|associate|consultant|lead|director)s?)\M') loop return next; if hid = 0 then got := got + 1; end if; end loop;
+        )
+      select c.id, c.posted, now_step, c.remote, c.rel, f is not null and ((hours is not null and (c.kind is null or c.kind not in ('Full time', 'Part time'))) or (shifts is not null and c.shift is null) or (levels is not null and c.lvl is null)), h.hid, floor_year is not null and (c.pay_unit is null or c.pay is null)
+      from c cross join lateral (select case when f is null and floor_year is null then 0 else job_feed_hid(c.kind, c.shift, c.lvl, c.posted, c.title, c.firm, c.company, c.pay_unit, c.pay, hours, shifts, levels, since, never, never_name, never_first, must_pay, floor_year) end as hid) h
+      where not (doers and c.title ~* '\m(recruiters?|recruiting (partner|specialist|coordinator|manager|assistant|agent|associate|consultant|lead|director)s?)\M') loop if p_all or hid = 0 then return next; end if; got := got + 1; end loop;
     exit when got >= 20;
   end loop;
   -- a word this site has no forms for, and hardly any job: then the titles that share its beginning may come too, as similar ones
   if got < 5 and (p.find->>'loose')::boolean and all_ is not null then
     dlat := p.miles / 69.0; dlon := p.miles / (69.0 * greatest(0.2, cos(radians(coalesce(p.lat, 0)))));
-    for id, posted, step, remote, rel, un, hid in with c as materialized (select j.id, j.posted, j.remote, true as rel, j.kind, j.shift, j.title, j.firm, j.company, j.pay_unit, coalesce(j.pay_max, j.pay_min) as pay, case when levels is not null then job_feed_level(j.title) end as lvl from job_feed_jobs j
+    for id, posted, step, remote, rel, un, hid, np in with c as materialized (select j.id, j.posted, j.remote, true as rel, j.kind, j.shift, j.title, j.firm, j.company, j.pay_unit, coalesce(j.pay_max, j.pay_min) as pay, case when levels is not null then job_feed_level(j.title) end as lvl from job_feed_jobs j
       where j.closed_at is null and not (j.id = any (p_not)) and to_tsvector('english', j.title) @@ want and not (to_tsvector('simple', j.title) @@ all_) and (must is null or j.title ~ must)
         and not coalesce(j.family = any (p.families), false) and not coalesce(j.family = any (near_fams), false) and not (numnode(near) > 0 and to_tsvector('english', j.title) @@ near)
         and ((p.remote <> 'no' and j.remote) or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
           and 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) <= p.miles))
-        and (floor_year is null or p_all or j.pay_unit is null
-          or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year))
-      select c.id, c.posted, 2, c.remote, c.rel, f is not null and ((hours is not null and (c.kind is null or c.kind not in ('Full time', 'Part time'))) or (shifts is not null and c.shift is null) or (levels is not null and c.lvl is null)), h.hid
-      from c cross join lateral (select case when f is null and not p_all then 0 else job_feed_hid(c.kind, c.shift, c.lvl, c.posted, c.title, c.firm, c.company, c.pay_unit, c.pay, hours, shifts, levels, since, never, never_name, never_first, must_pay, case when p_all then floor_year end) end as hid) h
-      where (p_all or h.hid = 0) and not (doers and c.title ~* '\m(recruiters?|recruiting (partner|specialist|coordinator|manager|assistant|agent|associate|consultant|lead|director)s?)\M') loop return next; if hid = 0 then got := got + 1; end if; end loop;
+        )
+      select c.id, c.posted, 2, c.remote, c.rel, f is not null and ((hours is not null and (c.kind is null or c.kind not in ('Full time', 'Part time'))) or (shifts is not null and c.shift is null) or (levels is not null and c.lvl is null)), h.hid, floor_year is not null and (c.pay_unit is null or c.pay is null)
+      from c cross join lateral (select case when f is null and floor_year is null then 0 else job_feed_hid(c.kind, c.shift, c.lvl, c.posted, c.title, c.firm, c.company, c.pay_unit, c.pay, hours, shifts, levels, since, never, never_name, never_first, must_pay, floor_year) end as hid) h
+      where not (doers and c.title ~* '\m(recruiters?|recruiting (partner|specialist|coordinator|manager|assistant|agent|associate|consultant|lead|director)s?)\M') loop if p_all or hid = 0 then return next; end if; got := got + 1; end loop;
   end if;
 end $$;
-create or replace function public.job_feed_fit(p_user uuid, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean, rel boolean, un boolean) language sql stable set search_path = public as $$
-  select f.id, f.posted, f.step, f.remote, f.rel, f.un from job_feed_prefs p, job_feed_fit_of(p, p_not) f where p.user_id = p_user
+create or replace function public.job_feed_fit(p_user uuid, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean, rel boolean, un boolean, np boolean) language sql stable set search_path = public as $$
+  select f.id, f.posted, f.step, f.remote, f.rel, f.un, f.np from job_feed_prefs p, job_feed_fit_of(p, p_not) f where p.user_id = p_user
 $$;
 -- For the open panel: how many jobs a search that is not saved would show, its titles when there are several kinds of work, and for each filter how many jobs it leaves out (hides) and how many would
--- come back without it (back: those that no other filter leaves out too). Inside the chosen distance only, similar titles only where the search itself needs them: a search that finds little looks further by itself. Writes nothing.
+-- come back without it (back: those that no other filter leaves out too; a job without a listed pay is never also too low, so pay and keep_no_pay add up). nopay: how many of the total do not say what they pay, when a lowest pay is asked. Writes nothing.
 create or replace function public.job_feed_count(p jsonb, p_not bigint[] default '{}', p_titles boolean default false) returns jsonb language plpgsql stable set search_path = public as $$
 declare q job_feed_prefs := jsonb_populate_record(null::job_feed_prefs, p); r jsonb; more boolean := q.filters is not null or q.pay is not null;
 begin
-  with a as materialized (select * from job_feed_fit_of(q, p_not, more)) select jsonb_build_object('total', count(*) filter (where hid = 0), 'near', count(*) filter (where hid = 0 and step = 2), 'far', count(*) filter (where hid = 0 and step > 2), 'unlisted', count(*) filter (where hid = 0 and un),
+  with a as materialized (select * from job_feed_fit_of(q, p_not, more)) select jsonb_build_object('total', count(*) filter (where hid = 0), 'near', count(*) filter (where hid = 0 and step = 2), 'far', count(*) filter (where hid = 0 and step > 2), 'unlisted', count(*) filter (where hid = 0 and un), 'nopay', count(*) filter (where hid = 0 and np),
       'titles', case when p_titles then (select coalesce(jsonb_agg(jsonb_build_array(t, n)), '[]') from (select j.title t, count(*) n from a join job_feed_jobs j on j.id = a.id where a.hid = 0 group by 1) x) end)
     || case when more then (select jsonb_build_object('hides', jsonb_object_agg(k, n), 'back', jsonb_object_agg(k, b)) from (select k, count(*) filter (where a.hid & bit > 0) n, count(*) filter (where a.hid = bit) b
-      from (values ('hours', 1), ('shift', 2), ('level', 4), ('days', 8), ('never', 16), ('keep_no_pay', 32), ('pay', 64)) v(k, bit) left join a on a.hid > 0 and a.step <= (select case when count(*) filter (where s.step = 1) >= 20 then 1 else 2 end from a s) where case k when 'pay' then q.pay is not null else coalesce(q.filters ? k, false) end group by k) x) else '{}' end into r from a;
+      from (values ('hours', 1), ('shift', 2), ('level', 4), ('days', 8), ('never', 16), ('keep_no_pay', 32), ('pay', 64)) v(k, bit) left join a on a.hid > 0 where case k when 'pay' then q.pay is not null else coalesce(q.filters ? k, false) end group by k) x) else '{}' end into r from a;
   return r;
 end $$;
+create or replace function public.job_feed_miles(q job_feed_prefs, p_id bigint) returns double precision language sql stable set search_path = public as $$
+  select 3959 * acos(least(1, sin(radians(q.lat)) * sin(radians(j.lat)) + cos(radians(q.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - q.lon)))) from job_feed_jobs j where j.id = p_id
+$$;
 drop function if exists public.job_feed_pool(uuid, int, int); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean);
 -- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
-create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
-  with a as materialized (select * from job_feed_fit(p_user, p_not)), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.un, a.rel, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
+-- The order: inside the chosen distance before farther away; there, when a lowest pay is asked, jobs that list it before those that do not; then the typed title before similar ones, what says all the filters ask before what leaves something out.
+-- p_near: the closest first, whatever else, and remote jobs after them. mi: how far, for that order only
+create or replace function public.job_feed_pool_of(q job_feed_prefs, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}', p_near boolean default false) returns jsonb language sql stable set search_path = public as $$
+  with a as materialized (select x.*, (x.step + 1) / 2 as area from job_feed_fit_of(q, p_not) x), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.np, a.un, a.rel, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn, case when p_near and not a.remote then job_feed_miles(q, a.id) end as mi from a where p_where = 'all' or a.remote = (p_where = 'remote'))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
     'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),
-    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step, 'rel', f.rel, 'un', f.un) order by f.step, f.un, f.rel, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
-      from (select * from f order by step, un, rel, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step, 'rel', f.rel, 'un', f.un, 'np', f.np) order by f.mi nulls last, f.area, f.np, f.step, f.un, f.rel, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
+      from (select * from f order by mi nulls last, area, np, step, un, rel, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+$$;
+create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select job_feed_pool_of(coalesce((select p from job_feed_prefs p where p.user_id = p_user), null::job_feed_prefs), p_max, p_skip, p_where, p_mix, p_not)
+$$;
+-- The same, the closest first.
+create or replace function public.job_feed_pool_near(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select job_feed_pool_of(coalesce((select p from job_feed_prefs p where p.user_id = p_user), null::job_feed_prefs), p_max, p_skip, p_where, false, p_not, true)
+$$;
+-- The same for a search that is only being tried out in the open panel: its best jobs are the first ones of the list it would show. Writes nothing.
+create or replace function public.job_feed_pool_try(p jsonb, p_max int, p_mix boolean default false, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select job_feed_pool_of(jsonb_populate_record(null::job_feed_prefs, p), p_max, 0, 'all', p_mix, p_not)
+$$;
+-- Which of these jobs would a search that is being tried out show? For a free member: only today's free jobs are ever named to them.
+create or replace function public.job_feed_among(p jsonb, p_ids bigint[], p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.rel, f.un, f.np)), '[]') from job_feed_fit_of(jsonb_populate_record(null::job_feed_prefs, p), p_not) f where f.id = any (p_ids)
 $$;
 drop function if exists public.job_feed_jobs_by_id(uuid, bigint[]);
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[], p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
@@ -225,8 +244,14 @@ create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[
   from job_feed_jobs j cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x where j.id = any (p_ids)
 $$;
 -- Several kinds of work in one search (core.mjs): which job belongs to which is said there, by its title. So first the bare titles of the whole search, then the rows of the few that are shown.
+create or replace function public.job_feed_titles_of(q job_feed_prefs, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title, f.rel, f.un, f.np, case when not f.remote then round((3959 * acos(least(1, sin(radians(q.lat)) * sin(radians(j.lat)) + cos(radians(q.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - q.lon)))))::numeric, 4) end) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit_of(q, p_not) f join job_feed_jobs j on j.id = f.id
+$$;
 create or replace function public.job_feed_titles(p_user uuid, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_array(f.id, f.step, f.remote, f.posted, j.title, f.rel, f.un) order by f.step, f.posted desc nulls last, f.id), '[]') from job_feed_fit(p_user, p_not) f join job_feed_jobs j on j.id = f.id
+  select job_feed_titles_of(coalesce((select p from job_feed_prefs p where p.user_id = p_user), null::job_feed_prefs), p_not)
+$$;
+create or replace function public.job_feed_titles_try(p jsonb, p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
+  select job_feed_titles_of(jsonb_populate_record(null::job_feed_prefs, p), p_not)
 $$;
 -- The same few facts of many jobs without the long list of what they ask: to choose which ones are worth counting.
 create or replace function public.job_feed_brief(p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
