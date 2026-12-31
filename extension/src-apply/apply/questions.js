@@ -208,10 +208,29 @@ globalThis.applyQuestions = (() => {
   const marks = (text) => text.replace(/([a-z])#/g, '$1sharp').replace(/([a-z])\+\+/g, '$1plusplus').replace(/\.(?=[a-z])/g, 'dot');
   const skillKey = (text) => wordsOf(marks(text.toLowerCase()).replace(/\b(?:ms|microsoft) (?=(?:excel|powerpoint|outlook|visio|onenote|sharepoint|azure|windows|dynamics|sql)\b)/g, '').replace(/\bms\b/g, 'microsoft')).filter((word) => !/^(professional|work|working|relevant|direct|hands-on|experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|performing|operating|total|paid|field|role|please|and)$/.test(word)).join(' ');
 
+  // One word can be a job, a program or an ordinary thing: a server serves tables or stands in a rack, Access is a program and access is not. Which one does this question mean?
+  //   'role': a job they did. 'name': a program, by its capital letter. 'unsure': nobody can tell, so the person is asked. '': the word has one meaning
+  const NOT_JOB = /^(?:computer|printer|scanner|copier|register|excavator|loader|bulldozer|dozer|tractor|trailer|motor|generator|conveyor|elevator|mixer|fryer|grinder|laser|cooler|freezer|boiler|compressor|router|docker|jupyter|blender|flutter|twitter|power|paper|water|timber|lumber|rubber|copper|silver|leather|labor|floor|door|sewer|customer|order|german|roman|list|checklist|monitor|semiconductor|color|over|other|cancer|career|weather)$/;
+  const JOB_WORD = /(?:er|or|ist|man|woman|cian|arian)$|^(?:host|hostess|cook|chef|nurse|clerk|guard|aide|coach|assistant|attendant|accountant|consultant|agent|superintendent|custodian|guardian|waitress|maid|intern|temp|lead|model|pilot|judge|associate|representative|rep|specialist|technician|cna|lpn|rn)$/, TWO_JOBS = /^(?:server|host|runner|builder|loader|scanner|router|tester|model|reader|driver|lead|intern|temp|judge)s?$/;
+  const TWO_WAY = new Set(('access word office teams project projects go r c d f swift rust ruby outlook publisher oracle sage square toast clover slack zoom windows dynamics express react node unity blender sketch figma illustrator premiere epic basic scratch puppet salt notion monday shell bash flash angular vision process canvas concur harvest wave apple pages numbers keynote spring maven assembly ada dart julia perl closure less sass confluence tableau looker power hive spark pig storm flask bottle rails ' +
+    'django pandas ant make cobra stream streams drive docs sheets forms sites maps ads analytics exchange edge paint planner visual studio compass elastic beam impact revit rhino fusion inventor maya cinema unreal reason logic live cakewalk indeed workday gusto ramp brex bill drift intercom front help asana trello linear box dropbox drupal ghost mint buffer canva').split(' '));
+  function meant(key, { low, names }) {
+    const word = key.split(' ').at(-1), one = word.replace(/(?<=[^s])s$/, ''), text = marks(low).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ');
+    if (JOB_WORD.test(one) && !NOT_JOB.test(one) && !TWO_WAY.has(key)) {
+      if (new RegExp(`\\bas (?:an? )?(?:[a-z-]+ ){0,2}${escape(word)}\\b`).test(text)) return 'role';
+      if (key.includes(' ') && new RegExp(`\\b(?:with|using|in) ${escape(key)}\\b`).test(text) && /^(?:sql|web|windows|linux|exchange|apache|adobe|google|microsoft|oracle|power|aws|app)\b/.test(key)) return '';   // SQL Server, Adobe Illustrator
+      return !TWO_JOBS.test(key) && new RegExp(`(?<!\\b(?:with|using|in|on|for|under|an?|the|our) )\\b${escape(key)} experience\\b`).test(text) ? 'role' : 'unsure';
+    }
+    if (!TWO_WAY.has(key)) return '';
+    return names.has(key) && !names.has('years') && !names.has('experience') && !new RegExp(`\\b(?:an?|the|our|your|this) ${escape(key)}\\b`).test(text) ? 'name' : 'unsure';
+  }
+  // the skill they saved can only stand for a program when they wrote it like one: "Office", not "office"
+  const savedAs = (name, how) => how === '' || how === 'role' || how === 'name' && (/^[A-Z]/.test(name.trim()) || name.trim().length < 3);
+
   // "How many years of forklift experience do you have?", "Do you have at least 2 years of ...?": what the years are of
   function yearsIn(text) {
     const low = countWords(marks(text)).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
-    const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an))* ?(.*)$/);
+    const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an)\b)* ?(.*)$/);
     const least = low.match(/^do you have (?:at least |a minimum of )?(\d+) ?(?:\+|or more|plus)? ?\+? ?(?:or more )?years? (?:of |in )?(.*)$/);
     const topic = skillKey(how ? `${how[1] || ''} ${how[2] || ''}` : least ? least[2] : '');
     return { how, least, topic };
@@ -724,6 +743,7 @@ globalThis.applyQuestions = (() => {
         if (!Array.isArray(me.skills)) return leave(ASKED);
         const { how, least, topic } = yearsIn(q.low);
         const skill = topic && me.skills.find((each) => skillKey(each.name) === topic);
+        if (skill && !savedAs(String(skill.name), meant(topic, q))) return leave('This word can mean more than one thing.');
         if (!skill || (!how && !least)) return leave('Your skills do not have this one by this name.');
         if (least) return /\bexactly\b|\d ?- ?\d/.test(q.low) ? leave('It asks for a range.') : say(skill.years >= +least[1] ? 'yes' : 'no');
         return q.options.length ? { pick: pickBucket(skill.years, q.options, /year|month/) } : { text: String(skill.years) };
@@ -833,5 +853,5 @@ globalThis.applyQuestions = (() => {
     const text = plainEnglish(String(draft || '')), names = text.match(/(?<=[\p{L}\p{N},;:] )\p{Lu}[\p{L}\p{N}'&.-]*/gu) || [], counts = text.match(/\d[\d,.]*%?/g) || [];
     return [...new Set([...names, ...counts].flatMap((each) => wordsOf(each.toLowerCase().replace(/[.,]+$/, ''))))].filter((word) => word !== 'i' && !/^i'/.test(word) && !known.has(word));
   }
-  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, marks, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
+  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, marks, meant, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
 })();
