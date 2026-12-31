@@ -67,14 +67,16 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 | `shifts` | any of `day`, `evening`, `night`, `weekend`; empty = any |
 | `hours` | any of `full`, `part`; empty = any |
 | `unsaid` | what if a posting does not say the pay, the hours or the shift you have a rule for? One answer for all three. `ask` (when missing): it waits for one tap; in `auto`, where nobody is asked, it is left out. `skip`: left out. `apply`: apply anyway, freer, so it needs the consent again. A stated value that breaks a rule is always a no |
-| `skip` | company names, 100 at most |
+| `skip` | company names, 100 at most. Rather one too many: the name anywhere in the company's as whole words, spaces and hyphens do not count ("Walmart" is "Wal-Mart Stores"), and the company's corner of the hiring system |
 | `mode`, `alone` | see above |
 | `match` | lowest match percent, 0 to 95. A job without a percent fits only at 0 |
 | `most` | a day, 1 to `maxDay`. A ceiling, never a goal. Sent and not confirmed count, skipped and left to the person do not |
 
 `PUT` answers for a wrong one: `{ "ok": false, "field": "miles", "reason": "fields" }`. `field` is the name above, for titles `titles`.
 
-**A change while it runs counts from the next job on.** What is already in the line and not started is looked at again under the new rules, and taken out when it no longer fits. Nothing pauses, no new consent.
+**A change while it runs counts from the next job on.** What is already in the line and not started is looked at again under the new rules, and taken out when it no longer fits. Nothing pauses, no new consent. A new `place` takes out everything that was measured from the old one; what is near the new one is found again.
+
+**Rules we can't check** (saved by an older version, a field missing): `rules` is null, it is paused, and `note` says: save them again.
 
 **Most postings do not name these.** Counted on the live list 12-30, Greenhouse jobs without it: pay 96%, shift 90%, full or part time 66%. `fits` tells how many each rule leaves out (`out`) and how many fitting ones leave something unsaid (`unsaid`).
 
@@ -84,7 +86,7 @@ What an application is made of, because nobody is there to press: `{ "profile": 
 
 ### applied
 
-`[{ url, company, title }]`, 1,000 at most: what the person has in the job tracker as applied, and what they marked as closed or not wanted. These are never picked. Send it with the kit and whenever you open the page. What this server sent itself it knows.
+`[{ url, company, title }]`, 10,000 at most, the newest first (the search itself is told the first 1,000, the rest is looked at here): what the person has in the job tracker as applied, and what they marked as closed or not wanted. These are never picked. Send it with the kit and whenever you open the page. What this server sent itself it knows.
 
 ### `POST autopilot/fits`
 
@@ -136,7 +138,7 @@ Always show `say`; use the code only for icons and groups.
 | `check` | a "are you human" check |
 | `account` | the company wants an account or a sign-in |
 | `by-hand` | this company takes no applications from a server |
-| `again` | our time ran out, one press goes on (`POST jobs/:id/again`) |
+| `again` | our time ran out, one press goes on (`POST jobs/:id/again`). The form is filled in again and comes back to them to check and send |
 | `cut` | "We stopped before sending." A restart or our own trouble ended it twice, and the record proves that nothing went out. After the first time it goes back in line by itself (until then in `skipped`) |
 | `unsure` | "Not sure it arrived." Never sent again by itself |
 | `look` | we could not read the whole form, or a rule of ours stopped it |

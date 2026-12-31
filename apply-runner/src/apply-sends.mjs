@@ -47,6 +47,8 @@ export function aboutThem(words) {
 
 const flat = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const CLOSED = /no longer (accepting|available|open|active)|(position|job|role|posting|requisition)( is| has been| was)? (now )?(filled|closed|expired|removed)|not accepting applications|applications (are|have) closed/i;
+// "Do you accept our terms?" in a field for text is an agreement too, and a "Yes" saved for another form is no yes to this one's
+const PLEDGE = /\b(do|will|would|can) you (hereby )?(agree|accept|consent|acknowledge|certify|attest|authori[sz]e|swear|declare|waive|release)\b|\bi (hereby )?(agree|accept|consent|acknowledge|certify|attest|authori[sz]e|swear|declare|waive|release)\b/i, YES = /^(yes|y|true|agreed?|accept(ed)?|ok|i\b.*)$/i;
 // looks: one per page of the form, as page-more.js read it. still: the job's page, asked for once more. '' means: Apply is enough
 // One rule for the questions about the person, for a hand-pressed Apply and for Autopilot alike (the coordinator's decision of 12-30).
 // Under the consent such a question is no stop when it may stay empty and does: that says nothing about them. Nor when the answer is their own, to exactly this question ("answer"), or, for the
@@ -64,12 +66,13 @@ export function doubt({ job, looks, still }) {
       const about = aboutThem(words);
       const settled = job.consent && (value ? about !== 'background' && (source === 'answer' || !!source && VOLUNTARY.test(ask) && !BEYOND.test(ask)) : !required);
       if (about && !settled) return `The form asks about your ${about}.`;
+      if (source === 'answer' && PLEDGE.test(ask) && YES.test(value.trim())) return 'The form asks you to agree to something.';
       if (required && !value) return `One answer is missing: ${ask}`;
       if (value && !source) return `One answer is not from you or your resume: ${ask}`;
     }
   }
   if (!looks.some(({ page }) => ` ${flat(page)} `.includes(` ${flat(job.title)} `))) return 'The page does not show the job you picked.';
   if (!still || still.status !== 200 || !still.same) return 'We could not see that the job is still open.';
-  if (CLOSED.test(still.text)) return 'The job looks closed.';
+  if (CLOSED.test(still.text) || looks.some(({ page }) => CLOSED.test(page))) return 'The job looks closed.';
   return '';
 }

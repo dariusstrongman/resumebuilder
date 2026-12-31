@@ -19,6 +19,7 @@ const once = (socketPath, ms, ask) => new Promise((done, no) => {
     reply.on('data', (part) => { if ((size += part.length) > 8e6) request.destroy(new Error('size')); else all.push(part); });
     reply.on('error', no); reply.on('end', () => { try { done(JSON.parse(Buffer.concat(all))); } catch (error) { no(error); } });
   });
+  const late = setTimeout(() => request.destroy(new Error('the search took too long')), ms * 3); request.on('close', () => clearTimeout(late));   // the timeout above only counts silence
   request.on('timeout', () => request.destroy(new Error('the search took too long'))); request.on('error', no); request.end(body);
 });
 // practice: a file with invented jobs, shaped like the rows of the search
