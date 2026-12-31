@@ -68,6 +68,8 @@
 @media (min-width:861px) and (max-width:1100px){.dash .bd__c h2{padding-inline:5px;font-size:14.5px;white-space:nowrap}.bd{gap:10px}.bd__c{padding:8px}.bc{padding:12px}.dash .bc__do .job-btn{padding:8px 6px;font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.bd-past__f,.bd__pile,.bd__pile::before,.bd__pile::after,.bd-past__go::after{transition:none}.bc__steps i{animation:none;transition:none}.side-dim,#applyHost,#jobPanel,#autopilotHost{animation:none!important}}
 
+html[data-view][data-tab]:not(#x) .account-main:has(.is-loading.is-stuck){display:block!important}      /* the account does not load: the reason and its button, also under a view */
+
 /* what the panel says about one job */
 .jp-side__in{width:auto;margin:0;padding:4px 28px 40px}.jp-side h1{margin:0;font:600 28px/1.2 var(--f-disp);letter-spacing:-.01em;overflow-wrap:anywhere}.jp-side h1:focus{outline:0}.jp-side p{margin:0}.jp-side__co{margin-top:4px!important;color:var(--ink-2);font-size:17px;overflow-wrap:anywhere}.jp-side__now{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px!important;color:var(--ink-2)}
 .jp-part{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.jp-part h2{margin:0 0 10px;font:700 17px/1.35 var(--f-text)}.jp-part p+.jp-row{margin-top:12px}.jp-row{display:flex;flex-wrap:wrap;gap:10px}
