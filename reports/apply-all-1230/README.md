@@ -12,12 +12,12 @@ December 30, 2026. Branch `cloud/apply-all-1230`. Practice forms, invented peopl
 
 ## What is joined
 
-Start: `break-apply-1230` at `cd2f999`. All were checked again at the end; these were still the newest.
+Start: `break-apply-1230` at `cd2f999`. These are the newest commits at the end. The last ones of `apply-line-2` and `apply-ask-2` came after the big runs; they hold only reports, one test and one test tool.
 
 | Branch | Commit | Conflicts, and what was kept |
 |---|---|---|
-| apply-line-2-1230 | `1a2bf5f` | `dashboard.mjs`, `DASHBOARD-CALLS.md`: both. "All jobs" switched off counts also while a job is just being taken in |
-| apply-ask-2-1230 | `b582e9b` | none |
+| apply-line-2-1230 | `b8128a1` | `dashboard.mjs`, `DASHBOARD-CALLS.md`: both. "All jobs" switched off counts also while a job is just being taken in |
+| apply-ask-2-1230 | `252a16b` | none |
 | systems-b-1230 | `3c9c04e` | `answers.js`: both |
 | systems-a-1230 | `76688f5` | `fill.js`, `more.js`, `run.sh`: both. `rules.js`: `insideJob()` |
 | systems-c-1230 | `f328ce4` | `fill.js`, `run.sh`: both |
@@ -65,11 +65,13 @@ This machine has Chromium 159; the tests are pinned to 161. No WebKit here.
 | Account delete (`test_apply.mjs`), database function on a throwaway Postgres | pass |
 | Page: setup, 1440 and 390 | 119 of 119 at each |
 | Page: break, with the real server, 1440 and 390 | 62 of 62 at each |
-| Page: apply, with the real server, 1440 and 390 | PAGERESULT |
+| Page: apply, with the real server, 1440 and 390 | 413 of 415, then 20 of 20 for the part with the 2, see below |
 
 **The 3 red files** are `reader button`, `reader resume` and `reader handoff`: the Tailor button, not form filling. They fail on `break-apply-1230` too, with the same counts.
 
-**Which commit:** the full extension run and `run.sh` 1 to 7 ran on `164c37f`. After it only `apply-sends.mjs` changed (the truth box). On `b1abb73`, the last commit with code, I repeated what uses that file: parts 3 and 4, `first-try` (consent, boxes, the line), `permission` and the page tests. The other sets ran on one of these two.
+**The 2 page checks** are one check at both widths ("it is in My jobs as applied, with its copy"). It looked before the copy was written. It fails on `break-apply-1230` as well, and that report names it. It now waits up to 5 seconds for the same thing.
+
+**Which commit:** the full extension run and `run.sh` 1 to 7 ran on `164c37f`. After it only `apply-sends.mjs` changed (the truth box). On `b1abb73`, the last commit with code, I repeated what uses that file: parts 3 and 4, `first-try` (consent, boxes, the line), `permission` and the page tests. `permission` ran once more after the last join. The other sets ran on one of these two.
 
 ### Answers on the practice forms
 
@@ -102,7 +104,7 @@ Compared with the branches alone, a few answers fewer are right: lifting is aske
 | `autopilot`: "20 hours without the database: it goes on" | The new rule is 30 minutes |
 | `autopilot-break-forms` 52 and 54 | They allowed a saved answer to exactly the same health question. Now it has to be left empty |
 | `autopilot-break-line`: a broken file ends as `stopped` | The line says `rules-off` there since `apply-line-2`. Nothing goes out, as before |
-| `systems-c.test.mjs` | Waits for the count, see above |
+| `systems-c.test.mjs`, `test-apply-page.mjs` | Wait for the count and for the copy, see above |
 
 ## The systems
 
@@ -143,6 +145,8 @@ Always the person's: the human check at JazzHR, BambooHR, CareerPlug and iCIMS, 
 - A Greenhouse form that sends by itself to an address we don't know arrives before Send, and may arrive again with Send. A form whose own script posts twice arrives twice. Both need the list above.
 - "Mumbai, IN" without a country code in the number still reads as Indiana. Ticking "I live outside the US" prevents it.
 - Autopilot: another currency passes as US dollars, "remote" for people in another state only, yearly pay with part time, and a new resume saved while one application is on its way. Each has a failing test that runs only when named (`open`).
+- After "ask me first", a job on its way stops and needs one press on "Start again". The page's sentence "We ask you before we send it" does not say so yet.
+- Moving the time zone east past midnight gives somebody a second day's limit. 25 a day at most still holds.
 - Somebody with only one name can't go on.
 - The record and health lists are made by hand, so words are certainly missing. In doubt a word is on the list.
 - `account-delete` exists on other branches too; they need the changes that came with `autopilot-core-2`.
