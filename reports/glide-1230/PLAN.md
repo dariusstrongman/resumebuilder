@@ -45,3 +45,11 @@ The owner clicked the joined dashboard and misses what made the mock (look/look.
 6. **Faults seen:** Resumes "2 saved" and "Select" are dark on the dark band; a blue focus box stands around "Your plan" after a click; "Pro, monthly" touches the big number; Settings has a card inside a card; page titles do not all start at the same height.
 7. **Feel:** buttons and cards answer a press within 100 ms; hover lifts by 1 to 2 px; one shared timing (about .3 to .5 s, cubic-bezier(.22,.9,.3,1)); nothing loops except real progress; reduced motion switches it all off.
 8. **Preview people:** one command, one page, with: Pro where tailoring helps and an application goes through to Sent without a question, Pro with many applications, new person, ten-pack, no plan.
+
+## Resumes page, new layout, 12-30, 9:40 PM (branch cloud/dash-resumes-1230)
+The owner finds the present page (one huge cut-off resume, empty space beside it, one lonely card below) stupid or broken. Mock: look/resumes.html, in the Bold top look.
+- A shelf of equal cards: the WHOLE first page of each resume, upright, 4 in a row at 1440, 3 at 1024, 2 on a phone. Under it name, "For <company>", date, "Newest" on the first, and "Use for another job". The last tile is "Tailor a new one".
+- Press the page: it opens large with everything else beside it (PDF, Word, Edit, Rename, Open the job, Delete). On a phone it comes up from below. Escape and Back close it, focus returns.
+- Every action and every state of today stays reachable (Select, delete with its undo or question, paused, deleted files, no picture, still loading). The words about how long files stay do not change.
+- Preview data: the picture must be of the same invented person as the page, never someone else.
+- **Tabs:** both numbers sit in the same place, inside the tab right after the word, same size and shape. Nothing hangs off a corner. Numbers never change the tab's width in a visible jump.
