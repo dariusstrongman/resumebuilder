@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { standard } from './standing.mjs';
 
 // "Apply" as the go-ahead for one application. This file decides when that is enough; store.claim asks it inside the step that records a send.
 // Off (apply-sends.json) or any doubt: the person gets the card and presses Send, as before.
@@ -6,6 +7,9 @@ export const APPLY_WORDS = 'Pressing Apply sends this application';
 // The consent: one box, once, and the application goes to its end without Check and Send. Another way to say yes than the press above, with the same doubts (below) and the same gate.
 // The words stand here and nowhere else, so what is recorded is what was shown. lane.json says for which systems it counts; no file, or not named: off
 export const CONSENT = { version: '2026-12-30', words: 'Apply for me without asking again. I agree that ATSHack fills in this application with my saved answers and resume and sends it to <company> for me. I confirm my answers are true, and that I accept the company\'s privacy notice linked with the job.' };
+// A box that says "my information is true", and nothing else (standing.mjs reads the whole text), may be ticked under words that say so. Autopilot's say it with exactly this sentence
+export const TRUTH = 'You may tick a box that says my information is true.';
+export const truthIn = ({ kind, words }) => kind === 'rules' ? words.includes(TRUTH) : words.includes('I confirm my answers are true');
 export const wordsFor = (company) => CONSENT.words.replace('<company>', () => company);
 export const laneOf = (file) => { try { const { systems } = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(systems) ? systems : []; } catch (_) { return []; } };
 // kind: job (this one), all (a setting of the person, copied when the job is added), rules (Autopilot: it brings its own words, and only our own code may say it)
@@ -44,19 +48,21 @@ export function aboutThem(words) {
 const flat = (text) => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const CLOSED = /no longer (accepting|available|open|active)|(position|job|role|posting|requisition)( is| has been| was)? (now )?(filled|closed|expired|removed)|not accepting applications|applications (are|have) closed/i;
 // looks: one per page of the form, as page-more.js read it. still: the job's page, asked for once more. '' means: Apply is enough
-// Under the consent the voluntary questions (gender, veteran, disability and so on) are no stop when the answer is the person's own setting, "decline" included, or when they may stay empty.
-// Convictions, checks, health beyond that and everything that is signed stay the person's, always
+// One rule for the questions about the person, for a hand-pressed Apply and for Autopilot alike (the coordinator's decision of 12-30).
+// Under the consent such a question is no stop when it may stay empty and does: that says nothing about them. Nor when the answer is their own, to exactly this question ("answer"), or, for the
+// voluntary ones (gender, veteran, disability and so on), their own setting, "decline" included. An answer about convictions and checks stays theirs, always, and so does everything that is signed
 const VOLUNTARY = /disab|gender|\bsex\b|sexual|pronoun|transgender|lgbt|\brac(e|ial)\b|ethnic|hispanic|latin[oax]|veteran|military|armed forces/i, BEYOND = /accommodat|medic(al|ation|in)|pregnan|vaccin|immuni[sz]|covid|illness|injur|\bage\b|birth|citizen|national origin|social security|\bssn\b|passport/i;
 export function doubt({ job, looks, still }) {
+  const ours = (words) => !!job.consent?.truth && (standard({ kind: 'tick', text: words, ask: '' }) || (job.trueBoxes || []).some(({ ask, text }) => words === ask || !!words && text.startsWith(words)));
   if (!looks.length || looks.some((each) => !each)) return 'We could not read the whole form.';
   for (const { fields, unread, promises, sign, byClick } of looks) {
     if (sign) return 'The form wants your signature.';
-    if (promises.length) return 'The form asks you to agree to something.';
+    if (promises.some((each) => !ours(each))) return 'The form asks you to agree to something.';
     if (byClick) return 'Sending this form means agreeing to something.';
     if (unread.length) return 'There is something on the form we could not read.';
     for (const { ask, words, value, required, source } of fields) {
       const about = aboutThem(words);
-      const settled = job.consent && about !== 'background' && VOLUNTARY.test(ask) && !BEYOND.test(ask) && (value ? !!source : !required);
+      const settled = job.consent && (value ? about !== 'background' && (source === 'answer' || !!source && VOLUNTARY.test(ask) && !BEYOND.test(ask)) : !required);
       if (about && !settled) return `The form asks about your ${about}.`;
       if (required && !value) return `One answer is missing: ${ask}`;
       if (value && !source) return `One answer is not from you or your resume: ${ask}`;

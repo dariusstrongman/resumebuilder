@@ -151,6 +151,12 @@ globalThis.applyAnswers = (() => {
     const self = SELF.find(([, pattern]) => pattern.test(plain(item.ask.replace(/\(optional\)/i, ''))))?.[0];
     const said = self && facts[self];
     if (!said || said === 'ask') return null;
+    // the form may say it in other words than the settings page: "Female" for "Woman". Only when exactly one of its choices means what they picked
+    if (said !== 'decline' && item.options?.length > 1 && globalThis.applyQuestions && !item.options.some((option) => plain(option) === plain(said))) {
+      const read = applyQuestions.answer({ ask: item.ask, options: item.options, many: false, kind: 'select' }, facts, { ...more, company, country });
+      if (read.do !== 'fill' || read.topic !== self || read.pick?.length !== 1) return null;
+      return { text: item.options[read.pick[0]], topic: self, test: (option) => plain(option) === plain(item.options[read.pick[0]]) };
+    }
     return said === 'decline' ? { text: '', test: (option) => DECLINE.test(plain(option)) } : { text: '', test: (option) => plain(option) === plain(said) };
   }
   // ---- one answer, many wordings ----

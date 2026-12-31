@@ -111,10 +111,14 @@
     const sourceOf = (item, value) => filled.find((each) => /File$/.test(each.key) ? each.value === value && each.el.contains(item.el) : each.value === value && each.label === item.label)?.key || '';
     const promises = items.filter((item) => item.pledge || /signature|consent/i.test(item.el && !item.trap ? decide(item).never || '' : '')).map((item) => item.label);
     for (const box of document.querySelectorAll('input[type="checkbox"],[role="checkbox"],[role="switch"]')) if ((seen(box) || box.labels?.length && seen(box.labels[0])) && AGREE.test(near(box))) promises.push(near(box).slice(0, 200));
-    const fields = items.filter((item) => !item.trap).map((item) => { const value = valueNow(item) || ''; return { ask: item.label, words: [item.ask, item.label, item.group, item.section, ...(item.all && item.kind === 'choice' ? options(item) : item.el?.options ? [...item.el.options].map((each) => each.textContent) : item.options || []).slice(0, 40)].join(' ').slice(0, 3000), value, required: !!item.required, source: value ? sourceOf(item, value) : '' }; });
+    // A form that marks none of its fields as required says nothing about any of them: then each counts as required. So does one whose own words say so
+    const marks = items.some((item) => item.required), must = (item) => !!item.required || !marks || /\b(required|mandatory|must be (answered|completed|filled))\b/i.test([item.ask, item.label].join(' '));
+    const fields = items.filter((item) => !item.trap).map((item) => { const value = valueNow(item) || ''; return { ask: item.label, words: [item.ask, item.label, item.group, item.section, ...(item.all && item.kind === 'choice' ? options(item) : item.el?.options ? [...item.el.options].map((each) => each.textContent) : item.options || []).slice(0, 40)].join(' ').slice(0, 3000), value, required: must(item), source: value ? sourceOf(item, value) : '' }; });
     return { fields, unread: applyFill.unread(form, items), promises, sign: [...document.querySelectorAll('canvas')].some(seen) || items.some((item) => /signature|\bsign\b/i.test(item.ask || '')), byClick: BYCLICK.test(clean(document.body.innerText)), page: `${document.title}\n${document.body.innerText}`.slice(0, 40000) };
   }
   const print = () => { const now = scan(); return now && JSON.stringify({ ...now, page: '' }); };
+  // what may stay empty and did: for "See what we sent"
+  applyFill.empty = () => scan().fields.filter(({ value, required, ask }) => !value && !required && ask).map(({ ask }) => ask).slice(0, 60);
   applyFill.look2 = () => { applyFill.sure = print(); return scan(); };
   applyFill.still = async (link) => { try { const reply = await fetch(link, { cache: 'no-store', credentials: 'same-origin' }), page = new DOMParser().parseFromString(await reply.text(), 'text/html'); page.querySelectorAll('script,style,noscript').forEach((each) => each.remove()); return { status: reply.status, url: reply.url, text: `${page.title}\n${page.body?.textContent || ''}`.slice(0, 40000) }; } catch (_) { return null; } };
   // Between that look and the click: one field, one word, one box more, and the button is not pressed

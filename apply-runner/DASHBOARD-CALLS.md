@@ -26,7 +26,7 @@ For the site side. Base address: `https://api.atshack.com/apply` (`window.ATS_AP
 | `DELETE jobs/:id` | `{ ok }`. `false` while it is being sent. What was sent stays known, so it never goes twice |
 | `GET jobs/:id/resume` | the file, `application/pdf` |
 | **`GET jobs/:id/picture`** | **`image/jpeg`: the company's form as we filled it in. Only when `card.picture`** |
-| **`GET jobs/:id/copy`** | **every answer and file that was sent. Only when `card.copy`, for 7 days** |
+| **`GET jobs/:id/copy`** | **every answer and file that was sent, and `leftEmpty`: the optional questions nobody answered. Only when `card.copy`, for 7 days** |
 | **`POST jobs/:id/live`** | **`{ ok, url }`, see below. Only when `card.live`** |
 | **`POST jobs/:id/effort`** | **`{ seconds, taps }` since the last report, see below -> `{ ok: true }`** |
 | `POST stop` | `{ ok: true }` |

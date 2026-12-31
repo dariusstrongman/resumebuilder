@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { asksAboutUs } from './rules-server.mjs';
-import { SAID, STANDING_WORDS, standingOf, withDefaults } from './standing.mjs';
+import { SAID, STANDING_WORDS, chosenOnly, standingOf } from './standing.mjs';
 import { numbers } from './track.mjs';
 
 // What "Jobs for you" talks to: DASHBOARD-CALLS.md, on top of the same queue and the same rules as the phone page. It has no network. door.mjs stands in
@@ -114,10 +114,10 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       }
       if (what === 'me') {   // once, at the start
         const kept = store.kept(person), shown = (one) => one?.on ? { words: one.words, at: one.at } : null;
-        if (method === 'GET') return reply(200, { me: kept.me ? { ...kept.me, facts: withDefaults(kept.facts), yes: shown(kept.standing) } : null, yesWords: STANDING_WORDS });
+        if (method === 'GET') return reply(200, { me: kept.me ? { ...kept.me, facts: chosenOnly(kept.facts, kept.picked), picked: kept.picked === true, yes: shown(kept.standing) } : null, yesWords: STANDING_WORDS });
         const said = await body(request, 60000), { me } = said, plain = (value) => value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length < 20000;
         if (method !== 'PUT' || !plain(me) || !plain(me.profile || {}) || !plain(me.facts || {}) || me.yes && me.yes.words !== STANDING_WORDS) return reply(400, { ok: false, reason: 'fields' });
-        store.keep(person, { ...kept, me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts: me.facts || {}, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
+        store.keep(person, { ...kept, me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts: chosenOnly(me.facts, me.picked), picked: me.picked === true, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
         return reply(200, { ok: true });
       }
       if (what === 'replies') {   // "Did they get back to you?" (replies.mjs)
@@ -150,7 +150,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         const old = store.one(raw.id); if (old) return refuse(old.row.person === person && old.row.stop ? 'closing' : 'busy');   // closing: they took it out a moment ago and its page is still going away
         const { press, ...application } = raw;   // "Apply means send" is not for this door
         if (application.consent?.kind === 'rules') return refuse('fields');
-        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: withDefaults({ ...kept.facts, ...said.facts }), standing: kept.standing?.on === true, after: next });
+        const got = await store.add(person, { ...application, approvedAt: store.now(), ...(!application.consent && kept.consentAll && store.lane(raw.system || systems[0]) ? { consent: { kind: 'all', version: kept.consentAll.version, words: wordsFor(application.company) } } : {}), answers: [...(raw.answers || []), ...(kept.answers || []).filter((each) => !(raw.answers || []).some(({ ask }) => ask === each.ask)).map(({ ask, answer }) => ({ ask, answer }))].slice(0, 60) }, { facts: { ...chosenOnly(kept.facts, kept.picked), ...chosenOnly(said.facts, said.picked) }, standing: kept.standing?.on === true, after: next });
         if (!got.ok) return refuse(got.reason);
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }
