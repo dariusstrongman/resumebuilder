@@ -4,6 +4,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { autopilotCall } from './autopilot-web.mjs';
 import { asksAboutUs } from './rules-server.mjs';
 import { SAID, STANDING_WORDS, blanked, chosenOnly, emptied, standingOf, stillEmpty, together, usable } from './standing.mjs';
 import { numbers } from './track.mjs';
@@ -18,7 +19,7 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const KIND = { tick: 'tick', pick: 'choice', sign: 'sign' }, STATE = { waiting: 'queued' };
 
 // ways: the open ways to real jobs by job id, filled from what the door says. null: against the fake company only
-export function dashboard({ store, beside = null, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 10, line = 10, stopMs = 12000, site = 'https://www.atshack.com' }) {
+export function dashboard({ store, beside = null, pilot = null, forgetMore = () => {}, runner, secret, ways = null, systems = ['greenhouse'], real = false, limit = 10, line = 10, stopMs = 12000, site = 'https://www.atshack.com' }) {
   // taken out by the person: it stops, we see that it has stopped, and only then it goes. all: also the line in "Did they get back to you?"
   async function takeOut(person, id, all = true) {
     const idle = store.takeOut(person, id), busy = () => runner?.sessions.get(id);
@@ -99,11 +100,14 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         // the runner took these out of the line and waits for their way. file: they pressed Send, or gave their consent, so the place for files may open too
         need: ways ? store.all("select * from jobs where step = 'opening'").filter((row) => runner.sessions.has(row.id) && !runner.sessions.get(row.id).way).map((row) => { const { job } = store.read(row); return { id: row.id, person: row.person, link: job.site.form, file: row.go !== null || !!job.fileOut || store.holds({ job, row }) }; }) : [] });
       }
+      if (what === 'autopilot-riders' && method === 'GET') return reply(200, { people: pilot?.riders() || [] });
+      if (what === 'autopilot-accounts' && method === 'POST') { const { people = {} } = await body(request, 200000); for (const [id, each] of Object.entries(people)) if (UUID.test(id) && each && typeof each === 'object') pilot?.account(id, each); return reply(200, { ok: true }); }
       if (what === 'way' && method === 'POST') { const { id: job, none } = await body(request, 500); if (store.get('select 1 from jobs where id = ?', String(job))) { if (none === true) ways?.set(String(job), { none: true, at: Date.now() }); else way(String(job), request.headers['x-way']); } return reply(200, { ok: true }); }   // after a restart of ours the door says it again
       const person = String(request.headers['x-person'] || '');
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(person)) return reply(401, {});
       store.person(person, { limit, mode: 'review' });
-      if (what === 'me' && method === 'DELETE') { for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
+      if (what === 'autopilot') { if (id === 'on') return reply(200, { on: !!pilot?.on(person) }); return reply(...await autopilotCall(pilot, { method, part: id, person, read: (most) => body(request, most), before: +url.searchParams.get('before') || 0 })); }
+      if (what === 'me' && method === 'DELETE') { await pilot?.forget(person); forgetMore(person); for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
       if (what === 'answers') {
         if (method === 'GET') return reply(200, { answers: store.kept(person).answers || [] });
         const said = await body(request, 300000), kept = store.kept(person);   // read after the body is here: while it was on its way, another page may have changed something, and an old copy would bring it back
@@ -209,5 +213,5 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       reply(404, {});
     } catch (error) { if (response.headersSent) response.end(); else reply(/size|JSON|body|Unexpected/.test(error.message) ? 400 : 500, { ok: false, reason: 'fields' }); }
   });
-  return { server, listen: (at) => new Promise((done, no) => { server.once('error', no); server.listen(at, () => done(server)); }), stop: () => { server.closeAllConnections(); server.close(); } };
+  return { server, cards: (person) => store.all('select * from jobs where person = ?', person).map((row) => card(store.read(row))), listen: (at) => new Promise((done, no) => { server.once('error', no); server.listen(at, () => done(server)); }), stop: () => { server.closeAllConnections(); server.close(); } };
 }

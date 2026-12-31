@@ -4,6 +4,9 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
+import { Autopilot, wipe } from './autopilot.mjs';
+import { queueOf } from './autopilot-queue.mjs';
+import { searchList, searchOver } from './autopilot-search.mjs';
 import { Box } from './box.mjs';
 import { browsers } from './boxes.mjs';
 import { dashboard } from './dashboard.mjs';
@@ -15,7 +18,7 @@ const env = process.env, real = env.RUNNER_REAL === 'yes', systems = ['greenhous
 const fake = real ? null : createRequire(import.meta.url)('../test/fake-company.cjs'), company = await fake?.start();
 const engine = await loadEngine(path.resolve(env.RUNNER_ENGINE || path.join(import.meta.dirname, '../../extension-build/unpacked-apply')));
 const secret = fs.readFileSync(env.RUNNER_SECRET, 'utf8').trim(), box = new Box(fs.readFileSync(env.RUNNER_KEY_FILE, 'utf8').trim());
-const store = new Store(env.RUNNER_DB, box, engine, { switches: Object.fromEntries(systems.map((id) => [id, { server: 'on', why: 'one job at a time, only for chosen members (door.mjs)' }])), modes: { review: { open: true } }, stopFile: env.RUNNER_STOP || '', gaps: { company: 20000, system: 3000 }, perPerson: 3, rulesDaily: +env.RUNNER_DAILY_RULES || 3 });
+const store = new Store(env.RUNNER_DB, box, engine, { switches: Object.fromEntries(systems.map((id) => [id, { server: 'on', why: 'one job at a time, only for chosen members (door.mjs)' }])), modes: { review: { open: true } }, stopFile: env.RUNNER_STOP || '', gaps: { company: 20000, system: 3000 }, perPerson: 3, rulesDaily: +env.RUNNER_DAILY_RULES || 3, laneFile: env.RUNNER_LANE || '' });
 // practice and real jobs each have their own file. "Delete everything" empties both, and what is past its time goes from both
 const other = path.join(path.dirname(env.RUNNER_DB), path.basename(env.RUNNER_DB) === 'practice.db' ? 'queue.db' : 'practice.db'), beside = fs.existsSync(other) ? new Store(other, box, engine) : null;
 if (beside) { const sweep = () => { try { beside.purge(); } catch (error) { console.error(JSON.stringify({ error: 'the other file: ' + String(error.message).slice(0, 80) })); } }; sweep(); setInterval(sweep, 3600000).unref(); }
@@ -34,9 +37,15 @@ const room = () => {
 };
 const runner = new Runner({ store, engine, chromium: browsers(), ways: (id) => ways.get(id) || null, trust: real ? false : 'fake', name: 'dash', slots: +env.RUNNER_SLOTS || 4, perHost: +env.RUNNER_SLOTS || 4, mostWaiting: 2, holdMs: 15 * 60000, temp: env.RUNNER_TEMP || '/tmp/apply-runner', robots: true,
   hooks: { room, error: (error) => console.error(JSON.stringify({ error: String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 160) })) } });
-const web = dashboard({ limit: +env.RUNNER_DAILY || 10, store, beside, runner, secret, ways, systems, real });
+// Autopilot: only with RUNNER_AUTOPILOT=yes, and then still off until the switch file says on and names the people. Practice picks from a list of invented jobs, never from the real search, and has a
+// file of its own: a yes given in practice is no yes for real jobs. "Delete everything" empties both files, also when Autopilot does not run
+const oops = (error) => console.error(JSON.stringify({ error: 'autopilot: ' + String(error.message).split('\n')[0].replace(/https?:\S+/g, 'address').slice(0, 120) }));
+const pilots = ['autopilot.db', 'autopilot-practice.db'].map((name) => path.join(path.dirname(env.RUNNER_DB), name)), rulesDaily = +env.RUNNER_DAILY_RULES || 3;
+const pilot = env.RUNNER_AUTOPILOT === 'yes' ? new Autopilot({ file: pilots[real ? 0 : 1], box, queue: queueOf(store, beside, (person) => web.cards(person)), search: real ? searchOver(env.RUNNER_SEARCH) : searchList(env.RUNNER_AUTOPILOT_JOBS), switchFile: env.RUNNER_AUTOPILOT_ON || '', maxDay: rulesDaily, error: oops }) : null;
+if (pilot) store.mayGo = (person, id) => pilot.mayGo(person, id);
+const web = dashboard({ limit: +env.RUNNER_DAILY || 10, store, beside, pilot, forgetMore: (person) => { for (const file of pilots) if (fs.existsSync(file)) wipe(file, person); }, runner, secret, ways, systems, real });
 fs.rmSync(env.RUNNER_SOCKET, { force: true });
 await web.listen(env.RUNNER_SOCKET); fs.chmodSync(env.RUNNER_SOCKET, 0o666);
-runner.start();
+runner.start(); pilot?.begins();
 console.log(JSON.stringify({ ready: true, real }));
-for (const name of ['SIGTERM', 'SIGINT']) process.on(name, async () => { setTimeout(() => process.exit(1), 8000).unref(); await runner.stop(); web.stop(); company?.stop(); process.exit(0); });
+for (const name of ['SIGTERM', 'SIGINT']) process.on(name, async () => { setTimeout(() => process.exit(1), 8000).unref(); pilot?.ends(); await runner.stop(); web.stop(); company?.stop(); process.exit(0); });

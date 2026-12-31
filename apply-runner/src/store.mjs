@@ -276,7 +276,7 @@ export class Store {
       if (no) return { ok: false, reason: no };   // the consent, and Autopilot, once more at the last moment
       // nobody pressed Send, but there is a consent for this one, it still holds, and the runner found nothing on the form that is the person's
       const lane = !mine.go && mine.consent === 1 && job.consent && this.lane(job.site.id), noted = lane && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.consent.at);
-      if (!(applies && noted) && !covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && !alone(modeOf(person.mode, this.modes), job.match)
+      if (!(applies && noted) && !covered(mine.go && box.open(held.key, 'go|' + job.id, mine.go), [...(job.earlier || []), ...message.plan]) && (job.consent?.kind === 'rules' || !alone(modeOf(person.mode, this.modes), job.match))   // what Autopilot brought goes out by Autopilot's yes or by the person's own Send, never by the mode of the dashboard
         && !(applies && !mine.go && this.applySends && fresh(job.press, now) && this.get('select 1 from presses where job = ? and person = ? and key = ? and at = ? and sent_at is null', job.id, row.person, this.keyOf(row.person, job), job.press.at))) return { ok: false, reason: 'review' };
       this.run('insert into claims values (?, ?, ?, ?, ?)', row.person, engine.keyOf(ask), ask.company, now, lane && job.consent.kind === 'rules' ? 'rules' : 'runner'); job.claimedAt = now;   // the primary key is the last word: a second one is refused by the database itself
       engine.submitting(job, message);
@@ -316,7 +316,8 @@ export class Store {
   cancel(held) {
     const { job, row } = held;
     return this.step(() => {
-      const now = this.get("select stop, go from jobs where id = ? and runner = ? and step = 'SUBMITTING'", job.id, held.owner), off = !!now && !now.go && job.consent?.kind === 'rules' && this.pilotNo(row, job);
+      const now = this.get("select stop, go, consent from jobs where id = ? and runner = ? and step = 'SUBMITTING'", job.id, held.owner);
+      const off = !!now && !now.go && job.consent?.kind === 'rules' && (now.consent !== 1 || !this.lane(job.site.id) || this.pilotNo(row, job));   // the plan, the account, our switch: they set no "stop", so they are asked about once more
       if (!now || !now.stop && !this.halted && !off) return '';
       this.run("delete from claims where person = ? and key = ? and at = ? and by in ('runner', 'rules')", row.person, this.keyOf(row.person, job), job.claimedAt);
       this.run('update presses set sent_at = null where job = ?', job.id);

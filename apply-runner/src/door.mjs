@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
+import { accountsOf } from './autopilot-accounts.mjs';
+import { AUTOPILOT_CALLS } from './autopilot-web.mjs';
 import { openGate } from './gate.mjs';
 import { hostsOf, jobOf } from './way.mjs';
 
@@ -33,14 +35,14 @@ export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }
 }
 
 // what may be asked at all: [method, path, most bytes]
-const ONE = '/jobs/([0-9a-f-]{36})', ASK = [['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
+const ONE = '/jobs/([0-9a-f-]{36})', ASK = [...AUTOPILOT_CALLS, ['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
   ['GET', '/replies', 0], ['POST', '/replies', 3000], ['POST', '/replies/([0-9a-f-]{36})', 500], ['DELETE', '/replies/([0-9a-f-]{36})', 100],
   ['PUT', '/consent', 5000], ['DELETE', '/consent', 100], ['DELETE', ONE + '/(consent)', 100], ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live|again|stop)', 100], ['POST', ONE + '/(code)', 300], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
 
 // real: false = no way to a real job is ever opened. stand: the socket of the fake company; then every way is opened as for a real job, but ends there, whatever name was asked for
 // only: the one job (jobOf) that a way may be opened to. null: any job of these systems
-export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 7, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', base = '/apply', dial, note = () => {}, now = Date.now }) {
+export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 7, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', accounts = null, accountsMs = 10 * 60000, base = '/apply', dial, note = () => {}, now = Date.now }) {
   const answers = real ? dial : stand ? async () => net.connect(stand) : null;   // who picks up at the end of a way. The only thing in here that differs
   const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
@@ -80,6 +82,11 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
     } finally { asking = false; }
   }, 1000); watch.unref();
 
+  // Autopilot runs while its people are away: is their plan still paid, their account open, their mark there? Asked here, because the runner has no network. No answer = nothing is told, and after a day the runner stops them
+  const look = async (ids) => { const people = await accounts(ids); await inside('POST', '/autopilot-accounts', { body: Buffer.from(JSON.stringify({ people })) }).then((reply) => reply.resume()); };
+  const round = async () => { try { const { people } = JSON.parse(await text(await inside('GET', '/autopilot-riders'))); for (let i = 0; i < people.length; i += 50) await look(people.slice(i, i + 50)); } catch (error) { note({ accounts: String(error.message).slice(0, 40) }); } };
+  const rounds = accounts && setInterval(round, accountsMs); rounds?.unref?.(); if (accounts) setTimeout(round, 2000).unref();
+
   const server = http.createServer({ requestTimeout: 60000, headersTimeout: 10000, maxHeaderSize: 16384 }, async (request, response) => {
     const from = request.headers.origin, head = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
     if (from === site) Object.assign(head, { 'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '3600', 'Access-Control-Expose-Headers': 'Retry-After' });
@@ -110,8 +117,8 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
       const me = token && await who(token);
       if (!me) { byStranger(address); return no(401, 'link'); }
       if (!byPerson(me.id)) return no(429, 'often', { 'Retry-After': '10' });
-      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, only: me.chosen && real && only ? only.link : null });
-      if (!me.chosen && !(method === 'DELETE' && /^\/(me|replies\/[0-9a-f-]{36})$/i.test(where))) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted, or one application
+      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, autopilot: me.chosen && await inside('GET', '/autopilot/on', { headers: { 'x-person': me.id } }).then(text).then((said) => JSON.parse(said).on === true).catch(() => false), only: me.chosen && real && only ? only.link : null });
+      if (!me.chosen && !(method === 'DELETE' && /^\/(me|replies\/[0-9a-f-]{36})$/i.test(where)) && !(method === 'POST' && /^\/autopilot\/(pause|withdraw)$/.test(where))) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted, or one application
       const ask = ASK.find((each) => each.method === method && each.at.test(where));
       if (!ask) return no(404, 'path');
       const headers = { 'x-person': me.id }, body = ask.most ? await read(request, ask.most) : undefined, [, id = '', part = ''] = where.match(ask.at);
@@ -136,19 +143,22 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
         if (value.ok === true && one?.person === me.id) { one.gate.close(); ways.delete(id); }
         return say(reply.statusCode, value);
       }
-      return await pass(await inside(method, where, { headers, body }));
+      if (accounts && method === 'POST' && /^\/autopilot\/(start|resume)$/.test(where)) await look([me.id]).catch((error) => note({ accounts: String(error.message).slice(0, 40) }));   // asked anew at the start, so nobody starts on yesterday's plan
+      const before = where === '/autopilot/log' && /[?&]before=(\d{1,15})(&|$)/.exec(request.url)?.[1];
+      return await pass(await inside(method, where + (before ? '?before=' + before : ''), { headers, body }));
     } catch (error) { note({ failed: String(error.code || error.status || error.message).slice(0, 40) }); if (response.headersSent) response.end(); else no(error.status || 502, error.status ? 'size' : 'server'); }
   });
   server.maxConnections = 300;
-  return { server, ways, listen: (at) => new Promise((done, fail) => { if (typeof at === 'string') fs.rmSync(at, { force: true }); server.once('error', fail); server.listen(at, () => { if (typeof at === 'string') fs.chmodSync(at, 0o666); done(server); }); }), stop: () => { clearInterval(watch); for (const { gate } of ways.values()) gate.close(); ways.clear(); server.closeAllConnections(); server.close(); } };
+  return { server, ways, listen: (at) => new Promise((done, fail) => { if (typeof at === 'string') fs.rmSync(at, { force: true }); server.once('error', fail); server.listen(at, () => { if (typeof at === 'string') fs.chmodSync(at, 0o666); done(server); }); }), stop: () => { clearInterval(watch); clearInterval(rounds); for (const { gate } of ways.values()) gate.close(); ways.clear(); server.closeAllConnections(); server.close(); } };
 }
 
 // on the server: node door.mjs
 if (process.argv[1] === import.meta.filename) {
   const env = process.env, need = (name) => env[name] || (console.error('missing ' + name), process.exit(2)), note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), ...what }));
   const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes', only = jobOf(env.APPLY_ONLY || '');
+  const keyFile = path.join(env.CREDENTIALS_DIRECTORY, 'accounts'), accountsKey = fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '';   // without it Autopilot can't start for anybody
   if (real && !only && env.APPLY_ONLY !== 'any') { console.error('APPLY_ONLY is no job'); process.exit(2); }   // never open wider than somebody wrote down
-  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, stand: real ? '' : path.join(path.dirname(need('RUNNER_SOCKET')), 'company.sock'), only, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note });
+  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, stand: real ? '' : path.join(path.dirname(need('RUNNER_SOCKET')), 'company.sock'), only, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note, accounts: accountsKey ? accountsOf({ url: env.SUPABASE_URL, key: env.SUPABASE_KEY, secret: accountsKey }) : null });
   await one.listen(need('LISTEN')); note({ listening: true, real, one: Boolean(only) });
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { one.stop(); setTimeout(() => process.exit(0), 300); });
 }
