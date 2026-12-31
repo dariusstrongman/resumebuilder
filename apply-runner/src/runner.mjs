@@ -88,6 +88,9 @@ export class Runner {
   async stop() { this.going = false; clearInterval(this.beat); await Promise.all([...this.sessions.values()].map((each) => each.drop('stopping'))); await Promise.all(this.line || []); fs.rmSync(this.folder, { recursive: true, force: true }); }
 }
 
+// Is it the page itself that goes somewhere? null: a window the page has just opened, which has no frame yet. Nothing of that goes anywhere
+export const goesItself = (request, page) => { if (!request.isNavigationRequest()) return false; try { return request.frame() === page.mainFrame(); } catch (_) { return null; } };
+
 export async function robotsFine(runner, site, page) {
   const { origin } = new URL(site.form);
   if (!runner.robots) return true;
@@ -219,7 +222,7 @@ class Session {
     context.on('page', (other) => { if (other !== page) other.close().catch(() => {}); });
     await context.routeWebSocket(/.*/, (socket) => { const early = this.job.step !== 'SUBMITTING' && this.ownSystem(socket.url()); if (early) refused['held socket'] = (refused['held socket'] || 0) + 1; return !early && mayGo(way, socket.url()) ? void socket.connectToServer() : void socket.close(); });
     await context.route(() => true, async (route) => {
-      const request = route.request(), main = request.isNavigationRequest() && request.frame() === page.mainFrame();
+      const request = route.request(), main = goesItself(request, page); if (main === null) { refused['a window'] = (refused['a window'] || 0) + 1; return route.abort('blockedbyclient').catch(() => {}); }
       // The gate, once more, at the wire: some forms send by themselves, when the last field is filled or the file is attached. Before our own click, or the person's own press on Submit in the live view (auto.byhand, on disk by then), nothing is posted to
       // the company's system, at whatever address of it, so nothing can arrive that nobody pressed Send on, and no second try can bring it a second time. While everything is halted nothing goes at all
       const posts = this.toCompany(request);

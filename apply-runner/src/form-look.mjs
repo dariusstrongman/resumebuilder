@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { AGENT, refusedStatus, refusedWords } from './rules-server.mjs';
-import { robotsFine } from './runner.mjs';
+import { goesItself, robotsFine } from './runner.mjs';
 import { boardOf } from './store.mjs';
 import { mayGo } from './way.mjs';
 
@@ -49,7 +49,7 @@ export const formLook = (runner) => async ({ id, person, url, still = () => true
     const lock = await page.goto(LOCK, { timeout: 20000 }).then((reply) => reply.text(), () => ''); if (way ? lock : lock !== 'fake company server') return no('later');   // the way out is not what it has to be. Nothing was opened
     context.on('page', (other) => { if (other !== page) other.close().catch(() => {}); });
     await context.routeWebSocket(/.*/, (socket) => { socket.close(); });
-    await context.route(() => true, (route) => { const request = route.request(), main = request.isNavigationRequest() && request.frame() === page.mainFrame(); return (/^(GET|HEAD|OPTIONS)$/.test(request.method()) && !off() && (!way || Date.now() < way.until && mayGo(way, request.url(), main)) ? route.continue() : route.abort('blockedbyclient')).catch(() => {}); });
+    await context.route(() => true, (route) => { const request = route.request(), main = goesItself(request, page); return (main !== null && /^(GET|HEAD|OPTIONS)$/.test(request.method()) && !off() && (!way || Date.now() < way.until && mayGo(way, request.url(), main)) ? route.continue() : route.abort('blockedbyclient')).catch(() => {}); });
     const refused = (why) => { store.setSwitch('host:' + host, 'chrome', why); return no('refused'); };
     if (!(await robotsFine(runner, site, page))) return refused('robots.txt asks programs to stay away');
     if (off()) return no('later');

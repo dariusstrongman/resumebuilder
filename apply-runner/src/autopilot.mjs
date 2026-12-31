@@ -384,11 +384,11 @@ export class Autopilot {
 
   // ---- a resume of its own for every job ----
   // One job, one order, for good: the row is on disk before the maker is called, its key is the posting, and nothing but "not taken" takes it away. So a crash, a second server, a pause or a new try find it there
-  // state: 'asked', 'ready' (the resume is in it), 'used' (sent, or too old: the resume is gone, the row stays)
+  // state: 'asked', 'ready' (the resume is in it), 'sent' (or maybe sent) and 'used' (nobody needed it for a week): the resume is gone, the row stays
   posting(person, job) { return this.box.mark(person, 'order ' + link(job.url)); }
   order(person, job) { const row = this.get('select * from orders where person = ? and job = ?', person, this.posting(person, job)); return row ? { ...row, ...this.read(person, 'order|' + row.id, row.what) } : null; }
   write(person, id, state, what) { this.run('update orders set state = ?, what = ? where id = ? and person = ?', state, this.seal(person, 'order|' + id, what), id, person); }
-  spent(person, job) { const order = this.order(person, job); if (order && order.state !== 'used') this.write(person, order.id, 'used', { feed: order.feed, base: order.base, form: order.form }); }
+  spent(person, job) { const order = this.order(person, job); if (order && order.state !== 'sent') this.write(person, order.id, 'sent', { feed: order.feed, base: order.base, form: order.form }); }
   base(kit) { return sha([kit.resume.base64, kit.resumeText]); }
   // the finished resume, only if it is this person's, for this job, and made from the resume they have now
   made(person, job) { const order = this.order(person, job), kit = this.kit(person); return order?.state === 'ready' && kit && order.doc.person === person && order.doc.id === order.id && order.doc.job === order.feed && order.base === this.base(kit) ? { ...order.doc, form: order.form } : null; }
@@ -430,6 +430,7 @@ export class Autopilot {
       if (said?.ok === false) { this.run("delete from orders where id = ? and state = 'asked'", ask.id); return wait('maker', 10 * MINUTE); }
       order = this.order(person, job); if (!order) return;
     }
+    if (order.state === 'sent') return this.hold(person, id, {}, 'skipped', 'before');
     if (order.state === 'asked') {
       const kit = this.kit(person); if (!kit) return;
       let said = null; try { said = await this.maker?.look({ id: order.id, person }); } catch (error) { this.error(error); }

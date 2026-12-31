@@ -82,7 +82,7 @@ Base address, sign-in, origin and the errors 401, 403, 429, 5xx: as in DASHBOARD
 
 ### kit
 
-What an application is made of, because nobody is there to press: `{ "profile": {...}, "resume": {...}, "resumeText": "...", "saved": {...}, "country": "US", "tz": "America/Chicago" }`: the fields of the same name you put into an application for `POST jobs`. `tz` is the browser's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`): the day and its ceiling turn at midnight there; without it at midnight Central. Facts and saved answers are the ones the setup keeps (`PUT me`, `PUT answers`); do not send them again. Send the kit before `first` and again when the resume changes.
+What an application is made of, because nobody is there to press. The resume in it is what each job's own resume is made from. It is never sent itself: `{ "profile": {...}, "resume": {...}, "resumeText": "...", "saved": {...}, "country": "US", "tz": "America/Chicago" }`: the fields of the same name you put into an application for `POST jobs`. `tz` is the browser's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`): the day and its ceiling turn at midnight there; without it at midnight Central. Facts and saved answers are the ones the setup keeps (`PUT me`, `PUT answers`); do not send them again. Send the kit before `first` and again when the resume changes.
 
 ### applied
 
@@ -117,13 +117,25 @@ Reasons for `start`: `words` (not ours: load again), `rules`, `kit`, `first` (th
   "yours": [{ "id": "8a…", "title": "NOC Technician", "company": "Sample Networks", "place": "Dallas, TX", "at": 1798671000000,
               "reason": "question", "say": "It asks something only you can answer.", "url": "https://…", "can": "answer" }],
   "skipped": [{ "title": "Systems Technician", "company": "Demo Corp", "at": 1798670000000, "reason": "closed", "say": "The job is closed." }],
-  "going": [{ "id": "9b…", "title": "…", "company": "…", "state": "queued" }],
+  "going": [{ "id": "9b…", "title": "…", "company": "…", "state": "queued", "say": "Your resume for this job is being made." }],
   "more": null }
 ```
+
+`going` with a `say`: the job waits for its own resume, and that is the reason to show. The others go on meanwhile.
 
 Newest first, 50 at a time. `more`: the value for `before`, or null. `sent` holds only what went out. What may have gone out stands in `yours` with the reason `unsure`: never counted as sent, never tried again. `id` is the application's number for `jobs/:id/copy` and `jobs/:id/picture`.
 
 `can: "answer"`: the card is still on our server, open it with the calls you have (`GET jobs`, `answer`, `send`). `can: "open"`: only on the company's page, `url`. A card turns from `answer` to `open` after 7 days.
+
+## A resume of its own for every job
+
+A job goes through these steps: a look at the form (`src/form-look.mjs`: is there a place for a cover letter?), one order (`src/autopilot-maker.mjs`), waiting, then the line as before. Without a finished resume for exactly this person and this job nothing goes to the line.
+
+- **The maker is one small part** with two calls, `order` and `look`; its file says what goes in and out. The server has none yet: with real jobs every one of them waits and nothing is sent. Practice has a made-up one.
+- **Never two orders for one job.** The order is on disk before the maker is called, filed under the posting's address, and stays there for a year. A crash, a second server, a pause or a new try find it. If nobody knows whether an order arrived, it is not given again.
+- **Never more orders a day than the server's maximum** (3), in the person's own day. One that ends at a question counts too.
+- **Used only when** the maker says finished, the file is whole, person, job and order number are the ones we asked for, their last name is in it, and their own resume has not changed since.
+- **Cover letter:** a place for a file gets the file, a field to type in gets the text, a form without a place or with more than one gets none.
 
 ## The reasons
 
@@ -138,6 +150,7 @@ Always show `say`; use the code only for icons and groups.
 | `check` | a "are you human" check |
 | `account` | the company wants an account or a sign-in |
 | `by-hand` | this company takes no applications from a server |
+| `resume` | a week went by and there is no resume made for this job. Nothing was sent |
 | `again` | our time ran out, one press goes on (`POST jobs/:id/again`). The form is filled in again and comes back to them to check and send |
 | `cut` | "We stopped before sending." A restart or our own trouble ended it twice, and the record proves that nothing went out. After the first time it goes back in line by itself (until then in `skipped`) |
 | `unsure` | "Not sure it arrived." Never sent again by itself |
