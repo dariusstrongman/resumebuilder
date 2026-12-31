@@ -259,9 +259,8 @@
   function adviceText(advice) {
     if (!advice) return '';
     if (advice.level === 'one') return 'Your experience fits well on 1 page.';
-    if (advice.level === 'between') return '1 page recommended. Pick 2 if you want to keep more detail' + (advice.older ? ' on older jobs.' : '.');
-    return '2 pages recommended for you. ' + (advice.years && advice.jobs ? 'You have ' + advice.years + ' years and ' + advice.jobs + ' jobs. ' : '') +
-      'One page would leave out some ' + (advice.older ? 'older ' : '') + 'details.';
+    if (advice.level === 'between') return '1 page is highly recommended. Pick 2 only if you need more detail' + (advice.older ? ' on older jobs.' : '.');
+    return '1 page is highly recommended. ' + (advice.years && advice.jobs ? 'With ' + advice.years + ' years and ' + advice.jobs + ' jobs, 2 pages can work too.' : 'With this much experience, 2 pages can work too.');
   }
 
   // PAGE_CHOICE: what the person picked, never what we recommend. The tab's own pick wins; a link opened in a new tab
@@ -296,7 +295,7 @@
       if (options.long) options.long(!!advice && advice.level !== 'one', !!advice);      // 12-31, Darius: when it fits on 1 page, 2 is not offered
       var words = options.long && advice && advice.level === 'one' ? '' : adviceText(advice);      // then the box itself says it
       if (line.textContent !== words) line.textContent = words;
-      take.hidden = !(advice && advice.level === 'two' && options.pages() !== '2');
+      take.hidden = true;      // 12-31, Darius: we push 1 page; 2 is only in the list
     }
     function read() {
       var text = options.text() || '';
