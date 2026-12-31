@@ -13,6 +13,8 @@
 
 **SEARCH FILTERS, measured on 1.17 million live jobs:** server code is ready on search-filters-1230 (not installed). Show hours (58% state it), level (about 45%) and posted 3 or 7 days (76% have a date). Do NOT show shift (12%) or "Today" (1%), and no "Distance hides N jobs". Never show checks company and job title only, so say so. Count call `action: "count"`: wait 300 ms after the last move. "not listed" comes from `unlisted`.
 
+**AUTOPILOT (11:50 PM):** Rules start filled in from the job search. First view: jobs (several), distance, lowest pay, most a day. "More rules": hours, how well it must fit (60, 75, 85 percent in words), what to do when pay or hours are not listed (`unsaid`), never send to. No shift. Counts from `fits`. Without Pro: never show a pretend "Applying now". Show how many of THEIR jobs are on a system that is switched on, four of them, the price and Go Pro. No such count from the server: leave the number out. The whole tab still waits for the server's `autopilot: true`.
+
 **Newest in the master (12-30, 10 PM), still not approved; wins over older notes below:**
 - Jobs: the tailoring offer is a slim strip straight under the job title, before the facts and About this job.
 - Settings has five parts with a side menu: My answers, Job search, Account, API, Privacy and data. "My answers" shows every saved detail used to apply, where it came from (resume, person, company question) and what is missing; each row is changed in place. Build it on the existing apply setup data; never invent a field the server does not keep.
