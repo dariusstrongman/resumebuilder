@@ -141,7 +141,7 @@
       if (at === 'home') { build('wait', 'Autopilot', '\u00A0', ['live', 'ans']); box.live.classList.add('au-live', 'is-wait'); box.ans.classList.add('is-wait'); if (tall()) box.live.style.minHeight = tall() + 'px'; box.live.append(el('p', 'au-sub', 'One moment')); } else frame('One moment', []);
     }
     function tall(now) { try { var k = 'atsAutopilotTall', me_ = o.me + '|' + root.innerWidth + '|'; if (now) root.localStorage.setItem(k, me_ + now); else { var s = root.localStorage.getItem(k) || ''; return s.indexOf(me_) === 0 ? +s.slice(me_.length) : 0; } } catch (e) {} return 0; }      // how high the first card stood at the last visit: the shape before the answer is as high, so nothing moves
-    function tile(name, cls) { var i = el('i', 'au-lg' + (cls ? ' ' + cls : ''), root.ATSTile.letter(name)); i.setAttribute('aria-hidden', 'true'); return i; }
+    function tile(name, cls) { var i = el('i', 'au-lg' + (cls ? ' ' + cls : ''), root.ATSTile.letter(name)); i.setAttribute('aria-hidden', 'true'); i.dataset.face = i.textContent; i.style.setProperty('--face', root.ATSTile.colour(name)); return i; }      // the letter every page has for this company (assets/tile.js); its colour stands by, the master draws it quiet
     function svg(s) { var x = el('span'); x.innerHTML = s; return x.firstChild; }
     function quiet_(words, f, label) { var b = button('au-or', words, f); if (label) b.setAttribute('aria-label', label); return b; }
 
@@ -344,7 +344,7 @@
         if (!jobs_.length) return void add(firstBox, el('p', '', 'No job fits right now'), el('p', 'au-s', 'Autopilot can still start. It looks again every day.'));
         jobs_.forEach(function (j) {
           var b = quiet_('Leave out', async function (x) { x.disabled = true; try { var a = await sure(A.first(out.concat(j.id))); out.push(j.id); jobs_ = list(a.jobs); if (at === 'home') firstJobs(); live.textContent = j.title + ' is left out.'; } catch (e) { x.disabled = false; o.say(why(e), null, true); } }, 'Leave out: ' + j.title + ', ' + j.company);
-          firstBox.append(add(el('div'), tile(j.company), add(el('span'), el('b', '', j.title), el('span', 'au-s', [j.company, j.remote ? 'From home' : j.place, pay(j)].filter(Boolean).join(', ')), r.mode !== 'review' && j.alone === false ? el('span', 'au-why', 'We ask you first. ' + (j.why || '')) : null), typeof j.pct === 'number' ? el('b', 'au-pc', Math.round(j.pct) + '%') : null, b));
+          firstBox.append(add(el('div'), tile(j.company), add(el('span'), el('b', '', j.title), el('span', 'au-s', [j.company, j.remote ? 'from home' : j.place, pay(j).replace(/^[A-Z]/, function (x) { return x.toLowerCase(); })].filter(Boolean).join(', ')), r.mode !== 'review' && j.alone === false ? el('span', 'au-why', 'We ask you first. ' + (j.why || '')) : null), typeof j.pct === 'number' ? el('b', 'au-pc', Math.round(j.pct) + '%') : null, b));
         });
       });
     }
@@ -480,7 +480,7 @@
       add(w, el('b', '', j.title), ', ' + j.company, s);
       if (x.k === 'sent' || x.unsure) { if (j.copy) act = quiet_(x.unsure ? 'What we filled in' : 'See proof', function (b) { full(b, j); }, (x.unsure ? 'What we filled in: ' : 'See proof: ') + name); }
       else if (x.k === 'you') {
-        if (j.need) { s.append(' ' + need(j.need) + (j.secs ? ', ' + time(j.secs) : '') + '. '); s.append(quiet_('Not interested', function () { drop(j); }, 'Not interested: ' + name)); act = button('g-btn', { question: 'Answer it', tick: 'Read it', sign: 'Sign it', code: 'Enter the code', person: 'Open it', account: 'Finish it', company: 'Finish it' }[j.need.kind] || 'Look at it', function () { all = []; go('do/' + encodeURIComponent(j.id)); }); }
+        if (j.need) { s.append(' ' + (j.need.kind === 'person' ? 'Tick one box' : need(j.need)) + (j.secs ? ', ' + time(j.secs) : '') + '. '); s.append(quiet_('Not interested', function () { drop(j); }, 'Not interested: ' + name)); act = button('g-btn', { question: 'Answer it', tick: 'Read it', sign: 'Sign it', code: 'Enter the code', person: 'Open it', account: 'Finish it', company: 'Finish it' }[j.need.kind] || 'Look at it', function () { all = []; go('do/' + encodeURIComponent(j.id)); }); }
         else if (j.can === 'answer') act = button('g-btn', 'Answer it', function () { came = 0; root.location.hash = '#apply/' + encodeURIComponent(j.id); }); else if (url) { act = el('a', 'g-btn', 'Open their page'); act.href = url; act.target = '_blank'; act.rel = 'noopener noreferrer'; }      // a server without the handoff: the card in Apply, or the company's page
         if (act) { act.setAttribute('aria-label', act.textContent + ': ' + name); act.dataset.key = 'you' + j.id; }
       }
