@@ -69,7 +69,7 @@
   var draft = null;      // what was typed before "Skip for now", for this visit only
   function make(me, got, who, yesWords) {
     var f = { profile: Object.assign({}, me && me.profile), facts: Object.assign({}, me && me.facts), yes: me && me.yes || null, two: {}, note: {}, hint: '', skills: [], certs: [], languages: [], leaving: [], allCerts: false, noSkills: false };
-    Object.keys(f.facts).forEach(function (k) { if (f.facts[k] === 'ask' && PRIVATE.indexOf(k) < 0) delete f.facts[k]; }); if (!(f.facts.setup >= 2)) PRIVATE.forEach(function (k) { if (f.facts[k] === 'decline') delete f.facts[k]; });      // an older setup chose this for them
+    Object.keys(f.facts).forEach(function (k) { if (f.facts[k] === 'ask' && PRIVATE.indexOf(k) < 0) delete f.facts[k]; }); if (!(me && me.picked === true)) PRIVATE.forEach(function (k) { if (f.facts[k] === 'decline') delete f.facts[k]; });      // an older setup chose this for them
     Object.keys(got.found).forEach(function (key) {
       var list = got.found[key]; if (!list.length) return; var to = key === 'education' ? f.facts : f.profile, ids = Object.keys(list[0].value).filter(function (k) { return k !== 'at'; });
       if (ids.some(function (k) { return to[k]; })) return;      // they said so themselves: that stands
@@ -106,7 +106,7 @@
     var langs = f.languages.filter(function (l) { return l.level; }); if (langs.length && langs.length === f.languages.length) facts.languages = langs;
     var left = f.leaving.filter(function (l) { return String(l.reason || '').trim(); }); if (left.length) facts.leaving = left;
     facts.setup = 2;      // approved with these rules: what stood there was kept
-    return Object.assign({}, me, { profile: profile, facts: facts, yes: f.yes ? { words: yesWords, at: f.yes.at || now } : null, approved: now });
+    return Object.assign({}, me, { profile: profile, facts: facts, yes: f.yes ? { words: yesWords, at: f.yes.at || now } : null, picked: true, approved: now });
   }
 
   // ================================================================ the screen

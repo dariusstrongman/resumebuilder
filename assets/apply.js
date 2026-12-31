@@ -194,7 +194,7 @@
     async function handOver(p) {
       try {
         var job = p.job, no, r; for (var i = 0; ; i++) {
-        r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: p.profile, approvedAt: Date.now(), mode: 'review', consent: p.consent, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow);
+        r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, resumeText: p.text, profile: p.profile, approvedAt: Date.now(), mode: 'review', consent: p.consent, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
         if (mines[p.id] !== p) { if (r.ok) o.calls.remove(p.id).catch(function () {}); return; } no = (r.refused || [])[0] || (r.ok ? null : r);
         if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mines[p.id] !== p) return;         // it has this one already, or is still closing the last try
         if (i >= 6) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mines[p.id] !== p) return; }
@@ -504,7 +504,7 @@
         if (q.pay) { var row = el('div', 'ap-pay'), amount = el('input'), per = el('select'), said = function () { var m = parseFloat(amount.value.replace(/[$,\s]/g, '')); set(m > 0 ? { amount: m, unit: per.value } : null); }; amount.type = 'text'; amount.inputMode = 'decimal'; amount.placeholder = '$'; amount.setAttribute('aria-label', q.ask); per.setAttribute('aria-label', 'Per hour or per year'); [['hour', 'an hour'], ['year', 'a year']].forEach(function (u) { var z = el('option', '', u[1]); z.value = u[0]; per.append(z); }); amount.value = v ? '$' + Number(v.amount).toLocaleString('en-US') : ''; per.value = v ? v.unit : 'hour'; amount.addEventListener('input', said); per.addEventListener('change', said); s.append(add(row, amount, per)); }
         else s.append(choice('me' + q.id, q.options, q.many ? v || [] : v === undefined ? '' : String(v), set, q.many)); c.append(s);
       });
-      var own = el('fieldset', 'ap__q'), now_ = PRIVATE.some(function (k) { return f.facts[k] === 'ask'; }) ? 'ask' : PRIVATE.some(function (k) { return f.facts[k] === 'decline'; }) ? 'decline' : 'empty';
+      var own = el('fieldset', 'ap__q'), now_ = PRIVATE.some(function (k) { return f.facts[k] === 'ask'; }) ? 'ask' : me && me.picked === true && PRIVATE.some(function (k) { return f.facts[k] === 'decline'; }) ? 'decline' : 'empty';
       add(own, el('legend', '', 'Race, gender, disability and veteran status'), el('small', '', 'Optional questions about you, and about accommodations for the interview, stay empty unless you choose an answer. You can answer them yourself for any job.'), choice('meown', { empty: 'Leave it empty', decline: 'I do not want to answer', ask: 'Ask me each time' }, now_, function (v) { PRIVATE.forEach(function (k) { if (v === 'empty') delete f.facts[k]; else f.facts[k] = v; }); f.dirty = true; count(); })); add(c, el('h2', '', 'Private questions'), own);
       if (yesWords) { var box = el('div', 'ck__agree'), text = el('p', 'ck__text', yesWords), l = el('label', 'ck__tick'), i = el('input'); text.id = 'meYes'; i.type = 'checkbox'; i.checked = !!f.yes; i.setAttribute('aria-describedby', 'meYes'); i.addEventListener('change', function () { f.yes = i.checked ? { words: yesWords, at: Date.now() } : null; f.dirty = true; count(); }); add(c, el('h2', '', 'Standard boxes'), add(box, text, add(l, i, el('span', '', 'Yes, do this for me'))), el('p', 'ck__empty', 'Leave it off and we ask you each time.')); }
       rest();
@@ -519,7 +519,7 @@
       async function done() {
         var left = open_(); [].forEach.call(c.querySelectorAll('[data-need]'), function (z) { z.classList.toggle('is-open', left.indexOf(z) >= 0); }); if (left.length) { left[0].scrollIntoView({ block: 'center', behavior: gently() }); left[0].querySelector('input,select').focus({ preventScroll: true }); return; }
         save.disabled = true; save.textContent = 'Saving'; var next = Object.assign({}, me, { profile: f.profile, facts: f.facts, yes: f.yes });
-        try { var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; shown = ''; leave(); o.say('Your answers are saved.'); }
+        try { next.picked = true; var a = await o.calls.saveMe(next); if (!a.ok) throw new Error('server'); me = next; form = null; shown = ''; leave(); o.say('Your answers are saved.'); }
         catch (e) { save.disabled = false; save.textContent = 'Save'; o.say(/signed-out/.test(e.message) ? NO.link : 'Not saved. Check your connection and try again.', null, true); }
       }
       add(foot, said_, add(el('div', 'jf-acts'), save, button('jf-second', 'Cancel', function () { form = null; leave(); }))); count(); put(foot);
