@@ -15,6 +15,8 @@ For the site side. Base address: `https://api.atshack.com/apply` (`window.ATS_AP
 
 **`GET status`** -> `{ ok: true, on: true | false, only: null | link }`. `only`: the server takes this one job and refuses every other with `server-off`. Show "Apply for me" only on the job with the same board and number (`/<board>/jobs/<number>`; the host may be `boards.` or `job-boards.`). `null`: every Greenhouse job. Ask it once after sign-in and load `apply.js` only when `on` is true. A member who is not chosen gets `on: false`, never an error.
 
+While the server is closed (practice), or real for named people only, `status` says `on: false, closed: true` to every chosen member who is not named on the server. Their other calls get 503 `closed`; stop, take out, take a yes back and delete work for them as always, also without Pro and without the mark. `practice: true` in `status`, `GET jobs` and on every card: it goes to our own practice form. Never show such a card as sent, and never book it as an application.
+
 ## The calls
 
 | Call | Answer |
@@ -44,7 +46,7 @@ Apply, Send and Start again are always taken and go into one line; nothing depen
 | `GET jobs` | also `day: { used, limit }` (sent today, plus what is on the way or waits for them: the same sum a refusal uses), `room: { running, most }`, `consent` (below) |
 | card in the line | `state: "queued"`, or `"sending"` after Send, with `line` (1 = next), `waits: "turn" \| "company"`, `waitFrom`, `waitTo` in whole minutes |
 | card at `check` | `until`: when it goes, in ms (7 days). No page is open for it |
-| `POST jobs` refuses | `daily` with `next` (when their next day begins, ms), `line-full` (10 in the line), `busy` (this id is known), `server-off`, `site`, `fields`, `off` (no consent taken here). `tz` (`Intl` name of the browser) in the body sets whose day it is; `tomorrow: true` keeps it for the next day instead of refusing; `POST jobs/:id/send` takes both too. Such a card has `from` (ms) and no `line` |
+| `POST jobs` refuses | `daily` with `next` (when their next day begins, ms), `line-full` (10 in the line), `busy` (this id is known), `server-off`, `site`, `fields`, `off` (no consent taken here). `plan`: their Pro is not active, asked for by the server at `POST jobs`, `send` and `again`; when it can't be read the reason is `server-off`. `tz` (`Intl` name of the browser) in the body sets whose day it is; `tomorrow: true` keeps it for the next day instead of refusing; `POST jobs/:id/send` takes both too. Such a card has `from` (ms) and no `line` |
 | `POST jobs/:id/stop` | `{ ok, state }`; `closed` after Submit |
 
 ## Apply for me without asking again

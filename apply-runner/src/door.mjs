@@ -15,15 +15,15 @@ export const limiter = (perMinute, now = Date.now) => { const seen = new Map(); 
 
 // Who is it? Supabase says so, asked with the visitor's own sign-in. Chosen: the mark in app_metadata, which only our service key can write
 export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }) {
-  const known = new Map();
-  return async (token) => {
+  const known = new Map(), ask = (at, token) => get(url + at, { headers: { apikey: key, Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+  const who = async (token) => {
     if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 6000) return null;
     let ends; try { ends = JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).exp * 1000; } catch (_) { return null; }
     if (!(ends > now())) return null;
     const mark = createHash('sha256').update(token).digest('base64'), was = known.get(mark);
     if (was && was.till > now()) return was;
     known.delete(mark);
-    const reply = await get(`${url}/auth/v1/user`, { headers: { apikey: key, Authorization: `Bearer ${token}`, Accept: 'application/json' }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+    const reply = await ask('/auth/v1/user', token);
     if (reply.status === 401 || reply.status === 403) return null;
     if (!reply.ok) throw new Error('supabase');
     const user = await reply.json();
@@ -32,17 +32,35 @@ export function supabase({ url, key, get = fetch, now = Date.now, keep = 30000 }
     known.set(mark, one); if (known.size > 2000) known.delete(known.keys().next().value);
     return one;
   };
+  // Is their Pro paid? Their own newest row, read with their own sign-in: the same rule as the page (account.html, proOf) and the job server (server/job-feed/person.mjs). Only a yes is remembered, and as long as the
+  // sign-in is. No clear answer is an error, never a yes
+  who.pro = async (me, token) => {
+    if (me.paid > now()) return true;
+    const reply = await ask(`/rest/v1/subscriptions?select=plan,status&user_id=eq.${me.id}&order=created_at.desc&limit=1`, token), rows = reply.ok ? await reply.json() : null;
+    if (!Array.isArray(rows)) throw new Error('plan');
+    const good = ['pro_monthly', 'pro_yearly'].includes(rows[0]?.plan) && rows[0].status === 'active'; if (good) me.paid = now() + keep;
+    return good;
+  };
+  return who;
 }
+
+// The people named on the server, one account id per line (dash.sh testers), read anew each time. No file, or nothing in it: nobody
+export const namedIn = (file) => () => { try { return fs.readFileSync(file, 'utf8').split('\n').map((line) => line.trim().toLowerCase()).filter((line) => UUID.test(line)); } catch (_) { return []; } };
 
 // what may be asked at all: [method, path, most bytes]
 const ONE = '/jobs/([0-9a-f-]{36})', ASK = [...AUTOPILOT_CALLS, ['GET', '/jobs', 0], ['POST', '/jobs', 8e6], ['GET', '/me', 0], ['PUT', '/me', 60000], ['DELETE', '/me', 100], ['GET', '/answers', 0], ['PUT', '/answers', 300000], ['DELETE', '/answers', 5000], ['POST', '/stop', 100],
   ['GET', '/replies', 0], ['POST', '/replies', 3000], ['POST', '/replies/([0-9a-f-]{36})', 500], ['DELETE', '/replies/([0-9a-f-]{36})', 100],
   ['PUT', '/consent', 5000], ['DELETE', '/consent', 100], ['DELETE', ONE + '/(consent)', 100], ['DELETE', ONE, 100], ['POST', ONE + '/(send)', 300000], ['POST', ONE + '/(live|again|stop)', 100], ['POST', ONE + '/(code)', 300], ['POST', ONE + '/(later|effort)', 2000], ['POST', ONE + '/(answer)', 60000], ['GET', ONE + '/(resume|picture|copy)', 0]].map(([method, at, most]) => ({ method, at: new RegExp(`^${at}$`, 'i'), most }));
+// Stop, take out, take a yes back, delete: open to everybody who is signed in, whatever their plan or mark says and also while the door is closed
+const OUT = { DELETE: /^\/(me|answers|consent|jobs\/[0-9a-f-]{36}(\/consent)?|replies\/[0-9a-f-]{36})$/i, POST: /^\/(stop|jobs\/[0-9a-f-]{36}\/stop|autopilot\/(pause|withdraw))$/i };
+// New work and Send: only with Pro
+const PAID = /^\/jobs(\/[0-9a-f-]{36}\/(send|again))?$/i;
 const LIVE = [['GET', '/live', 0], ['GET', '/live.js', 0], ['GET', '/live.css', 0], ['POST', '/live/open', 2000], ['POST', '/live/input', 20000], ['POST', '/live/done', 100], ['GET', '/live/stream', 0]];
 
 // real: false = no way to a real job is ever opened. stand: the socket of the fake company; then every way is opened as for a real job, but ends there, whatever name was asked for
 // only: the one job (jobOf) that a way may be opened to. null: any job of these systems
-export function door({ who, runner, secret, real = false, stand = '', only = null, systems = ['greenhouse'], folder, minutes = 20, most = 7, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', accounts = null, accountsMs = 10 * 60000, base = '/apply', dial, note = () => {}, now = Date.now }) {
+// named: who may come in while it is practice, or real for named people only (everyone: false). Everybody else is told to come back; they can still stop and delete (OUT)
+export function door({ who, runner, secret, real = false, stand = '', only = null, named = () => [], everyone = true, systems = ['greenhouse'], folder, minutes = 20, most = 7, ports = false, site = 'https://www.atshack.com', self = 'https://api.atshack.com', accounts = null, accountsMs = 10 * 60000, base = '/apply', dial, note = () => {}, now = Date.now }) {
   const answers = real ? dial : stand ? async () => net.connect(stand) : null;   // who picks up at the end of a way. The only thing in here that differs
   const ways = new Map(), pending = new Set(), byAddress = limiter(300, now), byStranger = limiter(20, now), byPerson = limiter(120, now);
   const inside = (method, at, { headers = {}, body } = {}) => new Promise((done, no) => { const to = http.request({ socketPath: runner, path: at, method, headers: { ...headers, 'x-door': secret, ...(body ? { 'content-length': body.length, 'content-type': 'application/json' } : {}) } }, done); to.on('error', no); to.setTimeout(60000, () => to.destroy(new Error('slow'))); to.end(body); });
@@ -51,10 +69,11 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
 
   // the way to this one job. A second press gives the same way more time, never another address
   // file: they pressed Send. Then the place for files opens too, through a new gate
+  const welcome = (id) => real && everyone || named().includes(id);   // practice is never for everybody
   const allowed = (job) => (real || !!answers) && systems.includes(job.system) && !(only && (job.system !== only.system || job.path !== only.path));
   async function open(id, person, link, file = false) {
     const job = jobOf(link);
-    if (!job || !allowed(job)) return null;
+    if (!job || !allowed(job) || !welcome(person)) return null;
     const until = now() + minutes * 60000, was = ways.get(id);
     if (was?.gate.open) { if (was.person !== person || was.job.path !== job.path) return null; if (was.file || !file) { was.since = now(); was.gate.extend(until); return was; } was.gate.close(); ways.delete(id); }
     if ([...ways.values()].filter(({ gate }) => gate.open).length >= most) return null;
@@ -117,15 +136,20 @@ export function door({ who, runner, secret, real = false, stand = '', only = nul
       const me = token && await who(token);
       if (!me) { byStranger(address); return no(401, 'link'); }
       if (!byPerson(me.id)) return no(429, 'often', { 'Retry-After': '10' });
-      if (where === '/status' && method === 'GET') return say(200, { ok: true, on: me.chosen, autopilot: me.chosen && await inside('GET', '/autopilot/on', { headers: { 'x-person': me.id } }).then(text).then((said) => JSON.parse(said).on === true).catch(() => false), only: me.chosen && real && only ? only.link : null });
-      if (!me.chosen && !(method === 'DELETE' && /^\/(me|replies\/[0-9a-f-]{36})$/i.test(where)) && !(method === 'POST' && /^\/autopilot\/(pause|withdraw)$/.test(where))) return no(403, 'off');   // whoever is not chosen any more can still have everything deleted, or one application
+      const open_ = OUT[method]?.test(where), here = welcome(me.id), on = me.chosen && here;
+      if (where === '/status' && method === 'GET') return say(200, { ok: true, on, ...(me.chosen && !here ? { closed: true } : {}), ...(on && !real ? { practice: true } : {}), autopilot: on && await inside('GET', '/autopilot/on', { headers: { 'x-person': me.id } }).then(text).then((said) => JSON.parse(said).on === true).catch(() => false), only: on && real && only ? only.link : null });
+      if (!me.chosen && !open_) return no(403, 'off');   // whoever is not chosen any more can still stop, and have everything deleted
+      if (!here && !open_) return no(503, 'closed', { 'Retry-After': '300' });
       const ask = ASK.find((each) => each.method === method && each.at.test(where));
       if (!ask) return no(404, 'path');
       const headers = { 'x-person': me.id }, body = ask.most ? await read(request, ask.most) : undefined, [, id = '', part = ''] = where.match(ask.at);
+      const plan = method === 'POST' && PAID.test(where) ? await (who.pro ? who.pro(me, token) : Promise.resolve(me.pro === true)).then((yes) => yes === true ? '' : 'plan', (error) => { note({ plan: String(error.message).slice(0, 40) }); return 'server-off'; }) : '';   // not readable: nothing new starts, nothing is sent
+      if (plan && where !== '/jobs') return no(200, plan);
       if (method === 'POST' && where === '/jobs') {
         let raw; try { [raw] = JSON.parse(body).applications; } catch (_) { return no(400, 'fields'); }
         const refuse = (reason) => say(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] }), job = jobOf(raw?.url);
         if (!UUID.test(raw?.id || '')) return no(400, 'fields');
+        if (plan) return refuse(plan);
         if (!job || !systems.includes(job.system)) return refuse('site');
         if (!allowed(job)) return refuse('server-off');
         return await pass(await inside(method, where, { headers, body }));   // into the line. Its way is opened when its turn comes
@@ -158,7 +182,7 @@ if (process.argv[1] === import.meta.filename) {
   const secret = fs.readFileSync(path.join(need('CREDENTIALS_DIRECTORY'), 'secret'), 'utf8').trim(), real = env.APPLY_REAL === 'yes', only = jobOf(env.APPLY_ONLY || '');
   const keyFile = path.join(env.CREDENTIALS_DIRECTORY, 'accounts'), accountsKey = fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : '';   // without it Autopilot can't start for anybody
   if (real && !only && env.APPLY_ONLY !== 'any') { console.error('APPLY_ONLY is no job'); process.exit(2); }   // never open wider than somebody wrote down
-  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, stand: real ? '' : path.join(path.dirname(need('RUNNER_SOCKET')), 'company.sock'), only, folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note, accounts: accountsKey ? accountsOf({ url: env.SUPABASE_URL, key: env.SUPABASE_KEY, secret: accountsKey }) : null });
-  await one.listen(need('LISTEN')); note({ listening: true, real, one: Boolean(only) });
+  const one = door({ who: supabase({ url: need('SUPABASE_URL'), key: need('SUPABASE_KEY') }), runner: need('RUNNER_SOCKET'), secret, real, stand: real ? '' : path.join(path.dirname(need('RUNNER_SOCKET')), 'company.sock'), only, named: namedIn(env.APPLY_TESTERS || ''), everyone: env.APPLY_FOR === 'everyone', folder: need('GATES'), minutes: +(env.APPLY_MINUTES || 20), note, accounts: accountsKey ? accountsOf({ url: env.SUPABASE_URL, key: env.SUPABASE_KEY, secret: accountsKey }) : null });
+  await one.listen(need('LISTEN')); note({ listening: true, real, one: Boolean(only), everyone: real && env.APPLY_FOR === 'everyone' });
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => { one.stop(); setTimeout(() => process.exit(0), 300); });
 }

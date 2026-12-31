@@ -29,6 +29,7 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
     beside.takeOut(person, id); const other = beside.clear(person, id, all);   // practice and real jobs stand in two files
     return !other.ok || other.reason ? { ...got, ...(other.ok ? {} : other) } : got.reason ? other : got;
   }
+  const files = beside ? [store, beside] : [store];   // what the person says about themselves, and every "no", goes into both. A yes to sending only into the one it was given in
   const tickets = new Map(), pass = Buffer.from(secret);
   if (pass.length < 32) throw new Error('The secret between the door and the runner is too short');
   runner.address ||= 'here';   // a page that waits for its person is marked with where it is open. There is only one place
@@ -37,7 +38,7 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
     const step = live && row.step === 'SUBMITTING' && row.code === 'code' && job.codeStep;   // the company sent them a code
     const state = ready ? 'check' : step ? step.trying ? 'checking' : 'confirm with employer' : live && row.step !== 'held' ? 'needs you' : row.go !== null && !store.engine.DONE.has(row.step) || row.step === 'SUBMITTING' ? 'sending' : store.engine.STATE[row.step] || 'working';
     const said = { id: row.id, ...(job.feed === undefined ? {} : { feed: job.feed }), title: job.title, company: job.company, place: job.place || '', pay: job.pay || '', link: job.site.form, resume: '', tailored: null, state: STATE[state] || state, code: row.code, why: job.why || '', proof: row.step === 'sent' ? job.proof || '' : '',
-      at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: (ready || store.engine.DONE.has(row.step)) && !!store.get('select 1 from shots where job = ?', row.id), live, step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
+      at: row.ended_at || row.queued_at, seen: '', rows: [], asks: [], agrees: [], picture: (ready || store.engine.DONE.has(row.step)) && !!store.get('select 1 from shots where job = ?', row.id), live, ...(real === false ? { practice: true } : {}), step: row.step === 'SUBMITTING' ? 'submit' : job.fileOut && row.step === 'filling' ? 'attach' : row.step === 'filling' ? 'fill' : ['queued', 'opening'].includes(row.step) ? 'open' : '', copy: row.copy !== null && store.engine.DONE.has(row.step) && row.step !== 'needs', fileOut: job.fileOut || 0 };
     if (step) Object.assign(said, { code: 'emailed', why: `${job.company || 'The company'} emailed you a code. Type it here, then your application goes out.`, codeTill: step.till, codeTries: step.tries, codeSentTo: step.to, codeKind: step.kind, codeFrom: step.from || '', codeSays: step.says || '', codeNew: job.codes || 0, codeAgain: (job.codes || 0) < 3 });
     if (job.consent) { if (row.consent === 1) said.consent = { kind: job.consent.kind }; if (job.consentStop && row.step === 'needs') said.consentStop = job.consentStop; }
     if (row.step === 'queued' && !row.stop) Object.assign(said, row.after > store.now() ? { from: row.after } : store.place(row.person, row.id, runner.places));
@@ -111,20 +112,20 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       if (what === 'me' && method === 'DELETE') { await pilot?.forget(person); forgetMore(person); for (const each of [...runner.sessions.values()]) if (each.held.row.person === person) await each.drop('forget'); for (const [key, each] of tickets) if (each.person === person) tickets.delete(key); beside?.forget(person); store.forget(person); return reply(200, { ok: true }); }
       if (what === 'answers') {
         if (method === 'GET') return reply(200, { answers: store.kept(person).answers || [] });
-        const said = await body(request, 300000), kept = store.kept(person);   // read after the body is here: while it was on its way, another page may have changed something, and an old copy would bring it back
-        if (method === 'DELETE') { if (said.all !== true && !words(said.ask, 2000)) return reply(400, { ok: false, reason: 'fields' }); const now = store.now(), out = (kept.answers || []).filter((each) => said.all === true || each.ask === said.ask).map(({ ask }) => [ask, now]); store.keep(person, { ...kept, gone: Object.fromEntries([...Object.entries(kept.gone || {}), ...out].slice(-200)), answers: said.all === true ? [] : (kept.answers || []).filter((each) => each.ask !== said.ask) }); return reply(200, { ok: true }); }
+        const said = await body(request, 300000);   // the settings are read after the body is here: while it was on its way, another page may have changed something, and an old copy would bring it back
+        if (method === 'DELETE') { if (said.all !== true && !words(said.ask, 2000)) return reply(400, { ok: false, reason: 'fields' }); const now = store.now(); for (const each_ of files) { const kept = each_.kept(person), out = (kept.answers || []).filter((each) => said.all === true || each.ask === said.ask).map(({ ask }) => [ask, now]); each_.keep(person, { ...kept, gone: Object.fromEntries([...Object.entries(kept.gone || {}), ...out].slice(-200)), answers: said.all === true ? [] : (kept.answers || []).filter((each) => each.ask !== said.ask) }); } return reply(200, { ok: true }); }
         if (method !== 'PUT' || !Array.isArray(said.answers) || said.answers.length > 60 || !said.answers.every((each) => words(each?.ask, 2000) && words(each?.answer, 5000) && !asksAboutUs(each.ask))) return reply(400, { ok: false, reason: 'fields' });
         const fresh = said.answers.map(({ ask, answer, options, kind }) => ({ ask, answer, options: Array.isArray(options) ? options.filter((each) => words(each, 1000)).slice(0, 80) : [], kind: String(kind || 'text').slice(0, 20) }));
-        store.keep(person, { ...kept, answers: [...(kept.answers || []).filter((each) => !fresh.some(({ ask }) => ask === each.ask)), ...fresh].slice(-60) });
+        for (const each_ of files) { const kept = each_.kept(person); each_.keep(person, { ...kept, answers: [...(kept.answers || []).filter((each) => !fresh.some(({ ask }) => ask === each.ask)), ...fresh].slice(-60) }); }
         return reply(200, { ok: true });
       }
       if (what === 'me') {   // once, at the start
         const shown = (one) => one?.on ? { words: one.words, at: one.at } : null;
         if (method === 'GET') { const kept = store.kept(person); return reply(200, { me: kept.me ? { ...kept.me, facts: chosenOnly(kept.facts, kept.picked), picked: kept.picked === true, yes: shown(kept.standing) } : null, yesWords: STANDING_WORDS }); }
-        const said = await body(request, 60000), kept = store.kept(person), { me } = said, plain = (value) => value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length < 20000;
+        const said = await body(request, 60000), { me } = said, plain = (value) => value && typeof value === 'object' && !Array.isArray(value) && JSON.stringify(value).length < 20000;
         if (method !== 'PUT' || !plain(me) || !plain(me.profile || {}) || !plain(me.facts || {}) || me.yes && me.yes.words !== STANDING_WORDS) return reply(400, { ok: false, reason: 'fields' });
         const facts = chosenOnly(me.facts, me.picked);   // what they empty here is empty from now on: no answer saved by its question fills it again, and no job that stands in the line
-        store.keep(person, { ...kept, answers: usable(kept.answers, facts, me, kept.facts), emptied: emptied(kept, facts, me, store.now()), me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts, picked: me.picked === true, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(me.yes, store.now()) });   // the first yes keeps its time
+        for (const each_ of files) { const kept = each_.kept(person); each_.keep(person, { ...kept, answers: usable(kept.answers, facts, me, kept.facts), emptied: emptied(kept, facts, me, store.now()), me: { profile: me.profile || {}, approved: Number.isFinite(me.approved) && me.approved > 0 ? Math.min(Math.round(me.approved), store.now()) : kept.me?.approved || 0 }, facts, picked: me.picked === true, standing: me.yes && kept.standing?.on ? kept.standing : standingOf(each_ === store ? me.yes : null, store.now()) }); }   // the first yes keeps its time
         return reply(200, { ok: true });
       }
       if (what === 'replies') {   // "Did they get back to you?" (replies.mjs)
@@ -137,15 +138,15 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
         return reply(404, {});
       }
       if (what === 'consent') {   // "keep it for all jobs". Off also takes it back for what still stands in the line
-        if (method === 'DELETE') { const { consentAll, ...rest } = store.kept(person); store.keep(person, rest); const got = store.consentOff(person); look(person); return reply(200, got); }
+        if (method === 'DELETE') { for (const each_ of files) { const { consentAll, ...rest } = each_.kept(person); each_.keep(person, rest); } const got = store.consentOff(person); beside?.consentOff(person); look(person); return reply(200, got); }
         const said = await body(request, 5000);
         if (method !== 'PUT' || said.all !== true || said.version !== CONSENT.version || said.words !== CONSENT.words) return reply(400, { ok: false, reason: 'fields' });
         if (!systems.some((each) => store.lane(each))) return reply(200, { ok: false, reason: 'off' });
         store.keep(person, { ...store.kept(person), consentAll: { at: store.now(), version: said.version, words: said.words } }); return reply(200, { ok: true });
       }
-      if (what === 'stop' && method === 'POST') { const got = store.stopAll(person); look(person); return reply(200, got); }
+      if (what === 'stop' && method === 'POST') { const got = store.stopAll(person); beside?.stopAll(person); look(person); return reply(200, got); }
       if (what !== 'jobs') return reply(404, {});
-      if (method === 'GET' && !id) return reply(200, { jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, day: { used: today(person) + moving(person), limit, next: store.nextDay(person) }, room: { running: [...runner.sessions.values()].filter((each) => !each.holding).length, most: runner.places }, tailors: false, modes: ['review'], consent: store.lane(systems[0]) ? { on: true, version: CONSENT.version, words: CONSENT.words, all: kept_(person)?.at || null } : { on: false } });
+      if (method === 'GET' && !id) return reply(200, { ...(real === false ? { practice: true } : {}), jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, day: { used: today(person) + moving(person), limit, next: store.nextDay(person) }, room: { running: [...runner.sessions.values()].filter((each) => !each.holding).length, most: runner.places }, tailors: false, modes: ['review'], consent: store.lane(systems[0]) ? { on: true, version: CONSENT.version, words: CONSENT.words, all: kept_(person)?.at || null } : { on: false } });
       if (method === 'POST' && !id) {
         const said = await body(request, 8e6), [raw] = Array.isArray(said.applications) ? said.applications : [], kept = store.kept(person), refuse = (reason) => reply(200, { ok: false, jobs: [], refused: [{ id: String(raw?.id || ''), reason }] });
         if (!raw || said.applications.length !== 1) return reply(400, { ok: false, reason: 'fields' });
@@ -164,6 +165,11 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
         return reply(200, { ok: true, jobs: [card(store.one(got.id, person))], refused: [] });
       }
       const held = store.one(id, person);
+      if (!held && beside?.one(id, person)) {   // it stands in the other file: a real one, while this is practice. Nobody works on it now, but it would go on later
+        if (method === 'DELETE' && part === 'consent') return reply(200, beside.consentOff(person, id));
+        if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
+        if (method === 'POST' && part === 'stop') return reply(200, beside.stop(person, id));
+      }
       if (!held) return reply(404, {});
       if (method === 'DELETE' && part === 'consent') { const got = store.consentOff(person, id); look(person, id); return reply(200, got); }
       if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
@@ -193,11 +199,12 @@ export function dashboard({ store, beside = null, pilot = null, forgetMore = () 
       }
       if (method === 'POST' && part === 'answer') {
         const said = await body(request, 60000), got = store.answer(person, id, said);
-        if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask) && (got.emptied || !theirs(said.ask))) { const kept = store.kept(person), { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask), fact = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) && JSON.stringify(said.facts).length < 2000 && Object.keys(said.facts).length ? said.facts : null;
+        if (got.ok && said.remember === true && typeof said.answer === 'string' && !asksAboutUs(said.ask) && (got.emptied || !theirs(said.ask))) { const { kind, options } = held.job.card.asks.find(({ ask }) => ask === said.ask), fact = said.facts && typeof said.facts === 'object' && !Array.isArray(said.facts) && JSON.stringify(said.facts).length < 2000 && Object.keys(said.facts).length ? said.facts : null;
+          for (const each_ of files) { const kept = each_.kept(person);
           // one place for one thing: what is a setting is kept as that setting, exactly as the setup keeps it, and never a second time under one form's words
-          if (got.emptied) { const facts = { ...kept.facts, ...fact }; store.keep(person, { ...kept, facts, emptied: emptied(kept, facts, { facts: fact || {} }, store.now()), gone: { ...kept.gone, [said.ask]: store.now() }, answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) }); }
-          else if (fact) store.keep(person, { ...kept, me: { profile: {}, approved: 0, ...kept.me }, facts: { ...kept.facts, ...fact }, emptied: emptied(kept, { ...kept.facts, ...fact }, { facts: fact }, store.now()), answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) });
-          else store.keep(person, { ...kept, answers: [...(kept.answers || []).filter(({ ask }) => ask !== said.ask), { ask: said.ask, answer: said.answer, options, kind }].slice(-60) }); }
+          if (got.emptied) { const facts = { ...kept.facts, ...fact }; each_.keep(person, { ...kept, facts, emptied: emptied(kept, facts, { facts: fact || {} }, store.now()), gone: { ...kept.gone, [said.ask]: store.now() }, answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) }); }
+          else if (fact) each_.keep(person, { ...kept, me: { profile: {}, approved: 0, ...kept.me }, facts: { ...kept.facts, ...fact }, emptied: emptied(kept, { ...kept.facts, ...fact }, { facts: fact }, store.now()), answers: (kept.answers || []).filter(({ ask }) => ask !== said.ask) });
+          else each_.keep(person, { ...kept, answers: [...(kept.answers || []).filter(({ ask }) => ask !== said.ask), { ask: said.ask, answer: said.answer, options, kind }].slice(-60) }); } }
         return reply(200, { ...got, job: card(store.one(id, person)) });
       }
       if (method === 'POST' && part === 'send') {
