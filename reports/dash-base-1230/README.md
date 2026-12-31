@@ -8,11 +8,11 @@ See it: `sh scripts/dashboard_all.sh`, then http://127.0.0.1:4800 (five invented
 ## What is joined
 | Branch | Newest commit in it | Brings |
 |---|---|---|
-| cloud/dash-polish-1230 (holds cloud/dash-all-1230) | ec7effe1 | Movement, circle, bars, calmer board, five people |
+| cloud/dash-polish-1230 (holds cloud/dash-all-1230) | b9ae1feb | Movement, circle, bars, calmer board, five people |
 | cloud/dash-resumes-1230 | 951ef698 | Resumes shelf, numbers inside the tabs, new order of a job |
 | main | 93a4d361 | Several kinds of work in one search, the new match number, job server code, deleting an account |
 
-Both dashboard branches moved on during the work. Their new commits were taken in four more times, the last time at 6:03 AM UTC.
+Both dashboard branches moved on during the work. Their new commits were taken in as they came; after the final test run only reports and test lines.
 
 ## Conflicts and how they were solved
 | File | Both sides wanted | Now |
@@ -51,8 +51,9 @@ The two misses in WebKit were in the tests:
 
 One odd result in Chromium at 390 came once and not again in 11 runs: "five in the background" handed one of five jobs over twice. Both had the same number, and the server refuses a second one with the same number, so nothing would go out twice.
 
-Other tests, all pass: job-feed 274, match-number 365, inside 141, job-types 84, applied-out 96, order-page 347, `tests/*.test.mjs` 33, server/job-feed, job-match, cleanup-letter, cover-email, edit-link, editor-parse, grade-fix, grade-who, grader-fixes, grader-relay, late-order, left-early, so-attrib, tailor-bugs, old-safari.
+Other tests, all pass: job-feed 274, match-number 365, inside 141, job-types 84, applied-out 96, order-page 347, `tests/*.test.mjs` 33, job-match, cleanup-letter, cover-email, edit-link, editor-parse, grade-fix, grade-who, grader-fixes, grader-relay, late-order, left-early, so-attrib, tailor-bugs, old-safari.
 - `test-late-pdf`: 498 of 500. The two need Playwright's own WebKit, which is not on this machine. Same on main.
+- `server/job-feed/test.mjs`: passes, with the packages `pg` and `pg-copy-streams` installed (they are not in the repo).
 - `test-dates` needs `TZ=America/Chicago` in front, then it passes. Same on main.
 
 **Old tests that had to change, and why**
@@ -72,7 +73,7 @@ Other tests, all pass: job-feed 274, match-number 365, inside 141, job-types 84,
 New checks: years from the posting (5 cases), the server's first line is not taken for the posting.
 
 ## Open
-1. **The master is not approved.** `GAP.md` starts with five things to decide.
+1. **The master is not approved.** `GAP.md` starts with five things to decide. It follows the master of 12-31, 12:39 AM; the master is still being changed.
 2. **"License" no longer shows in a job.** Main's server does not send it. Once `about` comes from the server, "Experience" goes as well. The server should send both as facts.
 3. **Search filters** are ready on origin/search-filters-1230, not installed and not in here. That branch has another `scripts/test-about.mjs` with the same name as ours.
 4. WebKit here is WebKitGTK, not Safari on an iPhone. It cannot be asked for reduced motion or data saver, so those run in Chromium only.
