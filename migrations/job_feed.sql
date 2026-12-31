@@ -51,6 +51,7 @@ create table if not exists public.job_feed_prefs (
 );
 alter table public.job_feed_prefs drop constraint if exists job_feed_prefs_title_check; alter table public.job_feed_prefs add constraint job_feed_prefs_title_check check (length(title) between 2 and 400);      -- up to six titles
 alter table public.job_feed_prefs add column if not exists find jsonb;       -- what the typed title looks for, worked out by find.mjs: { words, must, near, near_families, level }
+alter table public.job_feed_prefs drop constraint if exists job_feed_prefs_miles_check; alter table public.job_feed_prefs add constraint job_feed_prefs_miles_check check (miles between 1 and 250);
 alter table public.job_feed_prefs add column if not exists filters jsonb;      -- hours, shift, level, days, never, keep_no_pay (filters.mjs). null: none
 
 -- The free limit: which jobs a person was shown on one day (US Central).
@@ -156,7 +157,7 @@ begin
     if now_step % 2 = 1 then
       exit when now_step > 1 and (p.remote = 'only' or p.lat is null);
       if now_step > 1 then before := reach; end if;
-      reach := case now_step when 1 then p.miles when 3 then greatest(p.miles * 2, 60) when 5 then greatest(p.miles * 4, 200) else 600 end;
+      reach := case now_step when 1 then p.miles when 3 then greatest(p.miles * 2, 60) when 5 then least(greatest(p.miles * 4, 200), 600) else 600 end;
       dlat := reach / 69.0; dlon := reach / (69.0 * greatest(0.2, cos(radians(coalesce(p.lat, 0)))));
       select coalesce(array_agg(distinct s.state), '{}') into near_states from job_feed_places s where s.lat between p.lat - dlat and p.lat + dlat and s.lon between p.lon - dlon and p.lon + dlon;
     end if;

@@ -35,7 +35,7 @@ node scripts/test-job-feed-page.mjs                          the page, in Chromi
 ```
 
 ## Search filters (branch search-filters-1230, not live)
-`save` and `count` take, beside title(s), place, miles (5, 10, 25, 50, 100), remote and pay: `hours` [full, part], `shift` [day, evening, night, weekend], `level` [entry, lead, manager, director], `days` 1, 3 or 7, `never` (up to 30 companies or title words, 60 letters each), `keep_no_pay` (true). All optional; what is wrong is refused by its name.
+`save` and `count` take, beside title(s), place, miles (any whole number from 1 to 250), remote and pay (up to 9,999,999): `hours` [full, part], `shift` [day, evening, night, weekend], `level` [entry, lead, manager, director], `days` 1, 3 or 7, `never` (up to 30 companies or title words, 60 letters each), `keep_no_pay` (true). All optional; what is wrong is refused by its name.
 - `list` sends them back in `prefs.filters`; a job card has `unlisted: ["hours", "shift", "level"]` where the posting leaves out what was asked. Such jobs stay, under those that say it, within the same block (same area and typed title first).
 - `count` answers `total`, `types: [{title, count}]`, `hides` (how many each filter leaves out) and `back` (how many of those would come back without it), and saves nothing. One at a time for each person, out of the same 120 a minute: a page waits about 300 ms after the last move.
 - A date filter leaves out jobs without a date. A title without a level counts as "not listed" for entry only.

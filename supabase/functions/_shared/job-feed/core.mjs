@@ -6,7 +6,7 @@ import { closeness, find, levelTier, mix, nearness, typeOf } from './find.mjs';
 import { like, titlesOf } from './say.mjs';
 import { firm, spots } from './sources.mjs';
 import { aboutOf } from './about.mjs';
-import { readFilters, unlistedOf } from './filters.mjs';
+import { isMiles, readFilters, unlistedOf } from './filters.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
@@ -22,7 +22,7 @@ export function told(looks, { total, near = 0, far = 0, same = null, rel = 0 }, 
   if (wide && total) { say.push(exact ? `${n(exact)} exact ${exact === 1 ? 'match' : 'matches'}.` : 'No exact match today.'); const add = []; if (more > 0) add.push(`${n(more)} similar ${name ? name + ' ' : ''}${more === 1 ? 'job' : 'jobs'}`); if (far) add.push(`${n(far)} more than ${miles} miles away`); if (add.length) say.push(`We added ${add.join(' and ')}.`); }
   return say.join(' ');
 }
-const MILES = [5, 10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
+const bad = (why, status = 400) => ({ status, body: { ok: false, why } });
 const firstOf = async (list, ask, ok = Boolean) => { for (const q of list.slice(0, 8)) { const x = await ask(q); if (x && ok(x)) return x; } return null; };
 const good = (body) => ({ status: 200, body: { ok: true, ...body } });
 const uuid = (v) => typeof v === 'string' && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v);
@@ -138,9 +138,10 @@ export async function answer(ctx, user, body) {
     if (!spot && remote !== 'only') return no('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);
     if (pay !== null && !(pay > 0 && pay < 10000000)) return no('pay');
+    const far = p.miles ?? 25; if (!isMiles(far)) return no('miles');
     const filters = readFilters(p); if (filters && filters.bad) return no(filters.bad);
     return { title, ...sought(title), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
-      miles: MILES.includes(+p.miles) ? +p.miles : 25, pay, pay_unit: p.pay_unit === 'hour' ? 'hour' : 'year', remote, filters };
+      miles: far, pay, pay_unit: p.pay_unit === 'hour' ? 'hour' : 'year', remote, filters };
   }
   if (act === 'save') { const p = await searchOf(body.prefs || {}); if (p.bad) return bad(p.bad); await rpc('job_feed_save_prefs', { p_user: user, p }); return good({}); }
 

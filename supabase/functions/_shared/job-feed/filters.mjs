@@ -3,6 +3,8 @@
 //   unlistedOf(filters, job) -> what the posting does not say of what was asked: ['hours', 'shift', 'level'], for "not listed" on the card. Never a guess: such a job stays, under those that say it
 import { levelOf } from './level.mjs';
 import { firm } from './sources.mjs';
+/** How far, in miles: any whole number a person types. Nothing else is guessed into one. */
+export const FAR = 250, isMiles = (v) => Number.isInteger(v) && v >= 1 && v <= FAR;
 export const HOURS = { full: 'Full time', part: 'Part time' }, SHIFT = { day: 'Days', evening: 'Evenings', night: 'Nights', weekend: 'Weekends' }, LEVEL = { entry: [0, 1], lead: [2], manager: [3], director: [4, 5] }, DAYS = [1, 3, 7], NEVER = 30;
 
 /** A company the person ruled out, as a pattern on the plain name (job_feed_name in migrations/job_feed.sql): it stands at the start of the name or of a part of it, as whole words, spelled together or apart.

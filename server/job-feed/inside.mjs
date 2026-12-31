@@ -4,7 +4,7 @@
 // Applying twice, or against a rule, is the worst that can happen here. So anything we cannot read refuses the whole question, and every doubt leaves the job out (on the page a doubt keeps it in).
 import { createHash, randomUUID } from 'node:crypto';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
-import { core, named } from '../../supabase/functions/_shared/job-feed/filters.mjs';
+import { core, isMiles, named } from '../../supabase/functions/_shared/job-feed/filters.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
 export const PAGE = 100, HOUR = 120, AT_ONCE = 1, BYTES = 1000000, TOP = 20;
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o), REMOTE = ['no', 'also', 'only'];
@@ -18,7 +18,7 @@ export function read(b) {
   if (typeof b.person !== 'string' || b.person.length < 8 || b.person.length > 200) return no('person');
   if (!plain(s)) return no('search'); if ((x = only(s, ['title', 'place', 'miles', 'remote', 'pay', 'pay_unit']))) return no('search', x);
   if (typeof s.title !== 'string' || s.title.includes('\0') || s.title.trim().length < 2 || s.title.length > 400) return no('title');
-  if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || s.place.includes('\0') || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && ![10, 25, 50, 100].includes(s.miles)) return no('place', 'miles');
+  if (!REMOTE.includes(s.remote)) return no('place', 'remote'); if (s.remote !== 'only' && (typeof s.place !== 'string' || s.place.includes('\0') || !s.place.trim() || s.place.length > 80)) return no('place', 'place'); if (s.remote !== 'only' && !isMiles(s.miles)) return no('place', 'miles');
   if (s.pay != null && (typeof s.pay !== 'number' || !(s.pay > 0 && s.pay < 10000000) || !['hour', 'year'].includes(s.pay_unit))) return no('pay');
   if (typeof b.resume !== 'string' || b.resume.trim().length < 50) return no('resume');
   const names = (v, n) => v === undefined || (Array.isArray(v) && v.length <= n && v.every((y) => typeof y === 'string' && y.trim() && y.length <= 80)), yes = (v) => v === undefined || typeof v === 'boolean';
