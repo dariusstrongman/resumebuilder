@@ -93,10 +93,14 @@ export async function world(seed = {}) {
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
       let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
     }
+    if (path === '/__links') {   // the job link reader: w.links(link, bearer) -> { status, body }, or a promise of it; the switch in assets/read-link.js is on only then
+      let raw = ''; for await (const c of q) raw += c; const a = await w.links(JSON.parse(raw).link, q.headers.authorization || ''); if (a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a.body), a.status || 200);
+    }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
+    if (w.links && path === '/assets/read-link.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace('var ON = false;', 'var ON = true;').replace('https://api.atshack.com/job-feed', '/__links'));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
     send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   }

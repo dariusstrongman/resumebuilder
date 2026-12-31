@@ -1,11 +1,11 @@
 // open.mjs (12-30): is this one job still open? One request to the employer's own page or its public feed, when a person opens the job.
 // 'open', 'closed' or 'unknown'. It says 'closed' only on a clear sign, never on a guess. Measured with scripts/job_feed/check_links.mjs.
-const GONE = /(no longer (available|accepting|open|active|posted)|(job|position|posting|requisition|opening|role) (you (are|were) looking for )?(has been|was|is|has) (now )?(filled|closed|removed|expired|taken down|unavailable|deactivated|no longer)|job (not found|posting not found|has expired)|this (job|position|posting) (is|has) (closed|expired|not available)|not currently accepting applications|we can('|’|&#39;)?t find (that|this|the) (job|page)|page (you requested )?(was )?not found)/i;
+export const GONE = /(no longer (available|accepting|open|active|posted)|(job|position|posting|requisition|opening|role) (you (are|were) looking for )?(has been|was|is|has) (now )?(filled|closed|removed|expired|taken down|unavailable|deactivated|no longer)|job (not found|posting not found|has expired)|this (job|position|posting) (is|has) (closed|expired|not available)|not currently accepting applications|we can('|’|&#39;)?t find (that|this|the) (job|page)|page (you requested )?(was )?not found)/i;
 const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; job-link-check/1.0)', Accept: 'application/json, text/html;q=0.9' };
 const word = (v) => /^[\w.~-]{1,120}$/.test(v || '') && !/^\.+$/.test(v);
 
 /** A public feed that answers for one job, when the hiring system has one. */
-function feed(u) {
+export function feed(u) {
   const p = u.pathname.split('/').filter(Boolean), h = u.hostname, uid = /^[\da-f]{8}-[\da-f-]{27}$/i;
   if (/^(job-)?boards(\.eu)?\.greenhouse\.io$/.test(h) && p[1] === 'jobs' && word(p[0]) && /^\d+$/.test(p[2] || '')) return { url: `https://boards-api.greenhouse.io/v1/boards/${p[0]}/jobs/${p[2]}` };
   if (h === 'jobs.lever.co' && word(p[0]) && uid.test(p[1] || '')) return { url: `https://api.lever.co/v0/postings/${p[0]}/${p[1]}` };

@@ -88,16 +88,20 @@
       return d.days ? 'Follow up, ' + (d.days === -1 ? '1 day' : -d.days + ' days') + ' late' : 'Follow up today';
     }
     // ================================================================ Add a job. The box works before the account is in; this gives it its meaning.
-    var box = $('addText'), more = $('addMore'), tIn = $('addTitle_'), cIn = $('addCompany'), hint = $('addHint'), msg = $('addMsg'), go = $('addGo'), form = $('addForm'), DRAFT = 'atsAddJob', mine = { title: false, company: false }, read = M.readPaste(''), adding = false, quit = false;
+    var box = $('addText'), more = $('addMore'), tIn = $('addTitle_'), cIn = $('addCompany'), hint = $('addHint'), msg = $('addMsg'), go = $('addGo'), form = $('addForm'), DRAFT = 'atsAddJob', mine = { title: false, company: false }, read = M.readPaste(''), adding = false, quit = false, reader = null, got = null;      // reader: assets/read-link.js, null while it is off; got: what it read from the link that stands in the box
     function keepDraft() {
       if (quit) return;
       try { if (box.value.trim() || tIn.value || cIn.value) sessionStorage.setItem(DRAFT, JSON.stringify({ user: uid, text: box.value, title: tIn.value, company: cIn.value, mine: mine, sent: form.elements.sent.value })); else sessionStorage.removeItem(DRAFT); } catch (e) {}
     }
-    function grow() { box.style.height = ''; if (box.value) box.style.height = Math.min(260, box.scrollHeight + 4) + 'px'; }
+    function grow() {
+      if (reader && (read.kind === 'link' || (got && got.url === read.url))) { box.style.height = '260px'; return; }      // room for the posting from the first moment: nothing moves when it arrives
+      box.style.height = ''; if (box.value) box.style.height = Math.min(260, box.scrollHeight + 4) + 'px';
+    }
     function readBox() {
       read = M.readPaste(box.value); msg.textContent = '';
-      if (!mine.title) tIn.value = read.title;
-      if (!mine.company) cIn.value = read.company;
+      var known = got && got.url === read.url && read.kind === 'posting' ? got : read;
+      if (!mine.title) tIn.value = known.title || read.title;
+      if (!mine.company) cIn.value = known.company || read.company;
       var some = !!read.kind, link = read.kind === 'link';
       more.hidden = !some; $('addFields').hidden = !o.open;
       if (!o.open) {
@@ -108,14 +112,19 @@
         hint.textContent = !some ? '' : read.cut ? 'This is very long, so we keep the first 20,000 characters.' : link ? 'Now paste the posting\u2019s text under the link. Your match needs it.'
           : read.kind === 'title' ? 'You can add the posting later, on the job\u2019s own page.' : read.title && read.company ? 'We read these from the posting. Correct them if they are off.' : read.title ? 'We could not find the company. Add it if you know it.' : read.company ? 'We could not find the job title. Add it here.' : 'We could not find the title or the company. Add them here.';
       }
+      if (reader) { var told = !!(readSays && (link || (got && got.url === read.url))); hint.classList.toggle('rl-say', told); if (told) readSays(); }
       grow(); keepDraft();
     }
     function openAdd(on) { $('addPart').hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); }
     function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = 'no'; readBox(); }
     box.addEventListener('input', readBox);
-    // A link alone holds no posting: the next line is ready for the text, right after the paste.
+    // A link alone: the reader opens it. While that is off, the next line is ready for the text, right after the paste.
+    var readSays = null; reader = root.ATSReadLink ? root.ATSReadLink.mount(box, {
+      say: function (words, state, again) { if (!words) { readSays = null; hint.removeAttribute('data-state'); hint.classList.remove('rl-say'); return; } readSays = function () { root.ATSReadLink.write(hint, words, state, again); }; hint.classList.add('rl-say'); readSays(); },
+      fill: function (link, job, text) { got = { url: M.readPaste(link).url, title: job.title, company: job.company }; return link + '\n' + text; }
+    }) : null;
     box.addEventListener('paste', function () { setTimeout(function () {
-      if (read.kind !== 'link' || /\n$/.test(box.value)) return;
+      if (reader || read.kind !== 'link' || /\n$/.test(box.value)) return;
       box.value = box.value.trim() + '\n'; readBox(); box.style.height = '104px'; box.focus(); box.setSelectionRange(box.value.length, box.value.length);
     }); });
     [[tIn, 'title'], [cIn, 'company']].forEach(function (x) { x[0].addEventListener('input', function () { mine[x[1]] = !!x[0].value.trim(); msg.textContent = ''; keepDraft(); }); });
@@ -124,10 +133,11 @@
     form.addEventListener('submit', async function (e) {
       e.preventDefault(); if (adding) return;
       if (!o.open) {
-        if (read.kind !== 'posting' || read.posting.length < 50) { msg.textContent = 'Paste the posting\u2019s text first, at least a paragraph.'; box.focus(); return; }
+        if (read.kind !== 'posting' || read.posting.length < 50) { msg.textContent = reader && reader.words() || 'Paste the posting\u2019s text first, at least a paragraph.'; box.focus(); return; }
         adding = true; go.disabled = true; try { await o.tailor({ posting: read.posting }); } finally { adding = false; go.disabled = false; } return;
       }
       var title = tIn.value.trim(), company = cIn.value.trim();
+      if (box.getAttribute('aria-busy') === 'true') { msg.textContent = reader.words(); return; }
       if (!title && !company) { msg.textContent = 'Add the job title first.'; tIn.focus(); return; }
       var twin = store.jobs().filter(function (j) { return (read.url && j.url === read.url) || (title && company && M.plain(j.title) === M.plain(title) && M.plain(j.company) === M.plain(company)); })[0];
       if (twin && form.dataset.twin !== twin.id) {

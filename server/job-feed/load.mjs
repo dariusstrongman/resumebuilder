@@ -45,6 +45,7 @@ export async function build(db, file, { accept = false, reread = false, log = ()
   await q(`create index job_feed_jobs_${tag}_words on job_feed_jobs_next using gin (to_tsvector('english', title))`);
   await q(`create index job_feed_jobs_${tag}_firm on job_feed_jobs_next (firm text_pattern_ops)`);
   await q(`create index job_feed_jobs_${tag}_spot on job_feed_jobs_next (state, family, posted desc)`);
+  await q(`create index job_feed_jobs_${tag}_url on job_feed_jobs_next using hash (url)`);      // a pasted link finds its job (link_door.mjs)
   await q('grant select on job_feed_jobs_next to feed_app; grant update (closed_at, checked_at, apply_url) on job_feed_jobs_next to feed_app'); await q('commit');
   await q('analyze job_feed_jobs_next'); log(`new table ready after ${took()} s`);
   const now = (await q(NUMBERS('job_feed_jobs_next'))).rows[0], why = wrong(now, was); if (why && !accept) { await q('drop table job_feed_jobs_next'); throw Object.assign(new Error('it looks wrong: ' + why), { looks: true }); }

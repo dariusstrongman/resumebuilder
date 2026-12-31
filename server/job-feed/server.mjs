@@ -1,5 +1,6 @@
 // server.mjs (12-30): the door of "Jobs for you" on our own server. Caddy passes https://api.atshack.com/job-feed here over a local socket.
 //   POST /job-feed          the same questions and answers as the Supabase function (core.mjs), plus {action:'forget'}
+//                           and {action:'read_link', link} (link_door.mjs), the one question that needs no sign-in
 //   POST /search            only when INSIDE names a second local socket, and only there: our own Autopilot (inside.mjs)
 //   GET  /job-feed/health   for the watcher: two plain lines, nothing about people
 // This thread checks the sign-in and the limits; worker.mjs threads do the counting. Logged: a code and a time. Never a person, a search, a token or a resume.
@@ -11,6 +12,7 @@ import { address, limiter } from './limits.mjs';
 import { supabase } from './person.mjs';
 import { says } from './health.mjs';
 import { BYTES, gate, read } from './inside.mjs';
+import { linkDoor, list } from './link_door.mjs';
 import pg from 'pg';
 
 const env = process.env, need = (k) => env[k] || (console.error('missing ' + k), process.exit(2)), HOME = 'https://www.atshack.com', LISTEN = need('LISTEN');
@@ -41,6 +43,7 @@ async function who(token) {
 }
 
 const lookDb = new pg.Pool({ ...DB, max: 1, connectionTimeoutMillis: 3000 }); lookDb.on('error', () => {}); let healthy = { t: 0 };
+const linkDb = new pg.Pool({ ...DB, max: 2, connectionTimeoutMillis: 1500, statement_timeout: 1000 }), readLink = linkDoor({ ours: list(linkDb), note }); linkDb.on('error', () => {});
 async function health() {
   if (Date.now() - healthy.t < 10000) return healthy.v;
   let loaded = null, db = true; try { loaded = (await lookDb.query('select loaded_at from job_feed_settings')).rows[0]?.loaded_at; } catch { db = false; }
@@ -61,6 +64,12 @@ const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keep
     if (from && from !== HOME) return no(403, 'origin');
     if (q.method === 'OPTIONS') return say(200, 'ok');
     if (q.method !== 'POST') return no(405, 'method');
+    const linked = async (link, id) => { const r = await readLink(link, id, ip); return say(r.status, r.body, r.wait && { 'Retry-After': String(r.wait) }); };
+    if (!q.headers.authorization) {      // a visitor on the tailor's page: may have a job link read, nothing else
+      if (!byStranger(ip, true)) return no(429, 'often', { 'Retry-After': '20' });
+      let t = '', b = null; for await (const c of q) { t += c; if (t.length > 4000) { byStranger(ip); return no(401, 'sign-in', { Connection: 'close' }); } } try { b = JSON.parse(t); } catch { /* not a question */ }
+      if (b?.action !== 'read_link') { byStranger(ip); return no(401, 'sign-in'); } return await linked(b.link, '');
+    }
     const token = /^Bearer (.+)$/.exec(q.headers.authorization || '')?.[1] || '';
     if (!byStranger(ip, true)) return no(429, 'often', { 'Retry-After': '20' });      // too many bad sign-ins from here: Supabase is not asked again
     const me = token && await who(token), id = me?.id; if (!id) { byStranger(ip); return no(401, 'sign-in'); }
@@ -70,6 +79,7 @@ const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keep
     const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > 64000) return no(413, 'size', { Connection: 'close' }); parts.push(c); }
     const raw = Buffer.concat(parts).toString('utf8'); if (raw.length > 16000) return no(413, 'size');
     let body; try { body = JSON.parse(raw); } catch { return no(400, 'body'); } if (!body || typeof body !== 'object' || Array.isArray(body)) return no(400, 'body');
+    if (body.action === 'read_link') return await linked(body.link, id);
     if (!EVERYONE && !me.chosen && body.action !== 'forget') return body.action === 'status' ? say(200, { ok: true, on: false }) : no(403, 'off');      // not chosen: the same answers as when the switch is off
     if (body.action === 'count') { if (counting.has(id)) return no(429, 'often', { 'Retry-After': '1' }); counting.add(id); counts = true; }      // the open panel: one count at a time for each person, and it takes from the same 120 a minute
     const r = await work({ user: id, token, body }); if (r.code) note('failed ' + r.code); return say(r.status, r.body);

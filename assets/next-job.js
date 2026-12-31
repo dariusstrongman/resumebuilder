@@ -12,10 +12,11 @@
       + '<p id="nextJobErr" class="next-job__err" role="alert" hidden></p><button type="button" class="btn btn--navy">Tailor for this job' + (covered ? '' : ' &middot; $1.00') + '</button>';
     var text = box.querySelector('textarea'), error = box.querySelector('.next-job__err'), button = box.querySelector('button');
     var say = function (words) { error.textContent = words; error.hidden = !words; if (words) text.focus(); };
+    var reader = window.ATSReadLink ? ATSReadLink.mount(text, { asks: 'Paste the full job posting, or its link.' }) : null;      // assets/read-link.js; null while it is off
     text.addEventListener('input', function () { say(''); });
     button.addEventListener('click', function () {
       var job = text.value.trim();
-      if (job.replace(/https?:\/\/\S+/g, '').trim().length < MIN) return say(/https?:\/\//.test(job) ? 'Paste the text of the posting. We can’t open links.' : 'Paste the full posting: title, duties and requirements.');
+      if (job.replace(/https?:\/\/\S+/g, '').trim().length < MIN) return say(reader && reader.words() ? reader.words() : /https?:\/\//.test(job) ? 'Paste the text of the posting. We can’t open links.' : 'Paste the full posting: title, duties and requirements.');
       if (job.length > MAX) return say('That is over 20,000 characters. Paste only the posting.');
       button.disabled = true;
       if (window.ATSAnalytics) ATSAnalytics.track('sell_click', { offer: 'next_job' });
