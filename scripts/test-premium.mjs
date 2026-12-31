@@ -25,9 +25,9 @@ await part('job', 'go', '#feed', async () => {
 });
 await part('bars', 'go', '#feed', async () => {
   if (phone) await toJob(1000); await t.until(OPEN); await pause(1500);
-  same('two bars, both counted', await t.js("[...document.querySelectorAll('.jf-lift > div')].map((d) => [d.querySelector('dt').textContent, d.querySelector('dd').textContent, Math.round(1000 * parseFloat(getComputedStyle(d.querySelector('i'), '::before').width) / d.querySelector('i').getBoundingClientRect().width) / 10])"), [['Your resume now', '4 of 7', 57.1], ['Tailored', '6 of 7', 85.7]]);
-  await watch("return parseFloat(getComputedStyle(document.querySelector('.jf-lift i'), '::before').transform.split('(')[1] || 1)"); await t.click('.jf-switch'); await pause(500); await t.click('.jf-switch'); await pause(500); same('they grow once, not at every press', (await seen()).map((x) => x[1]), [1]);
-  if (phone) { await t.click('.jf-back'); await pause(600); } await toJob(1001); await t.until(OPEN); await pause(300); same('no bars where nothing is to gain', await here('.jf-lift'), false);
+  same('one strip, every block counted, all in one line and equally wide', await t.js("(() => { const b = [...document.querySelectorAll('.jf-things i')], r = b.map((x) => x.getBoundingClientRect()); return [b.map((x) => x.className || '-').join(), new Set(r.map((x) => Math.round(x.top))).size, Math.max(...r.map((x) => x.width)) - Math.min(...r.map((x) => x.width)) < 1.5, document.querySelector('.jf-up__w').innerText.trim()]; })()"), ['has,has,has,has,add,add,-', 1, true, 'You have 6 of the 7 things they ask for\n\nYour resume only shows 4. Tailoring can show the other 2.']);
+  await watch("return parseFloat(getComputedStyle(document.querySelector('.jf-things .add')).transform.split('(')[1] || 1)"); await t.click('.jf-switch'); await pause(500); await t.click('.jf-switch'); await pause(500); same('they grow once, not at every press', (await seen()).map((x) => x[1]), [1]);
+  if (phone) { await t.click('.jf-back'); await pause(600); } await toJob(1001); await t.until(OPEN); await pause(300); same('nothing green where nothing is to gain', await here('.jf-things .add'), false);
 });
 await part('circle', 'go', '#feed', async (_, w) => {
   if (phone) await toJob(1000); await t.until(OPEN); if (await t.js("document.querySelector('.jf-switch input').checked")) { await t.click('.jf-switch'); await pause(400); } w.stub.hold = true;
