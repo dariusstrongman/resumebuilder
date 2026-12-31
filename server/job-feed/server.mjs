@@ -7,10 +7,11 @@ import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, unlinkSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { Worker } from 'node:worker_threads';
+import { crew } from './crew.mjs';
 import { address, limiter, slots } from './limits.mjs';
 import { supabase } from './person.mjs';
 import { says } from './health.mjs';
-import { BYTES, gate, read } from './inside.mjs';
+import { BYTES, TOP, gate, read } from './inside.mjs';
 import pg from 'pg';
 
 const env = process.env, need = (k) => env[k] || (console.error('missing ' + k), process.exit(2)), HOME = 'https://www.atshack.com', LISTEN = need('LISTEN');
@@ -21,15 +22,7 @@ const byAddress = limiter(LIMIT.address), byStranger = limiter(LIMIT.strangers),
 const note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), what }));
 
 // ---- the threads that answer
-const wait = new Map(), crew = []; let next = 1;
-function hire(i) {
-  const w = new Worker(new URL('./worker.mjs', import.meta.url), { workerData: { db: DB, supabase: SUPA, key: KEY }, resourceLimits: { maxOldGenerationSizeMb: 512 } }), me = { w, jobs: new Set() }; crew[i] = me;
-  w.on('message', (m) => { if (m.n === undefined) return note(m.up ? 'thread up' : 'thread up, database not yet'); const done = wait.get(m.n); wait.delete(m.n); me.jobs.delete(m.n); done?.(m); });
-  w.on('error', (e) => note('thread ended ' + (e.code || e.name)));
-  w.on('exit', () => { for (const n of me.jobs) { wait.get(n)?.({ status: 500, body: { ok: false, why: 'server' }, code: 'thread-ended' }); wait.delete(n); } setTimeout(() => hire(i), 500); });
-}
-for (let i = 0; i < +(env.THREADS || 2); i++) hire(i);
-const work = (job) => new Promise((yes) => { const n = next++, me = crew.reduce((a, b) => (b.jobs.size < a.jobs.size ? b : a)); wait.set(n, yes); me.jobs.add(n); me.w.postMessage({ n, ...job }); });
+const team = crew(() => new Worker(new URL('./worker.mjs', import.meta.url), { workerData: { db: DB, supabase: SUPA, key: KEY }, resourceLimits: { maxOldGenerationSizeMb: 512 } }), { threads: +(env.THREADS || 2), note }), { work } = team;
 
 // ---- the sign-in: asked at Supabase, remembered for a minute at most, by a hash of the token
 const known = new Map();
@@ -51,7 +44,7 @@ async function health() {
 const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keepAliveTimeout: 60000, maxHeaderSize: 16384 }, async (q, s) => {
   const head = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' }, from = q.headers.origin;
   if (from === HOME) Object.assign(head, { 'Access-Control-Allow-Origin': HOME, 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '3600', 'Access-Control-Expose-Headers': 'Retry-After' });
-  const say = (status, body, more) => { if (!s.headersSent) { s.writeHead(status, { ...head, ...more }); s.end(typeof body === 'string' ? body : JSON.stringify(body)); } if (!q.complete) q.resume(); }, no = (status, why, more) => say(status, { ok: false, why }, more);
+  const say = (status, body, more) => { if (!s.headersSent) { s.writeHead(status, { ...head, ...(status === 503 && { 'Retry-After': '1' }), ...more }); s.end(typeof body === 'string' ? body : JSON.stringify(body)); } if (!q.complete) q.resume(); }, no = (status, why, more) => say(status, { ok: false, why }, more);
   let user = '', counts = false, done = null;
   try {
     const path = q.url.split('?')[0], ip = address(q.headers['x-forwarded-for']?.split(',').at(-1));
@@ -65,7 +58,7 @@ const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keep
     if (!byStranger(ip, true)) return no(429, 'often', { 'Retry-After': '20' });      // too many bad sign-ins from here: Supabase is not asked again
     const me = token && await who(token), id = me?.id; if (!id) { byStranger(ip); return no(401, 'sign-in'); }
     if (!byPerson(id) || (busy.get(id) || 0) >= LIMIT.atOnce) return no(429, 'often', { 'Retry-After': '10' });
-    if (wait.size >= LIMIT.all) return no(503, 'busy', { 'Retry-After': '5' });
+    if (team.size >= LIMIT.all) return no(503, 'busy', { 'Retry-After': '5' });
     user = id; busy.set(id, (busy.get(id) || 0) + 1);
     const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > 64000) return no(413, 'size', { Connection: 'close' }); parts.push(c); }
     const raw = Buffer.concat(parts).toString('utf8'); if (raw.length > 16000) return no(413, 'size');
@@ -82,15 +75,15 @@ if (LISTEN.startsWith('/')) { if (existsSync(LISTEN)) unlinkSync(LISTEN); server
 else server.listen(+LISTEN.split(':')[1], LISTEN.split(':')[0], () => note('listening'));
 // ---- the second door, for our own Autopilot: a socket in a folder that only one group may enter. Caddy is not in that group and the path above does not know "/search"
 const within = env.INSIDE ? createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (q, s) => {
-  const say = (status, body, more) => { if (!s.headersSent) { s.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...more }); s.end(JSON.stringify(body)); } if (!q.complete) q.resume(); }; let pass = {};
+  const say = (status, body, more) => { if (!s.headersSent) { s.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(status === 503 && { 'Retry-After': '1' }), ...more }); s.end(JSON.stringify(body)); } if (!q.complete) q.resume(); }; let pass = {};
   try {
     if (q.url !== '/search') return say(404, { ok: false, why: 'path' }); if (q.method !== 'POST') return say(405, { ok: false, why: 'method' });
     const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > BYTES) return say(413, { ok: false, why: 'size' }, { Connection: 'close' }); parts.push(c); }
     let b; try { b = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { return say(400, { ok: false, why: 'body' }); }
     const ask = read(b); if (ask.why) return say(400, { ok: false, ...ask });
     pass = doors.in(b.person); if (!pass.out) return say(429, { ok: false, why: 'busy' }, { 'Retry-After': String(pass.wait) });
-    if (wait.size >= LIMIT.all / 2) return say(503, { ok: false, why: 'busy' }, { 'Retry-After': '5' });      // the people on the page go first
-    const r = await work({ inside: ask }); if (r.code) note('inside failed ' + r.code); return say(r.status, r.body);
+    if (team.size >= LIMIT.all / 2) return say(503, { ok: false, why: 'busy' }, { 'Retry-After': '5' });      // the people on the page go first
+    const r = await work({ inside: ask }, (TOP + 15) * 1000); if (r.code) note('inside failed ' + r.code); return say(r.status, r.body);
   } catch (e) { if (e.code !== 'ECONNRESET') note('inside failed ' + String(e.code || e.name).slice(0, 40)); return say(500, { ok: false, why: 'server' }); }
   finally { pass.out?.(); }
 }) : null, doors = gate();
