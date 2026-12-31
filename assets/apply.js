@@ -68,7 +68,7 @@
     function late(x) { return x.state === 'needs you' && x.code === 'nocode'; }      // no code went in: proven, so the company does not have it
     function state(x) { return busy[x.id] === 'code' ? 'checking' : wants(x) ? 'code' : busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
     function inLine(x) { return x.state === 'sending' && !x.live && (x.line > 0 || x.waits === 'company'); }      // Send was pressed, and it waits for a free place
-    function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : inLine(x) ? ['In line to send', 'run'] : WORDS[state(x)]; }
+    function word(x) { var k = todo(x).length; return stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : inLine(x) ? ['In line to send', 'run'] : x.state === 'queued' && (x.line > 0 || x.waits === 'company') ? ['In line', 'run'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
     function todo(x) { if (['queued', 'working', 'check'].indexOf(state(x)) < 0) return []; var d = draft(x); return (x.asks || []).filter(function (q) { return !d.done[q.ask]; }).map(function (q) { return { q: q }; }).concat((x.agrees || []).filter(function (a) { return !d.done[a.id + a.text]; }).map(function (a) { return { a: a }; })); }
     // mines: handed over right now, our server does not have them yet. Everything else is a card of the server
@@ -79,7 +79,7 @@
       var list = jobs.filter(function (x) { return x.state !== 'sent' && !(x.state === 'not confirmed' && (o.store.get(x.id) || {}).stage === 'applied') && busy[x.id] !== 'out'; }).concat(locals()), of = function (x) { return wants(x) ? 0 : { you: 1, ask: 2, bad: 3, wait: 4, run: 5 }[wordOf(x)[1]]; };
       return list.map(function (x, i) { return [x, of(x), wants(x) ? x.codeTill || 0 : x.line || 0, i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }).map(function (a) { return a[0]; });
     }
-    function wordOf(x) { return card(x.id) ? word(x) : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : WORDS.queued; }
+    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : WORDS.queued; }
     // the next one the person can finish without waiting: a code, open questions, or ready to send
     function nextUp(not) { return openOnes().filter(function (x) { return x.id !== not && wordOf(x)[1] === 'you'; }); }
 
@@ -230,13 +230,13 @@
     }
     function untilDay(x) { if (state(x) !== 'check' || !(x.until > Date.now())) return ''; return 'We keep it ready until ' + new Date(x.until).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }); }
     // One row for every place that shows applications: the part on top of My jobs, and Autopilot's page (assets/autopilot-page.js) with rows(node, filter, more).
-    //   filter(card) -> shown or not; without it everything that is not over      more: { extra(card) -> [words, press] a second button, empty: words, changed(count) }
+    //   filter(card) -> shown or not; without it everything that is not over      more: { extra(card) -> [words, press] a second button, empty: words, changed(count), items() -> the cards themselves, in their order }
     function auto(x) { return !!(x.consent && x.consent.kind === 'rules'); }
     function doIt(x) { if (auto(x) && !wants(x)) go('#autopilot/do/' + x.id); else open(x.id); }
     var kept_ = [];
-    function rows(node, filter, more) { kept_ = kept_.filter(function (r) { return r.node !== node && r.node.isConnected; }); var r = { node: node, filter: filter, more: more || {}, key: '' }; kept_.push(r); drawRows(r); return { stop: function () { kept_ = kept_.filter(function (z) { return z !== r; }); } }; }
+    function rows(node, filter, more) { kept_ = kept_.filter(function (r) { return r.node !== node && r.node.isConnected; }); var r = { node: node, filter: filter, more: more || {}, key: '' }; kept_.push(r); drawRows(r); return { draw: function () { drawRows(r); }, stop: function () { kept_ = kept_.filter(function (z) { return z !== r; }); } }; }
     function drawRows(r) {
-      var list = r.filter ? openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).filter(r.filter) : openOnes(), P = root.ATSAutopilotPage, key;
+      var list = r.more.items ? r.more.items() : r.filter ? openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).filter(r.filter) : openOnes(), P = root.ATSAutopilotPage, key;
       var said = list.map(function (x) { var w = wordOf(x), you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', time = need && P.time && x.secs ? P.time(x.secs) : '', extra = r.more.extra && r.more.extra(x);
         return { x: x, w: w, go: need || (wants(x) ? 'Type the code' : you ? 'Finish it' : 'Look'), more: wants(x) ? minutes(x) : time || waitsFor(x) || untilDay(x) || (w[1] === 'bad' || w[1] === 'ask' ? x.why : ''), going: w[1] === 'run' && state(x) !== 'checking', extra: extra }; });
       key = JSON.stringify(said.map(function (z) { return [z.x.id, z.x.title, z.x.company, z.w, z.go, z.more, z.going, auto(z.x), z.extra && z.extra[0]]; })); if (key === r.key) return; r.key = key;
@@ -413,6 +413,7 @@
     function notice(x) { try { if (root.Notification.permission !== 'granted') return; var m = new root.Notification((x.company || 'The company') + ' emailed you a code', { body: 'Type it in ATSHack to finish your application.', tag: 'code' + x.id }); m.onclick = function () { root.focus(); m.close(); open(x.id); }; } catch (e) {} }
     function callFor(x) {      // once for each code and each wrong try, wherever in the dashboard they are
       var mark = (x.codeNew || 0) + '/' + (x.codeTries || 0), had = toldCode[x.id]; if (had === mark) return; toldCode[x.id] = mark; if (document.hidden) notice(x); if (view === 'apply' && now === x.id) return;
+      line(); if (!barBox.hidden && !x.codeTries) return;      // the bar says it already, with its button
       o.say(x.codeTries ? 'That code for ' + (x.company || 'the company') + ' did not work. Type the newest one.' : (x.company || 'The company') + ' emailed you a code. Your application waits for it.', [['Type the code', function () { open(x.id); }]], true);
     }
     function minutes(x) { var ms = x.codeTill - Date.now(); return !(x.codeTill > 0) ? '' : ms <= 0 ? 'Time is up. We are checking where it stands.' : ms < 60000 ? 'Less than a minute left' : 'About ' + n(Math.min(20, Math.round(ms / 60000)), 'minute') + ' left'; }
