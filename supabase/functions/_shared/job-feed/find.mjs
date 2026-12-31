@@ -127,14 +127,14 @@ export function closeness(found, title) {
 export function typeOf(found, title) {
   if (!found.types) return found; let top = found.types[0], much = -1;
   for (const t of found.types) { const c = Math.max(closeness(t, title), .8 * nearness(t, title)); if (c > much) { much = c; top = t; } }
-  if (much < .55) { const w = String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim().split(' '), have = new Set(w.flatMap(stems)), said = new Set(w); for (const [of, worth] of [['words', .55], ['near', .45]]) if (much < worth) for (const t of found.types) if (spread(t, of, have, said)) { much = worth; top = t; break; } }
+  if (much < .55) { const w = String(title || '').toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').trim().split(' '), have = new Set(w.flatMap(stems)), said = new Set(w); for (const [of, worth] of [['words', .55], ['near', .45]]) if (much < worth) { let most = 0; for (const t of found.types) { const n = spread(t, of, have, said); if (n > most) { most = n; much = worth; top = t; } } } }
   return top;
 }
-/** Are all words of one of a kind's titles somewhere in this one, in any order and form? The search finds them like that: "Building Engineer - Data Center" by "data center engineer", "Account Executive" by "accountant". */
+/** Are all words of one of a kind's titles somewhere in this one, in any order and form? The search finds them like that: "Building Engineer - Data Center" by "data center engineer", "Account Executive" by "accountant". How many words the longest such title has; 0: none. */
 const stems = (w) => (w.length < 6 ? [w, w.replace(/s$/, '')] : [w, w.replace(/(?:ings?|ants?|ers?|ments?|ed|e?s)$/, ''), w.replace(/s$/, '')]), PARTS = new WeakMap();
 function spread(t, of, have, said) {
   let p = PARTS.get(t); if (!p) PARTS.set(t, p = {}); p[of] ||= String(t[of] || '').toLowerCase().split(' or ').map((w) => [w.replace(/ -\S+/g, '').split(' ').filter(Boolean).map(stems), (w.match(/ -\S+/g) || []).map((x) => x.slice(2))]).filter((x) => x[0].length);
-  return p[of].some(([all, not]) => all.every((x) => x.some((y) => have.has(y))) && !not.some((x) => said.has(x)));
+  return p[of].reduce((most, [all, not]) => (all.length > most && all.every((x) => x.some((y) => have.has(y))) && !not.some((x) => said.has(x)) ? all.length : most), 0);
 }
 /** The same for near titles. */
 export const nearness = (found, title) => closeness({ say: [], words: found.near, families: found.near_families }, title);
