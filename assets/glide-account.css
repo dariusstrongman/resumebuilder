@@ -2,6 +2,8 @@
    Plan: .pl-... , drawn by assets/plan-page.js. Settings: .st-... , drawn by assets/settings-page.js; the rows of My answers (.an-...) by assets/answers-page.js; the API (.api-...) by assets/account-api.js.
    Buttons are 44px high where the master draws 40 or less: what looks smaller (the choices, Monthly and Yearly) is drawn inside a 44px field. */
 .dash #planView,.dash #settingsView{--l:#1D4ED8;font-size:15px;line-height:1.5;gap:20px}#planView .acc-problem{border:0}.plan-failed .plan-real{display:none}.plan-real:not(:has(.pl)){visibility:hidden}
+/* the ring around what has the keyboard: 3px, as the page tests ask for it on these two pages (the master draws 2) */
+.dash.dash :is(#planView,#settingsView) :is(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2B5FC4;outline-offset:2px}.dash.dash :is(#planView,#settingsView) h1:focus-visible,.dash.dash #settingsView .st-part:focus-visible{outline:0}.dash.dash #planView #inclList a:focus-visible,.dash.dash #settingsView :is(.st-nav a,.rp-ways button):focus-visible{outline-offset:-3px}
 :is(.pl,.st) :is(p,ul,ol){margin:0}:is(.pl,.st) :is(ul,ol){padding:0;list-style:none}:is(.pl,.st) b{font-weight:700}
 
 /* ---------- Plan */
