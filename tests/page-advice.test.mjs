@@ -1,6 +1,7 @@
 // node tests/page-advice.test.mjs : the page recommendation on invented resumes. A year or job count that is shown must be right.
 // Limits, measured 12-29 with the finished layout: up to about 670 kept words sit on one page at 9.5 pt or larger with no more than one
 // low-value line dropped; above that the text shrinks to 9 pt or lines go, and two pages are filled (second page half full or more).
+// 12-31: the writer shortens what it gets (751 counted words came out at 417), so the page suggests 2 only from 1150 counted words, "pick 2 if you want" from 750.
 import fs from 'node:fs';
 import vm from 'node:vm';
 const at = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');

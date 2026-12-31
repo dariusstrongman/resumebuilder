@@ -4,7 +4,7 @@
 // hobbies, soft-skill filler and the tail of long skill lists do not count. years and jobs are null unless they were read with confidence.
 // The limits come from the finished layout: see tests/page-advice.test.mjs.
 (function (root) {
-  var LIMITS = { between: 560, two: 670 };
+  var LIMITS = { between: 750, two: 1150 };   // 12-31: the writer shortens. A resume with 751 counted words came out at 417 and left page 2 almost empty, so 2 pages is only suggested when a lot is left after that
   var SUMMARY_CAP = 50, SKILLS_CAP = 80, COURSES_CAP = 60;
 
   var HEADS = {
