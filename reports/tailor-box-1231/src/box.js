@@ -29,7 +29,7 @@
     var a = e.target.closest('a, button'); if (!a) return; if (a.tagName === 'A') e.preventDefault(); if (a.closest('dialog, .tb-out, .tb-files') || a.onclick) return;
     if (a.matches('.jf-go') && /Apply/.test(a.textContent)) return say(/their site/.test(a.textContent) ? 'Their own page opens here.' : 'Applying starts here, as today.');
     if (a.closest('.jf-main')) return; say('This preview is only about the box. The rest works as today.');
-  });
+  }, true);
 
   ['dragover', 'drop'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }); });      // a file let go beside the box never replaces the page
 
