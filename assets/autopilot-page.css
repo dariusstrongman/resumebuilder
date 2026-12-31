@@ -33,3 +33,4 @@ html:not([data-tab=feed]) .au-row,html[data-view] .au-row{display:none}
 .au .ck__link a{display:inline-flex;align-items:center;min-height:48px}
 .au-opts span{white-space:nowrap}.au-pay .ap__opts{flex:none}.au-pay .ap__opts label{flex:none}.au-two .au-yes{border-color:var(--field)}
 html[data-view=autopilot] .toast{top:calc(var(--bar) + 10px);bottom:auto}
+.au-words{position:relative;scroll-margin-top:calc(var(--bar) + 12px)}.au-mark{position:absolute;left:0;top:0;width:1px;height:1px}.au-mark[data-at=end]{top:auto;bottom:0}

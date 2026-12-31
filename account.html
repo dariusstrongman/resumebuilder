@@ -1399,7 +1399,7 @@
             var line = document.createElement('div'); line.hidden = true; document.getElementById('feedView').before(line);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
             window.ATSApplySetup = { open: async function(x) {
-                try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', '/extension/src-apply/apply/questions-data.js?v=1230s'), part('script', '/extension/src-apply/apply/person.js?v=1230s'), part('link', '/assets/apply-setup.css?v=1230b')]); await part('script', '/assets/apply-setup.js?v=1230b'); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
+                try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', '/extension/src-apply/apply/questions-data.js?v=1230s'), part('script', '/extension/src-apply/apply/person.js?v=1230s'), part('link', '/assets/apply-setup.css?v=1230c')]); await part('script', '/assets/apply-setup.js?v=1230c'); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
                 ATSApplySetupScreen.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); } }));
             } };
             applying = ATSApply.mount({ line: line, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); },
@@ -1411,7 +1411,7 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
-            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230b'), part('link', '/assets/autopilot-page.css?v=1230b')]).then(function() {
+            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230c'), part('link', '/assets/autopilot-page.css?v=1230c')]).then(function() {
                 var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
                 ATSAutopilotPage.mount({ calls: calls, row: row, me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
