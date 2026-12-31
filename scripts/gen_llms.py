@@ -17,7 +17,7 @@ from gen_sitemaps import FLAT_MAP, ORIGIN, ROOT, PageHead, page_file, read_dates
 
 GROUPS = ("Product", "Pricing", "Compare", "ATS guides", "Resume examples", "Skills", "Blog", "Legal")
 ATS_GUIDES = {
-    "/ats.html", "/ats-resume-checker-no-sign-up.html", "/behavioral-questions.html",
+    "/ats.html", "/ats-resume-checker-no-sign-up.html", "/behavioral-questions.html", "/cover-letter.html",
     "/follow-up-emails.html", "/glossary.html", "/library/", "/salary-playbook.html",
     "/tailor-resume-to-job-description.html",
 }
@@ -37,7 +37,7 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
 PREFIX = {f"h{level}": "#" * min(level + 1, 6) + " " for level in range(1, 7)}
 PREFIX.update({"summary": "##### ", "p": "", "li": "- ", "tr": "- ", "dt": "", "dd": ""})
 DOLLAR = r"\$\d+(?:,\d{3})*(?:\.\d+)?"
-OUTPUT_LIMITS = {"llms.txt": 20_000, "llms-full.txt": 850_000}
+OUTPUT_LIMITS = {"llms.txt": 40_000, "llms-full.txt": 850_000}
 
 
 def group_for(path):
@@ -134,7 +134,7 @@ class VisibleText(HTMLParser):
 
 def old_intro():
     contents = (ROOT / "llms.txt").read_bytes().decode("utf-8")
-    boundary = re.search(r"^## (?:Core pages|Product)\r?$", contents, flags=re.M)
+    boundary = re.search(r"^## (?:Core pages|For AI agents and developers|Product)\r?$", contents, flags=re.M)
     if not boundary:
         raise ValueError("Could not find the end of the hand-written intro in llms.txt")
     return contents[:boundary.start()]
@@ -166,6 +166,36 @@ def facts(pricing):
         f"- 10-pack code: {matches[1][1]} for 10 resumes.\n"
         f"- Pro: {matches[2][1]}/month or {matches[2][2]}/year.\n"
     )
+
+
+def agent_section():
+    """Facts an AI agent or a coding tool needs, checked against the visible API page."""
+    api = VisibleText((ROOT / "api.html").read_text(encoding="utf-8")).plain_text()
+    text = (
+        "## For AI agents and developers\n\n"
+        "- One resume, no code: send the person to https://www.atshack.com/tailor/ . They add a resume and a job posting "
+        "and pay $1 through Stripe. No account is needed.\n"
+        "- Free check, no code: https://www.atshack.com/resume-grader.html takes a PDF, a Word file or pasted text and returns "
+        "a score out of 100. That grade does not look at a job posting.\n"
+        "- Free comparison with one posting, no code: https://www.atshack.com/keyword-extractor.html (Resume-to-Job Check) shows "
+        "which requirements the resume already shows and which are missing. It runs in the browser.\n"
+        "- API base address: https://api.atshack.com . Send `Authorization: Bearer <key>`. The account owner creates the key at "
+        "https://www.atshack.com/account.html?view=api .\n"
+        "- OpenAPI 3.1 contract, readable without a key: https://api.atshack.com/v1/openapi.json\n"
+        "- API guide: https://api.atshack.com/docs\n"
+        "- API price: 20 free calls per key, then prepaid credits at $0.25 each. A tailor call uses 2 credits. A grade or a "
+        "cover letter uses 1. Failed calls are free.\n\n"
+        "Example, grade a resume:\n\n"
+        "```\ncurl -X POST https://api.atshack.com/v1/grade \\\n"
+        '  -H "Authorization: Bearer $ATSHACK_API_KEY" \\\n'
+        '  -H "Content-Type: application/json" \\\n'
+        '  -d \'{"resume_text": "Jordan Lee\\nSenior Accountant\\nFive years of month-end close and audit support."}\'\n```'
+    )
+    check_prices(text, prices(api), "llms.txt agent section")
+    for fact in ("20 free calls", "https://api.atshack.com/v1/openapi.json", "/v1/grade"):
+        if fact not in api:
+            raise ValueError(f"api.html no longer shows {fact!r}, which llms.txt states")
+    return text
 
 
 def markdown_title(title):
@@ -255,7 +285,7 @@ def build_outputs():
         groups[group].append((f"- [{markdown_title(title)}]({url}): ", description))
         if group in FULL_GROUPS or path in FULL_PRODUCT:
             chapters.append(visible.chapter(url))
-    directory = render_directory(intro, groups)
+    directory = agent_section() + "\n\n" + render_directory(intro + agent_section(), groups)
     full = f"Last updated: {newest}\n\n{facts(pricing)}\n" + "\n\n---\n\n".join(chapters)
     outputs = {"llms.txt": directory, "llms-full.txt": full}
     return {name: output_bytes(intro, body) for name, body in outputs.items()}, newest

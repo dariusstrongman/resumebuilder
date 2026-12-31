@@ -46,7 +46,7 @@
 .api-step p{margin:0 0 10px;color:var(--ink-2)}
 .api-step pre{margin:0;max-width:100%;white-space:pre;tab-size:2;-webkit-overflow-scrolling:touch}
 .api-step pre code{background:none;padding:0;font:500 14.5px/1.6 ui-monospace,Consolas,monospace;color:inherit;white-space:pre}
-.api-how{border-top:1px solid var(--line)}
+.api-how{border-top:1px solid var(--line)}.api-how #agents-h{margin-top:56px}
 .api-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0 28px}
 .api-facts>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
 .api-facts h3{font:700 18px/1.3 var(--f-text);margin:0 0 6px}
@@ -99,6 +99,13 @@
 <div><h3>Polling or webhooks</h3><p>Tailor and cover letter run as jobs. Poll <code>GET /v1/jobs/{id}</code>, or pass a <code>webhook_url</code> and receive a signed HMAC-SHA256 callback when the job finishes. Failed deliveries are retried.</p></div>
 <div><h3>Seven days, then gone</h3><p>Resumes and results are kept for 7 days. <code>DELETE /v1/jobs/{id}</code> erases a job and its files at once.</p></div>
 <div><h3>Prepaid credits</h3><p>1 credit is $0.25. A tailor uses 2 credits, a grade or a cover letter uses 1, and only successful calls spend credits. Check your balance any time with <code>GET /v1/balance</code>.</p></div>
+</div>
+<h2 class="h2" id="agents-h">What does an AI agent or code tool need to know?</h2>
+<div class="api-facts">
+<div><h3>Address and key</h3><p>Every call goes to <code>https://api.atshack.com</code> with <code>Authorization: Bearer &lt;key&gt;</code>. The key comes from the account owner. Ask them for it and keep it out of shared code.</p></div>
+<div><h3>Machine-readable contract</h3><p>The OpenAPI 3.1 file at <code>https://api.atshack.com/v1/openapi.json</code> lists every endpoint, field and error. No key is needed to read it.</p></div>
+<div><h3>Errors and retries</h3><p>An error carries <code>type</code>, <code>code</code>, <code>message</code> and <code>request_id</code>. A <code>402</code> means no calls or credits are left. A <code>429</code> says how long to wait in <code>Retry-After</code>. Send an <code>Idempotency-Key</code> so a repeated tailor call reuses the same job for 24 hours.</p></div>
+<div><h3>One resume, no code</h3><p>For a single resume, send the person to <a href="/tailor/">atshack.com/tailor</a>. They add the resume and posting and pay $1 themselves, with no account.</p></div>
 </div>
 <div class="api-docs"><a class="btn btn--out" href="https://api.atshack.com/docs" rel="noopener">Read the full docs</a><a class="btn btn--out" href="https://api.atshack.com/v1/openapi.json" rel="noopener">OpenAPI file</a><a class="api-link api-link--dark" href="/account.html?view=api">Get a free key</a></div></div></section></main>
 <footer class="foot"><div class="wrap"><div class="foot__grid">

@@ -10,6 +10,7 @@ the refreshed snapshot so history-free checkouts can regenerate the files.
 """
 
 import argparse
+from collections import Counter
 from datetime import date
 from html.parser import HTMLParser
 import json
@@ -114,16 +115,46 @@ def git(*args):
     ).strip()
 
 
+CHANGED_WORDS = 20
+
+
+def page_words(source):
+    """Words a reader sees in <main>. The stamped date line is left out, so restamping it is not a change."""
+    from gen_llms import VisibleText  # gen_llms imports this module
+    source = re.sub(r'<p class="page-updated">.*?</p>', "", source, flags=re.S)
+    return Counter(re.findall(r"[a-z0-9$%]+", VisibleText(source).plain_text().lower()))
+
+
+def content_date(filename):
+    """The day the page's own words last changed (12-29).
+
+    A commit that only touches the menu, pictures, styles, schema or fewer than CHANGED_WORDS words is not an
+    update, so it does not move the date search engines and readers see. Uncommitted edits count as today.
+    """
+    current = page_words((ROOT / filename).read_text(encoding="utf-8"))
+    day = date.today().isoformat()
+    for entry in git("log", "--format=%H %cs", "--", filename).splitlines():
+        commit, committed = entry.split()
+        try:
+            source = subprocess.check_output(
+                ("git", "show", f"{commit}:{filename}"), cwd=ROOT, stderr=subprocess.DEVNULL
+            ).decode("utf-8", errors="replace")
+        except subprocess.CalledProcessError:  # the page was deleted in this commit
+            break
+        before = page_words(source)
+        if sum(((current - before) + (before - current)).values()) >= CHANGED_WORDS:
+            break
+        day = committed
+    return day
+
+
 def history_dates(dates):
     try:
         if git("rev-parse", "--is-shallow-repository") == "true" or not git(
             "rev-list", "--max-count=1", "--skip=1", "HEAD"
         ):
             return None
-        updated = {
-            filename: git("log", "-1", "--format=%cs", "--", filename)
-            for filename in dates
-        }
+        updated = {filename: content_date(filename) for filename in dates}
     except (OSError, subprocess.CalledProcessError):
         return None
     return updated if all(updated.values()) else None

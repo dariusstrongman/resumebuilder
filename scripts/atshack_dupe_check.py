@@ -42,6 +42,7 @@ H2_SAME = 2
 def body_of(src):
     m = re.search(r"<main\b.*?</main>", src, re.S | re.I)
     s = m.group(0) if m else src
+    s = re.sub(r'<p class="page-updated">.*?</p>', " ", s, flags=re.S)  # 12-29: the date line is the same by design
     return re.sub(r"<(script|style|dialog|template|nav|aside)\b.*?</\1>", " ", s, flags=re.S | re.I)
 
 
