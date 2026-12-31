@@ -35,7 +35,7 @@ WAIT = 65
 # every table of ours, and every column of an order. A new one stops the tool until somebody has decided whether there is a person in it
 KNOWN = set("""applications atshack_order_pages atshack_report_limits builder_unlocks career_outlooks grader_leads profiles resumego_packs resumego_sessions resumes star_sessions
     subscriptions usage_log star_questions atshack_kept_files atshack_rate_hits atshack_paid_orders
-    atshack_alerts atshack_left_notes atshack_order_counts atshack_path_counts n8n_timings""".split())     # the last line: counts and notes without a person
+    atshack_alerts atshack_left_notes atshack_order_counts atshack_path_counts n8n_timings autopilot_key""".split())     # the last line: counts and notes without a person
 ORDER = set("""id stripe_session_id user_email resume_text job_posting include_cover_letter resume_result cover_letter_result status user_id created_at recovery_sent_at renderer
     email_failed_at paid_at first_touch credit_pack_id page_pref job_id""".split())
 TEST = "@example.com"
