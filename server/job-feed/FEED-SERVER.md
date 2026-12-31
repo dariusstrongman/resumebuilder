@@ -8,7 +8,7 @@ This repository is public. How the server is reached, set up, opened, closed and
 
 | | |
 |---|---|
-| `server.mjs`, `worker.mjs`, `person.mjs`, `limits.mjs` | The door and the counting |
+| `server.mjs`, `crew.mjs`, `worker.mjs`, `person.mjs`, `limits.mjs` | The door and the counting |
 | `inside.mjs` | The search our own Autopilot asks. Off unless it is switched on |
 | `schema.mjs` | The database rules, made from `migrations/job_feed.sql` |
 | `refresh.mjs`, `load.mjs`, `guard.mjs`, `health.mjs` | The new list every night. A bad or short list is not taken; people keep the one from before |
@@ -40,4 +40,12 @@ node scripts/test-job-feed-page.mjs                          the page, in Chromi
 - `count` answers `total`, `types: [{title, count}]`, `hides` (how many each filter leaves out) and `back` (how many of those would come back without it), and saves nothing. One at a time for each person, out of the same 120 a minute: a page waits about 300 ms after the last move. The number is the one the list then shows, with a resume or without: both read the resume and the applications fresh and take `not`.
 - Two counts at once for the whole server, eight more wait up to a second. Everyone else gets 503 `busy` with `Retry-After: 1`: the page keeps "counting" and asks again a second later, it never shows an old number as the new one. The same answer comes when the database runs out of time. `COUNTS_AT_ONCE` changes the two.
 - A date filter leaves out jobs without a date. A title without a level counts as "not listed" for entry only.
+- The search looks further by itself only when the job itself is rare, never because of pay or a filter. So more pay never shows more jobs, and `back` is exactly what comes back.
+- With a lowest pay, jobs that list it stand before those that do not, inside the chosen distance (`np`, `job_feed_pool_of`).
+- `count` with `best: true` adds `jobs` (the first three of the list this search would show; a free member: only today's free jobs), `also` (titles from the resume) and `nopay`. `checking` instead of `jobs`: ask again.
+- `list` takes `sort: "near"` (Pro): the closest first, remote ones last. The answer says `sorts`, `knows` and `also`. `job` says `years` and `license` in the posting's words, '' when it does not say (`facts.mjs`).
+- A search without a city is taken: only its remote jobs count. "Near me" without a city is counted (0) and not saved.
+- Checked by `node scripts/test-one-result.mjs`, also with `JOB_FEED_HOME=server`. The program of main runs on these database functions, so `undo` works.
 - `keep.sh keep|undo|redo filters` is the way back, `install-filters.sh` the order of the install. The install goes back by itself when a step fails or the API or the job service does not answer afterwards, and can be run again. Undo puts the older program back before it touches the database. `bash server/job-feed/test-keep.sh` tries all of it on a folder of its own.
+- Run the install with no time limit on it. If it is cut off without a last word, run the undo (it can be repeated), then the install again.
+- After an undo, never deploy from a checkout without the search filters: its database step fails ("cannot change return type of existing function") and leaves that program without a start.
