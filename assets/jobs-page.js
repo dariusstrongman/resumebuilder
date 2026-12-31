@@ -101,7 +101,7 @@
       if (!mine.title) tIn.value = read.title;
       if (!mine.company) cIn.value = read.company;
       var some = !!read.kind, link = read.kind === 'link';
-      more.hidden = !some; $('addFields').hidden = !o.open;
+      more.hidden = !some && !noPro; $('addFields').hidden = !o.open;
       if (!o.open) {
         go.textContent = 'Tailor my resume' + o.price();
         hint.textContent = !some ? '' : link ? 'We can\u2019t open links from here. Open the posting, copy its text and paste it here.' : read.kind === 'title' ? 'Paste the posting itself, so your resume can use its words.' : read.title ? 'We read this as ' + M.nameOf(read) + '.' : 'Got it. We bring this posting along.';
@@ -114,7 +114,7 @@
     }
     // for the people who have the list the form stands in a panel at the side, with a head and a way out like the others
     var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); $('addOpen').focus({ preventScroll: true }); }), whenIn = el('select'), whenBox = el('div', 'field add__when');
-    if (o.open) { var t_ = el('div'); t_.append(el('b', '', noPro ? 'Add a job you applied to' : 'Add a job'), el('span', '', 'So everything is in one place')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
+    if (o.open) { $('addTitle').firstChild.textContent = noPro ? 'The posting or its link, if you still have it' : 'The posting, its link, or just the job title'; var t_ = el('div'); t_.append(el('b', '', noPro ? 'Add a job you applied to' : 'Add a job'), el('span', '', 'So everything is in one place')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
       var wl = el('label', 'field-label', 'When did you apply?'); wl.htmlFor = whenIn.id = 'addWhen'; [['Today', 0], ['Yesterday', 1], ['2 days ago', 2], ['A week ago or more', 7]].forEach(function (x) { whenIn.append(new Option(x[0], x[1])); }); whenBox.append(wl, whenIn); whenBox.hidden = true; form.querySelector('.add__sent').after(whenBox); form.addEventListener('change', showWhen); }
     function showWhen() { whenBox.hidden = form.elements.sent.value !== 'yes'; }
     function daysAgo(n) { var d = root.ATSDate.parse(today()); d.setDate(d.getDate() - n); return root.ATSDate.format(d); }
