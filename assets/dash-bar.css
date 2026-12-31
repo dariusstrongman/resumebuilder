@@ -1,20 +1,17 @@
-/* assets/dash-bar.css (12-30): the dark band with the bar of the dashboard, the tabs with the white pill that slides under the chosen one, the plan, the account picture, and the soft change from page to page.
+/* assets/dash-bar.css (12-30, flat since 12-31): the thin navy bar of the dashboard, the title of every page under it, the tabs with the white pill that slides under the chosen one, the plan, the account picture, and the soft change from page to page.
    The markup and the tab script stand in account.html, the menu under the picture in assets/account-menu.js. --glide is the one easing of the whole look. */
-:root{--glide:cubic-bezier(.22,.9,.3,1);--soft-card:0 0 0 1px rgba(11,31,58,.05),0 1px 2px rgba(11,31,58,.04),0 14px 34px -18px rgba(11,31,58,.15)}
-.bar{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#081629,#12305c) 0 0/100% var(--band) no-repeat #12305c}
-/* the band (the look "Bold top"): one dark band behind the bar and the title of the page, as high on every tab, drawn by the page itself so it is there at the first paint. The white cards stand over its lower edge.
-   A page puts its title in .page-h (or .jf-head) and never draws a band of its own. A view over the whole screen and the page of one job have no title on it: there the band is only the bar. */
-html{--band:300px;background:linear-gradient(180deg,#081629,#12305c) 0 0/100% var(--band) no-repeat,var(--paper)}
-html[data-job],html[data-view=edit],html[data-view]:not([data-tab=jobs]):not([data-tab=auto]){--band:var(--bar)}
-@media (max-width:860px){html[data-tab=jobs][data-view]{--band:var(--bar)!important}}
+:root{--glide:cubic-bezier(.22,.9,.3,1);--soft-card:0 0 0 1px #10182812,0 1px 2px #1018280d}
+.bar{position:sticky;top:0;z-index:40;background:#0A1A33}
+/* No band any more: the navy is only the bar. It is drawn by the page itself too, so it is there at the first paint. A page puts its title in .page-h (or .jf-head). */
+html{background:linear-gradient(#0A1A33,#0A1A33) 0 0/100% var(--bar) no-repeat,#F6F7F9}
 .jf-head+.au-row{margin:0}
-.dash :is(.page-h,.jf-head) h1{color:#fff}
+.dash :is(.page-h,.jf-head) h1{color:var(--ink)}
 /* the title of every tab: the same letters in the same place, whatever stands beside or under it. Only here, no page has its own */
-.dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:560 44px/1.1 var(--f-disp);letter-spacing:-.018em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:8px 0 0;font-size:17px;line-height:1.5}
+.dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:640 28px/1.25 var(--f-disp);letter-spacing:-.024em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:3px 0 0;font-size:15px;line-height:1.5}
 .dash.dash .page-h h1:is(:focus,:focus-visible){outline:0}      /* it only takes the focus so that a screen reader starts there */
-@media (max-width:900px){.dash.dash :is(.page-h,.jf-head){padding:4px 4px 0}.dash.dash :is(.page-h,.jf-head) h1{font-size:33px}.dash.dash :is(.page-h,.jf-head .jf-title)>p{font-size:16px}}
-.dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:#C1CDE2}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:#fff}
-.settings-view>.set{padding:26px 28px;border:0;border-radius:20px;background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* its parts stand over the edge too, so each is a card: what it is about on the left, the thing itself on the right, no card in the card */
+@media (max-width:900px){.dash.dash :is(.page-h,.jf-head){padding:4px 4px 0}.dash.dash :is(.page-h,.jf-head) h1{font-size:24px}}
+.dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:var(--g-soft)}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:var(--g-kick)}
+.settings-view>.set{padding:26px 28px;border:0;border-radius:var(--r-lg);background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* each part is a card: what it is about on the left, the thing itself on the right, no card in the card */
 .settings-view>.set>.set__c{padding:0;border-radius:0;background:none;box-shadow:none}.settings-view>.set>.set__t{padding-top:17px}.dash .settings-view .api-part summary{padding-inline:0}.settings-view .set .api-part .api-body{padding-inline:0}.settings-view .set .api-part .api-note{margin-inline:0}
 .toast{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 18px 40px -14px rgba(11,31,58,.6)}
 .plan-real .have{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 24px 50px -20px rgba(11,31,58,.5)}
@@ -55,7 +52,7 @@ html:not([data-auto]) #tabAuto{display:none!important}
 html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720px,100%);height:320px;margin:36px auto 0;border-radius:var(--r-lg);background:#fff}
 
 @media (max-width:900px){
-  html{--band:264px}.bar__act{gap:9px}.dash .bar__act a.plan-tag{padding:0 12px;font-size:13.5px}
+  .bar__act{gap:9px}.dash .bar__act a.plan-tag{padding:0 12px;font-size:13.5px}
   .page-h>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .acc-tabs{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0;margin:0 -6px}
   .dash .acc-tabs a.acc-tab{flex:1 1 auto;min-height:40px;padding:0 8px;font-size:15.5px}

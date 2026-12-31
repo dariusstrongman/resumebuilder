@@ -14,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Account | ATSHack</title>
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#0B1F3A">
+    <meta name="theme-color" content="#0A1A33">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,13 +30,14 @@
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231dash">
-    <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
+    <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231dash', 'job-search.css': '1231dash', 'job-feed.js': '1231dash', 'job-feed.css': '1231dash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231dash', 'autopilot-page.css': '1231dash', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
+      'job-search.js': '1231dash', 'job-search.css': '1231dash', 'job-feed.js': '1231dash', 'job-feed.css': '1231dash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231dash', 'autopilot-page.css': '1231dash', 'account-api.js': '1228b', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231dash', 'settings-page.js': '1231dash', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
@@ -149,8 +150,11 @@
                 })();
                 </script>
 <div class="bar__facts" id="barFacts"></div>
+<!-- PLACE, lane 1: the button of the jump box (assets/jump.js) --><span class="bar__jump" id="jumpPlace" hidden></span>
 <div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
+<!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
+<div id="searchHost" hidden></div><div id="jumpHost" hidden></div><div id="newsHost" aria-hidden="true" hidden></div>
 <section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <section class="view view--check" id="applyHost" aria-label="Your application" hidden></section>
 <script>/* Autopilot was open to this member at the last visit: its tab and its shape stand there from the first paint (assets/autopilot-early.js). The server is asked again */(function(){try{var t=JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));t=t.currentSession||t;if((localStorage.getItem('atsAutopilot')||'').split('|')[0]===t.user.id)document.write('<link rel="stylesheet" href="' + ATSFile('autopilot-page.css') + '"><script src="' + ATSFile('autopilot-early.js') + '"><\/script>');}catch(e){}})();</script>
@@ -311,6 +315,9 @@
             <!-- SETTINGS TAB -->
             <div class="acc-panel settings-view g-focus" id="settingsView" role="region" aria-label="Settings" tabindex="-1">
                 <header class="page-h g-head"><h1>Settings</h1><p>Changes save by themselves.</p></header>
+                <!-- PLACE, lane 6: the side menu of the five parts (assets/settings-page.js), and My answers as the first part (assets/answers-page.js) with the card where companies reply on top (assets/reply-address.js; stays hidden until the mailbox is live) -->
+                <nav class="set-menu" id="setMenu" aria-label="Parts of Settings" hidden></nav>
+                <section class="set" id="setAnswers" hidden><div id="replyHost" hidden></div><div id="answersHost"></div></section>
                 <section class="set" aria-labelledby="setProfileH">
                     <div class="set__t"><h2 class="g-h2" id="setProfileH">About you</h2><p>How we greet you.</p></div>
                     <div class="set__c g-card">
@@ -1000,7 +1007,7 @@
     // ── APPLYING (assets/apply.js) ─────────────────────────────────────────
     // Chosen accounts first, like Jobs for you: without the mark apply nothing is loaded and nothing is asked. The apply server reads the same mark itself.
     var jobFeed = null, autoRow = null;
-    function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title is in the band like on every tab
+    function rowInPlace() { var v = document.getElementById('feedView'), b = v.querySelector('.jf-body'); if (autoRow) (b || v).before(autoRow); }      // the line about Autopilot stands under the title of Jobs, so the title stands where it does on every tab
     function autoTab(on) { var r = document.documentElement; if (!on && window.ATSAutopilotEarly) ATSAutopilotEarly.off(); try { if (!on) localStorage.removeItem('atsAutopilot'); else if ((localStorage.getItem('atsAutopilot') || '').split('|')[0] !== user.id) localStorage.setItem('atsAutopilot', user.id); } catch (e) {} r.toggleAttribute('data-auto', on); if (!on && autoRow) { autoRow.remove(); autoRow = null; } if (!on && window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }
     function autoFailed() { if (window.ATSAutopilotEarly) ATSAutopilotEarly.failed(); else if (window.ATSDashTabs.name() === 'auto') window.location.replace('#jobs'); }      // no answer is not a no: a member who had Autopilot at the last visit keeps the tab, and it says so
     if (applyOn && document.documentElement.hasAttribute('data-auto')) { autoRow = document.querySelector('#feedView .au-row') || document.createElement('div'); if (!autoRow.firstChild) autoRow.className = 'au-row g-card is-wait'; rowInPlace(); }      // they had it at the last visit: its place is kept, so the list under it does not move when the words come

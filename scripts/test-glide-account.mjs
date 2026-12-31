@@ -19,11 +19,11 @@ const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', 
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const day = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), end = (id) => day(STATES[id].t.subscriptions[0].current_period_end), short = (d) => d.replace(/, \d{4}$/, '');
 
-// every text in the panel against what is behind it (WCAG AA), and every field's edge (3 to 1). The dark card counts with its lightest blue.
+// every text in the panel against what is behind it (WCAG AA), and every field's edge (3 to 1). The dark card is one flat navy.
 const CONTRAST = `(() => {
   const rgb = (c) => { const m = c.match(/[\\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; }, lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3]));
-  const behind = (x) => { for (let p = x; p; p = p.parentElement) { if (p.classList.contains('g-dark')) return [36, 72, 127]; if (p.classList.contains('page-h')) return [18, 48, 92]; const c = rgb(getComputedStyle(p).backgroundColor); if (c[3] > .99) return c.slice(0, 3); } return [255, 255, 255]; };
+  const behind = (x) => { for (let p = x; p; p = p.parentElement) { if (p.classList.contains('g-dark')) return [10, 26, 51]; if (p.classList.contains('page-h')) return [246, 247, 249]; const c = rgb(getComputedStyle(p).backgroundColor); if (c[3] > .99) return c.slice(0, 3); } return [255, 255, 255]; };
   const out = [], panel = document.querySelector('html[data-tab=plan] #planView, html[data-tab=settings] #settingsView');
   for (const x of panel.querySelectorAll('*')) { const s = getComputedStyle(x); if (!x.getClientRects().length || s.visibility === 'hidden' || x.closest('[aria-hidden=true]') && !x.closest('.pick__marks')) continue;
     if ([...x.childNodes].some((c) => c.nodeType === 3 && c.data.trim())) { const b = behind(x), r = ratio(over(rgb(s.color), b), b), big = parseFloat(s.fontSize) >= 24 || parseFloat(s.fontSize) >= 18.66 && s.fontWeight >= 700; if (r < (big ? 3 : 4.5)) out.push(x.textContent.trim().slice(0, 30) + ' ' + r.toFixed(2)); }
