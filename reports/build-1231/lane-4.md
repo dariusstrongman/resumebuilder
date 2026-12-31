@@ -60,7 +60,9 @@ Chromium at 1440, 1024 and 390 (the apply tests, the job page and the dashboard 
 | test-glide-resumes, test-saved-resumes | 648, 154 |
 | test-dashboard, test-dash-joined | 842, 297 |
 
-Not run here: the Autopilot page's tests, `test-job-feed-page`, `test-dash-plan`, `test-glide-account` and `test-apply-setup`. They belong to other lanes.
+Also run, because it uses `apply.js`: `test-autopilot-page` at 1440 and 390, no failure.
+
+Not run here: `test-autopilot-look`, `test-job-feed-page`, `test-dash-plan`, `test-glide-account` and `test-apply-setup`. They belong to other lanes.
 
 ## NEEDS LANE 1
 - `account.html`, `ATS_V`: `'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash',`. Without it `job-page.css` keeps its old address, and people who visited before get the old file.
