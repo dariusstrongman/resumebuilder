@@ -19,12 +19,12 @@ for (const width of (arg('--width') || '390,1024,1440').split(',').map(Number)) 
   const rows = (t) => t.until("document.querySelector('#answersHost .an-row')", 15000);
 
   await part('the page', { kept: [{ ask: 'Largest team you have led?', answer: '14 people' }] }, async ({ t, N, line, top }) => {
-    await rows(t); const x = await top(); ok(N + 'it counts what forms ask', /^23\/25 2 answers missing/.test(x) && /never guess one/.test(x), x); ok(N + 'the same number in the menu', await t.js("document.querySelector('#toAnswers em').textContent") === '2');
+    await rows(t); const x = await top(); ok(N + 'the page is a part of Settings', await t.js("document.documentElement.dataset.tab === 'settings' && document.getElementById('applyHost').hidden && scrollY === 0")); ok(N + 'it counts what forms ask', /^23\/25 2 answers missing/.test(x) && /never guess one/.test(x), x); ok(N + 'the same number in the menu', await t.js("document.querySelector('#toAnswers em').textContent") === '2');
     ok(N + 'the missing ones are amber', await t.js("[...document.querySelectorAll('#answersHost .is-need')].map((r) => r.dataset.r).join()") === 'background,drugtest', await t.js("[...document.querySelectorAll('#answersHost .is-need')].map((r) => r.dataset.r).join()"));
     ok(N + 'what a resume says word for word', await line('name') === 'Robin Vale From your resume' && await line('email') === 'robin.vale@example.com From your resume', [await line('name'), await line('email')]); ok(N + 'what differs is theirs', await line('phone') === '(972) 555-0100 You told us', await line('phone')); ok(N + 'never "resume" for what no resume says', !/resume/.test(await line('workUS')) && !/resume/.test(await line('pay')));
     ok(N + 'words, not ids', await line('pay') === '$56,000 a year You told us' && await line('site') === 'At the workplace, up to 25 miles You told us' && await line('start') === 'In 2 weeks You told us', [await line('pay'), await line('site')]); ok(N + 'jobs from the resume', /^2 jobs Store Supervisor, Key Holder$/.test(await line('work')), await line('work'));
     ok(N + 'rare questions wait closed', !(await t.seen('#answersHost [data-r=travel]'))); await t.click('.an-more>button'); await wait(320); ok(N + 'and open', await t.seen('#answersHost [data-r=travel]')); ok(N + 'an answer they gave before', await line('kept0') === '14 people');
-    ok(N + 'every row is large enough', await t.js("[...document.querySelectorAll('#answersHost .an-row>button')].every((b) => !b.getClientRects().length || b.offsetHeight >= 44)")); ok(N + 'the page is a part of Settings', await t.js("document.documentElement.dataset.tab === 'settings' && document.getElementById('applyHost').hidden && scrollY === 0"));
+    ok(N + 'every row is large enough', await t.js("[...document.querySelectorAll('#answersHost .an-row>button')].every((b) => !b.getClientRects().length || b.offsetHeight >= 44)"));
   });
 
   await part('answer now', {}, async (h) => {
