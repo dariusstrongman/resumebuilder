@@ -51,9 +51,31 @@ Every picture: **left the approved master, right the real page** with invented p
 11. "Full time" stands as the server sends it, the master writes "Full-time".
 
 ## Tests
-RESULTS
+On the last code of this branch, with dash-build-1231 and build-1-1231 merged, Chromium:
+
+| Test | 1440 | 1024 | 390 |
+|---|---|---|---|
+| Jobs page (`test-job-feed-page`) | 770 of 770 | 770 of 770 | 774 of 774 |
+| The master's tests on the real page (`test-jobs-master`) | 101 of 101 | 101 of 101 | 83 of 83 |
+| `test-premium` | 60 of 60 | 60 of 60 | 57 of 57 |
+| `test-about` | 114 of 114 | | |
+
+`smooth` alone: 15 of 15 at 1440 and at 1024. At 390 12 of 12 in five runs of six; once the first press on a job took a frame of 100 ms at a quarter of the speed (limit there: 84).
+
+Beside my lane, on the code just before the last merge (which brought only a report and server files):
+- `test-apply-page` 753 of 753 and `test-dashboard` 1,261 of 1,261 at the three widths, `test-apply-final` 156 of 156, `test-apply-break` 62 of 62 (1440), `test-private-words` 153 of 153, `test-apply-sheet` all 76 at 1440.
+- `test-apply-sheet` at 390: 71 of 72 while many tests ran side by side ("five at once": no job to apply to). Alone, three times: all good.
+- **`test-dash-joined` 96 of 97 at each width.** The one that fails is "one company, one colour": it still wants a coloured tile (NEEDS LANE 1).
+- **WebKit was not run:** it is not installed on this machine.
 
 Changed with the look, none removed: where the test looks for the sort, the order of the job page and the words of the strip, now those of the master. The two bars became the blocks: the test counts how many are shown, can be shown and are missing. New: `scripts/test-jobs-master.mjs`, the master's `st`, `ls`, `lx`, `ph`, `tl` and the Jobs part of `sm` on the real page, also in `test-dash-all.mjs` as `master`. `smooth` measures frames on a processor slowed 4 times, so run it alone: `node scripts/test-jobs-master.mjs --only smooth`.
 
 ## Open points
-OPEN
+- **WebKit** has to run once at the join.
+- **The day in "$1 until Jan 19"** waits for the line in `account.html`. The tests give it to the page by themselves.
+- **Tried together with lane 3** (build-3-1231, not merged here): its panel opens over the list, closes, saves, and Closest shows up by itself. In that try "Under a mile" stood once after "12 miles". The stand-in of the preview reorders jobs, so this may not be the server: lane 3 should look at it on its own server test.
+- **First visit on a phone:** when the search buttons need two lines, the list moves down once. From the second visit on their room is kept.
+- **A phone turning from the list to a job** needs up to 5 frames on a processor slowed 4 times, everything else 3. At full speed that is about one frame.
+- **Very long company names** are cut in the row, the town stays readable. The job shows the full name.
+
+LANE COMPLETE
