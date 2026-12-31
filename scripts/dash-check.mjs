@@ -55,7 +55,7 @@ async function place() {
 
 // what a member's browser still holds from the last visit: the sign-in and that Jobs for you was on
 function member() {
-  try { const id = '00000000-0000-4000-8000-000000000001'; if (location.pathname !== '/account.html') return; localStorage.setItem('atsJobFeed', id);
+  try { const id = '00000000-0000-4000-8000-000000000001'; if (location.pathname !== '/account.html') return; localStorage.setItem('atsJobFeed', id); localStorage.setItem('atsAutopilot', id + '|running');
     localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id, app_metadata: { job_feed: true, apply: true } } })); } catch (e) {}
 }
 
