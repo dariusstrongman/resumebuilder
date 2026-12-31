@@ -88,7 +88,7 @@ export async function world(seed = {}) {
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path.startsWith('/__apply/')) {   // our apply server: w.apply(method, path, body) -> { status, body } or { pdf } or { html }
-      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
+      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)) + (q.url.includes('?') ? '?' + q.url.split('?')[1] : ''), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
     }
     if (path === '/__feed') {   // "Jobs for you": w.feed answers like the server function; without it the function is simply not there
       let raw = ''; for await (const c of q) raw += c; const said = JSON.parse(raw || '{}'); w.asked = (w.asked || []).concat({ ...said, bearer: q.headers.authorization || '' }); const a = w.feed ? await w.feed(said, w) : null; if (a && a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a ? a.body : { code: 'NOT_FOUND' }), a ? a.status : 404);
