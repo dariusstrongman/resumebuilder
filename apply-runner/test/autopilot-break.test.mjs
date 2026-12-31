@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Autopilot, VERSION, WORDS } from '../src/autopilot.mjs';
 import { accountsOf } from '../src/autopilot-accounts.mjs';
 import { searchOver } from '../src/autopilot-search.mjs';
-import { aboutThem } from '../src/apply-sends.mjs';
+import { aboutThem, doubt } from '../src/apply-sends.mjs';
 import { misses, readRules } from '../src/autopilot-rules.mjs';
 import { KIT, PEOPLE, RULES, job, world } from './autopilot-stand.mjs';
 
@@ -133,6 +133,12 @@ part('many', async () => {
 part('questions', async () => {
   for (const ask of ['Have you ever been charged with an offense?', 'Have you ever pleaded guilty or no contest?', 'Do you have any pending charges against you?', 'Have you been incarcerated?', 'Have you ever had a DUI or DWI?', 'Is there anything on your driving record?', 'Do you use marijuana or cannabis?', 'Do you have a mental or physical impairment?', 'Do you consider yourself handicapped?', 'Do you have HIV?', 'Have you served time in jail or prison?', 'Are you on a court order?', 'Have you ever been convicted of a felony?', 'Do you have a disability?', 'Can you pass a drug test?', 'Are you a veteran?']) ok(aboutThem(ask) !== '', `"${ask}" is theirs`);
   for (const ask of ['Why do you want to work here?', 'Who is in charge of your current team?', 'Do you have environmental experience?', 'How many years of experience do you have?', 'Have you led a team in a fundamental redesign?', 'Are you legally authorized to work in the United States?', 'Do you have experience with order entry?', 'What salary do you expect?', 'Can you lift 50 pounds?', 'Do you have court reporting software experience?']) ok(aboutThem(ask) === '', `"${ask}" is an ordinary one`, aboutThem(ask));
+  // the last look before a send nobody sees: words of agreeing with a yes, a record and health with any saved answer (the outside review of 12-30)
+  const last = (ask, value, more = {}) => doubt({ job: { title: 'Cook', consent: { kind: 'rules', truth: true } }, looks: [{ fields: [{ ask, words: ask, value, required: true, source: 'answer' }], unread: [], promises: [], page: 'Cook' }], still: { status: 200, same: true, text: '' }, ...more });
+  for (const ask of ['Do you agree to our terms?', 'Do you understand and agree to our terms?', 'Have you read and accepted our privacy policy?', 'Are you willing to agree to binding arbitration?', 'Please confirm you agree to the terms (type YES)', 'Will you abide by our code of conduct?', 'Do you authorize us to contact your references?']) ok(last(ask, 'Yes') !== '', `"${ask}" with a saved Yes: it waits`);
+  for (const ask of ['Have you been found to have broken the law?', 'Have you been to court for theft?', 'Do you have any pending legal matters?', 'Have you been let go from a job?', 'Do you have a condition that limits lifting?', 'Are you in recovery?', 'Have you ever been convicted?', 'Do you smoke?', 'Do you take any medication?']) ok(last(ask, 'No') !== '', `"${ask}" with a saved No: it waits`);
+  ok(last('Do you smoke?', 'No', { told: ['Do you smoke?'] }) === '' && last('Have you ever been convicted?', 'No', { told: ['Have you ever been convicted?'] }) !== '', 'health, said on the card of this very job: it counts. A record waits for their Send all the same');
+  for (const ask of ['Can we agree on a schedule?', 'Are you a certified forklift operator?', 'Are you authorized to work in the US?', 'Can you lift 50 pounds?', 'Do you accept cash payments in your job now?', 'Do you understand Spanish?', 'Are you bound by a non-compete agreement?', 'I certify that the information provided is true and complete.']) ok(last(ask, 'Yes') === '', `"${ask}": plain, it goes`, last(ask, 'Yes'));
 });
 
 // ---- found, and left open: each needs a decision or something the search does not tell us (reports/break-autopilot-1230). They FAIL today, so they only run when named: node autopilot-break.test.mjs open
