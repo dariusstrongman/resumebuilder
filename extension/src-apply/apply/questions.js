@@ -204,11 +204,13 @@ globalThis.applyQuestions = (() => {
     const hits = all.flatMap((range, i) => range && value >= range[0] && value <= range[1] ? [i] : []);
     return hits.length === 1 && all.filter(Boolean).length >= options.length - 1 ? hits : null;
   }
-  const skillKey = (text) => wordsOf(text.toLowerCase()).filter((word) => !/^(ms|microsoft|professional|work|working|relevant|direct|hands-on|experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|performing|operating|total|paid|field|role|please|and)$/.test(word)).join(' ');
+  // C, C# and C++ are three skills. Microsoft Office is not an office: the maker's name only goes where the rest can mean nothing else
+  const marks = (text) => text.replace(/([a-z])#/g, '$1sharp').replace(/([a-z])\+\+/g, '$1plusplus').replace(/\.(?=[a-z])/g, 'dot');
+  const skillKey = (text) => wordsOf(marks(text.toLowerCase()).replace(/\b(?:ms|microsoft) (?=(?:excel|powerpoint|outlook|visio|onenote|sharepoint|azure|windows|dynamics|sql)\b)/g, '').replace(/\bms\b/g, 'microsoft')).filter((word) => !/^(professional|work|working|relevant|direct|hands-on|experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|performing|operating|total|paid|field|role|please|and)$/.test(word)).join(' ');
 
   // "How many years of forklift experience do you have?", "Do you have at least 2 years of ...?": what the years are of
   function yearsIn(text) {
-    const low = countWords(text).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
+    const low = countWords(marks(text)).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
     const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an))* ?(.*)$/);
     const least = low.match(/^do you have (?:at least |a minimum of )?(\d+) ?(?:\+|or more|plus)? ?\+? ?(?:or more )?years? (?:of |in )?(.*)$/);
     const topic = skillKey(how ? `${how[1] || ''} ${how[2] || ''}` : least ? least[2] : '');
@@ -831,5 +833,5 @@ globalThis.applyQuestions = (() => {
     const text = plainEnglish(String(draft || '')), names = text.match(/(?<=[\p{L}\p{N},;:] )\p{Lu}[\p{L}\p{N}'&.-]*/gu) || [], counts = text.match(/\d[\d,.]*%?/g) || [];
     return [...new Set([...names, ...counts].flatMap((each) => wordsOf(each.toLowerCase().replace(/[.,]+$/, ''))))].filter((word) => word !== 'i' && !/^i'/.test(word) && !known.has(word));
   }
-  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
+  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, marks, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
 })();
