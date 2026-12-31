@@ -177,7 +177,16 @@
     if (!r || !r.ok && r.reason !== 'closed') throw fail('Stop did not reach our server. Check your connection and press Stop again.');
     await fresh(a); if (r.ok && !late && kindOf(a) === 'stopped') say('Stopped. ' + reach(a.x)); else say('Stop came after Send. This shows how it ends.'); changed(a, 'stop');
   }); }
-  function askFirst(a, b) { act(a, b, null, async function () { var r = await calls.unconsent(a.id); await fresh(a); say(r.ok ? 'We ask you before we send it.' : 'It is being sent already.'); }); }
+  // Our server stops it when the yes is taken back. "We ask you" is said only once it is filled in again for a look (as lookFirst in assets/apply.js)
+  function askFirst(a, b) { act(a, b, null, async function () {
+    var r; try { r = await calls.unconsent(a.id); if (!r.ok && r.reason !== 'closed') throw new Error('server'); } catch (e) { throw /signed-out/.test(e.message) ? e : fail('That did not reach our server. Press Stop if it should not go out.'); }
+    if (!r.ok) { await fresh(a); return say('It is being sent already.'); }
+    for (var n = 0, sure = false; n < 20 && !sure && cur === a; n++) {
+      if (n) await new Promise(function (ok) { setTimeout(ok, 1000); }); await fresh(a); var x = a.x;
+      if (x.state === 'needs you' && x.code === 'stopped') { if (x.canAgain) try { sure = (await calls.again(a.id)).ok === true; } catch (e) {} else if (x.canAgain === false) break; } else if (!/^(queued|working)$/.test(x.state)) break;
+    }
+    if (cur !== a) return; await fresh(a); say(sure ? 'We ask you before we send it.' : 'We stopped it, and it does not go out. Press Start again, and we ask you before we send it.');
+  }); }
   function restart(a, b, more) { act(a, b, 'Starting', async function () { try { await calls.restart(a.x, more || {}); } catch (e) { throw e.say ? e : fail(e.message && NO[e.message] || 'It could not be started. Try again.'); } a.draft = {}; a.taken = a.missing = ''; delete a.x.refused; if (!a.x.state) a.x.state = 'queued'; await fresh(a); changed(a, 'start'); }); }
   function newCode(a, b) { act(a, b, 'Starting', async function () { var r = await calls.again(a.id); if (!r || !r.ok) { await fresh(a); throw fail(r && r.reason === 'closed' ? 'That is not possible any more. This shows how it stands.' : 'That did not work. Try again in a minute.'); } a.draft.code = ''; a.codeNote = ''; await fresh(a); changed(a, 'code'); }); }
   function sendCode(a, input) {

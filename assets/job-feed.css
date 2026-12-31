@@ -27,7 +27,7 @@
 .jf-paid{flex:0 0 100%}
 .jf-mine{padding:0 9px;border-radius:999px;background:var(--g-okb);color:var(--g-ok);font:600 13px/20px var(--f-text)}.jf-mine--you,.jf-mine--ask{background:#FFF1D6;color:var(--g-warn)}.jf-mine--bad{background:#FBE9E7;color:#8C2B20}
 .jf-ring{color:var(--ink);--c:#7A849C}.jf-ring--strong{--c:var(--g-ok)}.jf-ring--fair{--c:#C98216}.jf-ring.is-wait{opacity:.6}
-.jf-more{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:none;color:var(--kick);font:700 15.5px/1 var(--f-text);cursor:pointer}.jf-more:hover{background:#F7F9FD}
+.jf-more{display:block;width:100%;min-height:48px;border:0;border-radius:var(--r-md);background:none;color:var(--kick);font:700 15.5px/1 var(--f-text);cursor:pointer}.jf-more:hover{background:#F7F9FD}
 .jf-end{margin:0;padding:15px 14px;color:var(--g-soft)}
 .jf-lock{margin-top:6px;padding:22px 20px;border-radius:14px;background:var(--g-navy);color:#fff;text-align:center}.jf-lock b{font-size:17px}.jf-lock p{margin:4px 0 14px;color:#C1CDE2;font-size:15.5px}
 .jf-few{padding:18px 14px}.jf-card.jf-few{padding:20px}.jf-few p{margin:2px 0 12px;color:var(--g-soft)}.jf-few>b+.g-btn{display:flex;margin-top:12px}
@@ -59,11 +59,11 @@
 .jf .is-run .jf-go,.jf .is-run .jf-go:hover{width:48px;border-radius:24px;background:#fff;box-shadow:0 6px 18px #1e7a4630}.is-run .jf-go__w{opacity:0}.is-run .jf-circle{opacity:1}.is-run .jf-dot{opacity:1;animation:jfdot 1.5s ease-in-out infinite}@keyframes jfdot{50%{transform:scale(.6);opacity:.55}}.is-line .jf-dot,.is-still .jf-dot{background:#8791A8;animation:none}.is-still .jf-seg.is-now{animation:none}
 .jf .is-ok .jf-go,.jf .is-ok .jf-go:hover{border-radius:24px;background:var(--g-ok);color:#fff;box-shadow:0 6px 20px #1e7a4650}.is-ok .jf-check{display:block}.is-ok .jf-check path{stroke-dasharray:24;animation:jfck .45s .2s var(--g-ease) both}@keyframes jfck{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .jf .is-ask .jf-go{border-radius:24px}.jf .is-end .jf-go,.jf .is-end .jf-go:hover{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #C9D1E2}
-.jf-step{margin:0;color:var(--g-soft);font-weight:600;font-size:14.5px;line-height:1.3;text-align:center}.jf-step:empty{display:none}.jf .jf-or{min-height:28px;padding:0 6px;font-size:14.5px}.jf-main .jf-b--main{display:none}.jf-main.is-wait .jf-b--main{display:block;width:206px;height:48px;border-radius:12px}
+.jf-step{margin:0;color:var(--g-soft);font-weight:600;font-size:14.5px;line-height:1.3;text-align:center}.jf-step:empty{display:none}.jf .jf-or{min-height:28px;padding:0 6px;font-size:14.5px}.jf-main .jf-b--main{display:none}.jf-main.is-wait .jf-b--main{display:block;width:206px;height:48px;border-radius:var(--r-md)}
 .jf-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.jf-bar .jf-acts{margin-top:14px}.jf-under{margin-top:12px}.jf-under>:first-child{margin-top:0}
 .dash .jf a.jf-saved{background:var(--g-okb);box-shadow:none;color:var(--g-ok)}.jf-saved::before{content:"";width:6px;height:11px;margin:-3px 10px 0 2px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
 .jf-know{margin-top:24px}.jf-know .is-old{opacity:.45;transition:opacity .2s}
-.jf-resume{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:20px}.jf-resume label{color:var(--g-soft)}.dash .jf-resume select{flex:0 1 360px;width:100%;max-width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:12px;font-weight:600;font-size:15.5px;text-overflow:ellipsis}
+.jf-resume{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:20px}.jf-resume label{color:var(--g-soft)}.dash .jf-resume select{flex:0 1 360px;width:100%;max-width:100%;min-width:0;min-height:44px;padding:0 10px;border-radius:var(--r-md);font-weight:600;font-size:15.5px;text-overflow:ellipsis}
 .jf-count{margin:0;font-size:14.5px;font-weight:600;color:var(--g-soft)}
 .jf-why{margin:0 0 20px;padding:0;list-style:none}.jf-why li+li{margin-top:6px}
 .dash .jf-one h3{margin:0 0 10px;font:700 16px/1.3 var(--f-text);letter-spacing:0}
@@ -71,7 +71,7 @@
 .jf-one .g-chip{overflow-wrap:anywhere;min-width:0}.jf-one .jf-chip{background:var(--g-tint);color:var(--ink)}.jf-chip--near{background:#FFF0CF;color:var(--g-warn)}
 .jf-moretags button{min-height:34px;padding:0 8px;border:0;background:none;color:var(--kick);font:700 15px/1 var(--f-text);cursor:pointer}.jf-moretags button:hover{text-decoration:underline}
 .jf-tags.jf-asks ul{display:block}.jf-asks li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:5px 0}.jf .jf-did{min-height:44px;padding:0 14px;font-size:15px}.jf-own{min-width:0;color:var(--g-soft);font-size:15.5px;overflow-wrap:anywhere}
-.jf-ask{flex:1 1 100%;padding:14px 16px 16px;border-radius:14px;background:#F7F9FD}.jf-ask label{display:block;margin-bottom:8px;font-weight:600}.jf-ask__line{display:flex;gap:8px;flex-wrap:wrap}.dash .jf-ask input{flex:1 1 240px;width:auto;min-width:0;min-height:46px;border-radius:12px;background:#fff}.dash .jf-ask [aria-invalid=true]{border-color:var(--bad)}
+.jf-ask{flex:1 1 100%;padding:14px 16px 16px;border-radius:14px;background:#F7F9FD}.jf-ask label{display:block;margin-bottom:8px;font-weight:600}.jf-ask__line{display:flex;gap:8px;flex-wrap:wrap}.dash .jf-ask input{flex:1 1 240px;width:auto;min-width:0;min-height:46px;border-radius:var(--r-md);background:#fff}.dash .jf-ask [aria-invalid=true]{border-color:var(--bad)}
 .jf-asks .jf-small{margin-top:10px}
 .jf-closed{padding:18px 20px;border-radius:16px;background:var(--bad-soft)}.jf-closed p{margin:2px 0 12px}
 .jf-part{margin-top:8px}.jf-part p{margin:0 0 14px}
@@ -94,9 +94,9 @@
 .jf-second,.dash a.jf-second{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1.5px solid var(--line-2);border-radius:var(--r-md);background:#fff;color:var(--ink);font:700 15.5px/1.2 var(--f-text);text-decoration:none;cursor:pointer}.jf-second:hover{border-color:var(--field)}.jf-second:disabled{opacity:.6;cursor:default}
 .jf-pct{flex:none;font-weight:700;white-space:nowrap}.jf-pct--strong{color:var(--ok)}.jf-pct--fair{color:#7A4B00}.jf-pct--low{color:var(--ink-2)}
 /* waiting: the same places as the real thing, so nothing jumps when it comes */
-.jf-bone{display:flex;gap:13px;padding:14px}.jf-bone>i{flex:none;width:44px;height:44px;border-radius:12px}.jf-bone>span{flex:1;padding-top:3px}.jf-bone span i{height:14px;margin-bottom:11px}.jf-bone span i:first-child{width:72%;height:16px}.jf-bone span i:nth-child(2){width:52%}.jf-bone span i:last-child{width:64%}
+.jf-bone{display:flex;gap:13px;padding:14px}.jf-bone>i{flex:none;width:44px;height:44px;border-radius:var(--r-md)}.jf-bone>span{flex:1;padding-top:3px}.jf-bone span i{height:14px;margin-bottom:11px}.jf-bone span i:first-child{width:72%;height:16px}.jf-bone span i:nth-child(2){width:52%}.jf-bone span i:last-child{width:64%}
 .jf-bone i,.jf-b{display:block;border-radius:7px;background:#EBEFF6}
-.jf-b{height:15px;width:46%}.jf-facts .jf-b{width:70%;margin:0;transform:translateY(5px)}.jf-b--ways{width:auto;height:52px;margin:4px 4px 10px;border-radius:14px}.jf-b--h{width:64%;height:28px;margin-bottom:10px}.jf-b--up{width:100%;height:116px;border-radius:16px}.jf-b--btn{width:138px;height:46px;border-radius:12px}.jf-b--chip{width:104px;height:33px;border-radius:9px}
+.jf-b{height:15px;width:46%}.jf-facts .jf-b{width:70%;margin:0;transform:translateY(5px)}.jf-b--ways{width:auto;height:52px;margin:4px 4px 10px;border-radius:14px}.jf-b--h{width:64%;height:28px;margin-bottom:10px}.jf-b--up{width:100%;height:116px;border-radius:16px}.jf-b--btn{width:138px;height:46px;border-radius:var(--r-md)}.jf-b--chip{width:104px;height:33px;border-radius:9px}
 .jf-wait{display:grid;gap:18px}.jf-body>.jf-grid>[aria-hidden] .jf-wait{margin-top:28px}
 
 /* from one job to the next: the page of the new job comes up softly while a picture of the old one fades over it (.jf-was), the card itself stays. The ring and the bars draw themselves once, up to

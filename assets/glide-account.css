@@ -21,7 +21,7 @@
 
 /* the two things you can buy */
 .buys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.buy{display:flex;flex-direction:column;align-items:flex-start;padding:28px 32px 30px}.buy.is-best{box-shadow:0 0 0 2px var(--g-navy),0 14px 34px -18px #0b1f3a40}
-.dash :is(.buy.is-best :is(#planCta,#buyPackBtn),#planAgain){background:var(--g-navy);box-shadow:none;color:#fff}.dash :is(.buy.is-best :is(#planCta,#buyPackBtn),#planAgain):hover{background:#16315a}#planAgain{min-height:46px;border-radius:12px;font-size:16px}
+.dash :is(.buy.is-best :is(#planCta,#buyPackBtn),#planAgain){background:var(--g-navy);box-shadow:none;color:#fff}.dash :is(.buy.is-best :is(#planCta,#buyPackBtn),#planAgain):hover{background:#16315a}#planAgain{min-height:46px;border-radius:var(--r-md);font-size:16px}
 #planCta,#buyPackBtn{transition:transform .18s var(--g-ease),box-shadow .18s}
 .buy__top{display:flex;align-items:center;gap:12px;min-height:32px}.buy__tag{padding:5px 12px;border-radius:9px;background:var(--g-okb);color:var(--g-ok);font-weight:600;font-size:15px;line-height:1.3}
 .buy__price{margin:10px 0 0;font-size:16.5px;color:var(--g-soft)}.buy__price strong{margin-right:6px;font:560 34px/1.2 var(--f-disp);color:var(--ink)}

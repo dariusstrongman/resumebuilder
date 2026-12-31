@@ -545,7 +545,7 @@
    Needs: ats-tokens.css, glide.css, saved-resumes.css, glide-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var SEARCH_FROM = 8, ROOM = 300, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
+  var SEARCH_FROM = 8, ROOM = 240, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
   var lib = root.ATSSavedResumes;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
