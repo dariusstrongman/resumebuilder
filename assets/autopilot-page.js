@@ -1,24 +1,24 @@
-/* assets/autopilot-page.js (12-30): Autopilot in the dashboard. The person says once which jobs they want and gives permission; our server sends the applications that fit.
+/* assets/autopilot-page.js (12-31): Autopilot in the dashboard. The person says once which jobs they want and gives permission; our server sends the applications that fit.
  * Loaded only for accounts with the mark apply, and only when the server's status says autopilot: true (account.html, APPLYING). Until then nobody sees a word of it.
+ * How it looks and moves: reports/glide-1230/look/dashboard.html, the approved master. One page: where it stands, what goes on every application, what waits for an OK, when to ask, the rules, the activity.
  *
  * var auto = ATSAutopilotPage.mount({ calls: ATSApplyCalls.make(..), row: element over the list in Jobs for you, places(q) -> Promise of [names], resumes() -> [{ id, name }], best() -> id,
  *   kit(resumeId) -> Promise of { profile, resume, resumeText }, throws 'setup' when the answers are not there yet, setup(resumeId, next), answers() opens My answers (all assets/apply.js), search() -> Promise of the job search, applied() -> [{ url, company, title }] never to be picked, me: user id, say(text, actions, bad) })
  *   field(id, question, value, set) -> the same answer field as in Apply
+ *   and, each left out until the page hands it over: plan() -> { kind: 'pro' | 'pack' | 'free', left, price }: without Pro the tab shows what it would do; jobs() -> { all: how many jobs they have, send: those of them on a system that is on };
+ *   texts() -> Promise of [{ name, at, text }], their resumes, for "Your resume also fits"; reread() -> Promise: apply.js reads the saved answers again
  * It has its own tab (tab_ below makes it, or takes the one with data-tab-name=autopilot when the bar brings one). assets/autopilot-early.js puts the tab and the empty shape there before the first paint for who had it at the last visit.
- * Addresses: #autopilot (where it stands), #autopilot/about what it is, for who has not set it up (where the tab leads then), #autopilot/rules all rules on one screen, #autopilot/<step> one rule, #autopilot/agree, #autopilot/first, #autopilot/do/<id> one job the person finishes.
- * Setup is three screens (rules, agree, first) when the search or the answers are known; with nothing saved the four questions of ASK come before.
+ * Addresses: #autopilot, and #autopilot/do/<id> one job the person finishes. The older ones (#autopilot/about, /rules, /agree ..) lead to #autopilot.
  * What the server takes and answers: apply-runner/AUTOPILOT-CALLS.md. The permission (words, version) comes from there and is shown exactly so; the server keeps it with the time.
  * It never says more than the server said: only state "sent" counts as sent, "not confirmed" stands apart, and every number on these pages comes from the server.
+ * Nothing that says who the person is leaves for Autopilot before they ticked the permission: the resume (kit) and the rules go with the tick, the first jobs come after it.
  * All text from the server or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
   // Letter for letter as agreed (12-30), each line checked against the server's code. Change one only together with it
   var NEVER = [['Make up an answer. If the form needs one we do not have, it waits for you.'], ['Sign your name or agree to legal terms for you.'], ['Guess about your health or a criminal record.', 'Voluntary questions, like disability or veteran status, get the choice you saved. Without one we leave them empty.'], ['Get around a page that asks if you are a person.'], ['Apply to a company on your skip list.'], ['Send the same job twice.']];
-  var HOURS = { full: 'Full-time', part: 'Part-time' }, SHIFTS = { day: 'Days', evening: 'Evenings', night: 'Nights', weekend: 'Weekends' }, FIELD = { titles: 'jobs', place: 'where', miles: 'where', remote: 'where', pay: 'pay', pay_unit: 'pay', shifts: 'when', hours: 'when', skip: 'skip', match: 'most', most: 'most', mode: 'mode', alone: 'mode' }, MODE = { auto: 'All by itself', hybrid: 'Some by itself', review: 'Always ask me' }, UNSAID = { ask: 'Ask me first', skip: 'Skip it', apply: 'Apply anyway' };
-  var STEPS = [
-    ['jobs', 'Which jobs do you want?', 'Autopilot applies for you. First, tell it what to look for.'], ['where', 'Where do you want to work?'], ['pay', 'What is the lowest pay you would take?'],
-    ['when', 'When can you work?', 'Pick everything that works for you. Nothing picked means any time.'], ['skip', 'Any companies to skip?', 'We never apply there. Add the place you work now if they should not know.'], ['most', 'How many a day, at most?'], ['mode', 'How should it work?']];
-  var LONG = ['jobs', 'where', 'pay', 'when', 'rules', 'agree', 'first'], SHORT = ['rules', 'agree', 'first'];
+  var HOURS = { '': 'Full or part-time', full: 'Full-time', part: 'Part-time' }, SHIFTS = { day: 'Days', evening: 'Evenings', night: 'Nights', weekend: 'Weekends' }, MODE = { review: 'Always ask', hybrid: 'Ask only when unsure', auto: 'Never ask' }, FREE = { review: 0, hybrid: 1, auto: 2 }, UNSAID = { ask: 'Ask me', skip: 'Skip the job', apply: 'Send it anyway' }, MATCH = { 60: 'Good or better', 75: 'Strong or better', 85: 'Only the best' }, REMOTE = { no: 'No', also: 'Also from home', only: 'Only from home' };
+  var CK = '<svg viewBox="0 0 16 16" class="au-ck" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5"/></svg>', DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>', FIRST = 5;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
@@ -41,8 +41,9 @@
   function time(s) { return !s ? '' : s < 55 ? 'about ' + Math.max(5, Math.round(s / 5) * 5) + ' seconds' : 'about ' + many(Math.max(1, Math.round(s / 60)), 'minute'); }
 
   function mount(o) {
-    var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, board = false, held_ = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, count = null, only = false, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, snap = null, missing = {}, modeLines = {}, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, short = false, DRAFT = 'atshack:autopilot:' + (o.me || ''), early = root.ATSAutopilotEarly;
-    var seen = 0, lost = false, stuck = '', drawn = '', wide = {}, older = null, had = {}, filled_ = 0, stood = -1;      // seen: when our server last said how it stands. lost: it did not answer since
+    var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, board = false, held_ = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, shown_ = null, count = null, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, modeLines = {}, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, DRAFT = 'atshack:autopilot:' + (o.me || ''), early = root.ATSAutopilotEarly;
+    var seen = 0, lost = false, stuck = '', older = null, had = {}, filled_ = 0;      // seen: when our server last said how it stands. lost: it did not answer since
+    var stage = '', box = {}, keys = {}, lent = {}, sub = null, swi = null, said_ = null, run = null, dirty = false, edit = 0, touch = '', payBad = false, r_open = false, titles_ = [], picked = false;      // stage: which page is built. keys: what each card was drawn from. lent: a button that is switched off while we ask loses the focus: which one it was. run: the job that goes out now
     if (early) early.claim(); var old_ = document.getElementById('autopilotHost'); view.hidden = true; view.id = 'autopilotHost'; if (old_) old_.replaceWith(view); else document.getElementById('applyHost').after(view);
     // ================================================================ the tab. The bar of the dashboard has it and does all of it; only on a page without one it is made here, with what is selected and the arrow keys
     var tabs_ = document.getElementById('accountTabs'), tab_ = tabs_ && tabs_.querySelector('[data-tab-name=auto],[data-tab-name=autopilot]'), ours = !tab_ || tab_.hasAttribute('data-early');
@@ -55,7 +56,7 @@
     }
     if (tabs_) {
       document.addEventListener('atshack:tab', mark);
-      tab_.addEventListener('click', function (e) { if (!at || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); if (/^(home|about)$/.test(at)) return; came = 0; root.location.hash = tab_.getAttribute('href'); });      // from one rule, the tab goes back to the start
+      tab_.addEventListener('click', function (e) { if (!at || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); if (at === 'home') return; came = 0; root.location.hash = tab_.getAttribute('href'); });      // from one rule, the tab goes back to the start
       if (ours) tabs_.addEventListener('keydown', function (e) {
         var all_ = [].filter.call(tabs_.querySelectorAll('[role=tab]'), function (t) { return t.getClientRects().length; }), i = all_.indexOf(document.activeElement), k = all_.length, to = { ArrowRight: (i + 1) % k, ArrowLeft: (i + k - 1) % k, Home: 0, End: k - 1 }[e.key]; if (i >= 0 && all_[i] === tab_ && e.key === ' ') { e.preventDefault(); return void tab_.click(); } if (i < 0 || to === undefined) return; e.preventDefault(); e.stopPropagation(); all_[to].focus();
       }, true);
@@ -69,21 +70,16 @@
     function back() { if (board) { if (!held_) { held_ = 1; setTimeout(function () { held_ = 0; }, 500); root.history.back(); } return; } if (came > 0)      // it was opened from the board of Applications
  { came--; root.history.back(); } else if (at === 'home') home(); else { came = 0; root.location.replace('#autopilot'); } }
     async function route(e) {
-      var to = here(); if (to === at) return; clearTimeout(timer); had = {}; if (!at && to.indexOf('do/') === 0 && e && e.oldURL && html.getAttribute('data-tab') === 'jobs' && !/#feed/.test(e.oldURL)) board = true; if (to && to.indexOf('do/')) board = false; html.toggleAttribute('data-do', to.indexOf('do/') === 0);
-      if (!to) { at = ''; came = 0; board = false; html.removeAttribute('data-do'); only = false; if (html.getAttribute('data-view') === 'autopilot') html.removeAttribute('data-view'); view.hidden = true; view.replaceChildren(); stood = -1; mark(); row(); root.scrollTo({ top: y, left: 0, behavior: 'instant' }); var b = o.row.querySelector('button'); if (b) b.focus({ preventScroll: true }); return; }
+      var to = here(); if (to === at) return; if (at === 'home' && dirty) keep(); clearTimeout(timer); if (!at && to.indexOf('do/') === 0 && e && e.oldURL && html.getAttribute('data-tab') === 'jobs' && !/#feed/.test(e.oldURL)) board = true; if (to && to.indexOf('do/')) board = false; html.toggleAttribute('data-do', to.indexOf('do/') === 0);
+      if (!to) { at = ''; came = 0; board = false; html.removeAttribute('data-do'); if (html.getAttribute('data-view') === 'autopilot') html.removeAttribute('data-view'); view.hidden = true; view.replaceChildren(); stage = ''; had = {}; flt = 'all'; wide_ = false; want = null; mark(); row(); root.scrollTo({ top: y, left: 0, behavior: 'instant' }); var b = o.row.querySelector('button'); if (b) b.focus({ preventScroll: true }); return; }
       if (!at) y = root.scrollY; at = to; html.setAttribute('data-view', 'autopilot'); view.hidden = false; mark(); if (to.indexOf('do/') || root.innerWidth < 861) root.scrollTo(0, 0);
       if ((!st || !st.rules && !wants) && !(await load())) return; if (at !== to) return; draw();
     }
     function draw() {
-      if (at.indexOf('do/') === 0) return task(); if (at === 'about') { if (st.state === 'new') return about(); at = 'home'; root.history.replaceState(null, '', '#autopilot'); } if (at === 'home' && st.state === 'new') return about();
-      if ((at === 'agree' || at === 'first' || at === 'rules') && st.state !== 'new' && !again()) { at = 'home'; root.history.replaceState(null, '', '#autopilot'); }
-      if (at === 'first' && !ticked) { at = 'agree'; root.history.replaceState(null, '', '#autopilot/agree'); }
-      if (/^(home|agree|rules)$/.test(at)) { if (only && snap) r = snap; only = false; snap = null; if (st.state !== 'new' && st.rules) r = norm(st.rules); }      // Back instead of Save: as it was
-      if (at === 'home') return running(); if (at === 'rules') return rules(); if (at === 'agree') return agree(); if (at === 'first') return first();
-      var i = STEPS.findIndex(function (s) { return s[0] === at; }); if (i < 0) { at = 'home'; root.history.replaceState(null, '', '#autopilot'); return draw(); } if (!only && (st.state !== 'new' || way() === SHORT)) { only = true; snap = copy(r); } step(i);
+      if (at.indexOf('do/') === 0) { stage = ''; return task(); } if (at !== 'home') { at = 'home'; root.history.replaceState(null, '', '#autopilot'); }
+      if (st.state !== 'new') return running(); var p = selling(); return p ? sell(p) : fresh();
     }
     function copy(x) { return JSON.parse(JSON.stringify(x)); }
-    function way() { return short ? SHORT : LONG; }
     function again() { return !st.agreed || st.agreed.version !== st.version || st.agree === true; }      // no permission on file for these words, or a freer way was picked since
     async function load() {
       waitFor(); var slow = setTimeout(function () { var w = view.querySelector('.is-wait .au-sub'); if (w) w.textContent = live.textContent = 'This takes longer than usual. We are still trying.'; }, 6000);
@@ -91,318 +87,417 @@
     }
     async function sure(p) { var a = await p; if (!a || a.ok !== true) throw Object.assign(new Error((a && a.reason) || 'server'), { reason: a && a.reason, field: a && a.field }); return a; }
     function take(a) {
-      st = a; seen = Date.now(); lost = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + a.state); } catch (e) {} mark(); var s = a.rules || {}, kept = null; if (!a.rules) { try { kept = JSON.parse(root.sessionStorage.getItem(DRAFT) || 'null'); } catch (e) {} s = Object.assign({}, a.start, fromSearch(), kept); }
-      r = norm(s); short = !!(r.titles.length || r.place || r.remote === 'only'); missing = { titles: !r.titles.length, place: !r.place && r.remote !== 'only' };
-      if (!resume) resume = o.best() || '';
+      var was = st; st = a; seen = Date.now(); lost = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + a.state); } catch (e) {} mark(); if (was && was.state !== 'running' && a.state === 'running') stuck = ''; if (!resume) resume = o.best() || (list(o.resumes())[0] || {}).id || '';
+      if (r && (dirty || a.state === 'new' && was && was.state === 'new')) return;      // what they are changing right now stays
+      var s = a.rules || {}, kept = null; if (!a.rules || a.state === 'new') { try { kept = JSON.parse(root.sessionStorage.getItem(DRAFT) || 'null'); } catch (e) {} s = Object.assign({}, a.start, fromSearch(), a.rules, kept); } r = norm(s);
     }
     function norm(s) {
-      var max = st.maxDay || 3; return { titles: list(s.titles).map(function (x) { return typeof x === 'string' ? { title: flat(x), level: 'any' } : { title: flat(x && x.title), level: x && x.level || 'any' }; }).filter(function (x) { return x.title; }).slice(0, 5), place: s.place || '', miles: Math.max(10, s.miles || 25), remote: s.remote || 'no', pay: s.pay || null, pay_unit: s.pay_unit || 'hour', unsaid: UNSAID[s.unsaid] ? s.unsaid : 'ask',
+      var max = st.maxDay || 3, m = Math.round(+s.miles || 25); return { titles: list(s.titles).map(function (x) { return typeof x === 'string' ? { title: flat(x), level: 'any' } : { title: flat(x && x.title), level: x && x.level || 'any' }; }).filter(function (x) { return x.title; }).slice(0, 5), place: s.place || '', miles: Math.max(1, Math.min(250, m)), remote: s.remote || 'no', pay: s.pay || null, pay_unit: s.pay_unit || 'hour', unsaid: UNSAID[s.unsaid] ? s.unsaid : 'ask',
         hours: list(s.hours), shifts: list(s.shifts), skip: list(s.skip), match: typeof s.match === 'number' ? s.match : 40, mode: MODE[s.mode] ? s.mode : 'hybrid', alone: typeof s.alone === 'number' ? s.alone : 85, most: Math.max(1, Math.min(s.most || max, max)) };
     }
     function fromSearch() {      // the job search they made in Jobs for you
-      var w = wants || {}, x = {}; if (w.title) x.titles = String(w.title).split(/\s*[,;\/]\s*/).filter(Boolean); if (w.place) x.place = w.place; if (+w.miles) x.miles = +w.miles <= 10 ? 10 : +w.miles <= 25 ? 25 : +w.miles <= 50 ? 50 : 100; if (w.remote) x.remote = w.remote; if (+w.pay > 0) { x.pay = +w.pay; x.pay_unit = w.pay_unit === 'hour' ? 'hour' : 'year'; } return x;
+      var w = wants || {}, x = {}; if (Array.isArray(w.titles) && w.titles.length) x.titles = w.titles.slice(0, 5); else if (w.title) x.titles = String(w.title).split(/\s*[,;\/]\s*/).filter(Boolean); if (x.titles) x.titles = x.titles.map(function (t) { t = flat(t); return t.charAt(0).toUpperCase() + t.slice(1); }); if (w.place) x.place = w.place; if (+w.miles) x.miles = +w.miles; if (w.remote) x.remote = w.remote; if (+w.pay > 0) { x.pay = +w.pay; x.pay_unit = w.pay_unit === 'hour' ? 'hour' : 'year'; } return x;
     }
-    function hold() { if (!st.rules) try { root.sessionStorage.setItem(DRAFT, JSON.stringify(r)); } catch (e) {} }      // this tab only, until it is saved on the server
+    function hold() { if (!st.rules || st.state === 'new') try { root.sessionStorage.setItem(DRAFT, JSON.stringify(r)); } catch (e) {} }      // this tab only, until it is saved on the server
     var WHY = { plan: 'Your plan has ended. Autopilot needs a plan.', locked: 'Your account is locked. Write to us and we look into it.', off: 'Autopilot is switched off right now. Try again later.', mark: 'Autopilot is not open for your account yet.', unchecked: 'We could not check your plan just now. Try again in a minute.', paused: 'Autopilot is paused. Turn it on first.' };
     function why(e) { return WHY[e.reason] || (root.navigator.onLine === false ? 'You are offline. Connect to the internet and try again.' : e.message === 'signed-out' ? 'You were signed out. Sign in again.' : 'Our server did not answer. Try again in a minute.'); }
     function plans() { var a = el('a', 'submit-btn', 'See plans'); a.href = '#plan'; return a; }
     var keyed = false; document.addEventListener('keydown', function () { keyed = true; }, true); document.addEventListener('pointerdown', function () { keyed = false; }, true);      // WebKit does not always say :focus-visible after Tab
     var again_ = null;      // what to do when the connection is back
-    function trouble(e, f) { var plan = e.reason === 'plan'; frame(plan ? 'Your plan has ended' : 'This did not load', [el('p', 'ck__empty', plan ? 'Autopilot needs a plan.' : why(e))], plan ? [button('jf-second', 'Try again', f), plans()] : [button('submit-btn', 'Try again', f)]); again_ = f; }
+    function trouble(e, f) { var plan = e.reason === 'plan'; frame(plan ? 'Your plan has ended' : 'This did not load', [el('p', 'ck__empty', plan ? 'Autopilot needs a plan.' : why(e))], plan ? [button('jf-second', 'Try again', f), plans()] : [button('submit-btn', 'Try again', f)]); stage = ''; again_ = f; }
 
-    // ================================================================ one screen: Back, a card, and the buttons below it
+    // ================================================================ one screen of a job the person finishes: Back, a card, and the buttons below it
     function frame(title, parts, buttons, o2) {
-      o2 = o2 || {}; again_ = null; drawn = ''; var step_ = o2.at === undefined ? -1 : o2.at, dir = step_ < stood ? 'back' : 'on'; stood = step_; var b = button('view__back', 'Back', back), box = el('div', 'ck'), card = el('div', 'ck__card au-in au-in--' + dir), h = el('h1', 'au-h', title); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); h.tabIndex = -1; b.hidden = at === 'home';      // it has its own tab: from its first screen there is nowhere back to
+      o2 = o2 || {}; again_ = null; stage = ''; var b = button('view__back', 'Back', back), box = el('div', 'ck'), card = el('div', 'ck__card au-in'), h = el('h1', 'au-h', title); b.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'); h.tabIndex = -1; b.hidden = at === 'home';      // it has its own tab: from its first screen there is nowhere back to
       add(card, o2.count, h, o2.say && el('p', 'au-say', o2.say)); parts.forEach(function (p) { if (p) card.append(p); }); box.append(card);
       if (buttons && buttons.length) { var f = el('div', 'ck__foot au-foot'); add(f, o2.line); buttons.forEach(function (x) { if (x) f.append(x); }); box.append(f); }
       view.setAttribute('aria-label', 'Autopilot: ' + title); view.replaceChildren(add(el('div', 'view__bar'), b), box, live); h.focus({ preventScroll: true }); return card;
     }
-    // the page of the tab itself: its title on the band of the dashboard like on every tab, then the dark card with where it stands, cards below, no Back. A quiet repaint keeps the focus and the place
-    function page(title, say_, band_, parts, quiet_) {
-      again_ = null; stood = -1; var h = el('h1', '', title), box = el('div', 'au-home' + (quiet_ ? '' : ' au-in')); h.tabIndex = -1; add(box, add(el('header', 'page-h g-head'), h, el('p', '', say_)), band_); parts.forEach(function (p) { if (p) box.append(p); });
-      view.setAttribute('aria-label', 'Autopilot: ' + title); view.replaceChildren(box, live); if (!quiet_) h.focus({ preventScroll: true }); return h;
-    }
-    function waitFor() {      // the shape of the page before our server answered: no state and no number
-      if (/^(home|about)$/.test(at)) { var b = add(el('section', 'au-band is-wait'), el('div', 'au-band__n'), add(el('div', 'au-band__w'), el('p', 'au-word', 'One moment'), el('p', 'au-sub', '\u00A0')), el('div', 'au-band__b')); page('Autopilot', '\u00A0', b, [el('div', 'au-part g-card is-wait')]); } else frame('One moment', []);
-    }
-    function progress(id, k) { var i = k === undefined ? way().indexOf(id) : id, of = k || way().length, p = el('div', 'au-prog'), bar = el('div', 'au-bar'), f = el('i'), to = Math.round((i + 1) / of * 100); f.style.width = (filled_ || to) + '%'; filled_ = to; root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { f.style.width = to + '%'; }); }); bar.setAttribute('aria-hidden', 'true'); bar.append(f); return add(p, el('p', '', (k ? '' : 'Step ') + (i + 1) + ' of ' + of), bar); }
+    function progress(i, of) { var p = el('div', 'au-prog'), bar = el('div', 'au-bar'), f = el('i'), to = Math.round((i + 1) / of * 100); f.style.width = (filled_ || to) + '%'; filled_ = to; root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { f.style.width = to + '%'; }); }); bar.setAttribute('aria-hidden', 'true'); bar.append(f); return add(p, el('p', '', (i + 1) + ' of ' + of), bar); }
 
-    // the live count. It changes only when the server answered for exactly these rules
+    // ================================================================ the page of the tab. It is built once; each card draws itself again only when its own facts changed (put), so nothing flickers and nothing typed is lost
+    function build(kind, title, words, cards) {
+      if (stage === kind) return false; stage = kind; again_ = null; keys = {}; box = {};
+      var home_ = el('div', 'au-home' + (html.hasAttribute('data-moved') ? '' : ' au-in')), h = el('h1', '', title); h.tabIndex = -1; sub = el('p', '', words); swi = el('span', 'au-pwbox'); add(home_, add(el('header', 'page-h g-head au-top'), add(el('div'), h, sub), swi));
+      cards.forEach(function (c) { if (typeof c !== 'string') return void home_.append(c); var x = el('section', 'au-c-' + c); x.dataset.part = c; box[c] = x; if (c === 'modes' && box.asks) home_.lastChild.append(x); else home_.append(c === 'asks' ? add(el('div', 'au-two9'), x) : x); });
+      view.setAttribute('aria-label', 'Autopilot'); view.replaceChildren(home_, live); h.focus({ preventScroll: true }); return true;
+    }
+    function keyOf(x) { return x.dataset.key || x.getAttribute('aria-label') || x.id || x.textContent; }
+    function put(name, key, draw_) {
+      var node = box[name]; key = JSON.stringify(key); if (!node || keys[name] === key) return; var fresh_ = keys[name] === undefined, on = document.activeElement && node.contains(document.activeElement) ? document.activeElement : null, was = on ? keyOf(on) : lent[name] || ''; keys[name] = key; delete lent[name];
+      var change = function () { node.replaceChildren.apply(node, draw_().filter(Boolean)); }; if (fresh_) change(); else height(node, change);
+      if (was && (on || document.activeElement === document.body)) { var can = [].slice.call(node.querySelectorAll('button,a,input,select')).filter(function (x) { return !x.disabled && x.getClientRects().length; }), f = can.filter(function (x) { return keyOf(x) === was; })[0] || can[0] || node; if (f === node) node.tabIndex = -1; f.focus({ preventScroll: true }); }
+    }
+    // a part that gets higher or lower glides there (assets/glide.css and account.html have the shared one)
+    function height(node, change) {
+      if (root.ATSGlide && root.ATSGlide.height) return root.ATSGlide.height(node, change);
+      var a = node.offsetHeight; change(); var b = node.offsetHeight; if (calmly.matches || !node.animate || !a || Math.abs(a - b) < 2) return; node.style.overflow = 'clip'; var m = node.animate([{ height: a + 'px' }, { height: b + 'px' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); m.onfinish = m.oncancel = function () { node.style.overflow = ''; };
+    }
+    function roll(node, a, z) { node.textContent = n(z); if (calmly.matches || a === z || !num(a)) return; var t0 = performance.now(); (function f(t) { var p = Math.max(0, Math.min(1, (t - t0) / 450)); node.textContent = n(Math.round(a + (z - a) * (1 - Math.pow(1 - p, 3)))); if (p < 1 && node.isConnected) root.requestAnimationFrame(f); })(t0); }
+    function waitFor() {      // the shape of the page before our server answered: no state and no number
+      if (at === 'home') { build('wait', 'Autopilot', '\u00A0', ['live', 'ans']); box.live.classList.add('is-wait'); box.ans.classList.add('is-wait'); if (tall()) box.live.style.minHeight = tall() + 'px'; box.live.append(el('p', 'au-sub', 'One moment')); } else frame('One moment', []);
+    }
+    function tall(now) { try { var k = 'atsAutopilotTall', me_ = o.me + '|' + root.innerWidth + '|'; if (now) root.localStorage.setItem(k, me_ + now); else { var s = root.localStorage.getItem(k) || ''; return s.indexOf(me_) === 0 ? +s.slice(me_.length) : 0; } } catch (e) {} return 0; }      // how high the first card stood at the last visit: the shape before the answer is as high, so nothing moves
+    function tile(name, cls) { var i = el('i', 'au-lg' + (cls ? ' ' + cls : ''), root.ATSTile.letter(name)); i.setAttribute('aria-hidden', 'true'); return i; }
+    function svg(s) { var x = el('span'); x.innerHTML = s; return x.firstChild; }
+    function quiet_(words, f, label) { var b = button('au-or', words, f); if (label) b.setAttribute('aria-label', label); return b; }
+
+    // ================================================================ the live count. It changes only when the server answered for exactly these rules
     function recount(now) {
       var mine = ++asked; clearTimeout(recount.t); if (!count) return; if (!r.titles.length || (r.remote !== 'only' && !flat(r.place))) { fits = null; return tell(); }
       count.classList.add('is-wait'); if (!fits) count.replaceChildren(el('span', '', 'Counting the jobs that fit'));
       recount.t = setTimeout(async function () {      // the server counts once a second at most: a refused one is asked again
-        for (var go_ = 0; go_ < 3; go_++) { var a; try { a = await A.fits(r); if (mine !== asked) return; if (a && a.reason === 'search' && /^(place|title|pay)$/.test(a.why)) a.field = a.why === 'title' ? 'titles' : a.why; if (a && (a.ok || a.field)) { fits = a; return tell(true); } } catch (e) { if (mine !== asked) return; } await new Promise(function (y_) { setTimeout(y_, 1100); }); if (mine !== asked) return; }
+        for (var go_ = 0; go_ < 4; go_++) { var a; try { a = await A.fits(r); if (mine !== asked) return; if (a && a.reason === 'search' && /^(place|title|pay)$/.test(a.why)) a.field = a.why === 'title' ? 'titles' : a.why; if (a && (a.ok || a.field)) { shown_ = fits && fits.fits; fits = a; return tell(true); } } catch (e) { if (mine !== asked) return; } await new Promise(function (y_) { setTimeout(y_, 1100); }); if (mine !== asked) return; }
         fits = { bad: true }; tell(true);
       }, now ? 0 : 600);
     }
-    async function known_() { for (var i = 0; ; i++) { var a = await A.fits(r); if (!a || a.reason !== 'often' || i > 3) return a; await new Promise(function (y_) { setTimeout(y_, 1100); }); } }      // is the place known? The server counts once a second at most: 'too often' is no yes, so it is asked again
     function tell(say) {
-      if (!count) return; count.classList.remove('is-wait'); count.replaceChildren(); if (!fits) return; if (fits.field) return void add(count, el('span', '', fits.field === 'place' ? 'We do not know that place yet.' : 'Something here does not fit yet.'));
+      if (!count) return; count.classList.remove('is-wait'); count.replaceChildren(); wrong('place', fits && fits.field === 'place' ? BAD.place : ''); wrong('titles', fits && fits.field === 'titles' ? BAD.titles : '');
+      if (!fits) return void add(count, el('span', '', !r.titles.length ? 'Add a job, and we count what fits.' : 'Type your city and state, or a ZIP code.')); if (fits.field) return void add(count, el('span', '', fits.field === 'place' ? 'We do not know that place yet.' : 'Something here does not fit yet.'));
       if (fits.bad) return void add(count, el('span', '', 'We could not count the jobs just now. You can go on.'));
-      add(count, el('b', '', fits.fits ? (fits.capped ? 'More than ' : 'About ') + many(fits.fits, 'job') + (fits.fits === 1 ? ' fits' : ' fit') + ' right now' : 'No open job fits right now'));
-      if (!fits.fits) add(count, el('span', '', 'Try another job title, a longer way, or less strict rules.')); else if (typeof fits.sendable === 'number') { var can = Math.min(fits.sendable, fits.fits), rest = fits.fits - can; add(count, el('span', '', !can ? 'Autopilot cannot send to any of these companies yet. You open them yourself.' : !rest && !fits.capped ? 'Autopilot can try ' + (can === 1 ? 'it.' : 'all of them.') : 'Autopilot can try about ' + n(can) + '. The rest you open yourself.')); }
-      var mine = { where: ['distance', 'remote'], pay: ['pay'], when: ['hours', 'shift'], skip: ['company'], most: ['match'] }[at] || [], lost = list(fits.out).reduce(function (s, x) { return s + (mine.indexOf(x.rule) >= 0 ? +x.count || 0 : 0); }, 0);
-      if (lost) add(count, el('span', '', 'What you picked here leaves out ' + many(lost, 'job') + '.'));      // so a strict pick shows what it costs, before it is saved
+      if (!fits.fits) add(count, el('b', '', 'No open job fits right now.'), ' Try another job title, a longer way, or less strict rules.');
+      else {
+        var f1 = el('b', '', n(fits.fits)); add(count, fits.capped ? 'More than ' : null, f1, fits.fits === 1 ? ' job fits right now.' : ' jobs fit right now.'); roll(f1, shown_, fits.fits);
+        if (typeof fits.sendable === 'number') { var can = Math.min(fits.sendable, fits.fits), rest = fits.fits - can, f2 = el('b', '', n(can)); if (!can) count.append(' Autopilot cannot send to any of these companies yet. You open them yourself.'); else if (!rest && !fits.capped) count.append(' Autopilot can send ' + (can === 1 ? 'it.' : 'all of them.')); else add(count, ' Autopilot can send ', f2, ' of them. The rest you open yourself.'); }
+      }
+      var mine = { where: ['distance', 'remote'], pay: ['pay'], when: ['hours', 'shift'], skip: ['company'], match: ['match'] }[touch] || [], lost_ = list(fits.out).reduce(function (s, x) { return s + (mine.indexOf(x.rule) >= 0 ? +x.count || 0 : 0); }, 0);
+      if (lost_) count.append(' What you picked leaves out ' + many(lost_, 'job') + '.');      // so a strict pick shows what it costs
       paintModes(); if (say) live.textContent = count.innerText;
     }
-    function paintModes() {      // only jobs Autopilot can really try. Numbers that do not add up with "can try" are not shown at all
-      Object.keys(modeLines).forEach(function (k) { var m = fits && fits.modes && fits.modes[k], a = m && +m.alone || 0, b = m && +m.ask || 0, c = m && +m.out || 0, d = m && +m.later || 0, w = [a && n(a) + ' without asking', b && n(b) + ' would ask you', c && n(c) + ' left out', d && n(d) + ' on a later day'].filter(Boolean); modeLines[k].textContent = !w.length || typeof fits.sendable !== 'number' || a + b + c + d > fits.sendable ? '' : 'Today: about ' + w.join(', ') + '.'; });
-    }
-    function unsaid(words) { var all_ = UNSAID; if (r.mode === 'auto') all_ = { skip: UNSAID.skip, apply: UNSAID.apply }; return group('What if a job does not say it?', opts('unsaid', all_, r.mode === 'auto' && r.unsaid === 'ask' ? 'skip' : r.unsaid, function (v) { r.unsaid = v; recount(); }), words); }
-    function modes() {      // the three ways, each with the server's sentence and what it would mean today
-      var g = el('div', 'au-modes'); modeLines = {}; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'How should it work?'); ['hybrid', 'review', 'auto'].forEach(function (k) { var l = el('label'), i = el('input'), say_ = st.modes && st.modes[k]; if (!say_) return; i.type = 'radio'; i.name = 'auMode'; i.value = k; i.checked = r.mode === k; i.addEventListener('change', function () { r.mode = k; if (g.changed) g.changed(); hold(); }); modeLines[k] = el('span', 'au-now'); g.append(add(l, i, add(el('span', 'au-mode'), el('b', '', MODE[k]), el('span', '', say_), modeLines[k]))); }); paintModes(); return g.childElementCount ? g : null;
-    }
+    function today_(k) { var m = fits && fits.modes && fits.modes[k], a = m && +m.alone || 0, b = m && +m.ask || 0, c = m && +m.out || 0, d = m && +m.later || 0, w = [a && n(a) + ' without asking', b && n(b) + ' would ask you', c && n(c) + ' left out', d && n(d) + ' on a later day'].filter(Boolean); return !w.length || typeof fits.sendable !== 'number' || a + b + c + d > fits.sendable ? '' : 'Today: about ' + w.join(', ') + '.'; }      // only jobs Autopilot can really try. Numbers that do not add up with "can send" are not shown at all
+    function paintModes() { Object.keys(modeLines).forEach(function (k) { modeLines[k].textContent = today_(k); }); }
 
-    // ================================================================ 1. the setup
-    function opts(name, all, on, set, many_) {
-      var g = el('div', 'ap__opts au-opts'); Object.keys(all).forEach(function (k) { var l = el('label'), i = el('input'); i.type = many_ ? 'checkbox' : 'radio'; i.name = 'au' + name; i.value = k; i.checked = many_ ? on.indexOf(k) >= 0 : on === k; i.addEventListener('change', function () { set(many_ ? [].filter.call(g.querySelectorAll('input'), function (z) { return z.checked; }).map(function (z) { return z.value; }) : k); }); g.append(add(l, i, el('span', '', all[k]))); }); return g;
+    // ================================================================ the rules, all on one card. While it is on, a change is saved by itself; before the start it waits in this tab
+    var BAD = { place: 'We could not find that place. Type a city and state, like "Dallas, TX", or a ZIP code.', titles: 'We do not know that job title. Try other words.' }, wrongs = {};
+    function badLine(name) { var p = el('p', 'jf-bad au-bad'); p.setAttribute('role', 'alert'); p.hidden = true; p.id = 'auBad' + name; wrongs[name] = p; return p; }
+    function wrong(name, words, field) { var p = wrongs[name]; if (!p) return; if (p.textContent !== words) p.textContent = words; p.hidden = !words; field = field || p.field; if (field) { p.field = field; if (words) { field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', p.id); } else { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); } } }
+    function gap() {      // what is still missing or can't be right: the words, or ''
+      if (!r.titles.length) { wrong('titles', 'Type at least one job title, like "store manager".'); return 'titles'; }
+      if (r.remote !== 'only' && !flat(r.place)) { wrong('place', 'Type your city and state, or a ZIP code.'); return 'place'; }
+      if (payBad) return 'pay'; if (r.pay && r.pay_unit === 'year' && r.pay < 1000) { wrong('pay', 'That is low for a whole year. Did you mean an hour?'); return 'pay'; } if (fits && fits.field) return fits.field; return '';
     }
-    function group(words, node, hint) { var f = el('fieldset', 'au-group'); return add(f, el('legend', '', words), node, hint && el('p', 'jf-hint', hint)); }
-    function tags(label, ph, all, max, make) {      // words as tags: Enter or Add puts one in, a tap takes it out
-      var box = el('div', 'au-tags'), l = el('label', 'au-label', label), line = el('div', 'au-add'), i = el('input'), ul = el('ul', 'au-list'), bad = el('p', 'jf-bad'); i.type = 'text'; i.id = 'auTag'; i.placeholder = ph; i.maxLength = 80; i.autocomplete = 'off'; l.htmlFor = i.id; bad.id = 'auTagBad'; bad.setAttribute('role', 'alert'); bad.hidden = true; ul.setAttribute('aria-label', label);
-      function paint() { ul.replaceChildren.apply(ul, all.map(function (x_, at_) { var t = x_.title || x_; var b = button('au-tag', null, function () { all.splice(at_, 1); paint(); recount(); live.textContent = t + ' removed.'; (ul.querySelectorAll('button')[Math.min(at_, all.length - 1)] || i).focus(); }); b.setAttribute('aria-label', 'Remove ' + t); add(b, el('span', '', t), el('i', '', '\u00D7')); b.lastChild.setAttribute('aria-hidden', 'true'); return add(el('li'), b); })); ul.hidden = !all.length; }
-      box.put = function () { var ok = true; i.value.split(/\s*[,;\n]\s*/).map(flat).filter(Boolean).forEach(function (t) { if (all.some(function (x) { return (x.title || x).toLowerCase() === t.toLowerCase(); })) return; if (all.length >= max) { ok = false; return; } all.push(make ? make(t) : t); live.textContent = t + ' added.'; }); i.value = ''; paint(); recount(); box.bad(ok ? '' : max + ' is the most. Take one out first.'); return ok; };
-      box.bad = function (w) { bad.textContent = w; bad.hidden = !w; if (w) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } };
-      box.input = i; i.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (flat(i.value)) box.put(); else next(); } }); paint();
-      return add(box, l, add(line, i, button('jf-second', 'Add', function () { if (flat(i.value)) box.put(); i.focus(); })), bad, ul);
+    function changed(what, slow) {
+      touch = what; hold(); recount(); if (st.state === 'new') { if (ticked) { stale = true; clearTimeout(changed.t); changed.t = setTimeout(prepare, 1300); firstJobs(); } return; }
+      dirty = true; edit++; saved(''); clearTimeout(changed.t); changed.t = setTimeout(keep, slow ? 1600 : 900);
     }
-    var BAD = { place: 'We could not find that place. Type a city and state, like "Dallas, TX", or a ZIP code.', titles: 'We do not know that job title. Try other words.' };
-    async function save(kit) { await sure(A.save(kit ? { rules: r, kit: kit, applied: o.applied() } : { rules: r })); st.rules = JSON.parse(JSON.stringify(r)); try { root.sessionStorage.removeItem(DRAFT); } catch (e) {} }
-    function placeField() {
-      var box = el('div'), p = el('input'), towns = el('datalist'), pl = el('label', 'au-label', 'City or ZIP code'), wait, last = ''; p.type = 'text'; p.id = 'auPlace'; p.value = r.place; p.placeholder = 'Dallas, TX or 75201'; p.maxLength = 80; p.autocomplete = 'off'; towns.id = 'auTowns'; p.setAttribute('list', towns.id); pl.htmlFor = p.id;
-      p.addEventListener('input', function () { r.place = flat(p.value); recount(); clearTimeout(wait); var q = r.place; if (q.length < 2 || /^\d/.test(q) || q === last) return; wait = setTimeout(async function () { last = q; try { var got = await o.places(q); if (flat(p.value) === q) towns.replaceChildren.apply(towns, list(got).map(function (x) { var v = el('option'); v.value = x; return v; })); } catch (e) {} }, 220); });
-      p.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } });
-      box.input = p; return add(box, pl, p, towns);
+    function saved(words, bad) { if (said_) { said_.textContent = words; said_.classList.toggle('is-bad', !!bad); } }
+    async function save(kit) { var x = kit ? { rules: r, kit: kit, applied: o.applied() } : { rules: r }; await sure(A.save(x)); st.rules = copy(x.rules); try { root.sessionStorage.removeItem(DRAFT); } catch (e) {} }
+    async function keep() {
+      clearTimeout(changed.t); if (!dirty || st.state === 'new') return; if (gap()) return saved('Not saved yet', true); var mine = edit; saved('Saving'); pressed();
+      try { await save(); var a = await sure(A.get()); if (mine === edit) dirty = false; take(a); pressed(); saved(st.state === 'running' ? 'Saved. It counts from the next job on.' : 'Saved.'); if (at === 'home') { paint(); if (st.agree === true) o.say('Saved. That needs your OK. Until then it works as before.', [['Read it', toAgree]]); } }
+      catch (e) { if (mine !== edit) return; if (e.field) wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); saved('Not saved. ' + (e.field ? '' : why(e)), true); }
     }
-    var check = null;      // what this screen still needs before Next: '' or the words to say
-    function next() { if (view.querySelector('.au-go')) view.querySelector('.au-go').click(); }
-    function step(i) {
-      var id = STEPS[i][0], parts = [], oops = el('p', 'jf-bad au-oops'); oops.setAttribute('role', 'alert'); oops.hidden = true; modeLines = {}; check = function () { return ''; };
-      if (id === 'jobs') {
-        var t = tags('Job title', 'store manager', r.titles, 5, function (x) { return { title: x, level: 'any' }; }); parts.push(t); check = function () { if (flat(t.input.value) && !t.put()) return ' '; if (!r.titles.length) { t.bad('Type at least one job title, like "store manager".'); t.input.focus(); return ' '; } return ''; };
-      } else if (id === 'where') {
-        var near = el('div'), pp = placeField(), p = pp.input;
-        add(near, pp, group('How far is OK?', opts('miles', { 10: '10 miles', 25: '25 miles', 50: '50 miles', 100: '100 miles' }, String(r.miles), function (v) { r.miles = +v; recount(); }))); near.hidden = r.remote === 'only';
-        parts.push(near, group('Work from home?', opts('remote', { no: 'No', also: 'Also show me those', only: 'Only from home' }, r.remote, function (v) { r.remote = v; near.hidden = v === 'only'; recount(); })));
-        check = function () { if (r.remote !== 'only' && !flat(r.place)) { p.focus(); return 'Type your city and state, or a ZIP code.'; } return ''; };
-      } else if (id === 'pay') {
-        var a = el('input'), al = el('label', 'au-label', 'Lowest pay'), wrap = el('div', 'au-pay'); a.type = 'text'; a.inputMode = 'decimal'; a.id = 'auPay'; a.value = r.pay ? String(r.pay) : ''; a.placeholder = 'Any'; a.maxLength = 12; a.autocomplete = 'off'; al.htmlFor = a.id;
-        var read = function () { var raw = a.value.replace(/[$,\s]/g, ''), m = /^(\d+(?:\.\d+)?)(k?)$/i.exec(raw); if (!raw) return null; return m && +m[1] > 0 ? m[1] * (m[2] ? 1000 : 1) : NaN; };
-        a.addEventListener('input', function () { var v = read(); if (v === v) { r.pay = v; un.hidden = !v; recount(); } }); a.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } });
-        var un = unsaid('Most jobs do not show their pay.'); un.hidden = !r.pay;
-        parts.push(al, add(wrap, add(el('div', 'au-dollar'), el('span', '', '$'), a), opts('unit', { hour: 'an hour', year: 'a year' }, r.pay_unit, function (v) { r.pay_unit = v; recount(); })), el('p', 'jf-hint', 'Leave it empty if any pay is fine.'), un);
-        check = function () { var v = read(); if (v !== v) { a.focus(); return 'Type the pay as a number, like 18.'; } if (v && r.pay_unit === 'hour' && v > 500) { a.focus(); return 'That is a lot for one hour. Did you mean a year?'; } if (v && r.pay_unit === 'year' && v < 1000) { a.focus(); return 'That is low for a whole year. Did you mean an hour?'; } r.pay = v; return ''; };
-      } else if (id === 'when') {
-        var not = unsaid('Most jobs do not say their hours or shift.'), any = function () { not.hidden = !r.hours.length && !r.shifts.length; recount(); };
-        parts.push(group('Hours', opts('hours', HOURS, r.hours, function (v) { r.hours = v; any(); }, true)), group('Shifts', opts('shifts', SHIFTS, r.shifts, function (v) { r.shifts = v; any(); }, true)), not); not.hidden = !r.hours.length && !r.shifts.length;
-      } else if (id === 'skip') {
-        var s = tags('Company name', 'Company name', r.skip, 100); parts.push(s, el('p', 'jf-hint', 'None? Just go on.')); check = function () { return flat(s.input.value) && !s.put() ? ' ' : ''; };
-      } else if (id === 'mode') {
-        var m_ = modes(), strong = group('What counts as a strong match?', opts('alone', [75, 85, 95].concat(r.alone).filter(function (x) { return x >= r.match; }).reduce(function (a_, x) { a_[x] = x + '% or more'; return a_; }, {}), String(r.alone), function (v) { r.alone = +v; recount(); })); strong.hidden = r.mode !== 'hybrid'; if (m_) m_.changed = function () { strong.hidden = r.mode !== 'hybrid'; }; parts.push(m_, strong);
-      } else {
-        var num = el('output', 'au-num', String(r.most)), max = st.maxDay || 3, MATCH = { 0: 'Any match', 40: 'Fair or better', 70: 'Strong only' }, less = button('au-pm', '\u2212', function () { set(-1); }), more = button('au-pm', '+', function () { set(1); }), set = function (d) { r.most = Math.max(1, Math.min(max, r.most + d)); num.textContent = r.most; live.textContent = d ? 'At most ' + r.most : ''; less.setAttribute('aria-disabled', r.most <= 1); more.setAttribute('aria-disabled', r.most >= max); };
-        if (!MATCH[r.match]) MATCH = Object.assign({}, MATCH, { [r.match]: r.match + '% or better' }); less.setAttribute('aria-label', 'One less'); more.setAttribute('aria-label', 'One more'); set(0); parts.push(add(el('div', 'au-most'), less, num, more), el('p', 'jf-hint', 'If fewer jobs fit, we send fewer. ' + max + ' a day is the most you can pick.'),
-          group('How well must a job match your resume?', opts('match', MATCH, String(r.match), function (v) { r.match = +v; recount(); })));
+    // a number to dial in: typed, minus and plus (hold to run), a slider
+    function dial(x) {
+      var d = el('div', 'au-dl'), top_ = el('div', 'au-dt'), l = el('label', '', x.label), line_ = el('div', 'au-db'), mid = el('span', 'au-dv'), i = el('input'), s = el('input'), less = button('', '\u2212'), more = button('', '+'), t, k, frame_ = 0, v = x.v || 0; i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.id = x.id; i.placeholder = x.ph || ''; i.maxLength = 12; l.htmlFor = i.id; less.setAttribute('aria-label', 'Less: ' + x.label); more.setAttribute('aria-label', 'More: ' + x.label);
+      s.type = 'range'; s.min = x.lo; s.max = x.slide; s.step = x.step || 1; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true');
+      function show_(typing) { if (!typing) i.value = v ? v.toLocaleString('en-US') : ''; if (!CSS.supports('field-sizing', 'content')) i.style.width = Math.max(26, (i.value || i.placeholder).length * 10 + 4) + 'px'; s.value = v || x.lo; s.style.setProperty('--v', (s.value - x.lo) / (x.slide - x.lo) * 100 + '%'); less.setAttribute('aria-disabled', v <= x.lo); more.setAttribute('aria-disabled', v >= x.hi); }
+      function put_(w, typing) { w = Math.round((w || 0) * 100) / 100; if (!typing) w = Math.max(x.lo, Math.min(x.hi, w)); else if (w > x.hi) return x.over && x.over(); v = w; show_(typing); if (!frame_) frame_ = root.requestAnimationFrame(function () { frame_ = 0; if (v >= x.lo) x.set(v, typing); }); }
+      function read() { return +i.value.replace(/[^\d.]/g, '') || 0; }
+      function step_(by) { put_(Math.round((v + by * (x.step || 1)) * 100) / 100); } function stop() { clearTimeout(t); clearInterval(k); }
+      [[less, -1], [more, 1]].forEach(function (z) { z[0].addEventListener('click', function () { if (z[0].getAttribute('aria-disabled') !== 'true') step_(z[1]); live.textContent = i.value + ' ' + (x.unit || ''); }); z[0].addEventListener('pointerdown', function () { stop(); t = setTimeout(function () { k = setInterval(function () { step_(z[1]); }, 70); }, 380); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (e) { z[0].addEventListener(e, stop); }); });
+      i.addEventListener('input', function () { if (x.odd && x.odd(i.value)) return show_(true); put_(read(), true); }); i.addEventListener('change', function () { if (!x.odd || !x.odd(i.value)) put_(read()); }); s.addEventListener('input', function () { put_(+s.value); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step_(e.key === 'ArrowUp' ? 1 : -1); } });
+      show_(); return add(d, add(top_, l, x.extra), add(line_, less, add(mid, x.pre || null, i, x.unit && el('em', '', x.unit)), more), s);
+    }
+    function pick(label, all, on, set) { var l = el('label', 'au-pick', label), s = el('select'); Object.keys(all).forEach(function (k) { var q = el('option', '', all[k]); q.value = k; s.append(q); }); s.value = String(on); s.dataset.key = label; s.addEventListener('change', function () { set(s.value); }); return add(l, s); }
+    // words as tags in one box: Enter, a comma or leaving the box puts one in, a tap takes it out
+    function tagBox(x) {
+      var w = el('div', 'au-tg'), i = el('input'); i.type = 'text'; i.id = x.id; i.maxLength = x.long; i.autocomplete = 'off'; w.input = i;
+      function name(t) { return t.title || t; }
+      function draw_(focus) {
+        var had_ = document.activeElement === i || focus === true; w.replaceChildren(); x.all.forEach(function (t, at_) { var b = button('au-tag9', null, function () { if (x.least && x.all.length <= x.least) return o.say(x.keep); x.all.splice(at_, 1); height(w, function () { draw_(); }); live.textContent = name(t) + ' removed.'; (w.querySelectorAll('button')[Math.min(at_, x.all.length - 1)] || i).focus({ preventScroll: true }); x.done(); }); b.setAttribute('aria-label', 'Remove ' + name(t)); add(b, el('span', '', name(t)), el('i', '', '\u00D7')); b.lastChild.setAttribute('aria-hidden', 'true'); w.append(b); });
+        if (x.all.length < x.most) { i.placeholder = x.all.length ? x.more : x.first; w.append(i); if (had_) i.focus({ preventScroll: true }); } else { w.append(el('span', 'au-full', x.full)); if (had_) w.querySelector('button').focus({ preventScroll: true }); }
       }
-      count = el('p', 'au-count is-live'); count.setAttribute('aria-hidden', 'false');
-      var words = only ? 'Save' : 'Next', nxt = button('submit-btn au-go', words, async function (b) {
-        if (b.disabled) return; var bad = check(); oops.hidden = !flat(bad); oops.textContent = flat(bad); if (bad) return; b.disabled = true; b.textContent = 'Saving';
-        try {
-          if (st.state === 'new') { if (id === 'where' && r.remote !== 'only') { var ok_ = await known_(); if (ok_ && (ok_.field === 'place' || ok_.why === 'place')) throw Object.assign(new Error('x'), { field: 'place' }); } hold(); if (at !== id) return; if (id === 'jobs') missing.titles = false; if (id === 'where') missing.place = false; if (only) { only = false; snap = null; back(); } else go(LONG[i + 1]); return; }
-          await save(); take(await sure(A.get())); if (at !== id) return; only = false; snap = null; if (st.agree === true) { came = 0; return root.location.replace('#autopilot/agree'); } o.say(st.state === 'running' ? 'Saved. It counts from the next job on.' : 'Saved.'); back();
-        } catch (e) { if (at !== id) return; b.disabled = false; b.textContent = words; oops.textContent = e.field ? BAD[e.field] || 'Something here does not fit. Look it over.' : why(e); oops.hidden = false; }
+      w.put = function (words) { var parts = String(words === undefined ? i.value : words).split(/\s*[,;\n]\s*/).map(flat).filter(Boolean), did = 0; i.value = ''; parts.forEach(function (t) { t = t.charAt(0).toUpperCase() + t.slice(1); if (t.length < 2) return; if (x.all.some(function (z) { return name(z).toLowerCase() === t.toLowerCase(); })) return o.say(t + ' is already there'); if (x.all.length >= x.most) return o.say(x.top); x.all.push(x.make ? x.make(t) : t); did++; live.textContent = t + ' added.'; }); if (did) { height(w, function () { draw_(document.activeElement === i || words !== undefined); }); x.done(); } };
+      i.addEventListener('keydown', function (e) { if (e.isComposing) return; if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); w.put(); } else if (e.key === 'Backspace' && !i.value && x.all.length > (x.least || 0)) { e.preventDefault(); w.querySelectorAll('button')[x.all.length - 1].click(); i.focus(); } }); i.addEventListener('change', function () { if (flat(i.value)) w.put(); }); draw_(); return w;
+    }
+    function placeField() {
+      var box_ = el('label', 'au-pick', 'City or ZIP code'), p = el('input'), towns = el('datalist'), wait, last = ''; p.type = 'text'; p.id = 'auPlace'; p.value = r.place; p.placeholder = 'City or ZIP code'; p.maxLength = 80; p.autocomplete = 'off'; towns.id = 'auTowns'; p.setAttribute('list', towns.id);
+      p.addEventListener('input', function () { r.place = flat(p.value); if (fits && fits.field === 'place') fits = null; wrong('place', '', p); near(); changed('where', true); clearTimeout(wait); var q = r.place; if (q.length < 2 || /^\d/.test(q) || q === last) return; wait = setTimeout(async function () { last = q; try { var got = await o.places(q); if (flat(p.value) === q) towns.replaceChildren.apply(towns, list(got).map(function (x) { var v = el('option'); v.value = x; return v; })); } catch (e) {} }, 220); });
+      return add(box_, p, towns);
+    }
+    var far = null;
+    function farWords() { var c = flat(r.place).split(',')[0]; return 'How far from ' + (!c || /^\d/.test(c) ? c || 'home' : c); }
+    function near() { if (far) far.querySelector('label').textContent = farWords(); }
+    function rules() {      // [the card's content]
+      var fresh = st.state === 'new', jobs_ = el('div', 'au-jb'), jl = el('label', 'au-s', 'Jobs'), ideas_ = el('p', 'au-s au-sg'), dials = el('div', 'au-rf'), more = el('div', 'au-mr'), place_ = !r.place && r.remote !== 'only' || r.open ? placeField() : null; wrongs = {}; payBad = false;
+      said_ = el('span', 'au-s au-saved', fresh ? 'Change anything that is not right' : ''); said_.setAttribute('role', fresh ? 'note' : 'status');
+      var t = tagBox({ id: 'auJob', all: r.titles, most: 5, least: fresh ? 0 : 1, long: 80, first: 'Like store manager', more: 'Add another job', full: '5 is the most. Take one off to add another.', top: '5 jobs is the most', keep: 'Keep at least one job', make: function (x) { return { title: x, level: 'any' }; }, done: function () { wrong('titles', '', t.input); ideas(); changed('jobs'); } }); jl.htmlFor = 'auJob';
+      function ideas() { var left = titles_.filter(function (x) { return !r.titles.some(function (z) { return z.title.toLowerCase() === x.toLowerCase(); }); }).slice(0, 4); ideas_.replaceChildren(); ideas_.hidden = !left.length || r.titles.length > 4; if (left.length) ideas_.append('Your resume also fits: '); left.forEach(function (x) { ideas_.append(quiet_(x, function () { t.put(x); }, 'Add ' + x)); }); }
+      ideas(); rules.ideas = ideas; add(jobs_, jl, t, badLine('titles'), ideas_);
+      far = dial({ id: 'auMiles', label: farWords(), v: r.miles, lo: 1, hi: 250, slide: 150, unit: 'miles', set: function (v) { r.miles = Math.round(v); changed('where'); } });
+      var seg = el('span', 'au-seg'), money_ = el('div'); function units() { seg.replaceChildren(); [['hour', 'Hour'], ['year', 'Year']].forEach(function (u) { var b = button('', null, function () { if (r.pay_unit === u[0]) return; r.pay = r.pay ? u[0] === 'year' ? Math.round(r.pay * 2.08) * 1000 : Math.round(r.pay / 2080) || null : null; r.pay_unit = u[0]; payDial(); seg.querySelector('[aria-pressed=true]').focus({ preventScroll: true }); changed('pay'); }); b.append(el('span', '', u[1])); b.setAttribute('aria-pressed', r.pay_unit === u[0]); b.dataset.key = 'unit' + u[0]; seg.append(b); }); }
+      function payDial() { units(); wrong('pay', ''); payBad = false; var y_ = r.pay_unit === 'year'; money_.replaceChildren(dial(Object.assign({ id: 'auPay', label: 'Lowest pay', v: r.pay || 0, lo: 0, pre: '$', ph: 'Any', extra: seg, odd: function (w) { payBad = !!flat(w) && !/\d/.test(w); wrong('pay', payBad ? 'Type the pay as a number, like 18.' : '', money_.querySelector('.au-dv input')); if (payBad && st.state !== 'new') saved('Not saved yet', true); return payBad; }, over: function () { wrong('pay', y_ ? 'The most you can pick is $900,000 a year.' : 'That is a lot for one hour. Did you mean a year?'); },
+        set: function (v, typing) { r.pay = v || null; if (!typing || v < 1000 || y_) wrong('pay', y_ && v && v < 1000 && !typing ? 'That is low for a whole year. Did you mean an hour?' : wrongs.pay && !typing && v === (y_ ? 9e5 : 400) ? wrongs.pay.textContent : ''); changed('pay', typing); } }, y_ ? { hi: 900000, slide: 250000, step: 1000, unit: 'a year' } : { hi: 400, slide: 100, unit: 'an hour' }))); }
+      add(dials, r.remote === 'only' ? null : far, add(el('div'), money_, badLine('pay')), dial({ id: 'auMost', label: 'Send up to', v: r.most, lo: 1, hi: st.maxDay || 3, slide: st.maxDay || 3, unit: 'a day', extra: el('span', 'au-s au-mx', (st.maxDay || 3) + ' is the most for now'), set: function (v) { r.most = Math.round(v); changed('most'); } })); payDial();
+      var open_ = button('au-more9', null, function () { r_open = !r_open; height(more, extra); open_.firstChild.textContent = r_open ? 'Fewer rules' : 'More rules'; open_.setAttribute('aria-expanded', r_open); }); add(open_, el('span', '', r_open ? 'Fewer rules' : 'More rules')); open_.insertAdjacentHTML('beforeend', DOWN); open_.setAttribute('aria-expanded', r_open); open_.dataset.key = 'more rules';
+      function extra() {
+        more.replaceChildren(); if (!r_open) return; var g = el('div', 'au-rf'), g2 = el('div', 'au-rf'), h_ = r.hours.length === 1 ? r.hours[0] : '', M = Object.assign({}, MATCH), S = {}, U = r.mode === 'auto' ? { skip: UNSAID.skip, apply: UNSAID.apply } : UNSAID; if (!M[r.match]) M[r.match] = r.match ? r.match + '% or better' : 'Any match'; [75, 85, 95].concat(r.alone).filter(function (x) { return x >= r.match; }).forEach(function (x) { S[x] = x + '% match or better'; });
+        add(g, pick('Hours', HOURS, h_, function (v) { r.hours = v ? [v] : []; changed('when'); }), pick('How well it must fit', M, r.match, function (v) { r.match = +v; if (r.alone < r.match) r.alone = r.match; extra(); changed('match'); }), pick('If they don\u2019t list pay or hours', U, r.mode === 'auto' && r.unsaid === 'ask' ? 'skip' : r.unsaid, function (v) { r.unsaid = v; changed(r.pay ? 'pay' : 'when'); }));
+        add(g2, place_ ? null : placeField(), pick('Jobs from home', REMOTE, r.remote, function (v) { var was = r.remote; r.remote = v; if (v === 'only' || was === 'only') { keys.rules = ''; paintRules(); } changed('where'); }), r.mode === 'hybrid' ? pick('Goes out by itself', S, r.alone, function (v) { r.alone = +v; changed('mode'); keys.modes = ''; paintModesCard(); }) : null); add(more, g, g2, place_ ? null : badLine('place'));
+        if (r.shifts.length) { var sh = el('p', 'au-s au-sk', 'Only these shifts: '); r.shifts.forEach(function (k) { var b = button('au-tag9', null, function () { r.shifts = r.shifts.filter(function (x) { return x !== k; }); extra(); changed('when'); }); add(b, el('span', '', SHIFTS[k] || k), el('i', '', '\u00D7')); b.setAttribute('aria-label', 'Remove ' + (SHIFTS[k] || k)); sh.append(b); }); more.append(sh); }      // saved by an older version of this page: shown, so it is never a rule nobody sees
+        var sk = el('div', 'au-sk'); function skips() { sk.replaceChildren(el('span', 'au-s', 'Never send to: ')); if (!r.skip.length) sk.append(el('b', '', 'No company yet')); r.skip.forEach(function (x, at_) { var b = button('au-tag9', null, function () { r.skip.splice(at_, 1); height(sk, skips); live.textContent = x + ' removed.'; (sk.querySelectorAll('button')[Math.min(at_, r.skip.length)] || sk).focus(); changed('skip'); }); add(b, el('span', '', x), el('i', '', '\u00D7')); b.setAttribute('aria-label', 'Remove ' + x); sk.append(b); }); if (r.skip.length < 100) sk.append(quiet_('Add a company', function (b) {
+          var i = el('input', 'au-skin'); i.type = 'text'; i.id = 'auSkip'; i.maxLength = 80; i.placeholder = 'Company name'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Company name'); b.replaceWith(i); i.focus(); function done(stay) { if (!i.isConnected) return; var x = flat(i.value); if (x && !r.skip.some(function (z) { return z.toLowerCase() === x.toLowerCase(); })) { r.skip.push(x); live.textContent = x + ' added.'; changed('skip'); } height(sk, skips); if (stay) sk.querySelector('.au-or').focus({ preventScroll: true }); } i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(true); } if (e.key === 'Escape') { i.value = ''; done(true); } }); i.addEventListener('blur', function () { done(false); });
+        })); } skips(); more.append(sk);
+      }
+      extra(); count = el('p', 'au-ct'); if (fits) tell(); else recount(true);
+      return [add(el('div', 'au-rh'), el('h2', '', fresh ? 'From your job search' : 'Rules'), said_), jobs_, place_ ? add(el('div', 'au-pl'), place_, badLine('place')) : null, dials, open_, more, count];
+    }
+    function paintRules() { put('rules', [st.state === 'new', dirty ? keys.kept : keys.kept = [r, st.maxDay]], rules); }
+
+    // ================================================================ what goes on every application: the resume and the answers as they really are, and what is missing
+    var own = null;      // { me, all, open, words }
+    function script(at_) { return new Promise(function (yes, no) { var x = el('script'); x.src = root.ATSFile(at_); x.onload = yes; x.onerror = no; document.head.append(x); }); }
+    async function readOwn() {
+      if (!root.ATSApplySetupScreen) { await Promise.all([script('/extension/src-apply/apply/questions-data.js'), script('/extension/src-apply/apply/person.js')]); await script('apply-setup.js'); if (!document.querySelector('link[href*="apply-setup.css"]')) { var l = el('link'); l.rel = 'stylesheet'; l.href = root.ATSFile('apply-setup.css'); document.head.append(l); } }
+      var a = await o.calls.me(), S = root.ATSApplySetupScreen, me = a && a.me || null, words = String(a && a.yesWords || ''), all_ = me && me.approved ? S.items(S.make(copy(me), S.collect([]), { name: '', email: '' }, words)) : []; own = { me: me && me.approved ? me : null, all: all_.length, open: all_.filter(function (x) { return !x.done; }).map(function (x) { return { id: x.key, name: x.name }; }) };
+      if (!titles_.length && o.texts) try { titles_ = S.collect(await o.texts()).jobs.map(function (j) { return flat(j.title); }).filter(function (x, i, z) { return x && x.length < 61 && z.findIndex(function (q) { return q.toLowerCase() === x.toLowerCase(); }) === i; }); if (rules.ideas) rules.ideas(); } catch (e) {}
+    }
+    async function answers_() { try { await readOwn(); } catch (e) { if (!own) own = { bad: true }; } if (at === 'home' && box.ans && stage !== 'wait') paintOwn(); }
+    function setting(id) { return root.applyQuestionData.SETTINGS.filter(function (q) { return q.id === id; })[0] || null; }
+    async function answer(id, v, b) {      // one answer. The rest of what is saved goes back exactly as it was
+      if (b) b.disabled = true; try { var a = await o.calls.me(), me = a && a.me; if (!me) throw new Error('server'); var facts = Object.assign({}, me.facts); if (v === null) delete facts[id]; else facts[id] = v; await sure(o.calls.saveMe(Object.assign({}, me, { facts: facts }))); await answers_(); Promise.resolve(o.reread ? o.reread() : o.kit(resume)).catch(function () {}); o.say(v === null ? 'Taken back.' : 'Saved. We use it from now on.', v === null ? null : [['Undo', function () { answer(id, null); }]]); }
+      catch (e) { if (b) b.disabled = false; o.say('Not saved. ' + why(e), null, true); }
+    }
+    function resumeName() { var x = list(o.resumes()).filter(function (z) { return z.id === resume; })[0], k = st.kit && st.kit.resume; return st.state !== 'new' && k && !picked ? String(k).replace(/\.(pdf|docx?)$/i, '') : x ? x.name : ''; }
+    async function sendKit() { if (st.state === 'new') { if (ticked) { stale = true; prepare(); } return paintOwn(); } try { var k = await o.kit(resume); await sure(A.save({ kit: k })); o.say('Saved. The next applications go out with this resume.'); } catch (e) { picked = false; o.say(e.message === 'resume' ? 'We could not open that resume. Pick another one.' : 'Not saved. ' + why(e), null, true); } paintOwn(); }
+    function paintOwn() {
+      var x = own || { wait: true }, me = x.me, f = me && me.facts || {}, p = me && me.profile || {}, all_ = list(o.resumes()), opt = function (id) { var s = setting(id), v = f[id]; return s && s.options && v !== undefined && v !== null && v !== '' ? s.options[v] || '' : ''; }, name = resumeName();
+      put('ans', [x, name, all_.length, !!st.kit, resume], function () {
+        var head = add(el('div', 'au-ah'), add(el('div'), el('h2', '', 'What goes on every application'), el('p', 'au-s', 'Check it once. A wrong answer here goes to every company.'))); if (x.wait) return [head];
+        var w = el('div', 'au-kf'), cell = function (label, v, f_, cls) { var b = button(cls || '', null, f_); add(b, el('span', 'au-s', label), el('b', v ? '' : 'is-none', v || 'Not answered yet')); w.append(b); return b; }, open_ = x.open || [];
+        if (all_.length > 1) { var c = el('label', 'au-kr'), s = el('select'); s.setAttribute('aria-label', 'Resume we send: ' + (name || 'none yet') + '. Pick another one'); s.dataset.key = 'resume'; all_.forEach(function (z) { var q = el('option', '', z.name); q.value = z.id; s.append(q); }); s.value = resume; if (st.state !== 'new' && !picked) s.selectedIndex = -1; s.addEventListener('change', function () { resume = s.value; picked = true; sendKit(); }); add(c, el('span', 'au-s', 'Resume'), el('b', '', name || 'Pick one'), s); w.append(c); } else cell('Resume', name || 'No saved resume yet', function () { root.location.hash = '#resumes'; });
+        if (!me) return [head, all_.length ? w : null, x.bad ? el('p', 'au-mi', 'Your answers did not load.') : el('p', 'au-mi', 'You have not set up your answers yet. We need them before the first application.'), add(el('div', 'au-act'), x.bad ? button('g-btn', 'Try again', function () { own = null; answers_(); }) : button('g-btn g-btn--main', 'Set up your answers', function () { o.setup(resume, answers_); }))];
+        head.append(button('g-btn', 'Check all ' + x.all + ' answers', function () { hold(); o.answers(); })); var go_ = function () { hold(); o.answers(); };
+        cell('Companies reply to', p.email || '', go_, 'au-km'); cell('Allowed to work in the US', opt('workUS'), go_); cell('Can start', opt('start'), go_); cell('Pay you ask for', f.pay && +f.pay.amount ? money(+f.pay.amount, f.pay.unit) + (f.pay.unit === 'hour' ? ' an hour' : ' a year') : '', go_);
+        var out_ = [head, w]; if (open_.length) out_.push(add(el('p', 'au-mi'), el('b', '', many(open_.length, 'answer') + (open_.length === 1 ? ' is missing.' : ' are missing.')), ' If a job asks ' + (open_.length === 1 ? 'it' : 'one of these') + ', it waits for you.'));
+        if (root.ATSReplyAddress && root.ATSReplyAddress.short) { var ra = el('div', 'au-aq au-rp'); try { root.ATSReplyAddress.short(ra); } catch (e) {} if (ra.childNodes.length && !ra.hidden) out_.push(ra); }      // where companies reply: hidden until that is live (assets/reply-address.js decides)
+        var yn = function (q) { var s = setting(q.id); return s && s.options && Object.keys(s.options).join() === 'yes,no'; }; open_.slice().sort(function (a, b) { return yn(b) - yn(a); }).slice(0, 3).forEach(function (q) {
+          var s = setting(q.id), words = s ? s.ask : q.name, act = el('div', 'au-chips'); if (yn(q)) ['yes', 'no'].forEach(function (k) { var b = button('au-chip', null, function (z) { answer(q.id, k, z); }); b.append(el('span', '', s.options[k])); b.setAttribute('aria-label', s.options[k] + ': ' + words); act.append(b); }); else { act = button('g-btn', 'Answer', go_); act.setAttribute('aria-label', 'Answer: ' + words); } out_.push(add(el('div', 'au-aq'), el('span', '', words), act));
+        }); return out_;
       });
-      frame(STEPS[i][1], parts.concat(oops), [nxt], { at: only ? undefined : way().indexOf(id), count: only ? null : progress(id), say: STEPS[i][2], line: count }); tell(); recount(true);
     }
 
-    // ================================================================ 0. nothing set up yet: what it does, what it can not do, one button
-    function about() {
-      var b = add(el('section', 'au-band au-band--new'), add(el('div', 'au-band__w'), el('p', 'au-word', 'We apply where automatic sending is allowed.'), el('p', 'au-sub', 'Many jobs still need you.')), add(el('div', 'au-band__b'), button('au-switch au-switch--off', 'Set it up', function () { go(way()[0]); }), el('p', 'au-small', 'A few short screens. Nothing is sent before you press Start.')));
-      function say_(title, cls, lines) { var u = el('ul', 'au-points ' + cls); lines.forEach(function (t) { u.append(el('li', '', t)); }); return add(el('section', 'au-part g-card'), el('h2', '', title), u); }
-      page('Autopilot applies for you', 'Tell us once what you want.', b, [add(el('div', 'au-pair'),
-        say_('What it does', 'au-points--yes', ['It looks for jobs that fit your rules: the job, the place, the pay and the hours.', 'It fills in the company\u2019s form with your resume and the answers you saved, and sends it.', 'It shows you every job it sent and every job it skipped.', 'You can pause it at any time.']),
-        say_('What it can not do', 'au-points--you', ['Many companies take no automatic applications. You open those yourself.', 'Some forms need you: a new question, your signature, a code from your email. We fill in the rest and you finish it.', 'It can not promise you an interview or a job.'])),
-        add(el('section', 'au-part g-card'), never())]);
+    // ================================================================ when to ask, and the permission. A freer way needs the permission again: the words stand right there
+    var want = null, readIt = null;
+    function never() { var u = el('ul', 'au-never'); NEVER.forEach(function (t) { u.append(add(el('li'), el('span', '', t[0]), t[1] && el('small', '', t[1]))); }); return u; }
+    // the words of the server and the box. Nobody agrees to words that were not on the screen: it takes a tick only when the first and the last line were visible
+    function permission(oops, done) {
+      var l = el('label', 'au-agr'), i = el('input'), text = el('span', 'au-words', st.words), saw = {}; i.type = 'checkbox'; i.setAttribute('aria-label', 'I agree'); text.id = 'auWords'; i.setAttribute('aria-describedby', text.id); i.dataset.key = 'agree';
+      ['top', 'end'].forEach(function (k) { var x = el('i', 'au-mark'); x.dataset.at = k; if (k === 'top') text.prepend(x); else text.append(x); });
+      function toRead(w) { oops.textContent = w; oops.hidden = false; l.scrollIntoView({ block: 'center', behavior: 'instant' }); i.focus({ preventScroll: true }); }
+      i.addEventListener('change', function () { if (i.checked && !(saw.top && saw.end)) { i.checked = false; return toRead('Read this first, then tick the box.'); } if (i.checked) oops.hidden = true; done(i.checked); });
+      i.addEventListener('focus', function () { if (!(saw.top && saw.end) && keyed) l.scrollIntoView({ block: 'center', behavior: 'instant' }); });      // with the keyboard the words come along
+      var eye = new IntersectionObserver(function (all_) { all_.forEach(function (x) { if (x.isIntersecting) saw[x.target.dataset.at] = true; }); if (saw.top && saw.end) eye.disconnect(); }, { rootMargin: '-' + Math.round(parseFloat(getComputedStyle(html).getPropertyValue('--bar')) || 0) + 'px 0px 0px 0px' }); [].forEach.call(text.querySelectorAll('.au-mark'), function (x) { eye.observe(x); });
+      l.toRead = toRead; l.box = i; return add(l, i, text);
     }
+    function sayOf(k) { return { review: 'Nothing goes out before you tap it.', hybrid: r.alone + '% match or better goes out. The rest wait for your tap.', auto: 'Every job that fits your rules goes out by itself.' }[k]; }
+    function old_() { return !!st.agreed && st.agreed.version !== st.version; }
+    function paintModesCard() { var pend = st.state !== 'new' && (old_() ? 'old' : st.agree === true ? 'saved' : want ? 'want' : ''); put('modes', [st.state, r.mode, r.alone, want, pend, st.version], function () { return modes(pend); }); paintModes(); }
+    function modes(pend) {
+      var g = el('div', 'au-md'), out_ = [el('h2', '', 'When to ask me'), g], fresh = st.state === 'new'; modeLines = {}; readIt = null; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'When to ask me');
+      ['review', 'hybrid', 'auto'].forEach(function (k) { if (!(st.modes && st.modes[k])) return; var l = el('label'), i = el('input'), w = add(el('span'), el('b', '', MODE[k]), el('span', 'au-s', sayOf(k))); i.type = 'radio'; i.name = 'auMode'; i.value = k; i.checked = r.mode === k; i.dataset.key = 'mode' + k; if (fresh) w.append(modeLines[k] = el('span', 'au-s au-now')); i.addEventListener('change', function () { choose(k); }); g.append(add(l, i, el('i'), w)); });
+      if (pend) {
+        var to = pend === 'want' ? want : r.mode, bx = el('div', 'au-ok'), oops = el('p', 'jf-bad'), on = st.state === 'running', words = on ? 'Yes, allow it' : 'Yes, and turn it on'; oops.setAttribute('role', 'alert'); oops.hidden = true;
+        readIt = permission(oops, function () {}); modeLines[to] = el('span', 'au-s au-now');
+        add(bx, el('b', '', pend === 'old' ? 'The words of your permission have changed, so we need your OK again.' : pend === 'saved' ? (st.agreed && st.agreed.mode === r.mode ? 'You let it send more without asking.' : 'You picked: ' + MODE[r.mode] + '.') : 'This lets us send more without asking.'), pend === 'old' ? null : el('span', 'au-s', pend === 'saved' ? 'That needs your OK. Until then it works as before.' : 'So we need your OK again.'), modeLines[to], readIt, oops, add(el('div'), pend === 'old' ? null : button('g-btn', 'Keep it as it is', function (b) { keepOld(b, pend); }), button('g-btn g-btn--main au-yes', words, function (b) { allow(b, words, oops, pend); }))); out_.push(bx);
+      }
+      if (!fresh) out_.push(quiet_('Take back my permission', end)); return out_;
+    }
+    function toAgree() { if (!readIt) return; readIt.closest('.au-ok').scrollIntoView({ block: 'center', behavior: calmly.matches ? 'instant' : 'smooth' }); readIt.box.focus({ preventScroll: true }); }
+    function choose(k) {
+      if (st.state === 'new') { r.mode = k; hold(); keys.modes = ''; paintModesCard(); if (r_open) { keys.rules = ''; paintRules(); } if (ticked) { stale = true; prepare(); } return; }
+      var a = st.agreed || { mode: 'review', alone: 100 }, freer = FREE[k] > FREE[a.mode] || k === 'hybrid' && a.mode === 'hybrid' && r.alone < a.alone; if (freer && k !== r.mode) { want = k; keys.modes = ''; paintModesCard(); return; }
+      want = null; r.mode = k; paintModesCard(); if (r_open) { keys.rules = ''; dirty = false; paintRules(); } changed('mode');
+    }
+    async function keepOld(b, pend) { if (pend === 'want') { want = null; return paintModesCard(); } b.disabled = true; r.mode = st.agreed.mode; if (num(st.agreed.alone)) r.alone = Math.max(st.agreed.alone, r.match); if (r.unsaid === 'apply') r.unsaid = 'ask'; dirty = true; edit++; await keep(); keys.rules = ''; paintRules(); }
+    async function allow(b, words, oops, pend) {
+      if (b.disabled) return; if (!readIt.box.checked) return readIt.toRead('Tick the box if you agree. Without it, ' + (st.state === 'running' ? 'it works as before.' : 'Autopilot stays off.')); if (gap()) { oops.textContent = 'Look over your rules first.'; oops.hidden = false; return; }
+      b.disabled = true; b.textContent = 'One moment'; pressed(); var was = r.mode; try { if (pend === 'want') r.mode = want; clearTimeout(changed.t); await save(st.kit ? null : await o.kit(resume)); dirty = false; await begin([]); }
+      catch (e) { b.disabled = false; b.textContent = words; pressed(); if (e.reason === 'first') { st.state = 'new'; ticked = false; return draw(); } if (pend === 'want' && !e.reason) r.mode = was; if (e.message === 'setup') return o.setup(resume, function () { answers_(); }); oops.textContent = e.reason === 'words' ? 'The permission has changed. Load this page again and read it.' : e.message === 'resume' ? 'We could not open that resume. Pick another one.' : why(e); oops.hidden = false; }
+    }
+    async function begin(out_) { await sure(A.start({ words: st.words, version: st.version, out: out_ })); want = null; dirty = false; take(await sure(A.get())); log = null; older = null; ticked = false; jobs_ = null; came = 0; at = 'home'; draw(); live.textContent = 'Autopilot is on.'; }
 
-    // ================================================================ 2. the permission
-    function sum(skip) {      // the rules in plain words, each with its Change
-      var time = r.hours.map(function (k) { return HOURS[k]; }).concat(r.shifts.map(function (k) { return SHIFTS[k].toLowerCase(); })).join(', ');
-      var rows = [['jobs', 'Jobs', and(r.titles.map(function (x) { return x.title; }))], ['where', 'Where', r.remote === 'only' ? 'Only from home' : r.place + ', up to ' + r.miles + ' miles' + (r.remote === 'also' ? ', or from home' : '')], ['pay', 'Pay', r.pay ? money(r.pay, r.pay_unit) + (r.pay_unit === 'hour' ? ' an hour' : ' a year') + ' or more' : 'Any pay'],
-        ['when', 'When', time || 'Any time'], (r.pay || time) && [r.pay ? 'pay' : 'when', 'Not said', UNSAID[r.mode === 'auto' && r.unsaid === 'ask' ? 'skip' : r.unsaid]], ['skip', 'Skip', r.skip.length ? and(r.skip) : 'No company'], ['most', 'A day', 'At most ' + r.most + (r.match ? ', match ' + r.match + '% or better' : '')], at === 'home' && st.modes && ['mode', 'How', MODE[r.mode] + (r.mode === 'hybrid' ? ', from ' + r.alone + '% match' : '')]], d = el('dl', 'au-sum');
-      rows.forEach(function (x) { if (!x || list(skip).indexOf(x[0]) >= 0) return; d.append(line(x[1], x[2], function () { only = true; snap = copy(r); go(x[0]); })); }); return d;
+    // ================================================================ the first time: four things on one page, and nothing goes out before Start
+    var stale = false, jobs_ = null, firstWhy = '', preparing = 0;
+    function fresh() {
+      var step = function (i, words) { return add(el('h2', 'au-stp'), el('i', '', String(i)), words); }, last = el('section', 'au-pair g-card'), no = el('ul', 'au-can'); ['Many companies take no automatic applications. You open those yourself.', 'Some forms need you: a new question, your signature, a code from your email. We fill in the rest and you finish it.', 'It can not promise you an interview or a job.'].forEach(function (t) { no.append(el('li', '', t)); });
+      add(last, add(el('div'), el('h2', '', 'What it can not do'), el('p', 'au-s', 'Many jobs still need you.'), no), add(el('div'), el('h2', '', 'What we never do'), never()));
+      if (build('new', 'Turn on Autopilot', 'Four quick things. Nothing goes out before you press Start.', [step(1, 'Check your rules'), 'rules', step(2, 'Check your answers'), 'ans', step(3, 'Choose when it asks you'), 'modes', step(4, 'See the first ones, then start'), 'first', last])) { ticked = false; jobs_ = null; stale = false; }
+      paintRules(); paintOwn(); paintModesCard(); put('first', [st.words, st.version], startCard); if (!recount.once) { recount.once = 1; } answers_();
     }
-    function line(name, text, f) { var b = button('jf-plain', 'Change', f); b.setAttribute('aria-label', 'Change: ' + name); return add(el('div'), el('dt', '', name), el('dd', '', text), b); }
-    function rules() {      // everything we know on one screen. Only what is really missing is asked, right here
-      var oops = el('p', 'jf-bad au-oops'), all_ = list(o.resumes()), parts = [], t_, p_, d, pick = el('select'); oops.setAttribute('role', 'alert'); oops.hidden = true; modeLines = {};
-      if (missing.titles) { t_ = tags('Which jobs do you want?', 'store manager', r.titles, 5, function (x) { return { title: x, level: 'any' }; }); parts.push(t_); } if (missing.place) { p_ = placeField(); parts.push(p_); }
-      d = sum([missing.titles && 'jobs', missing.place && 'where']); if (all_.length) { all_.forEach(function (x) { var q = el('option', '', x.name); q.value = x.id; pick.append(q); }); if (all_.some(function (x) { return x.id === resume; })) pick.value = resume; else resume = pick.value; pick.id = 'auResume'; pick.setAttribute('aria-label', 'Resume we send'); pick.addEventListener('change', function () { resume = pick.value; }); d.append(add(el('div', 'au-res'), el('dt', '', 'Resume'), add(el('dd'), pick))); }
-      d.append(line('Answers', 'The ones you saved', function () { hold(); o.answers(); })); parts.push(d); if (!all_.length) parts.push(el('p', 'au-warn', 'You have no saved resume yet. Make one first, then come back.')); parts.push(oops); count = el('p', 'au-count is-live');
-      var no = function (w, f) { oops.textContent = w; oops.hidden = !w; if (f) f.focus(); };
-      frame('Here is what we will look for', parts, [button('submit-btn au-go', 'Next', async function (b) {
-        no(''); if (t_ && flat(t_.input.value) && !t_.put()) return; if (!r.titles.length) { t_.bad('Type at least one job title, like "store manager".'); return t_.input.focus(); } if (r.remote !== 'only' && !flat(r.place)) return no('Type your city and state, or a ZIP code.', p_ && p_.input); if (!resume) return no('You need a saved resume first.');
-        if (p_ || fits && fits.field) { b.disabled = true; try { var a = await known_(), f = a && (a.field || a.reason === 'search' && a.why); } catch (e) {} b.disabled = false; if (at !== 'rules') return; if (f === 'place') { if (!p_) { missing.place = true; rules(); } return (function () { var q = view.querySelector('.au-oops'); q.textContent = BAD.place; q.hidden = false; view.querySelector('#auPlace').focus(); })(); } }
-        hold(); go('agree');
-      })], { at: way().indexOf('rules'), count: progress('rules'), line: count }); tell(); recount(true);
+    var firstBox = null, startB = null, startOops = null, agreeL = null;
+    function startCard() {
+      firstBox = el('div', 'au-f5'); startOops = el('p', 'jf-bad'); startOops.setAttribute('role', 'alert'); startOops.hidden = true; agreeL = permission(startOops, function (on) { ticked = on; if (on && (!jobs_ || stale)) prepare(); else firstJobs(); });
+      startB = button('g-btn g-btn--go au-start', 'Start Autopilot', async function (b) {
+        if (b.disabled) return; if (!agreeL.box.checked) return agreeL.toRead('Tick the box if you agree. Without it, Autopilot stays off.'); if (!jobs_ || stale) return prepare(); b.disabled = true; b.textContent = 'Starting'; pressed();
+        try { await begin(out); root.scrollTo(0, 0); } catch (e) { b.disabled = false; startOops.textContent = e.reason === 'words' || e.reason === 'agree' ? 'The permission has changed. Load this page again and read it.' : why(e) + ' Autopilot is not on.'; startOops.hidden = false; if (e.reason === 'first') { stale = true; prepare(); } firstJobs(); }
+      }); firstJobs(); return [firstBox, agreeL, startOops, startB];
     }
-    function never() { var box = el('div', 'au-never'), u = el('ul'); NEVER.forEach(function (t) { u.append(add(el('li'), el('span', '', t[0]), t[1] && el('small', '', t[1]))); }); return add(box, el('h2', '', 'What we never do'), u); }
-    function agree() {
-      var fresh = st.state === 'new', text = el('p', 'ck__text au-words', st.words), saw = {}, l = el('label', 'ck__tick au-tick'), i = el('input'), oops = el('p', 'jf-bad'), words = fresh ? 'Next: see the first jobs' : st.state === 'running' ? 'Confirm' : 'Turn on', m = fresh ? modes() : null; i.type = 'checkbox'; ticked = false; oops.id = 'auAgreeBad'; oops.setAttribute('role', 'alert'); oops.hidden = true; count = null; if (!resume) resume = (list(o.resumes())[0] || {}).id || '';
-      // nobody agrees to words that were not on the screen: the box takes a tick only when the first and the last line were visible, not under the bar or the button
-      i.addEventListener('change', function () { if (i.checked && !(saw.top && saw.end)) { i.checked = false; toRead('Read this first, then tick the box.'); } ticked = i.checked; if (ticked) { oops.hidden = true; i.removeAttribute('aria-describedby'); } });
-      i.addEventListener('focus', function () { if (!(saw.top && saw.end) && (keyed || i.matches(':focus-visible'))) text.scrollIntoView({ block: 'start', behavior: 'instant' }); });      // with the keyboard the words come along
-      var toRead = function (w) { bad(w); i.setAttribute('aria-describedby', oops.id); text.scrollIntoView({ block: 'start', behavior: 'instant' }); i.focus({ preventScroll: true }); }, bad = function (w) { oops.textContent = w; oops.hidden = false; }, go_ = button('submit-btn au-go', words, async function (b) {
-        if (!resume) return bad('You need a saved resume first.'); if (!i.checked) return toRead('Tick the box if you agree. Without it, ' + (fresh || st.state !== 'running' ? 'Autopilot stays off.' : 'it works as before.'));
-        b.disabled = true; b.textContent = 'One moment';
-        try { var kit = await o.kit(resume); await save(kit); if (at !== 'agree') return; ticked = true; if (fresh) return go('first'); try { await begin([]); } catch (e) { if (e.reason !== 'first') throw e; go('first'); } }
-        catch (e) {
-          b.disabled = false; b.textContent = words; if (at !== 'agree') return;
-          if (e.message === 'setup') return o.setup(resume, function () { if (at === 'agree' && i.checked) b.click(); });      // the one-time answers first, then right on
-          if (FIELD[e.field]) { only = true; snap = copy(r); return go(FIELD[e.field]); } bad(e.message === 'resume' ? 'We could not open that resume. Go back and pick another one.' : e.reason === 'words' ? 'The permission has changed. Load this page again and read it.' : why(e));
-        }
+    async function prepare() {      // with the tick: the rules, the resume and the answers go to our server, and it shows the first jobs. It sends nothing
+      clearTimeout(changed.t); if (at !== 'home' || st.state !== 'new' || !ticked) return; var mine = ++preparing, g = gap(), fail = function (w, f) { if (mine !== preparing) return; firstWhy = w; jobs_ = null; agreeL.box.checked = false; ticked = false; firstJobs(); startOops.textContent = w; startOops.hidden = false; if (f) { f.scrollIntoView({ block: 'center', behavior: 'instant' }); f.focus({ preventScroll: true }); } };
+      if (g) { if (g === 'place' && !document.getElementById('auPlace')) { r_open = true; keys.rules = ''; paintRules(); gap(); } return fail('Look over your rules first.', document.getElementById({ titles: 'auJob', place: 'auPlace', pay: 'auPay' }[g])); } if (!resume) return fail('You have no saved resume yet. Make one first, then come back.');
+      jobs_ = null; stale = false; firstJobs(); live.textContent = 'We are looking for the first jobs.';
+      try { var kit = await o.kit(resume); if (mine !== preparing) return; await save(kit); if (mine !== preparing) return; st.rules = null; hold(); var a = await sure(A.first(out)); if (mine !== preparing) return; jobs_ = list(a.jobs); firstJobs(); live.textContent = jobs_.length ? many(jobs_.length, 'job') + ' to look at. Nothing is sent before you press Start.' : 'No job fits right now.'; }
+      catch (e) { if (mine !== preparing) return; if (e.message === 'setup') { fail('We need your answers first.'); return o.setup(resume, function () { startOops.hidden = true; answers_(); if (at === 'home' && st.state === 'new') { agreeL.box.checked = ticked = true; prepare(); } }); } if (e.field) wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); fail(e.message === 'resume' ? 'We could not open that resume. Pick another one.' : e.field ? 'Look over your rules first.' : why(e)); }
+    }
+    function firstJobs() {
+      if (!firstBox) return; var ready = !!jobs_ && !stale, w = ticked && !ready; startB.setAttribute('aria-disabled', !(ticked && ready)); if (startB.textContent !== 'Starting' || !startB.disabled) startB.textContent = jobs_ && !jobs_.length ? 'Start and wait for jobs' : 'Start Autopilot';
+      var key = JSON.stringify([jobs_, ticked, ready]); if (firstBox.key === key) return; firstBox.key = key; firstBox.classList.toggle('is-wait', w);
+      height(firstBox, function () {
+        firstBox.replaceChildren(); if (!jobs_) { add(firstBox, el('p', 'au-s', w ? 'We are looking for the first jobs.' : 'Tick the box, and the first jobs show here. Nothing is sent before you press Start.')); for (var i = 0; i < 3; i++) { var g = el('div', 'au-ghost'); g.setAttribute('aria-hidden', 'true'); firstBox.append(add(g, el('i', 'au-lg'), el('span'))); } return; }
+        if (!jobs_.length) return void add(firstBox, el('p', '', 'No job fits right now'), el('p', 'au-s', 'Autopilot can still start. It looks again every day.'));
+        jobs_.forEach(function (j) {
+          var b = quiet_('Leave out', async function (x) { x.disabled = true; try { var a = await sure(A.first(out.concat(j.id))); out.push(j.id); jobs_ = list(a.jobs); if (at === 'home') firstJobs(); live.textContent = j.title + ' is left out.'; } catch (e) { x.disabled = false; o.say(why(e), null, true); } }, 'Leave out: ' + j.title + ', ' + j.company);
+          firstBox.append(add(el('div'), tile(j.company), add(el('span'), el('b', '', j.title), el('span', 'au-s', [j.company, j.remote ? 'From home' : j.place, pay(j)].filter(Boolean).join(', ')), r.mode !== 'review' && j.alone === false ? el('span', 'au-why', 'We ask you first. ' + (j.why || '')) : null), typeof j.pct === 'number' ? el('b', 'au-pc', Math.round(j.pct) + '%') : null, b));
+        });
       });
-      frame(fresh ? m ? 'How should it work?' : 'Your permission' : 'Please read this again', [m, m || !fresh ? el('h2', '', 'Your permission') : null, text, add(l, i, el('span', '', 'I agree')), oops, never()], [go_], { at: fresh ? way().indexOf('agree') : undefined, count: fresh ? progress('agree') : null, say: fresh ? '' : st.agree === true && st.agreed ? 'You picked: ' + MODE[r.mode] + '. That needs your OK. Until then it works as before.' : 'The words have changed, so we need your OK again.' });
-      ['top', 'end'].forEach(function (k) { var x = el('span', 'au-mark'); x.dataset.at = k; if (k === 'top') text.prepend(x); else text.append(x); });
-      var eye = new IntersectionObserver(function (all_) { all_.forEach(function (x) { if (x.isIntersecting) saw[x.target.dataset.at] = true; }); if (saw.top && saw.end) eye.disconnect(); }, { rootMargin: '-' + Math.round(parseFloat(getComputedStyle(html).getPropertyValue('--bar')) || 0) + 'px 0px -' + view.querySelector('.au-foot').offsetHeight + 'px 0px' }); [].forEach.call(text.querySelectorAll('.au-mark'), function (x) { eye.observe(x); });
-      if (m) { count = el('p'); if (fits && fits.modes) { count = null; paintModes(); } else recount(true); }
     }
-    async function begin(out_) { await sure(A.start({ words: st.words, version: st.version, out: out_ })); take(await sure(A.get())); log = null; ticked = false; came = 0; at = 'home'; root.history.replaceState(null, '', '#autopilot'); draw(); live.textContent = 'Autopilot is on.'; root.scrollTo(0, 0); }
+    function away(j) { return typeof j.miles === 'number' ? j.miles < 1 ? 'Less than a mile' : many(Math.round(j.miles), 'mile') : ''; }
 
-    // ================================================================ 3. the first jobs: nothing goes before Start
-    async function first() {
-      var mine = ++turn; frame('One moment', [el('p', 'ck__empty', 'We are looking for the first jobs.')], null, { at: way().indexOf('first'), count: progress('first') }); out = [];
-      try { var a = await sure(A.first([])); if (mine === turn && at === 'first') firsts(list(a.jobs)); } catch (e) { if (mine === turn && at === 'first') trouble(e, first); }
-    }
-    function match(p) { return typeof p === 'number' ? el('span', 'jf-pct jf-pct--' + (p >= 70 ? 'strong' : p >= 40 ? 'fair' : 'low'), (p >= 70 ? 'Strong' : p >= 40 ? 'Fair' : 'Low') + ' match ' + Math.round(p) + '%') : null; }
-    function away(j) { return typeof j.miles === 'number' ? j.miles < 1 ? 'less than a mile away' : many(Math.round(j.miles), 'mile') + ' away' : ''; }
-    function firsts(jobs) {
-      var ul = el('ul', 'au-jobs'), oops = el('p', 'jf-bad'); oops.setAttribute('role', 'alert'); oops.hidden = true;
-      jobs.forEach(function (j) {
-        var li = el('li'), b = button('jf-second', 'Take out', async function (x) { x.disabled = true; x.textContent = 'Taking out'; try { var a = await sure(A.first(out.concat(j.id))); out.push(j.id); if (at !== 'first') return; firsts(list(a.jobs)); live.textContent = j.title + ' is taken out.'; } catch (e) { x.disabled = false; x.textContent = 'Take out'; oops.textContent = why(e); oops.hidden = false; } });
-        b.setAttribute('aria-label', 'Take out: ' + j.title + ', ' + j.company); ul.append(add(li, add(el('div'), el('h2', '', j.title), el('p', '', j.company), el('p', 'au-fact', [j.remote ? 'From home' : j.place, away(j)].filter(Boolean).join(', ')), add(el('p', 'au-line'), el('b', '', pay(j)), match(j.pct)), r.mode !== 'review' && j.alone === false ? el('p', 'au-why', 'We ask you first. ' + (j.why || '')) : null), b));
-      });
-      var start = jobs.length || !st.agreed ? button('submit-btn au-go', jobs.length ? 'Start' : 'Start and wait for jobs', async function (b) {
-        if (b.disabled) return; b.disabled = true; b.textContent = 'Starting'; try { await begin(out); }
-        catch (e) { b.disabled = false; b.textContent = 'Start'; oops.textContent = e.reason === 'words' || e.reason === 'agree' ? 'The permission has changed. Go back and read it again.' : why(e) + ' Autopilot is not on.'; oops.hidden = false; }
-      }) : null;
-      frame(jobs.length > 1 ? 'These are the first ' + jobs.length : jobs.length ? 'This is the first one' : 'No job fits right now', [jobs.length ? ul : el('p', 'ck__empty', 'Autopilot can still start. It looks again every day.'), oops], [start], { at: way().indexOf('first'), count: progress('first'), say: jobs.length ? 'Nothing is sent before you press Start.' : '', line: jobs.length ? el('p', 'au-count', r.mode === 'review' ? 'We still ask you before each one.' : 'At most ' + r.most + ' a day. Some may still need you.') : null });
+    // ================================================================ without Pro: what it would do. Only their real jobs and the real price, never a pretend "Applying now"
+    function selling() { var p = o.plan && o.plan(); return p && p.kind && p.kind !== 'pro' ? p : null; }
+    function sell(p) {
+      var x = o.jobs && o.jobs() || {}, can = list(x.send), left = el('div', 'g-card'), buy = el('div', 'g-card au-buy'), u = el('ul'), how = el('div', 'g-card au-hw'), ol = el('ol'), go_ = el('a', 'g-btn g-btn--go', 'Go Pro'); go_.href = '#plan';
+      [['Set your rules', 'Job, distance, lowest pay and how many a day.'], ['Say when it asks you', 'Every time, or only when it is not sure.'], ['See what it sent', 'The time, and what the company\u2019s page said.']].forEach(function (z) { ol.append(add(el('li'), el('b', '', z[0]), el('span', 'au-s', z[1]))); }); add(how, el('h2', '', 'How it works'), ol);
+      ['Up to 3 applications sent a day', 'You set the rules, and when it asks you first', 'Proof of every one it sent', '50 tailored resumes a month'].forEach(function (t) { u.append(el('li', '', t)); });
+      add(buy, el('h2', '', 'Autopilot is part of Pro'), p.price ? add(el('p', 'au-usd'), el('strong', '', p.price), 'a month') : null, go_, el('p', 'au-s au-ca', 'Cancel any time'), u, p.kind === 'pack' && p.left ? el('p', 'au-s au-kp', 'Your ' + many(p.left, 'resume') + (p.left === 1 ? ' stays yours. It never expires.' : ' stay yours. They never expire.')) : null);
+      if (can.length) { var f = el('div', 'au-f5'); can.slice(0, 4).forEach(function (j) { f.append(add(el('div'), tile(j.company), add(el('span'), el('b', '', j.title), el('span', 'au-s', [j.company, j.place].filter(Boolean).join(', '))), typeof j.pct === 'number' ? el('b', 'au-pc', Math.round(j.pct) + '%') : null)); }); add(left, el('h2', '', x.all ? n(can.length) + ' of your ' + many(x.all, 'job') + ' could be sent for you' : 'These could be sent for you'), el('p', 'au-s', 'Right now you would fill in each form yourself.'), f, can.length > 4 ? quiet_('and ' + n(can.length - 4) + ' more', function () { root.location.hash = '#feed'; }) : null); }
+      build('sell' + can.length, 'Autopilot', 'It finds jobs that fit, fills in the forms and sends them for you.', can.length ? [add(el('div', 'au-sell'), left, buy), how] : [add(el('div', 'au-sell'), how, buy)]);
     }
 
-    // ================================================================ 4. on or paused
+    // ================================================================ on or paused
     async function running(calm) {
-      count = null; var mine = ++turn;
+      var mine = ++turn;
       // an answer that was on its way when the person pressed something is old by then: it is thrown away (turn)
-      try { if (!log || calm) { var now = calm ? await sure(A.get()) : null, a = await sure(A.log()); if (mine !== turn || at !== 'home') return; if (now) take(now); log = a; if (older) { log.sent = list(a.sent).concat(older.sent.filter(function (x) { return !list(a.sent).some(function (z) { return z.id === x.id; }); })); log.more = older.more; } } } catch (e) { if (mine !== turn || at !== 'home') return; if (!calm) return trouble(e, function () { running(); }); lost = true; }
-      if (calm && st.state === 'new') { at = 'about'; root.history.replaceState(null, '', '#autopilot/about'); return about(); }      // taken back in another window
-      if (!busy && !(calm && document.querySelector('dialog[open]')) && !(calm && drawn && drawn === sign())) paint(calm);
-      later(); if (!calm && Date.now() - seen > 3000) running(true);      // what is kept from before is shown at once and asked again at once
+      try {
+        if (!log || calm) { var now = calm ? await sure(A.get()) : null, a = await sure(A.log()), going = list(a.going), c = going.length && o.calls.jobs ? await o.calls.jobs().catch(function () {}) : null; if (mine !== turn || at !== 'home') return; if (now) take(now); log = join(a); run = going.length ? Object.assign({}, going[0], { card: c && list(c.jobs).filter(function (x) { return x.id === going[0].id; })[0] || null }) : null; }
+      } catch (e) { if (mine !== turn || at !== 'home') return; if (!calm) return trouble(e, function () { running(); }); lost = true; }
+      if (calm && st.state === 'new') return draw();      // taken back in another window
+      if (!calm) { answers_.first = answers_(); await Promise.race([answers_.first, new Promise(function (y_) { setTimeout(y_, 900); })]); if (mine !== turn || at !== 'home') return; }
+      paint(); later(); if (!calm && Date.now() - seen > 3000) running(true); rest();      // what is kept from before is shown at once and asked again at once
     }
-    function later() { clearTimeout(timer); if (at === 'home') timer = setTimeout(function () { if (document.hidden) return; running(true); }, log && list(log.going).length ? 5000 : 20000); }
-    function sign() { return JSON.stringify([st.state, st.rules, st.note, st.today, st.agree, st.agreed, st.version, log, lost, Object.keys(gone), new Date().getDate()]); }      // nothing new, nothing drawn: no flicker, and a selected text stays selected
+    function later() { clearTimeout(timer); if (at === 'home' && st && st.state !== 'new' && stage === 'home') timer = setTimeout(function () { if (document.hidden) return; running(true); }, run ? 2500 : 20000); }
     function pressed() { turn++; later(); }
+    // the record comes in pages of 50. The first page is always the new one; older pages stay as they came. The rest is fetched quietly, so the filters can count everything
+    function id9(x) { return x.id || x.title + '|' + x.company + '|' + x.at; }
+    function join(a) {
+      a = Object.assign({}, a); ['sent', 'yours', 'skipped', 'asks'].forEach(function (k) { a[k] = list(a[k]); }); if (!older) return a; var has = {}; ['sent', 'yours', 'skipped'].forEach(function (k) { a[k].forEach(function (x) { has[id9(x)] = 1; }); });
+      ['sent', 'yours', 'skipped'].forEach(function (k) { a[k] = a[k].concat(older[k].filter(function (x) { return !has[id9(x)]; })); }); a.more = older.more; return a;
+    }
+    async function rest() {
+      if (rest.on || !log || !log.more) return; rest.on = true; try { for (var i = 0; i < 60 && log && log.more && at === 'home'; i++) { var a = await sure(A.log(log.more)); if (!log) return; older = older || { sent: [], yours: [], skipped: [], more: null }; ['sent', 'yours', 'skipped'].forEach(function (k) { older[k] = older[k].concat(list(a[k])); }); older.more = a.more || null; log = join(log); } } catch (e) {} finally { rest.on = false; } if (at === 'home' && stage === 'home') paintLog();
+    }
     function num(x) { return typeof x === 'number' && isFinite(x); }
     function say4() { var t = st.today || {}, y_ = t.yours || 0; if (!num(t.sent)) return ''; return 'Today: ' + n(t.sent) + ' sent' + (num(t.skipped) ? ', ' + n(t.skipped) + ' skipped' : '') + (y_ ? ', ' + n(y_) + (y_ === 1 ? ' needs you' : ' need you') : '') + (t.waiting ? ', ' + n(t.waiting) + ' on the way' : ''); }
-    // where every card and row stands, so that after a change they glide to the new place instead of jumping
-    function spots() { var m = {}; if (calmly.matches || !view.animate) return m; [].forEach.call(view.querySelectorAll('[data-part],[data-part] li'), function (x) { var r_ = x.getClientRects()[0]; if (r_) m[spot(x)] = r_.top; }); return m; }
-    function spot(x) { if (x.dataset.part) return x.dataset.part; var b = x.querySelector('h3,b'), w = b && b.nextElementSibling; return x.closest('[data-part]').dataset.part + '|' + (b ? b.textContent : x.textContent) + '|' + (w ? w.textContent : ''); }
-    function glide(was) {
-      if (!Object.keys(was).length) return; var moved = {}, jobs_ = [].map.call(view.querySelectorAll('[data-part],[data-part] li'), function (x) { return [x, spot(x), x.getClientRects()[0]]; });
-      jobs_.forEach(function (q) { var x = q[0], top = q[2] && q[2].top; if (top === undefined) return; if (was[q[1]] === undefined) { if (top < root.innerHeight) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' }); return; }
-        var d = was[q[1]] - top; if (x.dataset.part) moved[q[1]] = d; else d -= moved[x.closest('[data-part]').dataset.part] || 0; if (Math.abs(d) < 1 || top > root.innerHeight + 400 || Math.abs(d) > 1600) return; x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,.9,.3,1)' }); });
-    }
     function limit() { return st.rules && num(st.rules.most) ? st.rules.most : 0; }
     function full_() { return !!limit() && !!st.today && num(st.today.sent) && st.today.sent >= limit(); }      // done for today: the server's number against the limit it keeps
-    function band() {      // the state, today and the one button. Every number is the server's; without one there is none
-      var on = st.state === 'running', done = on && full_(), t = st.today || {}, lim = limit(), old = !!st.agreed && st.agreed.version !== st.version;
-      var b = button('au-switch' + (on ? '' : ' au-switch--off'), on ? 'Pause' : 'Turn on', async function (x) {
-        if (busy) return; if (!on && again()) return go('agree'); busy = true; pressed(); x.disabled = true; x.textContent = on ? 'Pausing' : 'Turning on';
-        try { var a = await sure(on ? A.pause() : A.resume()); pressed(); st.state = on ? 'paused' : 'running'; st.note = ''; stuck = ''; seen = Date.now(); lost = false; busy = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + st.state); } catch (e) {} if (at !== 'home') return; paint(true); view.querySelector('.au-switch').focus({ preventScroll: true }); live.textContent = on ? 'Paused. Nothing new is sent.' : 'Autopilot is on.'; if (a.sending) o.say('Paused. One was already going out: ' + a.sending.title + ', ' + a.sending.company + '.'); }
-        catch (e) { busy = false; pressed(); if (e.reason === 'agree') return go('agree'); if (at === 'home') { stuck = e.reason === 'plan' ? 'plan' : ''; paint(true); view.querySelector('.au-switch').focus({ preventScroll: true }); } o.say((on ? 'It is not paused yet. ' : 'It is not on yet. ') + why(e), null, true); }
-      }); b.dataset.key = 'switch';
-      var sub = el('p', 'au-sub'), head = add(el('div', 'au-band__w'), el('p', 'au-word', done ? 'Done for today' : on ? 'Pause it whenever you want.' : 'Turn it on when you are ready.'), sub);
-      if (lost) { sub.classList.add('is-lost'); sub.textContent = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; }
-      else if (stuck === 'plan' && !on) { var a_ = el('a', '', 'See plans'); a_.href = '#plan'; add(sub, 'Your plan has ended. Autopilot needs a plan. ', a_); }
-      else sub.textContent = st.note || (old && !on ? 'The words of your permission have changed, so we need your OK again.' : done ? 'You can close this page.' : '\u00A0');
-      if (say4()) head.append(el('p', 'au-today', say4()));
-      var more = [num(t.skipped) && t.skipped ? n(t.skipped) + ' skipped' : '', t.yours ? n(t.yours) + (t.yours === 1 ? ' needs you' : ' need you') : '', t.waiting ? n(t.waiting) + ' on the way' : ''].filter(Boolean), box = el('div', 'au-band__n'), bar = el('div', 'au-fill'), i_ = el('i');
-      if (num(t.sent)) { var big = add(el('p', 'au-big'), el('b', '', n(t.sent)), el('span', '', 'sent today')); big.setAttribute('aria-hidden', 'true'); box.append(big); if (lim) { i_.style.width = Math.min(100, Math.round(t.sent / lim * 100)) + '%'; bar.setAttribute('aria-hidden', 'true'); box.append(add(bar, i_)); } } else box.append(el('p', 'au-big au-big--no', 'No number for today yet'));
-      if (lim) box.append(el('p', 'au-small', 'At most ' + n(lim) + ' a day')); if (more.length) { var m_ = el('p', 'au-mini', more.join(', ')); m_.setAttribute('aria-hidden', 'true'); box.append(m_); }
-      return add(el('section', 'au-band ' + (done ? 'is-done' : on ? 'is-on' : 'is-paused')), box, head, add(el('div', 'au-band__b'), b));
+    function day0(ms) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+    function paint() {
+      if (st.state === 'new') return; var was = root.scrollY, made = build('home', 'Autopilot', '', ['live', 'ans', 'asks', 'modes', 'rules', 'log']); if (made) { fits = fits && fits.ok ? fits : null; shown_ = null; }
+      paintHead(); paintLive(); paintOwn(); paintAsks(); paintModesCard(); paintRules(); paintLog(); if (made) { tall(box.live.offsetHeight); }
     }
-    function part(name, title, say_, act) { var s = el('section', 'au-part g-card'), h = add(el('div', 'au-head'), add(el('div'), el('h2', '', title), say_ && el('p', 'au-say', say_)), act); s.dataset.part = name; return add(s, h); }
-    function some(name, jobs, max) { return wide[name] || jobs.length <= max + 2 ? jobs : jobs.slice(0, max); }      // a long list starts short
-    function rest(name, jobs, max) { if (some(name, jobs, max) === jobs) return null; var b = button('jf-second au-more', 'Show all ' + n(jobs.length), function () { wide[name] = true; paint(true); }); b.setAttribute('aria-label', 'Show all ' + n(jobs.length) + ', ' + ({ sent: 'what we sent', yours: 'you could finish these' }[name] || name)); return b; }
-    var held_ = null;      // a button that is switched off while we ask loses the focus: which one it was
-    function keyOf(x) { return x.dataset.key || x.getAttribute('aria-label') || x.textContent; }
-    function paint(calm) {
-      var on = st.state === 'running', act_ = calm && document.activeElement && view.contains(document.activeElement) && document.activeElement, was = act_ ? keyOf(act_) : '', wasIn = act_ && act_.closest('[data-part]') ? act_.closest('[data-part]').dataset.part : '', lent = held_, top = root.scrollY, opened = calm ? [].map.call(view.querySelectorAll('details[open]'), function (d) { return d.id; }) : [], from = calm ? spots() : {};
-      var card = band(), parts = [], yours = (doing.cards = null, all = [], list(log && log.yours)), all_ = list(log && log.sent), sent = all_.filter(function (j) { return j.state === 'sent'; }), unsure = all_.filter(function (j) { return j.state !== 'sent'; }).concat(yours.filter(function (j) { return j.reason === 'unsure'; }).map(function (j) { return Object.assign({}, j, { state: 'not confirmed' }); })), skipped = list(log && log.skipped);
-      yours = yours.filter(function (j) { return !gone[j.id] && j.reason !== 'unsure'; });
-      var old = on && !!st.agreed && st.agreed.version !== st.version; if (on && (st.agree === true || old)) { var note_ = add(el('section', 'au-part au-note'), el('p', '', old ? 'The words of your permission have changed, so we need your OK again.' : 'You picked: ' + MODE[r.mode] + '. That needs your OK. Until then it works as before.'), button('submit-btn submit-btn--inline', 'Read and agree', function () { go('agree'); })); note_.dataset.part = 'note'; parts.push(note_); }
-      var asks = list(log && log.asks); if (asks.length) parts.push(asking(asks)); else if (had.asks) parts.push(part('asks', 'Should we send these?', 'That was the last one. Nothing waits for your OK.'));
-      if (yours.length) parts.push(finish(yours)); else if (had.yours) parts.push(part('yours', 'You could finish these', 'That was the last one.'));
-      if (list(log && log.going).length) { var w_ = el('ul', 'au-jobs'); log.going.forEach(function (j) { w_.append(face(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company)), el('span', 'ap__state ap__state--later', 'On its way')), j.company)); }); parts.push(add(part('going', 'Going out now'), w_)); }
-      doubt.cards = gone_.cards = null; if (unsure.length) parts.push(add(part('unsure', 'Not sure these arrived', 'Their page showed no answer. Look for an email from them. We will not send them again.'), went(some('not sure', unsure, 5), doubt), rest('not sure', unsure, 5)));
-      var s = part('sent', 'What we sent'); if (sent.length) add(s, went(some('sent', sent, 8), gone_), rest('sent', sent, 8)); else s.append(el('p', 'ck__empty', on ? 'Nothing yet. Each one shows up here.' + (!asks.length && !yours.length && !unsure.length && !list(log && log.going).length ? ' Autopilot looks again every day.' : '') : 'Nothing yet.')); parts.push(s);
-      if (log && log.more && sent.length && some('sent', sent, 8) === sent) s.append(button('jf-second au-more', 'Show older ones', async function (x) { x.disabled = true; pressed(); try { var a = await sure(A.log(log.more)); pressed(); older = { sent: sent.concat(list(a.sent)), more: a.more }; log.sent = older.sent.concat(all_.filter(function (j) { return j.state !== 'sent'; })); log.more = a.more; wide.sent = true; if (at === 'home') paint(true); } catch (e) { x.disabled = false; o.say(why(e), null, true); } }));
-      if (skipped.length) { var d = el('details', 'au-part g-card au-skipped'), k = el('ul'); d.id = 'auSkipped'; d.dataset.part = 'skipped'; skipped.forEach(function (j) { k.append(add(el('li'), el('b', '', j.title + ', ' + j.company), el('span', '', j.say || 'We did not send it.'))); }); d.open = opened.indexOf('auSkipped') >= 0; parts.push(add(d, el('summary', '', 'What we skipped'), k)); }
-      parts.push(add(part('rules', 'What you asked for'), sum(), st.agreed && button('jf-plain au-end', 'Take back my permission', end)));
-      if (asks.length) had.asks = true; if (yours.length) had.yours = true;
-      var h = page(on ? 'Autopilot is on' : 'Autopilot is paused', on ? 'It applies for you, even with this page closed.' : 'Nothing new is sent while it is paused.', card, parts, calm); shared(); drawn = sign(); if (!calm) return; root.scrollTo({ top: top, left: 0, behavior: 'instant' });
-      held_ = null; if (!act_ && lent && document.activeElement === document.body) { act_ = h; was = lent[0]; wasIn = lent[1]; }
-      if (act_ && !view.contains(document.activeElement)) { var can_ = [].slice.call(view.querySelectorAll('button,a,summary')).filter(function (x) { return !x.disabled && x.getClientRects().length; }), f = can_.filter(function (x) { return keyOf(x) === was; })[0] || can_.filter(function (x) { return wasIn && x.closest('[data-part="' + wasIn + '"]'); })[0] || h; f.focus({ preventScroll: true }); }
-      glide(from);
+    // the title, one line and the switch
+    function paintHead() {
+      var on = st.state === 'running', w = '', plan = stuck === 'plan' && !on; sub.classList.toggle('is-lost', lost || plan || !!st.note || old_() && !on);
+      if (lost) w = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; else if (plan) w = 'Your plan has ended. Autopilot needs a plan. '; else w = st.note || (old_() && !on ? 'The words of your permission have changed, so we need your OK again.' : on ? 'It works for you, even with this page closed.' : 'Nothing new is sent while it is paused.');
+      if (sub.firstChild ? sub.firstChild.data !== w : true) { sub.replaceChildren(w); if (plan) { var a_ = el('a', '', 'See plans'); a_.href = '#plan'; sub.append(a_); } }
+      if (!swi.firstChild) { var b = button('au-pw', null, flip); b.id = 'auSwitch'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'Autopilot'); add(b, el('span'), el('i')); swi.append(b); } var s = swi.firstChild; if (!busy) { s.disabled = false; s.setAttribute('aria-checked', on); s.firstChild.textContent = on ? 'On' : 'Paused'; }
     }
-    // a small sign in front of a row: the first letter of the company on its colour (assets/tile.js, the same on every page). For the eye only
-    function face(li, name) { li.dataset.face = root.ATSTile.letter(name); li.style.setProperty('--face', root.ATSTile.colour(name)); return li; }
-    function faces(node) { [].forEach.call(node.querySelectorAll('.ap-list>li'), function (li) { var w = li.querySelector('.ap-list__w span'); face(li, w && w.textContent); }); }
-    // ================================================================ one tap: jobs that fit and wait for a yes
-    function asking(asks) {
-      var u = el('ul', 'au-jobs'), open = asks.filter(function (j) { return !j.yes; }), SAY = { pay: 'the pay', hours: 'the hours', shift: 'the shift' };
-      async function tell_(b, ids, yes) { var w = b.textContent; held_ = document.activeElement === b ? [keyOf(b), 'asks'] : null; b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true; b.textContent = 'One moment'; pressed(); try { var a = await sure(yes ? A.yes(ids) : A.no(ids)); pressed(); if (yes) list(log && log.asks).forEach(function (j) { if (ids.indexOf(j.id) >= 0) j.yes = true; }); else if (log) log.asks = list(log.asks).filter(function (j) { return ids.indexOf(j.id) < 0; }); if (at !== 'home') return; paint(true); live.textContent = yes ? 'OK, on its turn.' : 'We leave it out.'; } catch (e) { b.disabled = false; b.textContent = w; o.say((e.reason === 'gone' ? 'That job is not open any more.' : why(e)), null, true); if (e.reason === 'gone') running(true); } }
-      asks.forEach(function (j) {
-        var no = button('jf-second', 'No', function (b) { tell_(b, [j.id], false); }), w = j.why, yes = button(asks.length > 1 || had.many ? 'jf-second au-yes' : 'submit-btn submit-btn--inline', 'Send it', function (b) { tell_(b, [j.id], true); }), name = j.title + ', ' + j.company, left = list(j.unsaid).map(function (k) { return SAY[k]; }).filter(Boolean); no.setAttribute('aria-label', 'No: ' + name); yes.setAttribute('aria-label', 'Send it: ' + name); no.dataset.key = 'no' + j.id; yes.dataset.key = 'yes' + j.id;
-        u.append(face(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), el('p', 'au-fact', [j.remote ? 'From home' : j.place, away(j)].filter(Boolean).join(', ')), add(el('p', 'au-line'), el('b', '', pay(j)), match(j.pct)), w || left.length ? el('p', 'au-why', w || 'They do not say ' + and(left) + '.') : null), add(el('div', 'au-two'), j.yes ? el('span', 'ap__state ap__state--sent', 'On its turn') : no, j.yes ? null : yes)), j.company));
-      });
-      if (asks.length > 1) had.many = true;      // the big button keeps its place while the person answers one by one, so no row moves under the finger
-      var big = !had.many ? null : !open.length ? el('p', 'au-all au-all--done', asks.length > 1 ? 'All of these are on their turn' : 'It is on its turn') : button('submit-btn au-all', open.length > 1 ? 'Send all ' + open.length : 'Send the last one', function (b) { tell_(b, open.map(function (j) { return j.id; }), true); }); if (big) big.dataset.key = 'all-asks';
-      return add(part('asks', 'Should we send these?', st.state === 'running' && full_() ? 'You reached your ' + limit() + ' for today. What you tap now goes out on the next day.' : st.state !== 'running' ? 'They fit. Nothing goes out while Autopilot is paused.' : 'They fit. Nothing goes out before you tap.', big), u);
+    async function flip(x) {
+      if (busy) return; var on = st.state === 'running'; if (!on && again()) return toAgree(); busy = true; pressed(); x.setAttribute('aria-disabled', 'true'); x.firstChild.textContent = on ? 'Pausing' : 'Turning on';
+      try { var a = await sure(on ? A.pause() : A.resume()); pressed(); st.state = on ? 'paused' : 'running'; st.note = ''; stuck = ''; seen = Date.now(); lost = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + st.state); } catch (e) {} live.textContent = on ? 'Paused. Nothing new is sent.' : 'Autopilot is on.'; if (a.sending) o.say('Paused. One was already going out: ' + a.sending.title + ', ' + a.sending.company + '.'); }
+      catch (e) { pressed(); if (e.reason === 'agree') { st.agree = true; } else stuck = e.reason === 'plan' ? 'plan' : ''; if (e.reason !== 'agree') o.say((on ? 'It is not paused yet. ' : 'It is not on yet. ') + why(e), null, true); }
+      busy = false; x.removeAttribute('aria-disabled'); if (at === 'home') { paint(); if (st.agree === true && !on) toAgree(); }
+    }
+    // the job that goes out right now with its real steps, or one short row. Every number is the server's; without one there is none
+    var STEP = { opening: ['Opening their form', 'Opened their form'], answers: ['Filling in your answers', 'Filled in your answers'], resume: ['Adding your resume', 'Added your resume'], sending: ['Sending it', 'Sent'] };
+    function stepOf(c) {      // as assets/apply.js reads it: with the permission on file the resume goes in before the answers
+      if (!c) return null; var order = c.consent ? ['opening', 'resume', 'answers', 'sending'] : ['opening', 'answers', 'resume', 'sending'], at_ = -1, s = c.step;
+      if (c.state === 'working') at_ = s === 'fill' ? 1 : s === 'attach' ? 2 : 0; else if (c.state === 'sending') at_ = s === 'attach' || s === 'fill' ? 2 : s === 'open' ? 0 : 3; else if (c.state === 'checking') at_ = 3; else if (c.state !== 'queued') return null; return { order: order, at: at_ };
+    }
+    function paintLive() {
+      var on = st.state === 'running', t = st.today || {}, done = on && full_(), go_ = on && run && !done ? run : on && run ? run : null, lim = limit(), t0 = day0(Date.now()), sent = list(log && log.sent).filter(function (j) { return j.state === 'sent' && j.at >= t0; }).sort(function (a, b) { return a.at - b.at; }).slice(-Math.max(3, lim)), s = go_ && stepOf(go_.card), has = num(t.sent);
+      var kind = go_ ? 'run' : !on ? 'off' : done ? 'done' : 'idle', was = box.live.dataset.kind; put('live', [kind, sent.map(function (x) { return [x.id, clock(x.at)]; }), go_ && [go_.id, s, go_.title], t, lim], function () {
+        box.live.className = 'au-c-live au-live g-card' + (go_ ? '' : ' is-idle'); box.live.dataset.kind = kind; box.live.style.minHeight = '';
+        var orb = el('div', 'au-orb is-' + kind), in_ = el('div', 'au-in9'), now = el('div', 'au-now9'), day = el('div', 'au-day9'), sl = el('div', 'au-sl'), h = el('h2', ''), p = el('p', 'au-s'); orb.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88"/><circle class="au-pr" cx="100" cy="100" r="88" pathLength="100"/></svg>'; orb.style.setProperty('--p', kind === 'done' ? 100 : kind === 'run' && s ? Math.max(0, s.at) * 25 + 8 : kind === 'idle' && lim && has ? Math.min(100, t.sent / lim * 100) : 0); orb.append(in_);
+        if (go_) in_.append(el('span', 'au-lgb', root.ATSTile.letter(go_.company))); else in_.innerHTML = kind === 'off' ? '<svg viewBox="0 0 24 24" class="au-pz" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : kind === 'done' ? CK : '<svg viewBox="0 0 24 24" class="au-pz is-look" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>';
+        if (go_) { now.append(add(el('p', 'au-dot'), el('i'), el('span', '', s && s.at < 0 ? 'Next in line' : 'Applying now'))); h.textContent = go_.title; p.textContent = [go_.company, go_.card && go_.card.place, go_.card && go_.card.pay].filter(Boolean).join(', '); }
+        else if (kind === 'off') { h.textContent = 'Nothing goes out'; p.textContent = 'Your rules and answers are kept. Turn it on when you want.'; }
+        else if (!has) { h.textContent = 'No number for today yet'; p.textContent = 'Each one shows up below when it is sent.'; }
+        else if (kind === 'done') { h.textContent = many(t.sent, 'application') + ' sent today'; p.textContent = 'It looks for new jobs again tomorrow.'; }
+        else { h.textContent = t.sent ? many(t.sent, 'application') + ' sent today' : 'Nothing sent yet today'; p.textContent = lim - t.sent > 0 && t.sent ? 'Up to ' + n(lim - t.sent) + ' more can go out today.' : 'Each one shows up here. Autopilot looks again every day.'; }
+        add(now, h, p); if (say4()) now.append(el('p', 'au-today', (done ? 'Done for today. ' : '') + say4() + (lim ? '. At most ' + n(lim) + ' a day' : '')));
+        if (s) { var ol = el('ol'); s.order.forEach(function (k, i) { var li = el('li', i < s.at ? 'is-ok' : i === s.at ? 'is-at' : ''); if (i < s.at) li.append(svg(CK)); else li.append(el('i')); li.append(STEP[k][i < s.at ? 1 : 0]); ol.append(li); }); now.append(ol); }
+        var row_ = function (j, when_, is) { return add(el('div', is ? '' : 'is-at'), tile(j.company), add(el('span'), el('b', '', j.title), el('small', '', when_)), is ? svg(CK) : (function () { var d = el('em', 'au-dots'); add(d, el('i'), el('i'), el('i')); d.setAttribute('aria-hidden', 'true'); return d; })()); };
+        sent.forEach(function (j) { sl.append(row_(j, clock(j.at), true)); }); if (go_) sl.append(row_(go_, 'Now', false)); if (kind === 'off' && lim && has && lim > t.sent && sent.length) sl.append(el('div', 'au-mt', 'Up to ' + n(lim - t.sent) + ' more today when it is on')); if (go_) day.append(el('p', '', 'Today')); day.append(sl); if (go_ && lim) day.append(el('p', 'au-s', 'At most ' + n(lim) + ' a day. You choose the number.'));
+        return [orb, now, sl.childNodes.length ? day : null];
+      }); if (was && was !== kind && !calmly.matches && box.live.animate) [].forEach.call(box.live.children, function (x) { x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); }); tall(box.live.offsetHeight);
     }
 
+    // ================================================================ one tap: jobs that fit and wait for a yes, one card at a time
+    function ring(p) { if (typeof p !== 'number') return null; var x = el('span', 'au-ring', Math.round(p) + '%'); x.style.setProperty('--p', p); x.setAttribute('aria-label', Math.round(p) + '% match'); x.setAttribute('role', 'img'); return x; }
+    function kindOf(h) { return /^full/i.test(h || '') ? 'Full-time' : /^part/i.test(h || '') ? 'Part-time' : h || ''; }
+    function paintAsks() {
+      var asks = list(log && log.asks), open = asks.filter(function (j) { return !j.yes; }), yes = asks.length - open.length, on = st.state === 'running'; put('asks', [open, yes, on, on && full_(), limit()], function () {
+        var h = el('h2', '', 'Waiting for your OK'); if (open.length) h.append(el('span', 'au-n', n(open.length)));
+        if (!open.length) return [h, add(el('div', 'au-none'), svg(CK), el('b', '', yes || had.asks ? 'All answered' : 'Nothing waits for you'), el('span', 'au-s', yes ? n(yes) + (yes === 1 ? ' goes out ' : ' go out ') + (!on ? 'when you turn it on' : full_() ? 'tomorrow' : 'next') + (limit() ? ', within your ' + limit() + '.' : '.') : 'We ask again when something needs you.'))];
+        had.asks = true; var j = open[0], SAY = { pay: 'the pay', hours: 'the hours', shift: 'the shift' }, left = list(j.unsaid).map(function (k) { return SAY[k]; }).filter(Boolean), w = j.why || (left.length ? 'They do not say ' + and(left) + '.' : ''), name = j.title + ', ' + j.company, fx = el('div', 'au-fx'), top_ = el('div', 'au-top9'), y_ = button('g-btn g-btn--main', 'Send it', function (b) { reply(b, [j.id], true, j); }), no = button('g-btn', 'No', function (b) { reply(b, [j.id], false, j); }); y_.dataset.key = 'yes'; no.dataset.key = 'no'; y_.setAttribute('aria-label', 'Send it: ' + name); no.setAttribute('aria-label', 'No: ' + name);
+        [pay(j), j.remote ? '' : away(j), kindOf(j.hours)].filter(Boolean).forEach(function (x) { fx.append(el('span', '', x)); });
+        add(top_, add(el('div', 'au-t9'), tile(j.company, 'is-xl'), add(el('div'), el('h3', '', j.title), el('span', 'au-s', [j.company, j.remote ? 'From home' : j.place].filter(Boolean).join(', '))), ring(j.pct)), fx, w ? el('p', 'au-why9', w) : null, add(el('div', 'au-yn'), y_, no)); if (!on) y_.disabled = true;
+        var all_ = open.length > 1 && on ? quiet_('Send all ' + n(open.length), function (b) { reply(b, open.map(function (z) { return z.id; }), true, null); }) : null; return [h, el('p', 'au-s', !on ? 'They fit. Nothing goes out while Autopilot is paused.' : full_() ? 'You reached your ' + limit() + ' for today. What you tap now goes out on the next day.' : 'These fit your rules, but we want your OK first.'), top_, all_];
+      });
+    }
+    async function reply(b, ids, yes, j) {
+      var card = box.asks, top_ = card.querySelector('.au-top9'), all_ = card.querySelectorAll('button'); if (reply.on) return; reply.on = true; lent.asks = document.activeElement === b ? keyOf(b) : ''; [].forEach.call(all_, function (x) { x.disabled = true; }); pressed();
+      try {
+        await sure(yes ? A.yes(ids) : A.no(ids)); pressed(); if (!calmly.matches && top_ && top_.animate) { await top_.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (yes ? 70 : -70) + 'px)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).finished.catch(function () {}); }
+        if (yes) list(log && log.asks).forEach(function (x) { if (ids.indexOf(x.id) >= 0) x.yes = true; }); else if (log) log.asks = list(log.asks).filter(function (x) { return ids.indexOf(x.id) < 0; });
+        var late = st.state === 'running' && full_() ? 'tomorrow' : 'next', w = !yes ? 'Skipped ' + j.title + '. We leave it out.' : j ? j.title + ' goes out ' + late + '.' : n(ids.length) + ' go out ' + late + '.'; if (at === 'home') paint(); o.say(w); live.textContent = w;
+      } catch (e) { [].forEach.call(all_, function (x) { x.disabled = false; }); if (lent.asks) b.focus({ preventScroll: true }); lent.asks = ''; o.say(e.reason === 'gone' ? 'That job is not open any more.' : why(e), null, true); if (e.reason === 'gone') running(true); } reply.on = false;
+    }
+
+    // ================================================================ the activity: what it sent, what needs the person, what it skipped. The newest 5; the older ones open in their own box, so the page never grows
+    var flt = 'all', wide_ = false, drawn_ = 60;
+    function dayOf(ms) { var d = Math.round((day0(Date.now()) - day0(ms)) / 86400000); return !ms ? 'Earlier' : d === 0 ? 'Today' : d === 1 ? 'Yesterday' : new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    function rows_() {
+      var out_ = [], yes = {}; list(log && log.sent).forEach(function (j) { out_.push(j.state === 'sent' ? { k: 'sent', j: j, say: j.proof ? 'Their page said: "' + j.proof + '"' : 'Their page confirmed it.' } : { k: 'you', unsure: 1, j: j }); });
+      list(log && log.yours).forEach(function (j) { if (!gone[j.id]) out_.push({ k: 'you', unsure: j.reason === 'unsure', j: j, say: j.say || 'This one needs you.' }); }); list(log && log.skipped).forEach(function (j) { out_.push({ k: 'skip', j: j, say: 'Skipped. ' + (j.say || 'We did not send it.') }); });
+      out_.forEach(function (x) { if (x.unsure) x.say = 'Not confirmed. Their page showed no answer. Look for an email from them. We will not send it again.'; }); return out_.sort(function (a, b) { return (b.j.at || 0) - (a.j.at || 0); });
+    }
+    function ready_() { return list(log && log.yours).filter(function (j) { return j.need && !gone[j.id] && j.reason !== 'unsure'; }).sort(function (a, b) { return (a.can === 'open') - (b.can === 'open') || (a.secs || 1e6) - (b.secs || 1e6); }); }      // the least work first, their own pages last
+    function paintLog(force) {
+      var all_ = rows_(), hit = all_.filter(function (x) { return flt === 'all' || x.k === flt; }), first_ = flt === 'you' ? ready_() : []; if (first_.length) hit = first_.map(function (j) { return hit.filter(function (x) { return x.j === j; })[0]; }).concat(hit.filter(function (x) { return first_.indexOf(x.j) < 0; }));
+      var more = !!(log && log.more), old = hit.length - FIRST, open = wide_ && old > 0, show = open ? hit.slice(0, drawn_) : hit.slice(0, FIRST), was = box.log && box.log.querySelector('.au-lb'), top_ = was ? was.scrollTop : 0;
+      put('log', [flt, open, more, hit.length, all_.length, show.map(function (x) { return [id9(x.j), x.k, x.say, x.j.need, x.j.copy, x.j.secs, dayOf(x.j.at)]; }), new Date().getDate()], function () {
+        var chips = el('div', 'au-chips'), lb = el('div', 'au-lb' + (open ? ' is-open' : '')), tl = el('div', 'au-tl'), day = ''; if (open) { lb.tabIndex = 0; lb.setAttribute('role', 'region'); lb.setAttribute('aria-label', 'All activity'); }
+        [['all', 'All'], ['sent', 'Sent'], ['you', 'Needs you'], ['skip', 'Skipped']].forEach(function (x) { var c = all_.filter(function (z) { return x[0] === 'all' || z.k === x[0]; }).length, b = button('au-chip', null, function () { flt = x[0]; drawn_ = 60; var s = box.log.querySelector('.au-lb'); if (s) s.scrollTop = 0; paintLog(); s = box.log.querySelector('.au-lb'); if (s) s.scrollTop = 0; }); b.append(el('span', '', x[1] + ' ' + n(c) + (more ? '+' : ''))); b.setAttribute('aria-pressed', flt === x[0]); b.dataset.key = 'f' + x[0]; chips.append(b); });
+        show.forEach(function (x, i) { var d = first_.length ? i < first_.length ? 'Quickest first' : 'Look for their email' : dayOf(x.j.at); if (first_.length && i >= first_.length && !x.unsure) d = 'On their page'; if (d !== day) tl.append(el('h3', '', day = d)); tl.append(line9(x)); }); if (!show.length) tl.append(el('p', 'au-s au-empty', flt === 'all' ? 'Nothing yet. Each one shows up here.' + (st.state === 'running' ? ' Autopilot looks again every day.' : '') : 'Nothing here yet.')); lb.append(tl);
+        if (open) lb.addEventListener('scroll', function () { if (drawn_ < hit.length && lb.scrollTop + lb.clientHeight > lb.scrollHeight - 300) { drawn_ += 50; paintLog(); } }, { passive: true });
+        var b = null; if (old > 0) { b = button('au-lm', null, function () { wide_ = !wide_; drawn_ = 60; paintLog(); }); b.setAttribute('aria-expanded', open); b.dataset.key = 'older'; add(b, el('span', '', open ? 'Show less' : 'Show ' + n(old) + (more ? '+' : '') + ' older')); b.insertAdjacentHTML('beforeend', DOWN); }
+        var all9 = first_.length > 1 ? add(el('div', 'au-doall'), el('span', 'au-s', 'Each one needs one thing from you. We do the rest.'), button('g-btn g-btn--main', 'Do them all', function () { all = first_.map(function (j) { return j.id; }); go('do/' + encodeURIComponent(first_[0].id)); })) : null;
+        return [add(el('div', 'au-lh'), el('h2', '', 'Activity'), chips), all9, lb, b];
+      }); var lb_ = box.log && box.log.querySelector('.au-lb'); if (lb_ && open && top_) lb_.scrollTop = top_;
+    }
+    function line9(x) {
+      var j = x.j, d = el('div', 'is-' + (x.unsure ? 'you' : x.k)), i = el('i'), w = el('span', 'au-wh'), name = j.title + ', ' + j.company, act = null, s = el('span', 'au-s', x.say), url = link(j.url); i.setAttribute('aria-hidden', 'true'); if (x.k === 'sent') i.innerHTML = CK; else if (x.k === 'you') i.textContent = '!';
+      add(w, el('b', '', j.title), ', ' + j.company, s);
+      if (x.k === 'sent' || x.unsure) { if (j.copy) act = quiet_(x.unsure ? 'What we filled in' : 'See proof', function (b) { full(b, j); }, (x.unsure ? 'What we filled in: ' : 'See proof: ') + name); }
+      else if (x.k === 'you') {
+        if (j.need) { s.append(' ' + need(j.need) + (j.secs ? ', ' + time(j.secs) : '') + '. '); s.append(quiet_('Not interested', function () { drop(j); }, 'Not interested: ' + name)); act = button('g-btn', { question: 'Answer it', tick: 'Read it', sign: 'Sign it', code: 'Enter the code', person: 'Open it', account: 'Finish it', company: 'Finish it' }[j.need.kind] || 'Look at it', function () { all = []; go('do/' + encodeURIComponent(j.id)); }); }
+        else if (j.can === 'answer') act = button('g-btn', 'Answer it', function () { came = 0; root.location.hash = '#apply/' + encodeURIComponent(j.id); }); else if (url) { act = el('a', 'g-btn', 'Open their page'); act.href = url; act.target = '_blank'; act.rel = 'noopener noreferrer'; }      // a server without the handoff: the card in Apply, or the company's page
+        if (act) { act.setAttribute('aria-label', act.textContent + ': ' + name); act.dataset.key = 'you' + j.id; }
+      }
+      return add(d, i, el('span', 'au-tm', j.at ? Date.now() - j.at < 60000 ? 'Just now' : clock(j.at) : ''), w, act);
+    }
     // ================================================================ 5. the handoff: we did the rest, the person does the one thing left
-    // the rows of My jobs (assets/apply.js, rows), so an application looks the same everywhere. Without them this page draws its own
-    var doing = { node: el('div'), cards: null }, gone_ = { node: el('div'), cards: null }, doubt = { node: el('div'), cards: null };
-    function card(state) { return function (j) { return { id: j.id, title: j.title, company: j.company, state: state || j.state, consent: { kind: 'rules' }, need: j.need, secs: j.secs, why: state ? j.say : '', at: j.at }; }; }
-    function shared() {
-      if (doing.cards) { if (doing.h) doing.h.draw(); else doing.h = o.rows(doing.node, null, { items: function () { return (doing.cards || []).map(card('needs you')); }, changed: function () { faces(doing.node); }, extra: function (x) { return ['Not interested', function () { drop(x); }]; } }); }
-      [gone_, doubt].forEach(function (g) { if (!g.cards) return; if (g.h) g.h.draw(); else g.h = o.rows(g.node, null, { items: function () { return (g.cards || []).map(card()); }, changed: function () { faces(g.node); } }); });
-    }
-    function went(jobs, box) {
-      if (o.rows) { box.cards = jobs; return box.node; } var u = el('ul', 'au-jobs'); jobs.forEach(function (j) {
-        var sure_ = j.state === 'sent', see = j.copy ? button('jf-second', 'See what we sent', function (x) { full(x, j); }) : null; if (see) { see.dataset.key = 'see' + j.id; see.setAttribute('aria-label', 'See what we sent: ' + j.title + ', ' + j.company); }
-        u.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), add(el('p', 'au-line'), el('span', 'ap__state ' + (sure_ ? 'ap__state--sent' : 'ap__state--ask'), sure_ ? 'Sent' : 'Not confirmed'), j.at && el('span', 'au-fact', when(j.at))), sure_ ? el('p', 'au-proof', j.proof ? 'Their page said: \u201C' + j.proof + '\u201D' : 'Their page confirmed it.') : null), see));
-      }); return u;
-    }
-    function finish(yours) {
-      var u = el('ul', 'au-jobs'), ready = yours.filter(function (j) { return j.need; }).sort(function (a, b) { return (a.can === 'open') - (b.can === 'open') || (a.secs || 1e6) - (b.secs || 1e6); }), old = yours.filter(function (j) { return !j.need; });
-      if (o.rows && !old.length) doing.cards = some('yours', ready, 8); else some('yours', ready, 8).forEach(function (j) {
-        var go_ = button(ready.length > 1 ? 'jf-second' : 'submit-btn submit-btn--inline', j.can === 'open' ? 'Show me' : 'Do it', function () { all = []; go('do/' + encodeURIComponent(j.id)); }), name = j.title + ', ' + j.company, no = button('jf-plain au-not', 'Not interested', function () { drop(j); }); go_.dataset.key = 'you' + j.id; go_.setAttribute('aria-label', go_.textContent + ': ' + name); no.setAttribute('aria-label', 'Not interested: ' + name);
-        u.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), add(el('p', 'au-line'), el('b', '', need(j.need)), j.secs ? el('span', 'au-fact', time(j.secs)) : null)), add(el('div', 'au-two'), no, go_)));
-      });
-      old.forEach(function (j) {      // a server without the handoff: the card in Apply, or the company's page
-        var act, url = link(j.url); if (j.can === 'answer') act = button('submit-btn submit-btn--inline', 'Answer', function () { came = 0; root.location.hash = '#apply/' + encodeURIComponent(j.id); }); else if (url) { act = el('a', 'submit-btn submit-btn--inline', 'Open their page'); act.href = url; act.target = '_blank'; act.rel = 'noopener noreferrer'; }
-        if (act) { act.dataset.key = 'you' + j.id; act.setAttribute('aria-label', act.textContent + ': ' + j.title + ', ' + j.company); } u.append(add(el('li'), add(el('div'), el('h3', '', j.title), el('p', '', j.company), el('p', 'au-why', j.say || 'This one needs you.')), act));
-      });
-      if (ready.length > 1) had.row = true;
-      return add(part('yours', 'You could finish these', ready.length ? 'Each one needs one thing from you. We do the rest.' : 'We did not send them.', ready.length > 1 || had.row && ready.length ? button('submit-btn au-all', ready.length > 1 ? 'Do them all' : 'Do the last one', function () { all = ready.length > 1 ? ready.map(function (j) { return j.id; }) : []; go('do/' + encodeURIComponent(ready[0].id)); }) : null), doing.cards ? doing.node : u, rest('yours', ready, 8));
-    }
     function drop(j, then) {      // off the list at once; the server hears it when nobody took it back
-      gone[j.id] = setTimeout(async function () { try { await sure(A.drop(j.id)); } catch (e) { delete gone[j.id]; o.say('It is still on the list. ' + why(e), null, true); if (at === 'home') paint(true); } }, 6000);
-      o.say(j.title + ' is off the list.', [['Undo', function () { clearTimeout(gone[j.id]); delete gone[j.id]; if (at === 'home') paint(true); }]]); if (then) then(); else paint(true);
+      gone[j.id] = setTimeout(async function () { try { await sure(A.drop(j.id)); } catch (e) { delete gone[j.id]; o.say('It is still on the list. ' + why(e), null, true); if (at === 'home') paint(); } }, 6000);
+      o.say(j.title + ' is off the list.', [['Undo', function () { clearTimeout(gone[j.id]); delete gone[j.id]; if (at === 'home') paint(); }]]); if (then) then(); else paint();
     }
     function id_() { return decodeURIComponent(at.slice(3)); }
-    function leave(words) { all = []; log = null; held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
+    function leave(words) { all = []; log = null; older = null; held = false; came = 0; if (board) root.history.back(); else root.location.replace('#autopilot'); if (words) o.say(words); }
     function onward(words) { var i = all.indexOf(id_()), next_ = i >= 0 ? all.slice(i + 1).filter(function (x) { return !gone[x]; })[0] : ''; held = false; log = null; if (!next_) return leave(words); root.location.replace('#autopilot/do/' + encodeURIComponent(next_)); if (words) o.say(words); }
     async function task(words) {
       var mine = ++turn, was = at, id = id_(); job = null; held = false; count = null; frame('One moment', [el('p', 'ck__empty', 'We are getting it ready.')]);
@@ -461,7 +556,7 @@
     }
     function over() {
       var s = job.state, W = { sending: ['We are sending it', 'That can take a minute. You can close this page.'], checking: ['We are trying your code', 'Their page can take a few minutes to answer. You can close this page.'], sent: ['Sent', job.proof ? 'Their page said: \u201C' + job.proof + '\u201D' : 'Their page confirmed it.'], 'not confirmed': ['We are not sure it arrived', 'Their page showed no answer. Look for an email from them. We will not send it again.'] }[s];
-      var L = job.line; frame(W[0], [el('p', 'au-sub', W[1] + (L && L.at ? ' ' + when(L.at) + '.' : '')), L && L.copy ? button('jf-second au-file', 'See what we sent', function (b) { full(b, L); }) : null], [button('submit-btn au-go', board ? 'Back to Applications' : 'Back to Autopilot', function () { leave(); })], { count: top(), say: job.title + ', ' + job.company }); live.textContent = W[0];
+      var L = job.line; frame(W[0], [el('p', 'au-sub', W[1] + (L && L.at ? ' ' + when(L.at) + '.' : '')), L && L.copy ? button('jf-second au-file', 'See what we sent', function (b) { full(b, L); }) : null], [button('submit-btn au-go is-plain', board ? 'Back to Applications' : 'Back to Autopilot', function () { leave(); })], { count: top(), say: job.title + ', ' + job.company }); live.textContent = W[0];
     }
     function theirs() {      // we can't go on there: their page, with the answers and the resume at hand
       var T = typed[job.id] = typed[job.id] || { answers: {}, agreed: {} }, url = link(job.url), k = job.need && job.need.kind, dl = el('ul', 'au-copy'), sent = button(T.went ? 'submit-btn au-go' : 'jf-second', 'I sent it', async function (b) { b.disabled = true; try { await sure(A.mine(job.id)); onward('Good. We will not apply there again.'); } catch (e) { b.disabled = false; o.say('Not saved yet. ' + why(e), null, true); } }), a = el('a', T.went ? 'jf-second' : 'submit-btn au-go', 'Open their page'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.addEventListener('click', function () { T.went = true; setTimeout(function () { if (job && at === 'do/' + encodeURIComponent(job.id)) theirs(); }, 400); });
@@ -494,7 +589,7 @@
     // ================================================================ the way in: one row over the list in Jobs for you
     async function row() {
       if (!st) try { take(await sure(A.get())); } catch (e) { return; }
-      said(); var s = st.state, b = button(s === 'new' ? 'submit-btn submit-btn--inline' : 'jf-second', s === 'new' ? 'Set it up' : 'Open', function () { go(s === 'new' ? way()[0] : ''); }); b.setAttribute('aria-label', (s === 'new' ? 'Set up' : 'Open') + ' Autopilot');
+      said(); var s = st.state, b = button(s === 'new' ? 'g-btn g-btn--main' : 'g-btn', s === 'new' ? 'Set it up' : 'Open', function () { go(''); }); b.setAttribute('aria-label', (s === 'new' ? 'Set up' : 'Open') + ' Autopilot');
       o.row.className = 'au-row g-card'; o.row.hidden = false; o.row.replaceChildren(add(el('div'), el('b', '', s === 'new' ? 'Autopilot' : s === 'running' ? 'Autopilot is on' : 'Autopilot is paused'), el('p', '', s === 'new' ? 'Tell us once what you want. We apply where automatic sending is allowed. Many jobs still need you.' : say4())), b);
     }
     // one line under the title of Applications: on or paused, and the way here
@@ -505,3 +600,4 @@
   }
   root.ATSAutopilotPage = { mount: mount, need: need, time: time };
 })(window);
+
