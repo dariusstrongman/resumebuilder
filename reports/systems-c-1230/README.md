@@ -129,7 +129,15 @@ One thing for you to decide: **"Are you able to lift 50 pounds?" is answered fro
 
 ## Tests
 
-TESTS_HERE
+| | Before my changes | After |
+|---|---|---|
+| Extension | 105 of 106 test files | 115 of 116, ten of them new |
+| Server runner | not run | all green, 155 new checks for these four systems |
+
+**The one that fails is `hourly flow`, before and after, in the same place:** on UKG's practice page the resume does not show as attached after the sign-in. I did not find out why. UKG is none of these four systems, so I left it.
+
+This machine has an older Chromium (159) than the tests ask for (161), because the download is blocked here.
+
 
 ```
 node extension/tests/apply/systems-c/score.cjs dayforce            20 people, 14 forms, 2 to 7 minutes
