@@ -31,6 +31,7 @@ const session = window.ATSTailorSession;
 const advice = window.ATSPageAdvice || {   // the file did not load: the form works without the advice
   choice: { get: (own) => own || null, set() {}, done() {} }, attach: () => ({ now() {}, soon() {}, show() {} })
 };
+const onePage = select('[data-one-page]');
 const lengthNote = advice.attach(select('[data-page-advice]'), {
   text: () => editor.hidden ? text : cv.value,
   pages: () => pages.value,
@@ -39,7 +40,15 @@ const lengthNote = advice.attach(select('[data-page-advice]'), {
     advice.choice.set(value);
     saveDraft();
   },
-  focus: () => pages.focus({ preventScroll: true })
+  focus: () => pages.focus({ preventScroll: true }),
+  // the choice is only there for a long career; everybody else gets 1 page
+  long: (yes, known) => {
+    onePage.textContent = known && !yes ? '1 page, a good fit for your experience' : '1 page';
+    if (yes === !pages.hidden) return;
+    pages.hidden = !yes;
+    onePage.hidden = yes;
+    pages.value = yes && advice.choice.get() || '1';
+  }
 });
 let text = '';
 let displayText = '';
