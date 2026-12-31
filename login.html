@@ -28,7 +28,7 @@
       // first, with the page kept back 4 seconds at most. Sent back here within 10 seconds: the server said no, so no second jump.
       (function () {
         try {
-          if (location.pathname === '/login') history.replaceState(null, '', '/login.html' + location.search + location.hash);
+          if (location.pathname === '/login.html' && /atshack\.com$/.test(location.hostname)) history.replaceState(null, '', '/login' + location.search + location.hash);
           var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t);
           if (!t || !t.access_token || /access_token|error/.test(location.hash)) return;
           var root = document.documentElement, last = Number(sessionStorage.getItem('atshack:login-jump')) || 0;
