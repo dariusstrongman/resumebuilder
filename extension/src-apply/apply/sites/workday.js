@@ -233,44 +233,9 @@ function savedFor(field, ctx) {
   if (field.kind === 'boxes') return { all: [answer], ok: (now) => now.length === 1 && canon(now[0]) === canon(answer) };
   return /^(text|long)$/.test(field.kind) ? exact(answer) : /^(list|prompt|radio)$/.test(field.kind) ? { ...oneOf(answer), deep: true } : null;
 }
-// ---- only for the server runner (applyFill.told), where nobody sits in front of the page ----
-const onServer = () => !!globalThis.applyFill?.told;
-// The voluntary questions: gender, race, veteran, disability and the like. What the person chose in our settings goes in.
-// Chose nothing: the page's own "I do not wish to answer". Chose "ask me", or something this page has no choice for: left for them, never declined over their head
-const DECLINES = /\b(do(n't| not)|not) (wish|want|care|choose) to\b|\b(prefer|choose|wish) not to\b|^(i )?decline\b|\bnot (to )?(disclose|answer|specified|declared)\b/i;
-const TOPICS = [['pronouns', /\bpronouns?\b/i], ['trans', /\btransgender\b/i], ['orientation', /\bsexual orientation\b/i], ['disability', /\bdisabilit(y|ies)\b/i], ['veteran', /\bveterans?\b|\bmilitary\b/i], ['hispanic', /^(?!.*\brac(e|ial)\b).*\b(hispanic|latin[oax])\b/i], ['race', /\brac(e|es|ial)\b|\bethnic(ity|ities)?\b/i], ['gender', /\bgender\b|\bsex\b/i]];
-const PLAIN = { disability: 'Do you have a disability?' };   // the federal form asks "Please check one of the boxes below", and only its choices say what it is about
-const topicOf = (field, options) => TOPICS.find(([, pattern]) => pattern.test(field.label))?.[0] || (options.filter((each) => /\bdisabilit/i.test(each)).length > 1 ? 'disability' : '');
-function voluntary(field, ctx, options) {
-  const topic = topicOf(field, options);
-  if (!topic || !options.length || !/^(list|prompt|radio|boxes)$/.test(field.kind)) return null;
-  const chose = ctx.facts[topic] || (topic === 'hispanic' && ctx.facts.race === 'decline' ? 'decline' : '');
-  const pick = (hits) => hits.length !== 1 ? null : field.kind === 'boxes' ? { all: hits, ok: (now) => now.length === 1 && canon(now[0]) === canon(hits[0]) } : { ...oneOf(hits[0]), deep: true };   // two that fit are no answer
-  if (!chose || chose === 'decline') return pick(options.filter((each) => DECLINES.test(tidy(each).replace(/\u2019/g, "'"))));
-  if (chose === 'ask') return null;
-  const ask = TOPICS.find(([name]) => name === topic)[1].test(field.label) ? field.label : PLAIN[topic];
-  const said = globalThis.applyQuestions?.answer({ ask, options, many: field.kind === 'boxes', kind: 'select' }, ctx.facts, { company: ctx.tools.match.company });
-  if (said?.do !== 'fill' || said.topic !== topic || !said.pick?.length) return null;
-  const mine = said.pick.map((i) => options[i]);
-  return mine.length === 1 ? pick(mine) : field.kind === 'boxes' ? { all: mine, ok: (now) => now.length === mine.length && mine.every((each) => now.some((one) => canon(one) === canon(each))) } : null;
-}
-// what a list offers, read once per question: a saved answer goes in only when exactly one of the page's own choices says it
-const offered = new Map();   // step|question -> its choices. Kept: gone over a second time, a list that holds our own answer is not opened again, and it is still known as ours
-async function readChoices(ctx) {
-  const step = kindOf(ctx.step);
-  if (!onServer() || !/^(info|questions|private)$/.test(step)) return;
-  for (const { id } of collect()) {
-    const field = find(id);
-    if (!field || ctx.options.has(id) || isTheirs(field) || !/^(list|prompt|radio|boxes)$/.test(field.kind) || /^(list|prompt)$/.test(field.kind) && !isEmpty(read(field)) || step === 'info' && (meaning(field) || !field.required) || stop()) continue;
-    const now = /^(radio|boxes)$/.test(field.kind) ? $$('input', field.box).map(optionLabel) : (await choices({ workday: id }, ctx.tools)) || [];
-    ctx.options.set(id, now);
-    if (now.length) offered.set(ctx.step + '|' + id, now);
-  }
-}
-// one question by the engine's own list of questions, then by what they answered once in our settings
-function byRules(field, ctx, options) {
-  const { me } = ctx;
-  const as = { text: 'text', long: 'long', list: 'select', prompt: 'pick', ...(onServer() ? { radio: 'select' } : {}) }[field.kind];
+let more = null;   // only on the server: apply-runner/src/page-workday.js
+function byRules(field, { me, ...ctx }, options) {
+  const as = { text: 'text', long: 'long', list: 'select', prompt: 'pick', ...(more ? { radio: 'select' } : {}) }[field.kind];
   if (!as) return null;
   const item = { el: field.box, kind: as, ask: field.label, section: '', name: '', ...(options.length ? { options } : {}) }, what = ctx.tools.decide(item);   // the engine's own short list of questions, and its list of what is never ours
   let want = what.key && !/File$/.test(what.key) ? ctx.tools.valueOf(what.key, 0, me, item) : null;
@@ -303,8 +268,8 @@ function wanted(field, ctx) {
     return field.list === 'web' && key === 'url' ? link(mine.url) : null;
   }
   const saved = savedFor(field, ctx);
-  const options = ctx.options.get(field.id) || offered.get(ctx.step + '|' + field.id) || [];
-  if (step === 'private') return saved || (onServer() ? voluntary(field, ctx, options) : null);
+  const options = more?.optionsOf(field, ctx) || [];
+  if (step === 'private') return saved || more?.voluntary(field, ctx, options) || null;
   if (step === 'questions') {
     if (saved) return saved;
     return byRules(field, ctx, options);
@@ -322,7 +287,7 @@ function wanted(field, ctx) {
     case 'linkedin': return link(me.linkedin);
     case 'skills': return me.skills?.length ? { items: me.skills } : null;
   }
-  return saved || (onServer() && step === 'info' && !key && !OTHERS.test(field.section) ? byRules(field, ctx, options) : null);
+  return saved || (more && step === 'info' && !key && !OTHERS.test(field.section) ? byRules(field, ctx, options) : null);
 }
 const isUs = (number) => /^1?\d{10}$/.test(digits(number)) && !/^\+(?!1)/.test(tidy(number));
 // the number as the person writes it, without the country's code when the page has its own box for that
@@ -570,7 +535,7 @@ async function run(input, tools, turn = 0) {
   if (kindOf(step) === 'review') { where(); return report; }
   const errors = errorsNow().join(' | ');
   if (errors) accepted.set(errors, (accepted.get(errors) || 0) + 1);   // seen, and gone through again below. The same one a third time is the person's
-  const ctx = { me, resume, letter, step, tools, map: {}, missing: [], files: new Map(), options: new Map(), facts: input.facts || {} };
+  const ctx = { me, resume, letter, step, tools, map: {}, missing: [], files: new Map(), facts: input.facts || {} };
   const here = () => stepName() === step && !stop();
   const nowhere = new Set(), tries = new Map();
   if (kindOf(step) === 'experience') {
@@ -582,7 +547,7 @@ async function run(input, tools, turn = 0) {
   const open = () => collect().map((field) => ({ field, want: isTheirs(field) || nowhere.has(field.id) || (tries.get(field.id) || 0) >= 3 ? null : wanted(field, ctx) })).filter(({ field, want }) => want && !want.items && !want.ok(read(field))).sort((a, b) => first(a.field) - first(b.field))[0];
   const all = async () => {
     for (let i = 0; i < 400 && here(); i++) {
-      await readChoices(ctx);
+      await more?.readChoices(ctx);
       const next = open();
       if (!next) return;
       const { field: { id, kind }, want } = next;
@@ -715,12 +680,6 @@ async function answer(item, want, tools) {   // their own answer to exactly this
   const now = find(item.workday);
   return !!now && !isEmpty(read(now)) && ok(read(now));
 }
-// after "Save and Continue": the page stays and says what is wrong, in its own words
-function refused() {
-  if (!onServer() || !footer() || stop()) return '';
-  const rows = $$(auto('errorBanner')).filter(seen).flatMap((box) => [...box.children].filter((el) => !el.matches(auto('errorHeading'))).map(textOf)), said = rows.length ? rows : $$(auto('inputAlert', 'errorMessage')).filter(seen).map(textOf);
-  return said.filter(Boolean).join(' ').slice(0, 300) || (errorsNow().length ? 'The page marks an answer as wrong.' : '');
-}
 const formOf = () => { if (stop() || !footer()) return null; const page = $(auto('applyFlowPage')); return page && seen(page) ? page : progress() ? footer().closest('main') || progress().parentElement : null; };
 
 (globalThis.applySites ||= {}).workday = {
@@ -734,18 +693,13 @@ const formOf = () => { if (stop() || !footer()) return null; const page = $(auto
   submit: () => send(),   // null while SEND is off
   next: nextButton,
   done: () => globalThis.applyFill?.told && kindOf(stepName()) === 'review' ? !stop() && !errorsNow().length : leave().ok,
-  // The server runner fills in and checks every step and ends on Review: it never sends here. A sign-in, a code or a check ends it at once.
-  // No account is made, nothing is typed there, and no page is held open for a password
+  // the server runner ends here and never sends. No page is held open for a sign-in
   endsHere: () => kindOf(stepName()) === 'review' && !stop() && !!footer(),
-  stops: { signin: 'This company wants you to sign in or make an account first. We do not do that for you, so we stopped here. Nothing was sent. Please finish this one yourself.',
-    code: 'This company asks for a code before the form. We stopped here. Nothing was sent. Please finish this one yourself.', captcha: 'This company asks if you are a person. We stopped here. Nothing was sent. Please finish this one yourself.' },
-  refused,
+  more: (make) => { more = make({ $, $$, auto, seen, textOf, tidy, canon, kindOf, collect, find, read, isEmpty, isTheirs, meaning, optionLabel, oneOf, choices, stop, footer, errorsNow, boxes, groupsOf, formOf }); Object.assign(globalThis.applySites.workday, more.site); },
   received, stop, start, where, now, leave, send, run,
   isSend: (el) => kindOf(stepName()) === 'review' && !!footer()?.contains(el),
   extra: () => globalThis.applyFill?.told ? questions() : [],
   isDay: (item) => item.type === 'date',
-  // a promise with its words above it, in a part of its own ("Terms and Conditions"): that part, when it holds no other question
-  edge: (item) => { const field = item.workday && find(item.workday), part = field?.notice && groupsOf(field.box)[0]?.el; return part && boxes(formOf() || part).filter((box) => part.contains(box)).length === 1 ? part : null; },
   choices,
   options: 'input[type="radio"],input[type="checkbox"]',
   question: (el) => { const box = el.closest('[data-automation-id^="formField-"]'); return box ? (/^upload a file/i.test(tidy(labelOf(box)?.textContent)) ? groupsOf(box)[0]?.title : labelOf(box)?.textContent) || '' : ''; },

@@ -12,6 +12,8 @@ export async function loadEngine(dir) {
     if (!cache.has(id)) {
       const all = sites.engineFiles(id, 'proof', 'auto-submit', 'auto-page').map((file) => fs.readFileSync(path.join(dir, file), 'utf8') + `\n//# sourceURL=${file}`);
       all.splice(-1, 0, fs.readFileSync(path.join(import.meta.dirname, 'page-more.js'), 'utf8') + '\n//# sourceURL=page-more.js');   // between the filler and the script that runs the page
+      const own = path.join(import.meta.dirname, `page-${id}.js`);   // what only the server adds to one system's file
+      if (fs.existsSync(own)) all.splice(-1, 0, fs.readFileSync(own, 'utf8') + `\n//# sourceURL=page-${id}.js`);
       cache.set(id, all);
     }
     return cache.get(id);

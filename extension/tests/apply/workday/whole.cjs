@@ -5,7 +5,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const { SCORED, form, html, judge, empty, people } = require('./practice.cjs');
 const args = process.argv.slice(2), flag = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1], only = args.filter((arg) => !arg.startsWith('--')), [part, parts] = (flag('part') || '1/1').split('/').map(Number), SPEED = 6;
-const scripts = require('../engine.cjs').code('workday', 'proof', 'auto-submit');
+const { code } = require('../engine.cjs'), scripts = [...code('workday', 'proof', 'auto-submit'), fs.readFileSync(path.join(__dirname, '../../../../apply-runner/src/page-workday.js'), 'utf8')];
 const FAULTS = { voluntary: ["if (!chose || chose === 'decline') return pick(", 'if (true) return pick('], first: ["case 'first': return exact(me.first);", "case 'first': return exact(me.last);"], entry: ['const mine = ctx.map[field.list]?.get(field.entry);', 'const mine = [...ctx.map[field.list]?.values() || []][0];'], choice: ['const hit = (want.best && only(rows, want.best)) || only(rows, want.ok);', 'const hit = rows[0];'] };
 if (flag('break')) { const [from, to] = FAULTS[flag('break')], at = scripts.findIndex((text) => text.includes(from)); if (at < 0) throw new Error('the mistake was not placed'); scripts[at] = scripts[at].replace(from, () => to); }
 const clock = `(() => { const s = ${SPEED}, t = setTimeout, i = setInterval, d = Date.now, z = d(); window.setTimeout = (f, ms = 0, ...a) => t(f, ms / s, ...a); window.setInterval = (f, ms = 0, ...a) => i(f, ms / s, ...a); Date.now = () => z + (d() - z) * s; })();`;

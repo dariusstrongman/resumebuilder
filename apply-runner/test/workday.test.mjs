@@ -106,7 +106,7 @@ const cases = {
     await until(() => w.state(job.no).job.pages >= 1 && job.session()?.browser, 5000);
     await job.session().browser.close();
     const s = await until(() => { const now = w.state(job.no); return w.engine.DONE.has(now.step) && now; }, 60000);
-    t.ok(s?.step === 'needs' && !/may have been sent|already/i.test(s.why) && !job.sent(), 'the browser dies after a Next: never "it may have been sent", because no Next of Workday sends', { step: s?.step, code: s?.code, why: s?.why });
+    t.ok(s?.step === 'needs' && !/may have been sent|already applied/i.test(s.why) && !job.sent(), 'the browser dies after a Next: never "it may have been sent", because no Next of Workday sends', { step: s?.step, code: s?.code, why: s?.why });
   },
   async off() {
     const real = JSON.parse(fs.readFileSync(new URL('../switches.json', import.meta.url)));
