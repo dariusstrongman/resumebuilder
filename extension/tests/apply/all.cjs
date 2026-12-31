@@ -1,5 +1,6 @@
 // Every test of the job application extension, several at a time, one log for each.
-//   node all.cjs [part of a name ...] [--jobs=4] [--out=folder] [--list]
+//   node all.cjs [part of a name ...] [--jobs=4] [--out=folder] [--list] [--webkit]
+// --webkit: the tests that need only a page, in WebKit (see webkit.cjs). Those that load the extension itself run in Chromium only.
 // Needs a display server (xvfb-run) and python-xlib for the tests with a real window, like run.sh. Nothing is sent to any real site.
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -39,7 +40,8 @@ for (const n of [1, 2]) add(`unseen2 ${n}`, 'unseen2/score-unseen2.cjs', ['--par
 for (const n of [1, 2, 3]) add(`reader boards ${n}`, '../boards.test.cjs', [], { env: { PART: `${n}/3` }, slow: 3 });
 add('reader button', '../button.test.cjs', [], { screen: true }); add('reader handoff', '../handoff.test.cjs'); add('reader resume', '../resume.test.cjs'); add('reader trim', '../trim.test.mjs');
 
-const work = suites.filter((each) => !only.length || only.some((word) => each.name.includes(word))).sort((a, b) => (b.slow || 1) - (a.slow || 1));
+const WEBKIT = args.includes('--webkit'), PAGES = /^(?:(?:hourly|small|modern|second|workday) (?:score|hostile|gates|signals|guards|pages)|oracle|score |look-alikes|breaker$|planted|unseen|one-build)/;
+const work = suites.filter((each) => !WEBKIT || PAGES.test(each.name)).filter((each) => !only.length || only.some((word) => each.name.includes(word))).sort((a, b) => (b.slow || 1) - (a.slow || 1));
 if (args.includes('--list')) { console.log(work.map((each) => each.name).join('\n')); process.exit(); }
 fs.mkdirSync(out, { recursive: true });
 const py = process.platform === 'win32' ? 'py' : 'python3', build = path.join(__dirname, '../../build.py');
@@ -47,7 +49,7 @@ for (const more of [['--quiet'], ['--apply'], ['--apply', '--tests']]) execFileS
 const began = Date.now(), rows = [];
 const one = (each) => new Promise((done) => {
   const file = path.join(__dirname, each.file), start = Date.now(), log = path.join(out, each.name.replace(/\W+/g, '-') + '.log');
-  const [bin, params] = each.screen ? [S, ['-a', '-s', '-screen 0 1280x900x24', process.execPath, file, ...each.params]] : [process.execPath, [file, ...each.params]];
+  const [bin, params] = WEBKIT ? [S, ['-a', process.execPath, '-r', path.join(__dirname, 'webkit.cjs'), file, ...each.params]] : each.screen ? [S, ['-a', '-s', '-screen 0 1280x900x24', process.execPath, file, ...each.params]] : [process.execPath, [file, ...each.params]];
   const child = spawn(bin, params, { env: { ...process.env, ...each.env }, stdio: ['ignore', 'pipe', 'pipe'], detached: true }), text = [];
   child.stdout.on('data', (part) => text.push(part)); child.stderr.on('data', (part) => text.push(part));
   const late = setTimeout(() => { text.push(Buffer.from('\nSTOPPED: over the time limit\n')); try { process.kill(-child.pid, 'SIGKILL'); } catch (_) { /* gone already */ } }, 15 * 60000);

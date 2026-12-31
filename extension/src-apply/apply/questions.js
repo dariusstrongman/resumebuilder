@@ -109,7 +109,14 @@ globalThis.applyQuestions = (() => {
     return says;
   };
   // The one option that says yes or no. Two that could, or one that says something odd, and we don't choose.
-  function pickYesNo(want, options) {
+  // "Yes, with help", "Yes, up to 25%", "Yes, on a visa": more than the person said. What stands behind the yes or no may only repeat the question
+  const SAID = set("yes no y n si not don't dont cannot can't won't haven't wasn't isn't aren't didn't never none true false agree confirm okay ok sure absolutely definitely certainly fully completely without");
+  const adds = (option, low) => { const mine = wordsOf(low), root = (word) => word.replace(/\+$/, '').replace(/(?:ing|ed|s|e)$/, ''), roots = new Set(mine.map(root)); return wordsOf(plainOption(option)).some((word) => !PLAIN.has(word) && !SAID.has(word) && !roots.has(root(word))); };
+  function pickYesNo(want, options, low) {
+    const pick = plainYesNo(want, options);
+    return pick && low !== undefined && adds(options[pick[0]], low) ? null : pick;
+  }
+  function plainYesNo(want, options) {
     const kinds = options.map(yesNo);
     if (kinds.includes('odd')) return null;
     if (kinds.some((kind) => kind === 'yes' || kind === 'no')) {
@@ -126,7 +133,7 @@ globalThis.applyQuestions = (() => {
   }
   // Every option gets a meaning from `read`. The person's own must be there exactly once.
   function pickMeaning(want, options, read, many) {
-    const kinds = options.map((option) => { const text = plainOption(option); return DECLINE.test(text) ? 'decline' : read(text); });
+    const kinds = options.map((option) => { const text = plainOption(option); return DECLINE.test(text) ? 'decline' : /\b(?:but|however)\b/.test(text) ? '' : read(text); });   // "No, but I had one"
     const wants = [want].flat();
     const out = wants.map((each) => kinds.flatMap((kind, i) => kind === each ? [i] : []));
     if (!out.length || out.some((hits) => hits.length !== 1)) return null;
@@ -184,13 +191,16 @@ globalThis.applyQuestions = (() => {
   const BY_STATE = /^(rn|lpn|np|cna|pa|ma|hha|emt|pharmtech|pharmacist|phleb|md|lcsw|lmft|lsw|bcba|rbt|guard|cpa)$/, NO_STATE = 'It does not say for which state.';   // a state gives these licenses, and one from another state may not count
   const RANK = ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'];
   const degreeIn = (text) => /\b(ph ?\.?d|doctorate|doctoral|juris doctor|j ?\.?d|m ?\.?d)\b/.test(text) ? 'doctorate' : /\bmaster'?s?\b|\bmba\b|\bm\.?s\b/.test(text) ? 'master' : /\bbachelor'?s?\b|\bb\.?[as]\b/.test(text) ? 'bachelor' : /\bassociate'?s?\b/.test(text) ? 'associate' : /\bhigh ?school\b|\bged\b/.test(text) ? 'highschool' : /^no (degree|diploma)|^none$|less than (a )?high school|not? (complete|finish)/.test(text) ? 'none' : '';
-  const levelOption = (text) => /\b(some|enrolled|pursuing|progress|currently|certificate|bootcamp|honou?rs|postgraduate|or|equivalent)\b/.test(text.replace(/high ?school( diploma)?,? (or|\/) (a )?(ged|equivalent|higher secondary)|(or|and) equivalent$|ged$/, 'high school')) && !/^no\b/.test(text) ? '' : /business administration|\bmba\b|juris|\bm\.?d\b|medicine/.test(text) ? '' : degreeIn(text);
+  const levelOption = (text) => /\bfrom\b|\bdegree in (?!progress)|\b(?:bachelor|master|associate)'?s? in\b/.test(text) ? '' : /\b(some|enrolled|pursuing|progress|currently|certificate|bootcamp|honou?rs|postgraduate|or|equivalent)\b/.test(text.replace(/high ?school( diploma)?,? (or|\/) (a )?(ged|equivalent|higher secondary)|(or|and) equivalent$|ged$/, 'high school')) && !/^no\b/.test(text) ? '' : /business administration|\bmba\b|juris|\bm\.?d\b|medicine/.test(text) ? '' : degreeIn(text);
   const CLEAR = ['none', 'confidential', 'secret', 'topsecret', 'sci'];
-  const clearIn = (text) => /\bsci\b|poly/.test(text) ? 'sci' : /\btop[- ]secret\b|^ts\b/.test(text) ? 'topsecret' : /\bsecret\b/.test(text) ? 'secret' : /\bconfidential\b/.test(text) ? 'confidential' : /^no\b|^none|not applicable|^n a$|never/.test(text) ? 'none' : '';
+  const clearIn = (text) => /\b(?:interim|former|previous|past|inactive|eligible|pending)\b/.test(text) ? '' : /\bsci\b|poly/.test(text) ? 'sci' : /\btop[- ]secret\b|^ts\b/.test(text) ? 'topsecret' : /\bsecret\b/.test(text) ? 'secret' : /\bconfidential\b/.test(text) ? 'confidential' : /^no\b|^none|not applicable|^n a$|never/.test(text) ? 'none' : '';
   function bucket(text, unit) {   // "3-5 years" -> [3, 5]
+    if (/\b(?:tips?|commissions?|bonus(?:es)?)\b/i.test(text)) return null;   // "$25 plus tips"
     const low = countWords(text.replace(/(\d)k\b/g, '$1000').replace(/[$,]/g, '')).replace(/\bto\b|\band\b|\u2013/g, '-');
     if (unit && !unit.test(low) && !/^[<>\d\s+-]+$|less|more|none|over|under/.test(low)) return null;
-    const n = numbers(low);
+    const months = unit && /\bmonths?\b/.test(low);
+    if (months && /\byears?\b/.test(low)) return null;   // "6 months - 1 year"
+    const n = numbers(low).map((each) => months ? each / 12 : each);
     if (/^(none|no experience|no)\b/.test(low) && !n.length) return [0, 0];
     if (n.length === 2 && /\d\s*(years?)?\s*-\s*\d/.test(low)) return n;
     if (n.length !== 1) return null;
@@ -206,13 +216,55 @@ globalThis.applyQuestions = (() => {
   }
   // C, C# and C++ are three skills. Microsoft Office is not an office: the maker's name only goes where the rest can mean nothing else
   const marks = (text) => text.replace(/([a-z])#/g, '$1sharp').replace(/([a-z])\+\+/g, '$1plusplus').replace(/\.(?=[a-z])/g, 'dot');
-  const skillKey = (text) => wordsOf(marks(text.toLowerCase()).replace(/\b(?:ms|microsoft) (?=(?:excel|powerpoint|outlook|visio|onenote|sharepoint|azure|windows|dynamics|sql)\b)/g, '').replace(/\bms\b/g, 'microsoft')).filter((word) => !/^(professional|work|working|relevant|direct|hands-on|experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|performing|operating|total|paid|field|role|please|and)$/.test(word)).join(' ');
+  // A describing word only goes where it says nothing about which skill it is: "total experience", but not "total quality", "field sales", "operating room" or "social work"
+  const skillKey = (text) => {
+    const low = marks(text.toLowerCase()).replace(/\b(?:ms|microsoft) (?=(?:excel|powerpoint|outlook|visio|onenote|sharepoint|azure|windows|dynamics|sql)\b)/g, '').replace(/\bms\b/g, 'microsoft').replace(/\s+/g, ' ').trim()
+      .replace(/\b(?:(?:professional|relevant|hands-on|total|working?) )+(?=experiences?\b)/g, '')
+      .replace(/^(?:(?:professional|relevant|hands-on|total) (?!(?:services?|development|organi[sz]ations?|sports?|quality|rewards|stations?|loss|productive)\b))+/, '')
+      .replace(/\bworking (?=(?:with|in|as|on)\b|$)|\b(?:performing|operating) (?!(?:systems?|rooms?|arts?|budgets?|models?|engineers?|engineering|theat\w+|tables?|expenses?|procedures?|partners?|compan\w+|leases?|agreements?)\b)/g, '');
+    const key = wordsOf(low).filter((word) => !/^(experience|experiences|using|with|in|as|a|an|the|of|you|your|do|have|role|please|and)$/.test(word)).join(' ');
+    return /^(?:paid|field|direct|work|working|professional|relevant|hands-on|total)$/.test(key) ? '' : key;
+  };
+
+  // One word can be a job, a program or an ordinary thing: a server serves tables or stands in a rack, Access is a program and access is not. Which one does this question mean?
+  //   'role': a job they did. 'name': a program, by its capital letter. 'unsure': nobody can tell, so the person is asked. '': the word has one meaning
+  // One single word has one meaning only when it is known to: in ONE_WAY, or a medical word in -ology. Every word nobody thought of is taken for one with two meanings
+  const NOT_JOB = /^(?:computer|register|excavator|bulldozer|dozer|tractor|trailer|motor|generator|conveyor|elevator|fryer|laser|cooler|freezer|boiler|compressor|docker|jupyter|blender|flutter|twitter|power|paper|water|timber|lumber|rubber|copper|silver|leather|labor|floor|door|sewer|customer|order|german|roman|list|checklist|semiconductor|color|over|other|cancer|career|weather|copier|caterpillar|supplier|transformer|webmaster|prometheus|newsletter|photoshop|jupiter|hammer|timer|meter|sensor|reactor|tensor|terraformer)$/;
+  const JOB_WORD = /(?:er|or|ist|man|woman|cian|arian)$|^(?:host|hostess|cook|chef|nurse|clerk|guard|lifeguard|aide|coach|assistant|attendant|accountant|consultant|agent|superintendent|custodian|guardian|waitress|maid|intern|temp|lead|model|pilot|judge|associate|representative|rep|specialist|technician|cna|lpn|rn|analyst|barista|mechanic|valet|concierge|apprentice|nanny|secretary|paramedic|scribe|captain|butler|architect|notary|stylist|seamstress|actress|principal|dean|partner|page|usher|steward|stewardess|scout|clown|sergeant|marshal|deputy|extra|sub|hand|buyer|mate)$/;
+  // "cook experience" can only be time as a cook. "Server experience", "agent experience" and every job word not here may be about the machine, the program or the people served
+  const ROLE_ONLY = /^(?:cook|chef|nurse|cashier|teacher|barista|bartender|caregiver|clerk|electrician|plumber|welder|carpenter|machinist|receptionist|housekeeper|janitor|custodian|waitress|waiter|hostess|lifeguard|nanny|babysitter|paramedic|firefighter|pharmacist|therapist|hygienist|phlebotomist|cosmetologist|esthetician|hairdresser|landscaper|roofer|bricklayer|stocker|bookkeeper|accountant|paralegal|librarian|dietitian|veterinarian|optician|photographer|journalist|mechanic|busser|dishwasher|bellman|foreman|cna|lpn|rn|busboy|manicurist|pediatrician|physician|dentist|surgeon)s?$/;
+  const TWO_WAY = new Set(('access word office teams project projects go r c d f swift rust ruby outlook publisher oracle sage square toast clover slack zoom windows dynamics express react node unity blender sketch figma illustrator premiere epic basic scratch puppet salt notion monday shell bash flash angular vision process canvas concur harvest wave apple pages numbers keynote spring maven assembly ada dart julia perl closure less sass confluence tableau looker power hive spark pig storm flask bottle rails ' +
+    'django pandas ant make cobra stream streams drive docs sheets forms sites maps ads analytics exchange edge paint planner visual studio compass elastic beam impact revit rhino fusion inventor maya cinema unreal reason logic live cakewalk indeed workday gusto ramp brex bill drift intercom front help asana trello linear box dropbox drupal ghost mint buffer canva').split(' '));
+  // two kinds of work under one name, and a capital letter does not say which: a guard's security or a network's, medical coding or software, a photo model or a data model
+  const TWO_WORKS = new Set(('assembly security network networks networking media design development production operations operation support testing training coding charting coaching modeling modelling framing finishing finish casting forging editing painting drawing printing planning monitoring programming engineering analysis research lab surgery plant bank bar kitchen press lift block mold record records post sound light lighting conditioning cutting dispatch dressing housing hosting serving running guarding ' +
+    'scripting mining cleaning mixing wiring tracking staging trading processing collection collections clothing building buildings meeting meetings evening morning ceiling railing bearing bearings string king ring earring staffing writing reading speaking counseling banking boxing blocking binding rigging tiling pressing stamping routing switching scheduling sourcing setting listing filing hearing fencing plating milling closing opening rendering forecasting branding grooming grading loading packaging masking shooting tuning warehousing patching drafting detailing scaling surveying imaging pitching turning driving riding hunting fishing wedding pudding everything anything nothing something being offspring duckling sibling shilling darling viking ' +
+    'management administration service services quality control controls finance communication communications technology systems system strategy leadership integration automation maintenance inspection installation repair repairs safety compliance care education health healthcare energy power legal insurance investment investments triage floor field room rooms store stores desk front back line lines counter counters cash register registers table tables chat phone phones mail email').split(' '));
+  const ONE_WAY = new Set(('excel powerpoint photoshop quickbooks quicken salesforce hubspot zendesk python java javascript typescript kotlin scala php html css sql mysql postgresql postgres mongodb sqlite redis kafka kubernetes docker terraform ansible jenkins git github gitlab jira linux unix macos android ios aws azure gcp csharp cplusplus fsharp dotnet nodedotjs vuedotjs nextdotjs reactdotjs vba matlab sas spss stata tensorflow pytorch numpy hadoop snowflake databricks sharepoint onenote visio wordpress shopify woocommerce magento indesign lightroom autocad solidworks sketchup sap netsuite servicenow graphql jquery laravel jupyter firebase elasticsearch selenium figjam powershell cobol fortran haskell erlang elixir clojure arduino ' +
+    'hvac cpr plc plcs cnc osha haccp gaap ehr emr crm seo sem erp pos gis qa ux ui forklift forklifts excavator excavators bulldozer bulldozers backhoe backhoes tractor tractors chainsaw chainsaws dozer dozers crane cranes children toddlers infants warehouse warehouses sales retail carpentry plumbing masonry phlebotomy accounting bookkeeping payroll taxes logistics procurement caregiving nursing hospitality landscaping horticulture agriculture childcare daycare eldercare construction manufacturing advertising marketing recruiting recruitment ' +
+    'telemarketing telesales merchandising housekeeping janitorial robotics hydraulics pneumatics electronics statistics photography videography journalism pharmacology pediatrics geriatrics orthopedics obstetrics oncology cardiology neurology psychiatry dentistry ultrasound mammography dialysis venipuncture spanish cooking catering roofing tutoring teaching knitting gardening farming trucking hauling shipping receiving bartending cashiering waitressing bussing babysitting welding soldering brazing machining troubleshooting debugging refactoring purchasing negotiating budgeting invoicing billing auditing underwriting upholstering plastering drywalling insulating excavating bookbinding butchering grilling barbering braiding copywriting proofreading translating interpreting transcribing captioning podcasting blogging wireframing prototyping mentoring stocking suturing tattooing engraving nannying supervising ' +
+    'inspecting woodworking metalworking glassblowing beekeeping goalkeeping timekeeping recordkeeping groundskeeping firefighting paralegal electricity sanitation dispensing').split(' '));
+  const listed = (key) => ONE_WAY.has(key) || /(?:otomy|ology)$/.test(key) || /\d/.test(key);
+  function meant(key, { low, names }) {
+    const word = key.split(' ').at(-1), one = word.replace(/(?<=[^s])s$/, ''), text = marks(low).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ');
+    if (JOB_WORD.test(one) && !NOT_JOB.test(one) && !TWO_WAY.has(key) && !ONE_WAY.has(key)) {
+      if (new RegExp(`\\b(?:as|been) (?:an? )?(?:[a-z-]+ ){0,2}${escape(word)}\\b|\\bin an? ${escape(key)} role\\b`).test(text)) return 'role';
+      if (key.includes(' ') && new RegExp(`\\b(?:with|using|in) ${escape(key)}\\b`).test(text) && /^(?:sql|web|windows|linux|exchange|apache|adobe|google|microsoft|oracle|power|aws|app)\b/.test(key)) return '';   // SQL Server, Adobe Illustrator
+      return (key.includes(' ') || ROLE_ONLY.test(key)) && new RegExp(`(?<!\\b(?:with|using|in|on|for|under|an?|the|our) )\\b${escape(key)} experience\\b`).test(text) ? 'role' : 'unsure';
+    }
+    if (key.includes(' ')) return '';
+    if (TWO_WORKS.has(key)) return 'unsure';
+    if (!TWO_WAY.has(key) && listed(key)) return '';
+    return names.has(key) && !names.has('years') && !names.has('experience') && !new RegExp(`\\b(?:an?|the|our|your|this|as) ${escape(key)}\\b`).test(text) ? 'name' : 'unsure';
+  }
+  // the skill they saved can only stand for a program when they wrote it like one: "Office", not "office"
+  const savedAs = (name, how) => how === '' || how === 'role' || how === 'name' && (/^(?:(?:ms|microsoft) )?[A-Z]/.test(name.trim()) || name.trim().length < 3);
 
   // "How many years of forklift experience do you have?", "Do you have at least 2 years of ...?": what the years are of
   function yearsIn(text) {
     const low = countWords(marks(text)).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim();
-    const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an))* ?(.*)$/);
+    const how = low.match(/^(?:please (?:indicate|select|tell us) )?how many (?:total )?years? (?:of )?(?:(.*?) )?(?:experience )?(?:do|have) you (?:have|had|worked|been)(?: (?:working|experience|professional|of|with|in|using|as|a|an)\b)* ?(.*)$/);
     const least = low.match(/^do you have (?:at least |a minimum of )?(\d+) ?(?:\+|or more|plus)? ?\+? ?(?:or more )?years? (?:of |in )?(.*)$/);
+    if (/ have you been with | have you had (?!.*\bexperience\b)/.test(low)) return { how: null, least: null, topic: '' };   // years with an employer, years of owning one
     const topic = skillKey(how ? `${how[1] || ''} ${how[2] || ''}` : least ? least[2] : '');
     return { how, least, topic };
   }
@@ -723,10 +775,18 @@ globalThis.applyQuestions = (() => {
       read(q, me) {
         if (!Array.isArray(me.skills)) return leave(ASKED);
         const { how, least, topic } = yearsIn(q.low);
-        const skill = topic && me.skills.find((each) => skillKey(each.name) === topic);
-        if (!skill || (!how && !least)) return leave('Your skills do not have this one by this name.');
-        if (least) return /\bexactly\b|\d ?- ?\d/.test(q.low) ? leave('It asks for a range.') : say(skill.years >= +least[1] ? 'yes' : 'no');
-        return q.options.length ? { pick: pickBucket(skill.years, q.options, /year|month/) } : { text: String(skill.years) };
+        // saved twice with different years, or without a number: nobody knows which one is right
+        const saved = topic ? me.skills.filter((each) => skillKey(String(each.name)) === topic) : [], years = [...new Set(saved.map((each) => /^\d+(?:\.\d+)?$/.test(String(each.years ?? '').trim()) ? +each.years : NaN))];
+        if (saved.length && !saved.every((each) => savedAs(String(each.name), meant(topic, q)))) return leave('This word can mean more than one thing.');
+        if (!saved.length || (!how && !least)) return leave('Your skills do not have this one by this name.');
+        if (years.length > 1 || !(years[0] <= 99)) return leave('Your skills do not say how many years for sure.');
+        if (least) return /\bexactly\b|\d ?- ?\d/.test(q.low) ? leave('It asks for a range.') : say(years[0] >= +least[1] ? 'yes' : 'no');
+        if (q.options.length) {
+          const pick = pickBucket(years[0], q.options, /year|month/), chosen = pick && plainOption(q.options[pick[0]]);
+          // "Not 4 years", "4 years in a hospital", "4 years ago": more than a number of years
+          return { pick: pick && !/\b(?:not|never|without|\w+n't)\b/.test(chosen) && !adds(chosen.replace(/\b(?:\d+(?:\.\d+)?\+?|years?|yrs?|months?|experience|more|less|than|over|under|plus|least|most|up|fewer|greater|above|below|between|none|minimum|maximum)\b\+?|[<>+]/g, ' '), q.low) ? pick : null };
+        }
+        return { text: String(years[0]) };
       } }
   ];
 
@@ -813,7 +873,7 @@ globalThis.applyQuestions = (() => {
       if (q.named && rule.names === 'no' && out.value !== 'no') return left(rule.topic, 'It names a place. You decide.');
       if (q.options.length) {
         if (q.options.length === 1) return left(rule.topic, 'You tick this yourself.');
-        out = { ...out, pick: pickYesNo(out.value, q.options) };
+        out = { ...out, pick: pickYesNo(out.value, q.options, q.low) };
       } else out = { ...out, text: { yes: 'Yes', no: 'No' }[out.value] };
     }
     if (q.follow && !out.okFollow && !(out.value === 'no' && !/BOTH/.test(q.follow))) return left(rule.topic, 'It also wants you to explain.');
@@ -833,5 +893,5 @@ globalThis.applyQuestions = (() => {
     const text = plainEnglish(String(draft || '')), names = text.match(/(?<=[\p{L}\p{N},;:] )\p{Lu}[\p{L}\p{N}'&.-]*/gu) || [], counts = text.match(/\d[\d,.]*%?/g) || [];
     return [...new Set([...names, ...counts].flatMap((each) => wordsOf(each.toLowerCase().replace(/[.,]+$/, ''))))].filter((word) => word !== 'i' && !/^i'/.test(word) && !known.has(word));
   }
-  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, marks, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
+  return { answer, classify, tidy, notices, yearsIn, yearsOf: (ask, company) => yearsIn(tidy(ask, company).low).topic, skillKey, marks, meant, stops, invented, topics: [...new Set(RULES.map((rule) => rule.topic))] };
 })();

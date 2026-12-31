@@ -374,17 +374,17 @@ globalThis.applyAnswers = (() => {
     if (!globalThis.applyQuestions || ALWAYS_STOP.test(ask) || /\blicen[sc]|\bcertif|\bdegree\b|\bif\b|\bdescribe\b|\blist\b|\bexplain\b|[?].*\w/i.test(ask)) return null;
     const said = applyQuestions.tidy(ask, company).low, low = applyQuestions.marks(said).replace(/[?.,:]/g, ' ').replace(/\s+/g, ' ').trim(), kinds = [...new Set(low.match(KIND) || [])].sort().join();
     const years = applyQuestions.yearsIn(said), have = years.topic || /\d/.test(low) ? null : HAVE.map((pattern) => low.match(pattern)?.[1]).find(Boolean), topic = years.topic || have && applyQuestions.skillKey(have);
-    return !topic || /\b(?:or|this|these|following|any|other|similar|position|role|job|industry)\b/.test(topic) ? null : { topic, kinds, role: / as an? /.test(low) ? 'as' : / (?:with|using) (?:an?|the) /.test(low) ? 'with a' : / (?:with|using) /.test(low) ? 'with' : '', type: years.how ? 'how' : years.least ? 'least' : 'have', least: +(years.least?.[1] || 0) };
+    return !topic || /\b(?:or|this|these|following|any|other|similar|position|role|job|industry)\b/.test(topic) ? null : { topic, kinds, sense: applyQuestions.meant(topic, applyQuestions.tidy(ask, company)), role: / as an? /.test(low) ? 'as' : / (?:with|using) (?:an?|the) /.test(low) ? 'with a' : / (?:with|using) /.test(low) ? 'with' : '', type: years.how ? 'how' : years.least ? 'least' : 'have', least: +(years.least?.[1] || 0) };
   }
   // as a server, with a server, server experience: the first and the last are one, a server to work with is another
   const oneRole = (a, b) => a === b || a !== 'with a' && b !== 'with a' && (!a || !b);
   function fromSkill(item, own, facts, at) {
     const asked = skillOf(item.ask, at.company);
-    if (!asked || (facts.skills || []).some((each) => applyQuestions.skillKey(each.name) === asked.topic)) return null;
+    if (!asked || asked.sense === 'unsure' || (facts.skills || []).some((each) => applyQuestions.skillKey(each.name) === asked.topic)) return null;
     let from = 0, to = 99, counted = false, have = new Set();
     for (const { ask, answer } of own) {
       const told = answer.length === 1 && skillOf(ask, at.company), low = plain(answer[0] || '');
-      if (!told || told.topic !== asked.topic || told.kinds !== asked.kinds || !oneRole(told.role, asked.role)) continue;
+      if (!told || told.topic !== asked.topic || told.kinds !== asked.kinds || told.sense !== asked.sense || !oneRole(told.role, asked.role)) continue;
       const exactly = told.type === 'how' && low.match(/^(\d{1,2})(?: years?)?$/), some = told.type === 'how' && String(answer[0]).toLowerCase().match(/^(\d{1,2}) ?(?:-|\u2013|to) ?(\d{1,2}) years?$/);
       if (exactly || some) counted = true;
       if (exactly) { from = Math.max(from, +exactly[1]); to = Math.min(to, +exactly[1]); }
@@ -399,7 +399,7 @@ globalThis.applyAnswers = (() => {
       return said && (item.options || []).map(plain).sort().join() === 'no,yes' && !/^(text|long)$/.test(item.kind) ? { ...yesNo(said), text: said === 'yes' ? 'Yes' : 'No', topic: 'skill' } : null;
     }
     if (from === 0 && to === 99 || asked.type === 'how' && !counted) return null;   // "not a full year" is not a zero
-    const [low, high] = [from, to].map((years) => fromSettings(item, { ...facts, skills: [{ name: asked.topic, years }] }, at));
+    const [low, high] = [from, to].map((years) => fromSettings(item, { ...facts, skills: [{ name: asked.topic[0].toUpperCase() + asked.topic.slice(1), years }] }, at));
     return low && high && JSON.stringify([low.text, low.values]) === JSON.stringify([high.text, high.values]) ? low : null;
   }
 
@@ -407,16 +407,21 @@ globalThis.applyAnswers = (() => {
   //   group: company (about this one company), facts, words (their own), agree (a statement they say yes or no to). input: tap, number, text, long. picks: what a tap writes into a box to type in
   const ABOUT = /\b(?:worked|employed|employee|employment|applied|interviewed|relatives?|related|family|friends?|know (?:anyone|someone)|refer\w*|recommend\w*|intern(?:ed)?|volunteer\w*|alum\w*)\b/, OURS = /@co|\b(?:this|our|the) (?:company|organization)\b|\bwith us\b|\bfor us\b|\bto us\b|\bour (?:team|employees)\b/;
   const WORDS = /\b(?:why|describe|tell (?:us|me)|explain|example|share|walk (?:us|me)|elaborate|strategies|in your own words)\b|\bwhat (?:makes|interests|attracted|excites|motivates)\b/i;
+  const WHOLE = /\b(?:experience|years?|knowledge|background in|fluency|proficiency|ability|(?:legal|unrestricted|the) right|authorization|permission|transportation|vehicle|car|truck|licen[sc]e|driverlicense|certification|certificate|certified|diploma|ged|disability|clearance|non-?compete|conviction|felony|misdemeanor|passport|permit|(?:handler'?s?|medical|social security|green) card|own tools|insurance|smartphone|computer|internet|citizenship|sponsorship|sponsor|driving record|(?:form of|photo) id|second job)\b/;
+  const MORE_THAN_YES = /^is there\b|\b(?:referr\w*|referral|promo\w*|voucher|coupon|invit\w*|pin|password|related|relatives?|another|elsewhere|specific|certain|particular|favou?rite|target|accommodations?|expires?|expired|reasons?|upload|tell|share|summari[sz]e|note|sample|(?:for|to) (?:an )?interview|prefer an?)\b/;
   function shape({ ask, kind, options }, company) {
     const text = kind === 'text' || kind === 'long', { rule } = globalThis.applyQuestions?.classify({ ask, options: options || [], many: kind === 'many', kind: kind === 'long' ? 'textarea' : kind }, { company }) || {}, low = globalThis.applyQuestions?.tidy(ask, company).low || ask.toLowerCase();
-    const pledge = /\bdo you (?:understand|agree|acknowledge|consent|certify|waive|authorize|give (?:us )?(?:your )?(?:permission|consent))\b/i.test(ask), agree = pledge || ALWAYS_STOP.test(ask) || /^\W*(?:i (?:understand|have read|acknowledge|consent|agree|certify)|by (?:providing|submitting|applying|checking)|please read)\b/i.test(ask), plainFact = /\b(?:name|address|phone|e-?mail|languages?|references?|list|days|hours|years|rate|salary|pay|licen[sc]\w*|certif\w*|position|date|when)\b/;
+    const pledge = /\bdo you (?:understand(?! (?:spoken |written |basic |some |any )?(?:spanish|english|french|german|chinese|mandarin|arabic|russian|portuguese|korean|vietnamese|how)\b)|agree|acknowledge|consent|certify|waive|authorize|give (?:us )?(?:your )?(?:permission|consent))\b/i.test(ask), agree = pledge || ALWAYS_STOP.test(ask) || /^\W*(?:i (?:understand|have read|acknowledge|consent|agree|certify)|by (?:providing|submitting|applying|checking)|please read)\b/i.test(ask), plainFact = /\b(?:name|address|phone|e-?mail|languages?|references?|list|days|hours|years|rate|salary|pay|licen[sc]\w*|certif\w*|position|date|when)\b/;
     const ours = rule?.here && rule.needs !== 'heard' || ABOUT.test(low) && OURS.test(low) && ask.length < 260 && !/sponsor|authori[sz]|\bvisa\b/.test(low);
     const group = agree && (!text || pledge) ? 'agree' : ours ? 'company' : text && WORDS.test(ask) || kind === 'long' && !rule && !plainFact.test(low) && !/^(?:are|do|does|did|have|has|can|could|will|would|is) /.test(low) ? 'words' : 'facts';
     const skill = skillOf(ask, company), extra = skill ? { remember: true } : {};
     if (!text) return { group, input: 'tap', ...extra };
     if (/\bhow many (?:total )?years\b|^years /.test(low) && !WORDS.test(ask) && !/\?.*\w/.test(low)) return { group, input: 'number', number: { min: 0, max: 60, unit: 'years' }, ...extra };
     // a box to type in for a plain yes or no. Where they ask for more than that, it stays a box to type in
-    const more = /\?.*\w|\bany(?:thing|one|body|where)?\b|\b(?:something|someone|locations?|dates?|numbers?|links?|websites?|profiles?|portfolios?|expectations?|preferred|preferences?|questions?|vacations?|allergies|languages|skills|certifications|licenses|references|hobbies|interests|goals|comments|concerns|plans|requirements|restrictions|limitations|salary|username|handle|address|e-?mail|phone)\b/;
+    const more = /\?.*\w|\bany(?:thing|one|body|where)?\b|\b(?:something|someone|locations?|dates?|numbers?|links?|websites?|profiles?|portfolios?|expectations?|preferred|preferences?|questions?|vacations?|allergies|languages|skills|certifications|licenses|references|hobbies|interests|goals|comments|concerns|plans|requirements|restrictions|limitations|salary|username|handle|address|e-?mail|phone|codes?|notice period|best time|github|linkedin|twitter|instagram|facebook|contact|nickname|deadline|timeline|budget|availability|schedule|manager|supervisor|reference|degree|major|gpa)\b/;
+    // to have, need or get something is a plain yes or no only for the things in WHOLE. A code, a name, an offer or a referral: they want to know which
+    const things = /^(?:do|does|did|have|has|will|would|are) (?:you|we|your) (?:\w+ )?(?:have|hold|own|possess|carry|got|get|gotten|receive|received|given|need|require|use|prefer|want)\b/.test(low);
+    if (things && !WHOLE.test(low) || MORE_THAN_YES.test(low)) return { group, input: group === 'words' ? 'long' : 'text', ...extra };
     if (group !== 'agree' && !more.test(low) && /^(?:are|do|does|did|have|has|can|could|will|would|is) (?:you|your|this|that|our|the|there|any|anyone|someone)\b/.test(low) && !/\bif\b/i.test(ask) && !/\bany days\b|\bwhich\b|\bwhat\b|\bwhen\b|\bwho\b|\bhow\b|\blist\b|\bname\b|\bspecify\b|\bprovide\b|\bor (?!any\b|more\b|older\b|equivalent\b)/.test(low) && !WORDS.test(ask)) return { group, input: 'tap', picks: ['Yes', 'No'], ...extra };
     return { group, input: group === 'words' ? 'long' : 'text', ...extra };
   }
