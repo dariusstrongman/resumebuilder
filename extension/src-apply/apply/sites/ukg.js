@@ -24,6 +24,7 @@
     host: /^(recruiting2?\.ultipro\.com|recruiting\.ultipro\.ca|[\w-]+\.rec\.pro\.ukg\.net)$/,
     open: (url) => { const hit = url.pathname.match(PATH); return hit && /^[0-9a-f-]{36}$/i.test(id(url)) ? `${url.origin}/${hit[1]}/JobBoard/${hit[2]}/OpportunityApply?opportunityId=${id(url)}` : ''; },
     key: (url) => PATH.test(url.pathname) ? id(url).toLowerCase() : '',
+    inside: (url) => /\/OpportunityApply\/ApplicationSubmitted\/?$/i.test(url.pathname),   // its receipt names the application, not the job
     form: () => /\/OpportunityApply\/?$/i.test(location.pathname) && page()?.querySelector('[data-automation="btn-submit"]') ? over() || page() : null,
     step: () => over() ? `${over().id}/${cards().length}` : page() ? 'form' : '',   // an editor that opens is a new step, and so is the next one after "Save"
     submit: () => over() ? null : page()?.querySelector('[data-automation="btn-submit"]') || null,

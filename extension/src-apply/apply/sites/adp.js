@@ -42,7 +42,7 @@
     required: (item) => { const label = item.el.id && document.querySelector(`label[for="${CSS.escape(item.el.id)}"]`); return item.kind === 'file' || item.el.getAttribute('aria-required') === 'true' || /\*\s*$/.test(words(label)); },
     fields: (item) => {
       const id = item.el.id;
-      if (GIVEN.test(id)) return item.el.value.replace(/^\+1$/, '').trim() ? 'none' : NEW[id] || 'none';
+      if (GIVEN.test(id)) return NEW[id] || 'none';   // typed at the sign-up. The same as we know: fine. Anything else stays and is shown to them, see fill
       if (/^personalInfomation/.test(id)) return FIXED[id] || 'none';
       return FIXED[id] || (/^PersonalAddress|^desiredSalary|^add_info/.test(id) || id === 'electronicSignature' ? 'none' : undefined);
     },
@@ -52,6 +52,7 @@
     value: (item) => { const { el } = item; return el.matches(LIST) || el.matches(SELECT) ? listed(el) : el.matches(RADIO) ? el.querySelector('sdf-radio-button[aria-checked="true"]')?.getAttribute('label') || '' : item.kind === 'pick' ? picked(el) : item.kind === 'choice' ? el.checked ? 'Yes' : '' : el.type === 'tel' || /MobileNumber/.test(el.id) ? el.value.replace(/^\+1$/, '') : undefined; },
     fill: async (item, want, key, tools) => {
       const { el } = item, { press, put, until, wait } = tools;
+      if (GIVEN.test(el.id) && el.value.replace(/^\+1$/, '').trim()) return false;
       if (item.kind === 'choice' || el.matches(SELECT)) return false;
       if (el.matches(RADIO)) { const hits = [...el.querySelectorAll('sdf-radio-button')].filter((each) => want.test(each.getAttribute('label') || words(each))); if (hits.length !== 1) return false; press(hits[0]); await wait(60); return hits[0].getAttribute('aria-checked') === 'true'; }
       if (el.matches(LIST)) {

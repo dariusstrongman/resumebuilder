@@ -17,5 +17,5 @@ export function send(form, required, showError) {
     location.href = form.next;
   };
 }
-const tell = (what) => fetch('/practice-' + what, { method: 'POST', body: JSON.stringify(window.truth()) }).catch(() => {});
+const tell = (what) => fetch('/practice-' + what + '?' + encodeURIComponent(window.__practice.form.name), { method: 'POST', body: JSON.stringify(window.truth()) }).catch(() => {});
 export const esc = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

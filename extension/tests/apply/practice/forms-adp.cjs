@@ -1,9 +1,9 @@
 // Nine practice forms of ADP Workforce Now, each a wizard of several pages. "Harbor Co" is invented; the questions and the job blocks are ours.
 const fs = require('fs'), path = require('path'), { asks, contact, job, school } = require('./asks.cjs');
 const base = JSON.parse(fs.readFileSync(path.join(__dirname, '../sites/adp/shapes.json')))['adp-01'].pages[0].fields;
-const KIND = { yesno: 'sdfradio', select: 'sdfradio', tick: 'sdfradio', text: 'text', textarea: 'textarea' }, SIGNUP = '+1 202 555 0143';
+const KIND = { yesno: 'sdfradio', select: 'sdfradio', tick: 'sdfradio', text: 'text', textarea: 'textarea' };
 const RIGHT = { personalInfomationMiddleName: contact.middle, PersonalAddress_country: contact.country, PersonalAddress_address_line1: contact.street, PersonalAddress_address_line2: contact.street2, PersonalAddress_city: contact.city, PersonalAddress_state: contact.state, PersonalAddress_postalCode: contact.zip };
-const GIVEN = { personalInfomationFirstName: (p) => p.first, personalInfomationLastName: (p) => p.last, personalInfomationEmail: (p) => p.email, personalInfomationMobileNumberError: () => SIGNUP };
+const GIVEN = { personalInfomationFirstName: (p) => p.first, personalInfomationLastName: (p) => p.last, personalInfomationEmail: (p) => p.email, personalInfomationMobileNumberError: (p) => p.phone };
 function build(name, n, { pages = [], selfid = false, work = 0, after = 'thanks', slow = 0, hostile }) {
   let count = 0; const fields = [];
   const own = (each) => { const id = `question_${count++}`; fields.push({ ...each, id }); return { id, kind: KIND[each.kind], label: each.label, required: !!each.required, date: each.date, ...(KIND[each.kind] === 'sdfradio' ? { options: each.options || ['I agree', 'I do not agree'] } : {}) }; };
