@@ -1413,7 +1413,7 @@
                 },
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
-            if (on.autopilot !== true) { if (window.ATSAutopilotEarly) ATSAutopilotEarly.off(); } else Promise.all([part('script', '/assets/autopilot-page.js?v=1230g'), part('link', '/assets/glide.css?v=1230a'), part('link', '/assets/autopilot-page.css?v=1230i')]).then(function() {
+            if (on.autopilot !== true) { if (window.ATSAutopilotEarly) ATSAutopilotEarly.off(); } else Promise.all([part('script', '/assets/autopilot-page.js?v=1230h'), part('link', '/assets/glide.css?v=1230a'), part('link', '/assets/autopilot-page.css?v=1230i')]).then(function() {
                 var row = document.createElement('div'); row.hidden = true; document.getElementById('feedView').before(row);
                 ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },

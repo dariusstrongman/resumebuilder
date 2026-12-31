@@ -135,6 +135,7 @@
         fits = { bad: true }; tell(true);
       }, now ? 0 : 600);
     }
+    async function known_() { for (var i = 0; ; i++) { var a = await A.fits(r); if (!a || a.reason !== 'often' || i > 3) return a; await new Promise(function (y_) { setTimeout(y_, 1100); }); } }      // is the place known? The server counts once a second at most: 'too often' is no yes, so it is asked again
     function tell(say) {
       if (!count) return; count.classList.remove('is-wait'); count.replaceChildren(); if (!fits) return; if (fits.field) return void add(count, el('span', '', fits.field === 'place' ? 'We do not know that place yet.' : 'Something here does not fit yet.'));
       if (fits.bad) return void add(count, el('span', '', 'We could not count the jobs just now. You can go on.'));
@@ -207,7 +208,7 @@
       var words = only ? 'Save' : 'Next', nxt = button('submit-btn au-go', words, async function (b) {
         if (b.disabled) return; var bad = check(); oops.hidden = !flat(bad); oops.textContent = flat(bad); if (bad) return; b.disabled = true; b.textContent = 'Saving';
         try {
-          if (st.state === 'new') { if (id === 'where' && r.remote !== 'only') { var ok_ = await A.fits(r); if (ok_ && (ok_.field === 'place' || ok_.why === 'place')) throw Object.assign(new Error('x'), { field: 'place' }); } hold(); if (at !== id) return; if (id === 'jobs') missing.titles = false; if (id === 'where') missing.place = false; if (only) { only = false; snap = null; back(); } else go(LONG[i + 1]); return; }
+          if (st.state === 'new') { if (id === 'where' && r.remote !== 'only') { var ok_ = await known_(); if (ok_ && (ok_.field === 'place' || ok_.why === 'place')) throw Object.assign(new Error('x'), { field: 'place' }); } hold(); if (at !== id) return; if (id === 'jobs') missing.titles = false; if (id === 'where') missing.place = false; if (only) { only = false; snap = null; back(); } else go(LONG[i + 1]); return; }
           await save(); take(await sure(A.get())); if (at !== id) return; only = false; snap = null; if (st.agree === true) { came = 0; return root.location.replace('#autopilot/agree'); } o.say(st.state === 'running' ? 'Saved. It counts from the next job on.' : 'Saved.'); back();
         } catch (e) { if (at !== id) return; b.disabled = false; b.textContent = words; oops.textContent = e.field ? BAD[e.field] || 'Something here does not fit. Look it over.' : why(e); oops.hidden = false; }
       });
@@ -240,7 +241,7 @@
       var no = function (w, f) { oops.textContent = w; oops.hidden = !w; if (f) f.focus(); };
       frame('Here is what we will look for', parts, [button('submit-btn au-go', 'Next', async function (b) {
         no(''); if (t_ && flat(t_.input.value) && !t_.put()) return; if (!r.titles.length) { t_.bad('Type at least one job title, like "store manager".'); return t_.input.focus(); } if (r.remote !== 'only' && !flat(r.place)) return no('Type your city and state, or a ZIP code.', p_ && p_.input); if (!resume) return no('You need a saved resume first.');
-        if (p_ || fits && fits.field) { b.disabled = true; try { var a = await A.fits(r), f = a && (a.field || a.reason === 'search' && a.why); } catch (e) {} b.disabled = false; if (at !== 'rules') return; if (f === 'place') { if (!p_) { missing.place = true; rules(); } return (function () { var q = view.querySelector('.au-oops'); q.textContent = BAD.place; q.hidden = false; view.querySelector('#auPlace').focus(); })(); } }
+        if (p_ || fits && fits.field) { b.disabled = true; try { var a = await known_(), f = a && (a.field || a.reason === 'search' && a.why); } catch (e) {} b.disabled = false; if (at !== 'rules') return; if (f === 'place') { if (!p_) { missing.place = true; rules(); } return (function () { var q = view.querySelector('.au-oops'); q.textContent = BAD.place; q.hidden = false; view.querySelector('#auPlace').focus(); })(); } }
         hold(); go('agree');
       })], { at: way().indexOf('rules'), count: progress('rules'), line: count }); tell(); recount(true);
     }

@@ -17,6 +17,7 @@ It is still switched off: nothing is loaded or shown unless the server's status 
 - When nothing new came from the server, nothing is drawn again. The keyboard focus stays where it was.
 - "Show older ones" no longer loses the older ones at the next refresh.
 - WebKit, keyboard only: with Tab the permission now scrolls into view before the box. This failed at 390 on the starting branch too. The rule itself is unchanged.
+- An unknown place could get through when Save was pressed right after a live count: the server's "too often" was taken for a yes. Now it is asked again. The starting branch has this bug, and its old test fails on it when run without `--shots`.
 
 The permission text still comes from the server only, and the "What we never do" list is unchanged; tests compare both word for word. The server calls are the same ones. One is made sooner: coming back to the page asks again at once.
 
@@ -32,7 +33,7 @@ WebKit here is WebKitGTK, not Safari on a real iPhone. Layout shift is measured 
 | `scripts/test-autopilot-page.mjs` (was there) | 147 of 147 | 147 of 147 | 147 of 147 | 147 of 147 |
 | `scripts/test-autopilot-look.mjs` (new) | 125 of 125 | 125 of 125 | 125 of 125 | 125 of 125 |
 
-Also the new one in Chromium at 1024: 125 of 125. The only change to the old test is a `--lane` option, so WebKit runs side by side.
+Also the new one in Chromium at 1024: 125 of 125. The only change to the old test is a `--lane` option, so WebKit runs side by side. The old test is green with and without `--shots`.
 
 Neighbours, compared with the untouched starting branch. They fail there too, in the same places:
 - applications page: 2 of 206 fail, both on layout shift at the first visit
