@@ -14,13 +14,25 @@ function take(){return open().then(function(db){return new Promise(function(res)
  tx.oncomplete=function(){db.close();res(v)};tx.onerror=function(){res(null)}})}).catch(function(){return null}).then(function(v){
  if(!v){try{var raw=sessionStorage.getItem('atshack-handoff');if(raw){sessionStorage.removeItem('atshack-handoff');v=JSON.parse(raw)}}catch(e){}}
  return v&&v.at&&Date.now()-v.at<MAX_AGE?v:null})}
+// What is handed over is read by a person right before they pay: a saved resume keeps its bold words as **words**, and some employers send their posting as HTML. Only whole pairs of bold marks go (a lone star,
+// 5**2 and every word stay), and tags only where the posting really is HTML. The page it is read in is never shown: nothing in it runs or loads.
+function noMarks(t){return typeof t==='string'?t.replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g,function(all,words,at,s){return /\w/.test(s.charAt(at-1))?all:words}):t}
+function noTags(t){
+ if(typeof t!=='string')return t;var P='p|div|br|ul|ol|li|h[1-6]|b|strong|em|i|span|a|table|tr|td|section|script|style|img',read=function(h){return new DOMParser().parseFromString(h,'text/html')},d;
+ if(new RegExp('&lt;/?('+P+')\\b','i').test(t))t=read(t).documentElement.textContent;
+ if(!new RegExp('</?('+P+')(\\s[^>]*)?/?>','i').test(t))return t;
+ d=read(t);d.querySelectorAll('script,style,template,noscript,iframe,object,svg,title').forEach(function(x){x.remove()});d.querySelectorAll('br').forEach(function(x){x.replaceWith('\n')});
+ d.querySelectorAll('li').forEach(function(x){x.prepend('\n- ')});d.querySelectorAll('p,div,ul,ol,h1,h2,h3,h4,h5,h6,tr,section,article,table,blockquote').forEach(function(x){x.before('\n');x.after('\n')});
+ return d.body.textContent.replace(/[^\S\n]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/\n+(?=- )/g,'\n').trim()}
+function clean(v){return v&&typeof v==='object'?Object.assign({},v,typeof v.resumeText==='string'?{resumeText:noMarks(v.resumeText)}:{},typeof v.job==='string'?{job:noTags(v.job)}:{}):v}
 function putTailor(value) {
+  value = clean(value);
   return put(value, slot()).catch(function () {
     var fallback = Object.assign({}, value);
     delete fallback.file;
     sessionStorage.setItem('atshack-handoff', JSON.stringify(fallback));
   });
 }
-window.ATSHandoff={put:put,take:take,putTailor:putTailor,putBuilder:function(v){return put(v,'builder')}};
+window.ATSHandoff={put:put,take:take,putTailor:putTailor,putBuilder:function(v){return put(clean(v),'builder')}};
 })();
 
