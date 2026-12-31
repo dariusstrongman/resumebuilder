@@ -36,3 +36,4 @@ html[data-view=autopilot] .toast{top:calc(var(--bar) + 10px);bottom:auto}
 .au-words{position:relative;scroll-margin-top:calc(var(--bar) + 12px)}.au-mark{position:absolute;left:0;top:0;width:1px;height:1px}.au-mark[data-at=end]{top:auto;bottom:0}
 .au-sub+.au-file{margin-top:16px}
 .au-never small{display:block;margin-top:2px;font-size:15.5px;color:var(--ink-2)}
+.au .ap-list__b{flex-wrap:wrap}.au .ap-list__b .jf-plain{white-space:nowrap}
