@@ -160,12 +160,13 @@
                     else if (e.key === ' ') { e.preventDefault(); tabs[i].click(); }
                   });
                   // Back, Forward, the Account menu and links in the page.
+                  var keyed = 0; document.addEventListener('keydown', function () { keyed = Date.now(); root.removeAttribute('data-moved'); }, true);      // the page moved the focus itself (a link, Back): a ring is only for who uses the keys
                   window.addEventListener('hashchange', function (e) {
                     var job = /^#(jobs?|feed|edit|apply|autopilot\/do)\//.test(location.hash), back = /#(jobs|edit|apply|autopilot\/do)\//.test(e.oldURL) || /#job\//.test(e.oldURL) && fromHash() === 'jobs';      // from one job to the list: it stands where it was left (assets/jobs-page.js)
                     show(fromHash());
                     if (job) return;
                     if (window.scrollY > 0 && !root.hasAttribute('data-job') && !back) window.scrollTo(0, 0);
-                    if (!/^#(api|search|privacy)$/.test(location.hash) && (list.contains(document.activeElement) || document.activeElement === document.body)) { var on_ = list.querySelector('[aria-selected="true"]') || document.querySelector('#' + fromHash() + 'View h1'); if (on_) { if (!on_.hasAttribute('role')) on_.tabIndex = -1; on_.focus({ preventScroll: true }); } }
+                    if (!/^#(api|search|privacy)$/.test(location.hash) && (list.contains(document.activeElement) || document.activeElement === document.body)) { var on_ = list.querySelector('[aria-selected="true"]') || document.querySelector('#' + fromHash() + 'View h1'); if (on_) { if (!on_.hasAttribute('role')) on_.tabIndex = -1; if (Date.now() - keyed > 1500) root.setAttribute('data-moved', ''); on_.focus({ preventScroll: true }); } }
                   });
                   // Data that never comes: say so, keep the skeleton, never show made-up numbers.
                   window.ATSDashSlow = setTimeout(function () { document.getElementById('dashboard').classList.add('is-stuck'); }, 12000);

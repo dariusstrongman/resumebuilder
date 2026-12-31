@@ -19,7 +19,7 @@ html{background:linear-gradient(#0A1931,#0A1931) 0 0/100% var(--bar) no-repeat,#
 .dash :is(.page-h,.jf-head) h1{color:var(--ink)}
 /* the title of every tab: the same letters in the same place, whatever stands beside or under it. Only here, no page has its own */
 .dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:640 28px/1.25 var(--f-disp);font-variant-numeric:tabular-nums;letter-spacing:-.024em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:3px 0 0;font-size:15px;line-height:1.5}
-.dash.dash .page-h h1:is(:focus,:focus-visible){outline:0}      /* it only takes the focus so that a screen reader starts there */
+.dash.dash .page-h h1:is(:focus,:focus-visible),html[data-moved] .dash :is(h1,.acc-tab):focus-visible,html[data-moved] .dash .acc-tab:focus-visible::before{outline:0!important}      /* it only takes the focus so that a screen reader starts there */
 .dash.dash #feedView .jf-head{padding-top:4px}      /* the master has the title of Jobs 4px higher than the others, and the one of Resumes 2px higher and a little smaller */
 .dash.dash #resumesView .page-h{padding-top:6px}.dash.dash #resumesView .page-h h1{font-size:26px;font-weight:680;letter-spacing:-.012em;color:#111827}
 @media (max-width:900px){.dash.dash :is(.page-h,.jf-head),.dash.dash #feedView .jf-head,.dash.dash #resumesView .page-h{padding:0}.dash.dash #resumesView .page-h{margin-top:-2px}.dash.dash :is(.page-h,.jf-head) h1{font-size:24px}.dash.dash .jf-head :is(.jf-change,.jf-b--btn){margin-block:0}}

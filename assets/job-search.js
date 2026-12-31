@@ -157,9 +157,9 @@
       // ---- what it finds, live
       var number = el('strong', 'js-side__n'), sum = function (v) { number.dataset.n = v; }, bars = el('div', 'js-bars'), tip = el('div', 'js-tip'), note = el('p', 'js-note'), top = el('div', 'js-top'), oops = el('p', 'jf-bad'), go = el('button', 'g-btn g-btn--main', ''), over = button('js-link', 'Start over', again), kept = el('p', 'js-kept'), keptToo = null; go.type = 'submit'; oops.hidden = true; oops.setAttribute('role', 'alert');
       [bars, tip, note].forEach(function (x) { x.hidden = true; }); add(side, el('p', '', 'Jobs that fit'), number, bars, tip, note, top);
-      kept.append(had ? 'We keep this search for next time. ' : 'We keep your search for your next visit. You can change or clear it here at any time.'); if (had) { kept.append(button('js-link', 'Clear my search', clear)); keptToo = add(el('p', 'js-kept js-kept--low', 'We keep this search for next time. '), button('js-link', 'Clear my search', clear)); }      // a phone has no room for it beside the button: there it stands at the end
+      kept.append(had ? 'We keep this search for next time. ' : 'We keep your search for your next visit. You can change or clear it here at any time.'); if (had) keptToo = add(el('p', 'js-kept--low'), button('js-link', 'Clear my search', clear));      // a phone has no room for it beside the button: there it stands at the end
       add(foot, over, kept, go); var x_ = had && hit('js-x', '\u00D7', function () { shut(); }); if (x_) x_.setAttribute('aria-label', 'Close');
-      add(box, had && add(el('header'), title, x_), add(el('div', 'js-mid'), fields, side, keptToo), oops, foot, live); win.append(box); if (had) win.setAttribute('aria-labelledby', title.id);
+      add(box, had && add(el('header'), title, x_), add(el('div', 'js-mid'), add(fields, keptToo), side), oops, foot, live); win.append(box); if (had) win.setAttribute('aria-labelledby', title.id);
 
       var shown = null, lost = false, asking = false, again_ = false, timer = 0, dim = 0, dead = false, saving = false, asks = 0, rev = 0;      // shown: the last answer on the page. lost: the server does not find the place
       function prefs() {
