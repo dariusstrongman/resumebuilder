@@ -161,7 +161,7 @@ globalThis.applyAnswers = (() => {
   const sets = (names) => names.reduce((all, name) => [...all, ...all.map((each) => [...each, name])], [[]]);
   const SHIFTS = ['days', 'evenings', 'nights', 'weekends', 'holidays', 'overtime'];
   const LEARN = { age: ['under18', '18to20', '21plus'], driver: ['no', 'yes', 'clean'], transport: ['no', 'other', 'car'], shifts: sets(SHIFTS), hours: ['full', 'part', 'either'], site: sets(['onsite', 'hybrid', 'remote']).filter((each) => each.length),
-    lift: [0, 25, 50, 75, 100], stand: ['yes', 'no'], travel: [0, 10, 25, 50, 75, 100], relocate: ['yes', 'no'], background: ['yes', 'no'], drugtest: ['yes', 'no'], noncompete: ['none', 'has'], contactBoss: ['yes', 'no'],
+    lift: [...Array(301).keys(), Infinity], stand: ['yes', 'no'], travel: [...Array(101).keys()], relocate: ['yes', 'no'], background: ['yes', 'no'], drugtest: ['yes', 'no'], noncompete: ['none', 'has'], contactBoss: ['yes', 'no'],
     education: ['none', 'highschool', 'associate', 'bachelor', 'master', 'doctorate'], start: [0, 7, 14, 30, 60], pay: [], languages: [] };
   const tongues = globalThis.applyQuestionData?.LANGUAGES || [];
   const READ = {
@@ -169,6 +169,37 @@ globalThis.applyAnswers = (() => {
     pay: (text, raw) => { const hit = raw.match(/^\$?(\d[\d,]*(?:\.\d+)?) ?(?:per|an?|\/) ?(hour|hr|year|yr)\.?$/i); return hit ? { amount: +hit[1].replace(/,/g, ''), unit: /^h/i.test(hit[2]) ? 'hour' : 'year' } : undefined; },
     hours: (text) => ({ 'full-time': 'full', 'full time': 'full', 'part-time': 'part', 'part time': 'part', 'full-time or part-time': 'either', either: 'either', both: 'either' })[text],
     languages: (text) => { const words = text.replace(/\band\b/g, ' ').split(/\s+/).filter(Boolean); return words.length && words.every((word) => tongues.includes(word)) ? Object.assign(words.map((word) => ({ name: word[0].toUpperCase() + word.slice(1), level: 'fluent' })), { fluentOnly: true }) : undefined; }
+  };
+  // Only a plain question teaches anything. A place, a condition, an amount, one day or one job ("relocate to Dallas", "nights if needed", "on Saturdays",
+  // "for this position") makes the answer about that and nothing wider. So each setting has the whole questions it may be read from, and no others
+  const WILL = '(?:are you (?:currently )?(?:able|willing|available|open|prepared)(?: and (?:able|willing|available))? to|can you|will you|would you(?: be (?:able|willing|available))?(?: to)?)', AFTER = '\\s*\\??$';
+  const TURN = '(?:(?:nights?|overnights?|evenings?|weekends|holidays|overtime)(?: shifts?)?|(?:the )?(?:night|overnight|evening|day|1st|2nd|3rd|first|second|third) shifts?)', HS = '(?:high ?school (?:diploma|degree)|ged|equivalent)';
+  const TEACHES = Object.fromEntries(Object.entries({
+    age: '(?:are you|will you be) (?:currently )?(?:at least |over )?(?:the age of )?\\d\\d(?: years)?(?: old| of age)?(?: or older| or over| or above)?',
+    driver: 'do you (?:currently )?(?:have|hold|possess) an? (?:(?:valid|current|active) )*driverlicense',
+    transport: 'do you (?:currently )?have (?:a )?reliable (?:(?:means|form|method|source|mode) of )?(?:transportation|transport|car|vehicle)(?: to (?:and from )?work)?',
+    shifts: `${WILL} work (?:on |the )?${TURN}(?: and (?:on )?${TURN})*|(?:what|which) (?:days and )?shifts (?:are you available (?:to work|for)|can you work)`,
+    hours: '(?:are you (?:looking for|seeking|interested in|available for|available to work)|do you want) (?:fulltime|parttime)(?:,? (?:or )?(?:fulltime|parttime|prn))*(?: (?:work|employment|hours))?',
+    site: `${WILL} work (?:onsite|inperson)`,
+    lift: `${WILL} lift (?:up to |at least |a minimum of )?\\d+ ?(?:lbs?|pounds|kg|kilograms)(?: or more)?`,
+    stand: `${WILL} stand (?:and walk )?for (?:long|extended|prolonged) periods(?: of time)?`,
+    travel: `${WILL} travel(?: for (?:work|business))?(?: (?:up to )?\\d+ ?(?:%|percent)(?: of the time)?)?`,
+    relocate: `${WILL} relocate(?: for (?:work|a job))?`,
+    background: `${WILL} (?:undergo|submit to|complete|take) a background (?:check|screening)`,
+    drugtest: `${WILL} (?:undergo|submit to|complete|take) a (?:pre-?employment )?drug (?:test|screen|screening)`,
+    noncompete: '(?:are you (?:currently )?(?:bound by|subject to|under)|do you (?:currently )?have) (?:a|any) (?:(?:active|current|existing) )*noncompetes?(?: (?:or|and) nonsolicit)?(?: (?:agreements?|clauses?))?',
+    contactBoss: '(?:may|can|could) we contact your (?:current|present) employer',
+    education: `(?:what is (?:your|the) )?highest level of education(?: completed| achieved| attained| you have completed)?|do you (?:currently )?(?:have|hold|possess) (?:a|an|your) ${HS}(?:(?: or| ?\\/)? (?:a |an )?${HS})*`,
+    start: '(?:when (?:are you available|can you|could you|will you be available) to? ?(?:start|begin)(?: work| working)?|what is your (?:earliest |preferred |desired )?(?:available )?start date)',
+    pay: '(?:what (?:is|are) your )?(?:desired|expected|target|preferred) (?:hourly |annual )?(?:pay|salary|compensation|wage|rate|pay rate)(?: range| expectations?| requirements?)?|what are your (?:pay|salary|compensation|wage) (?:expectations|requirements)',
+    languages: 'what languages? ?s? (?:do|can) you speak fluently'
+  }).map(([key, pattern]) => [key, new RegExp(`^(?:${pattern})${AFTER}`)]));
+  const teaches = (key, ask, low) => TEACHES[key].test(low.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim()) && !/\b(?:if|when|as) (?:the |this )?(?:job|position|role|needed|necessary|required)\b/i.test(ask);
+  // the same or less than what they told us, never more: a diploma is not a GED, and a pound that is lifted once is not one that is lifted all day
+  const diploma = (low) => [/\bhigh ?school\b/.test(low) && 'diploma', /\bged\b/.test(low) && 'ged', /\bequivalent\b/.test(low) && 'equivalent'].filter(Boolean);
+  const MORE = {
+    lift: /\b(?:repeat|frequent|routine|continu|constant|regular|through|entire|whole|all day|long|prolonged|extended|carry|mov|push|pull|hours?)/i, shifts: /\bmorning|\d ?[ap]\.?m\b|\d:\d\d/i, stand: /\bhours?\b|\bwhole\b|\bentire\b|\bfull\b/i,
+    driver: /unrestricted|standing|clean|record/i, contactBoss: /authori[sz]|permit|allow/i, transport: /public|\bcar\b|vehicle|client|patient|sites/i, noncompete: /\bsigned\b|solicit|covenant|confiden|disclos|\bother\b|\bsimilar\b|\bany agreement|contract|obligation|restrict|\bagreements?\b.*\b(?:or|and)\b/i, travel: /overnight|international|domestic|region|abroad|visit|stay/i
   };
   const gave = (text) => { const low = plain(text); return { immediately: 'right away' }[low] || low; };
   const unset = (value) => value === undefined || value === null || value === '' || value === 'ask';
@@ -185,30 +216,44 @@ globalThis.applyAnswers = (() => {
         continue;
       }
       const { rule, q } = applyQuestions.classify({ ask, options: [], many: false, kind: 'text' }, at), key = rule?.needs;
-      if (!key || !(key in LEARN) || rule.here || /^(background|drugtest)$/.test(key) && !plainCheck(ask) || !unset(facts[key]) || q.follow) continue;
+      if (!key || !(key in LEARN) || rule.here || /^(background|drugtest)$/.test(key) && !plainCheck(ask) || !unset(facts[key]) || q.follow || !teaches(key, ask, q.low)) continue;
+      if (key === 'hours' && low === 'no' || key === 'noncompete' && low === 'yes' && /solicit/.test(q.low)) continue;   // no to one says nothing about the other, and a yes to two may be about one
+      if (key === 'education' && /^(yes|no)$/.test(low)) { if (/^do you\b/.test(q.low)) (more.diploma ||= []).push([diploma(q.low), low]); continue; }
       const read = READ[key]?.(low, answer[0].trim());
       if (/^(languages|pay)$/.test(key)) { (seen[key] ||= []).push(read === undefined || key === 'languages' && !/\bfluent/i.test(ask) ? 'ask' : read); continue; }
       const named = key === 'shifts' && !/^(yes|no)$/.test(low) ? /^any shift\b/.test(low) ? ['days', 'evenings', 'nights'] : ['days', 'evenings', 'nights'].filter((name) => new RegExp(`\\b${name.slice(0, -1)}s?\\b`).test(low.replace(/\ball days?\b/g, ' '))) : null;
-      if (named ? !named.length || /\bnot?\b|\bexcept\b|\bonly\b|\bafter\b|\bbefore\b/.test(low) : read === undefined && !/^(yes|no)$/.test(low) && !LEARN[key].some((value) => gave(applyQuestions.answer({ ask, options: [], many: false, kind: 'text' }, { ...facts, [key]: value }, at).text) === low)) continue;
+      if (named ? !named.length || /\b(?:not?|except|only|after|before|until|if|when|some|sometimes|occasional\w*|rare\w*|maybe|limited|once|twice|prefer\w*|per|every other)\b/.test(low) : read === undefined && !/^(yes|no)$/.test(low) && !LEARN[key].some((value) => gave(applyQuestions.answer({ ask, options: [], many: false, kind: 'text' }, { ...facts, [key]: value }, at).text) === low)) continue;
       const kept = (left[key] || LEARN[key]).filter((value) => {
         if (named) return named.every((name) => value.includes(name));
         if (read !== undefined) return value === read;
         const said = applyQuestions.answer({ ask, options: [], many: false, kind: 'text' }, { ...facts, [key]: value }, at);
         return /^(yes|no)$/.test(low) ? said.do !== 'fill' && !(key === 'shifts' && low === 'yes') || gave(said.text) === low : said.do === 'fill' && gave(said.text) === low;
       });
+      if (key === 'drugtest' && low === 'yes' && /pre-?employment/i.test(ask)) kept.before = true;   // fine with one before the job, nothing about later
+      if (key === 'travel' && low === 'yes' && !/\d/.test(ask)) more.travels = true;
       left[key] = kept;
     }
     for (const key of Object.keys(left)) if (!left[key].length || left[key].length === LEARN[key].length) delete left[key];   // they don't fit together, or say nothing
+    for (const key of ['lift', 'travel']) if (left[key]) left[key] = [Math.min(...left[key]), Math.max(...left[key])];   // likewise the least and the most
     // the fewest and the most shifts they may mean. What is true for both is true for everything between them
     if (left.shifts) left.shifts = [SHIFTS.filter((name) => left.shifts.every((each) => each.includes(name))), SHIFTS.filter((name) => left.shifts.some((each) => each.includes(name)))];
     for (const key of Object.keys(seen)) if (new Set(seen[key].map((each) => JSON.stringify(each))).size === 1 && seen[key][0] !== 'ask') left[key] = [seen[key][0]];
     return { left, more };
   }
+  // a yes to "diploma or GED" is no yes to one of them, and a no to one is no no to the other
+  function fromDiploma(item, facts, at, told) {
+    if (!told || !unset(facts.education) || item.kind === 'text' || item.kind === 'long' || (item.options || []).map(plain).sort().join() !== 'no,yes') return null;
+    const { rule, q } = applyQuestions.classify({ ask: item.ask, options: item.options, many: false, kind: item.kind }, at);
+    if (rule?.needs !== 'education' || q.follow || !teaches('education', item.ask, q.low) || !/^do you\b/.test(q.low)) return null;
+    const asked = diploma(q.low), said = new Set(told.filter(([kinds, answer]) => answer === 'yes' ? kinds.every((kind) => asked.includes(kind)) : asked.every((kind) => kinds.includes(kind))).map(([, answer]) => answer));
+    return asked.length && said.size === 1 ? { ...yesNo([...said][0]), text: said.has('yes') ? 'Yes' : 'No', topic: 'education' } : null;
+  }
   const WITH = { driver: ['transport'], shifts: ['hours', 'site'], site: ['hours'], lift: ['stand'] };   // questions that read two settings
-  function fromLearned(item, facts, at, left) {
+  function fromLearned(item, facts, at, { left, more: { travels } }) {
     if (!globalThis.applyQuestions || !Object.keys(left).length || STOP_BUT_TEXTS.test(item.ask)) return null;
     const list = /^(pick|select|choice|own)$/.test(item.kind), { rule } = applyQuestions.classify({ ask: item.ask, options: list ? item.options : [], many: !!(item.multi || item.many), kind: item.kind === 'long' ? 'textarea' : item.kind }, at);
-    if (!rule) return null;
+    if (!rule || MORE[rule.needs]?.test(item.ask) || rule.needs === 'travel' && left.travel?.[0] > 0 && left.travel[0] < 100 && !travels && !/\d/.test(item.ask) ||   // up to 10% is no yes to any travel
+       left[rule.needs]?.before && !/pre-?employment|\b(?:hiring process|prior to|before)\b/i.test(item.ask)) return null;
     const open = [rule.needs, ...WITH[rule.needs] || []].filter((key) => left[key] && unset(facts[key]));
     if (!open.length) return null;
     let one = null;
@@ -220,9 +265,7 @@ globalThis.applyAnswers = (() => {
     return one;
   }
   // Questions no setting holds. Two wordings of the same one get the same answer. `no`: only a No goes over, because a Yes may be about one half of it
-  const JOB = '(?:the|this|a|any) (?:job|position|role)(?: (?:for which|that) you are (?:applying|being considered)(?: for)?| you are applying for)?';
   const TWINS = [
-    ['functions', new RegExp(`^(?:can you|are you able to|will you be able to) perform (?:all )?(?:of )?the essential (?:job )?(?:functions|duties|functions and duties|job functions) of ${JOB} (?:either )?with or without (?:a )?reasonable accommodations?$`)],
     ['fired', /^have you ever been (?:involuntarily )?(?:discharged|terminated|fired|dismissed|let go)(?: from (?:a|any) (?:job|position)| from employment| by an employer)? or asked to resign(?: (?:from (?:a|any) (?:job|position)|from employment|by an employer|in lieu of (?:termination|discharge)|by any employer))?$/, 'no'],
     ['free', /^(?:please )?(?:tell usa? |indicate |list )?(?:(?:what|which) (?:days|times|hours|shifts|days and times|days and shifts|days and hours|days hours|days times) (?:are you|can you be) available(?: to work| for work)?(?: from monday through sunday)?|your availability(?: for each day of the week)?)$/, 'text'],
     ['certs', /^what (?:active |current |professional |valid )*(?:certifications?|certificates)(?: or certificates)? do you (?:currently |presently )?(?:hold|have)$/, 'text'],
@@ -244,7 +287,10 @@ globalThis.applyAnswers = (() => {
   function fromTwin(item, own) {
     const kind = same(item.ask);
     if (!kind || ALWAYS_STOP.test(item.ask) || !own.length) return null;
-    const answers = [...new Set(own.filter((each) => same(each.ask)?.[0] === kind[0] && !ALWAYS_STOP.test(each.ask)).map((each) => each.answer.length === 1 ? each.answer[0] : ''))];
+    // days is not shifts: what they told us has to cover every one of the words that is asked for
+    const parts = (ask) => kind[0] !== 'free' ? [] : /availability/i.test(ask) ? ['day'] : ['day', 'time', 'hour', 'shift'].filter((word) => new RegExp(`\\b${word}s?\\b`, 'i').test(ask));
+    const covers = (ask) => { const have = parts(ask); return kind[0] !== 'free' || have.includes('day') && have.length > 1 || parts(item.ask).every((part) => have.includes(part)); };
+    const answers = [...new Set(own.filter((each) => same(each.ask)?.[0] === kind[0] && covers(each.ask) && !ALWAYS_STOP.test(each.ask)).map((each) => each.answer.length === 1 ? each.answer[0] : ''))];
     if (answers.length !== 1 || !answers[0]) return null;
     const [answer] = answers, low = plain(answer), list = item.kind !== 'text' && item.kind !== 'long';
     const goes = (text) => ({ text, topic: kind[0], test: (now) => plain(now) === plain(text) });
@@ -265,7 +311,7 @@ globalThis.applyAnswers = (() => {
   }
   // "No, I hold no professional license" covers each one a state board gives. Nothing else: a forklift card or a driver's license is another thing
   const LICENCE = /^(?:do you (?:currently |presently )?(?:hold|have|possess) (?:an? |your )?(?:current |valid |active |unrestricted |unencumbered |and |\/)*[\w .'/-]{0,60}\blicen[sc]e\b|are you (?:an? )?(?:currently )?licen[sc]ed\b)/;
-  const BOARD = /\b(?:r n|rns?|lpns?|lvns?|np|fnp|aprn|nurses?|nursing|occupational therapist|physical therapist|speech language pathologist|respiratory therapist|phlebotomy|pharmacist|pharmacy|dentist|dentistry|dental|physician|social worker|cosmetolog\w+|psychologist|counselor|electrician|plumber|attorney)\b/;
+  const BOARD = /\b(?:r n|rns?|lpns?|lvns?|np|fnp|aprn|nurses?|nursing|occupational therapist|physical therapist|speech language pathologist|respiratory therapist|phlebotomy|pharmacist|pharmacy|dentist|dentistry|dental|physician|social worker|psychologist|attorney)\b/;
   function fromLicence(item, own) {
     const low = plain(item.ask), said = own.filter((each) => /^do you (?:currently )?(?:hold|have) (?:a|any) professional licen[sc]es?\b/.test(plain(each.ask)));
     if (!said.length || !said.every((each) => plain(each.answer.join(' ')) === 'no') || !LICENCE.test(low) || !BOARD.test(low) || /\bdriv|\bcertifi(?:ed|cat\w+)\b(?!.*\blicen[sc]e\b)|\bnot\b|\bor\b(?!.*\blicen)|\bplan|\bobtain|\beligible|\bwilling|\bexperience|\bexpir|\brevok|\bif\b/.test(low)) return null;
@@ -337,7 +383,7 @@ globalThis.applyAnswers = (() => {
       const said = fromFacts(item, mind, at) || (meaning(item.ask, company) ? null : fromSettings(item, mind, at));
       if (!said && JOINED.test(meaning(item.ask, company))) return fromJoined(item, own, at);
       if (said || meaning(item.ask, company)) return said;
-      return (own.length ? fromLearned(item, mind, at, known().left) || fromTwin(item, own) || fromLicence(item, own) : null) || notMine(item, others, at, match);
+      return (own.length ? fromLearned(item, mind, at, known()) || fromDiploma(item, mind, at, known().more.diploma) || fromTwin(item, own) || fromLicence(item, own) : null) || notMine(item, others, at, match);
     };
     // for a system's own file that reads its fields itself: the saved words, or null
     match.saved = (ask, whole) => { const hit = never(ask, whole) ? null : saved(ask); return hit && hit !== 'unclear' ? hit.answer : null; };
