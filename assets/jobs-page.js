@@ -35,7 +35,7 @@
   var MATCH = ['posting-match.js', 'job-match.js'], PAGE = ['job-page.css', 'job-emails.css', 'job-page.js', 'job-emails-texts.js', 'job-emails.js'].concat(MATCH);
 
   function mount(o) {
-    var store = o.store, uid = o.uid, query = '', closedOpen = false, matchOn = false, openId = '', page = null, blocks = null, turn = 0, came = false;
+    var store = o.store, uid = o.uid, query = '', pastOpen = false, matchOn = false, openId = '', page = null, blocks = null, turn = 0, came = false;
     var today = function () { return root.ATSDate.today(); }, sayDay = function (v) { return o.fmtDate(M.moment(v)); };
     var trouble = function (e) { return root.ATSFriendlyError(e, 'save'); };
 
@@ -144,8 +144,8 @@
     })();
 
     // ================================================================ the board
-    // Every application is one card, in the column of its state: what needs them (first), what is going out, sent, interview and offer, saved. Closed is a line under the board.
-    var listPart = $('listPart'), findIn = $('jobsFind'), noneEl = $('jobsNone'), closedEl = $('jobsClosed'), closedGo = $('closedGo'), closedList = $('closedList'), board = root.ATSAppsBoard.mount($('board'), $('boardTabs')), applying = null, waiting = !!o.applyOn && o.open && !store.failed && !o.trouble;
+    // Every application is one card, in the column of its state: what needs them (first), what is going out, sent, interview and offer, saved. Past is a closed drawer under the board: they said no, or 30 days went by without an answer. Nothing is deleted; any change (touched) brings a job up again.
+    var listPart = $('listPart'), findIn = $('jobsFind'), noneEl = $('jobsNone'), pastEl = $('jobsPast'), pastGo = $('pastGo'), pastList = $('pastList'), pastFan = $('pastFan'), QUIET = 30, board = root.ATSAppsBoard.mount($('board'), $('boardTabs')), applying = null, waiting = !!o.applyOn && o.open && !store.failed && !o.trouble;
     if (waiting) setTimeout(function () { live(applying); }, WAIT);
     function live(a) { applying = a || applying; if (waiting) { waiting = false; } draw(); }
     // One button for each card, the one that fits its state
@@ -158,6 +158,9 @@
     function meet(j) { var d = M.moment(j.interview_at); return d ? { '0': 'Today', '-1': 'Tomorrow' }[Math.round((M.moment(today()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5)] || short(j.interview_at) : ''; }
     function low(s) { return s.replace(/^(T|Y)/, function (c) { return c.toLowerCase(); }); }
     function clock(j) { return j.interview_at.length > 10 ? M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; }
+    function ago(v) { var d = v ? M.moment(v) : null; return d && !isNaN(d) ? (Date.now() - d) / 864e5 : 0; }
+    // sent, and 30 days without an answer, a change by the person or a day to follow up. A new mail that is kept with the job changes it too, so it comes up again
+    function quiet(j) { return j.stage === 'applied' && ago(j.applied || j.created_at) > QUIET && ago(j.touched) > QUIET && !(j.follow_up && ago(j.follow_up) < QUIET); }
     function titleOf(j) { return j.title || (j.company ? 'Job at ' + j.company : 'Untitled job'); }
     function doIt(j, kind, b) { if (kind === 'site') return setTimeout(function () { askSent = j.id; openPanel(j.id); }, 300); hold(b, function () { return kind === 'apply' ? o.applyFor.press(store.get(j.id) || j) : o.tailor({ job: store.get(j.id) || j }); }); }
     function actFor(j) { var k = doFor(j); return k[0] === 'site' ? { words: k[1], href: M.webLink(j.url) || panelHash(j.id), out: true, press: function () { doIt(j, 'site'); } } : { words: k[1], press: function (b) { if (/^(news|open)$/.test(k[0])) openPanel(j.id); else doIt(j, k[0], b); } }; }
@@ -183,24 +186,28 @@
     var stopAll = null, runFoot = el('div', 'bd__say');
     function drawList() {
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
-      var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], open_ = jobs.filter(function (j) { return j.stage !== 'closed'; }), closed = jobs.filter(function (j) { return j.stage === 'closed'; }), on = o.open && !bad && !waiting && jobs.length + flying.length + asks.length > 0;
+      var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], past = jobs.filter(function (j) { return j.stage === 'closed' || quiet(j); }), open_ = jobs.filter(function (j) { return past.indexOf(j) < 0; }), on = o.open && !bad && !waiting && jobs.length + flying.length + asks.length > 0;
       listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-wait', waiting && !bad); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) count(0);
       if (bad) $('jobsTroubleWords').textContent = o.trouble === 'plan' ? 'We could not check your plan, so your jobs are not shown. Nothing was changed.' : 'We could not load your jobs. They are still saved.'; if (!on) return;
       var all = jobs.length + flying.length; if (all < SEARCH_FROM && query) query = findIn.value = ''; $('jobsFindRow').hidden = all < SEARCH_FROM;
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });
       var cards = open_.map(function (j) { var z = cardOf(j); z.notes = j.notes; return z; }).sort(function (a, b) { return a.col === 'needs' && b.col === 'needs' ? rank[a.id] - rank[b.id] : a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }), items = flying.map(liveCard).concat(cards, asks.map(askCard)), needs = items.filter(function (z) { return z.col === 'needs'; }).length;
-      var hits = query ? items.filter(finds) : items, gone_ = query ? closed.filter(function (j) { return M.matches(j, query); }) : closed, running = flying.filter(function (x) { return x.kind === 'run'; }).length, room = applying && applying.today ? applying.today() : '';
+      var hits = query ? items.filter(finds) : items, gone_ = query ? past.filter(function (j) { return M.matches(j, query); }) : past, running = flying.filter(function (x) { return x.kind === 'run'; }).length, room = applying && applying.today ? applying.today() : '';
       if (running > 1 && !stopAll) stopAll = button('jobs-more', '', function () { applying.stopAll(stopAll); }); if (stopAll && !stopAll.disabled) { var w = 'Stop all ' + running; if (stopAll.textContent !== w) stopAll.textContent = w; }
       var foot = [el('p', '', ['You can close this page, we go on.', room].filter(Boolean).join(' '))].concat(running > 1 ? stopAll : []); if (runFoot.dataset.was !== foot[0].textContent + (running > 1)) { runFoot.dataset.was = foot[0].textContent + (running > 1); runFoot.replaceChildren.apply(runFoot, foot); }
       $('board').hidden = !hits.length && !!(query || gone_.length); if (!$('board').hidden) board.draw(hits, { all: !!query, talk: open_.some(function (j) { return j.stage === 'offer'; }) ? 'Interview and offer' : 'Interview', foot: { run: runFoot } }); count(needs);
-      closedEl.hidden = !gone_.length; if (gone_.length) { var shown = closedOpen || !!query; $('closedN').textContent = gone_.length; closedGo.setAttribute('aria-expanded', String(shown)); closedList.hidden = !shown; if (shown) drawClosed(gone_); }
+      pastEl.hidden = !gone_.length; if (gone_.length) drawPast(gone_);
       noneEl.hidden = !!(hits.length + gone_.length); if (!noneEl.hidden) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d. ';
     }
-    function drawClosed(jobs) {
-      var key = JSON.stringify(jobs.map(function (j) { return [j.id, j.title, j.company, j.reason, j.applied]; })); if (closedList.dataset.was === key) return; var f = document.activeElement, held = closedList.contains(f) && f.dataset.key; closedList.dataset.was = key;
-      closedList.replaceChildren.apply(closedList, jobs.map(function (j) { var li = el('li'), a = el('a', '', titleOf(j)); a.href = panelHash(j.id); a.dataset.key = 'open-' + j.id; li.append(a, el('span', '', j.title ? j.company : ''), el('span', '', [j.reason ? M.labelOf(M.REASONS, j.reason) : 'Closed', j.applied && 'sent ' + near(j.applied)].filter(Boolean).join(', '))); return li; })); if (held) { var b = closedList.querySelector('[data-key="' + root.CSS.escape(held) + '"]'); if (b) b.focus({ preventScroll: true }); }
+    function drawPast(jobs) {
+      var shown = pastOpen || !!query, no = jobs.filter(function (j) { return j.reason === 'rejected'; }).length, still = jobs.filter(quiet).length, rest = jobs.length - no - still, say = [no && no + ' said no', still && still + ' went quiet', rest && rest + ' closed'].filter(Boolean).join(', ');
+      pastEl.classList.toggle('is-open', shown); pastGo.setAttribute('aria-expanded', String(shown)); if ($('pastSay').textContent !== say) $('pastSay').textContent = say;
+      var key = JSON.stringify(jobs.map(function (j) { return [j.id, j.title, j.company, j.stage, j.reason, j.applied]; })); if (pastList.dataset.was === key) return; var f = document.activeElement, held = pastList.contains(f) && f.dataset.key; pastList.dataset.was = key;
+      function tile(j) { var t = el('i', 'bc__logo'); t.setAttribute('aria-hidden', 'true'); root.ATSAppsBoard.tile(t, j.company || j.title); return t; }
+      pastFan.replaceChildren.apply(pastFan, jobs.slice(0, 4).map(tile));
+      pastList.replaceChildren.apply(pastList, jobs.map(function (j) { var li = el('li'), w = el('span', 'bd-past__w'), a = el('a', '', titleOf(j)); a.href = panelHash(j.id); a.dataset.key = 'open-' + j.id; w.append(a); if (j.title && j.company) w.append(el('span', '', j.company)); w.append(el('span', '', quiet(j) ? 'No answer, sent ' + low(near(j.applied || j.created_at)) : (j.reason ? M.labelOf(M.REASONS, j.reason) : 'Closed') + (j.applied ? ', sent ' + low(near(j.applied)) : ''))); li.append(tile(j), w); return li; })); if (held) { var b = pastList.querySelector('[data-key="' + root.CSS.escape(held) + '"]'); if (b) b.focus({ preventScroll: true }); }
     }
-    closedGo.addEventListener('click', function () { if (query) return; closedOpen = !closedOpen; drawList(); });
+    pastGo.addEventListener('click', function () { if (query) return; pastOpen = !pastOpen; drawList(); if (pastOpen) setTimeout(function () { pastEl.scrollIntoView({ block: 'nearest', behavior: root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 420); });
     // the number on the tab is the number over the column "Needs you"
     function count(n) { var c = $('appsCount'), w = n ? String(n) : ''; if (c.textContent !== w) { c.textContent = w; $('tabJobs').setAttribute('aria-label', 'Applications' + (n ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : '')); } }
     findIn.addEventListener('input', function () { query = findIn.value.trim(); drawList(); });
@@ -255,8 +262,8 @@
         if (askSent === j.id) part('Did you apply?', [row([go_('Yes', function () { told(j, { stage: 'applied', applied: today() }, 'Moved to Sent.'); }, 'yes', true), go_('Not yet', function () { askSent = ''; panel.dataset.was = ''; drawPanel(); }, 'no')])]);
         else part('Next step', [k[0] === 'open' ? el('p', '', 'Your resume is ready. Add the link to the posting and you can apply from here.') : null, row([k[0] === 'site' ? (function () { var a = off('Apply', url, true); a.addEventListener('click', function () { setTimeout(function () { askSent = j.id; drawPanel(); }, 300); }); return a; })() : k[0] === 'open' ? to('Add the link', hash(j.id), 'link', true) : go_(k[1], function (b) { if (k[0] === 'apply') leavePanel(); doIt(j, k[0], b); }, 'go', true), go_('I applied already', function () { told(j, { stage: 'applied', applied: today() }, 'Moved to Sent.'); }, 'did')])]);
       }
-      var NEWS = { none: ['Nothing yet', { follow_up: inAWeek() }, 'We remind you in a week.'], talk: ['They want to talk', { stage: 'interview' }, 'Good news. It stands under Interview now.', [['Add the day', function () { location.hash = hash(j.id); }]]], offer: ['They made an offer', { stage: 'offer' }, 'Congratulations. It stands as an offer now.'], no: ['They said no', { stage: 'closed', reason: 'rejected' }, 'Moved to Closed.'] };
-      var news = { applied: ['none', 'talk', 'offer', 'no'], interview: ['offer', 'no'], offer: [] }[j.stage] || []; if (news.length) part('Any news?', [row(news.map(function (x) { var a = NEWS[x]; return go_(a[0], function () { told(j, a[1], a[2], a[3]); }, 'news-' + x); }))], 'jp-news');
+      var NEWS = { none: ['Nothing yet', { follow_up: inAWeek() }, 'We remind you in a week.'], talk: ['They want to talk', { stage: 'interview' }, 'Good news. It stands under Interview now.', [['Add the day', function () { location.hash = hash(j.id); }]]], offer: ['They made an offer', { stage: 'offer' }, 'Congratulations. It stands as an offer now.'], no: ['They said no', { stage: 'closed', reason: 'rejected' }, 'Moved to Past.'], up: ['Move it back to Sent', { stage: 'applied', reason: '' }, 'It stands under Sent again.'] };
+      var news = { applied: ['none', 'talk', 'offer', 'no'], interview: ['offer', 'no'], offer: [], closed: ['talk', 'offer', 'up'] }[j.stage] || []; if (news.length) part(j.stage === 'closed' ? 'Did they write back?' : 'Any news?', [row(news.map(function (x) { var a = NEWS[x]; return go_(a[0], function () { told(j, a[1], a[2], a[3]); }, 'news-' + x); }))], 'jp-news');
       if (j.follow_up && !d && j.stage !== 'closed') part('', [el('p', '', 'We remind you on ' + sayDay(j.follow_up) + '.')]);
       if (j.stage === 'saved' && matchOn && root.ATSJobMatch && j.posting.trim().length >= 100) { var m = el('div'); part('Your match', [m]); small_ = root.ATSJobMatch.mount(m, matchJob(j), { resumeText: latest(), small: true }); }
       if (gave) { var dl = el('dl', 'ap__sent'), det = el('details', 'jp-sent'), sum = el('summary', '', 'See the answers'); gave.rows.forEach(function (r) { var w = el('div'); w.append(el('dt', '', r[0]), el('dd', r[1] === 'Left empty' ? 'is-empty' : '', r[1])); dl.append(w); }); det.append(sum, dl); }
@@ -442,7 +449,7 @@
 
     store.onChange(function () { draw(); refreshJob(); if (!matchOn && store.jobs().some(function (j) { return j.posting.trim().length >= 100; })) need(MATCH).then(function () { matchOn = true; drawPanel(); }, function () {}); });
     draw();
-    return { draw: draw, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !closedOpen && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
+    return { draw: draw, live: live, route: function () { route(); routePanel(); }, changed: function (rid) { delete pdfs[rid]; delete askedFor[rid]; draw(); refreshJob(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !pastOpen && !query && !openId && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); refreshJob(); } };
   }
   root.ATSJobsPage = { mount: mount };
 })(window);

@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=20261230ap">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=20261230x"><link rel="stylesheet" href="/assets/dash-bar.css?v=1230a"><link rel="stylesheet" href="/assets/apps-board.css?v=1230b">
+    <link rel="stylesheet" href="/assets/account.css?v=20261230x"><link rel="stylesheet" href="/assets/dash-bar.css?v=1230a"><link rel="stylesheet" href="/assets/apps-board.css?v=1230c">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=20261230e">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230o">
@@ -180,7 +180,8 @@
                             <label class="jobs-find" id="jobsFindRow" hidden><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5"/></svg><span class="visually-hidden">Search your jobs</span><input type="text" id="jobsFind" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search your jobs"></label>
                             <div id="board"></div>
                             <p class="jobs-none" id="jobsNone" hidden><span id="jobsNoneWords"></span><button type="button" class="jobs-more jobs-more--in" id="jobsShowAll">Show all jobs</button></p>
-                            <section class="bd-closed" id="jobsClosed" aria-labelledby="closedGo" hidden><h2><button type="button" class="bd-closed__go" id="closedGo" aria-expanded="false" aria-controls="closedList">Closed <span class="bd__n" id="closedN"></span></button></h2><ul class="bd-closed__l" id="closedList" hidden></ul></section>
+                            <section class="bd-past" id="jobsPast" aria-labelledby="pastGo" hidden><h2><button type="button" class="bd-past__go" id="pastGo" aria-expanded="false" aria-controls="pastFold"><span class="bd__fan" id="pastFan" aria-hidden="true"></span><b>Past</b> <span class="bd-past__say" id="pastSay"></span></button></h2>
+                                <div class="bd-past__f" id="pastFold"><div><ul class="bd-past__l" id="pastList"></ul><p class="bd-past__note">A job moves here when they say no, or after 30 days without an answer. If you change something on it, it moves up again.</p></div></div></section>
                         </div>
                     </div>
                 </section>
@@ -415,9 +416,9 @@
 <script src="/assets/friendly-error.js?v=20261230zz5"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=20261230pdf"></script><script src="/assets/fail.js?v=20261230zz5"></script>
 <script src="/assets/saved-resumes.js?v=20261230words"></script>
-<script src="/assets/jobs.js?v=20261230v"></script>
-<script src="/assets/apps-board.js?v=1230a"></script>
-<script src="/assets/jobs-page.js?v=20261230ar"></script>
+<script src="/assets/jobs.js?v=20261230w"></script>
+<script src="/assets/apps-board.js?v=1230b"></script>
+<script src="/assets/jobs-page.js?v=20261230as"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script src="/assets/account-api.js?v=1228b"></script>

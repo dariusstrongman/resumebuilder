@@ -1,5 +1,5 @@
 /* assets/apps-board.js (12-30): the board of the tab Applications. assets/jobs-page.js says which cards there are and in which column each stands; this only draws them:
- * a column for each state that has cards (never fewer than two), the 6 newest in each, and on a phone one column at a time under a row of buttons with counts.
+ * a column for each state that has cards (never fewer than two), the 3 newest in each (2 on a phone) and the rest as a stack that opens inside the column (what needs the person is never stacked), and on a phone one column at a time under a row of buttons with counts.
  * A card is one element for as long as it lives, so it slides when its state changes. With reduced motion it is simply there. All text is set as text, never as HTML.
  *
  * ATSAppsBoard.mount(host, tabs: where the row of buttons goes on a phone) -> { draw(items, o), show(id), count(column), reset() }
@@ -7,7 +7,7 @@
  *   o = { all: every card of a column at once (a search), foot: { column: node }, talk: the name of the fourth column } */
 (function (root) {
   'use strict';
-  var FEW = 6, COLS = [['needs', 'Needs you', 'Nothing needs you now.'], ['run', 'Applying', ''], ['sent', 'Sent', 'Nothing sent yet.'], ['talk', 'Interview', ''], ['saved', 'Saved', '']];
+  var COLS = [['needs', 'Needs you', 'Nothing needs you now.'], ['run', 'Applying', ''], ['sent', 'Sent', 'Nothing sent yet.'], ['talk', 'Interview', ''], ['saved', 'Saved', '']];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function put(node, words) { if (node.textContent !== words) node.textContent = words; }
   function button(cls, f) { var b = el('button', cls); b.type = 'button'; b.addEventListener('click', f); return b; }
@@ -36,8 +36,8 @@
     var phone = root.matchMedia('(max-width:860px)'), calm = root.matchMedia('(prefers-reduced-motion:reduce)'), tabs = el('div', 'bd-tabs'), grid = el('div', 'bd'), cols = {}, cards = {}, more = {}, pick = '', chosen = false, drawn = false, last = null;
     tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
     COLS.forEach(function (d) {
-      var c = cols[d[0]] = { node: el('section', 'bd__c bd__c--' + d[0]), h: el('h2'), name: el('span', '', d[1]), n: el('span', 'bd__n'), list: el('ul', 'bd__l'), none: el('p', 'bd__none', d[2]), more: button('jobs-more bd__more', function () { more[d[0]] = !more[d[0]]; redraw(); if (!more[d[0]]) { c.node.scrollIntoView({ block: 'nearest', behavior: 'instant' }); } }), foot: el('div', 'bd__f'), tab: button('bd-tab bd-tab--' + d[0], function () { pick = d[0]; chosen = true; place(); }), tn: el('b'), tl: el('span', '', d[1]), size: 0 };
-      c.h.id = 'bd-' + d[0]; c.h.tabIndex = -1; c.node.setAttribute('aria-labelledby', c.h.id); c.list.id = 'bd-list-' + d[0]; c.more.setAttribute('aria-controls', c.list.id); c.h.append(c.name, ' ', c.n); c.tab.append(c.tn, ' ', c.tl); c.tab.dataset.col = d[0]; c.node.append(c.h, c.list, c.none, c.more, c.foot); grid.append(c.node); tabs.append(c.tab);
+      var c = cols[d[0]] = { node: el('section', 'bd__c bd__c--' + d[0]), h: el('h2'), name: el('span', '', d[1]), n: el('span', 'bd__n'), list: el('ul', 'bd__l'), none: el('p', 'bd__none', d[2]), more: button('bd__pile', function () { more[d[0]] = !more[d[0]]; redraw(); c.list.scrollTop = 0; }), fan: el('span', 'bd__fan'), said: el('span'), foot: el('div', 'bd__f'), tab: button('bd-tab bd-tab--' + d[0], function () { pick = d[0]; chosen = true; place(); }), tn: el('b'), tl: el('span', '', d[1]), size: 0 };
+      c.h.id = 'bd-' + d[0]; c.h.tabIndex = -1; c.node.setAttribute('aria-labelledby', c.h.id); c.list.id = 'bd-list-' + d[0]; c.more.setAttribute('aria-controls', c.list.id); c.fan.setAttribute('aria-hidden', 'true'); c.more.append(c.fan, c.said); c.h.append(c.name, ' ', c.n); c.tab.append(c.tn, ' ', c.tl); c.tab.dataset.col = d[0]; c.node.append(c.h, c.list, c.none, c.more, c.foot); grid.append(c.node); tabs.append(c.tab);
     });
     host.replaceChildren(grid); tabsAt.replaceChildren(tabs);
     // on a phone one column stands there: the one they chose, else what needs them, else what is going out, else what was sent
@@ -54,9 +54,10 @@
       var by = {}, live = {}; COLS.forEach(function (d) { by[d[0]] = []; }); items.forEach(function (z) { by[z.col].push(z); live[z.id] = 1; });
       var shown = COLS.map(function (d) { return d[0]; }).filter(function (k) { return by[k].length; }); if (!o.all) ['sent', 'needs'].forEach(function (k) { if (shown.length < 2 && shown.indexOf(k) < 0) shown.push(k); });
       COLS.forEach(function (d) {
-        var k = d[0], c = cols[k], list = by[k], few = o.all || more[k] ? list : list.slice(0, FEW); c.size = list.length; c.node.hidden = shown.indexOf(k) < 0; put(c.n, String(list.length)); put(c.tn, String(list.length)); if (k === 'talk') put(c.name, o.talk || d[1]);
+        var k = d[0], c = cols[k], list = by[k], few_ = phone.matches ? 2 : 3, deep = !o.all && k !== 'needs' && list.length > few_ + 1, open_ = deep && !!more[k], few = deep && !open_ ? list.slice(0, few_) : list; c.size = list.length; c.node.hidden = shown.indexOf(k) < 0; put(c.n, String(list.length)); put(c.tn, String(list.length)); if (k === 'talk') put(c.name, o.talk || d[1]);
         few.forEach(function (z, i) { var x = cards[z.id] = cards[z.id] || card(z.id); x.set(z); if (c.list.children[i] !== x.li) c.list.insertBefore(x.li, c.list.children[i] || null); }); while (c.list.children.length > few.length) c.list.lastElementChild.remove();
-        c.none.hidden = !!list.length || !d[2]; c.more.hidden = !!o.all || list.length <= FEW; put(c.more, more[k] ? 'Show fewer' : 'Show all ' + list.length); c.more.setAttribute('aria-expanded', String(!!more[k]));
+        c.none.hidden = !!list.length || !d[2]; if (!deep) more[k] = false; c.node.classList.toggle('is-open', open_); c.more.hidden = !deep; c.more.classList.toggle('is-less', open_); put(c.said, open_ ? 'Stack them again' : list.length - few_ + ' more'); c.more.setAttribute('aria-expanded', String(open_)); c.more.setAttribute('aria-label', (open_ ? 'Stack them again' : list.length - few_ + ' more') + ': ' + c.name.textContent);
+        var under = deep && !open_ ? list.slice(few_, few_ + 3) : [], sign = under.map(function (z) { return z.company || z.title; }).join('|'); if (c.sign !== sign) { c.sign = sign; c.fan.replaceChildren.apply(c.fan, under.map(function (z) { var t = el('i', 'bc__logo'); tile(t, z.company || z.title); return t; })); } c.fan.hidden = !under.length;
         var foot = o.foot && o.foot[k] || null; if (c.foot.firstChild !== foot) { if (foot) c.foot.replaceChildren(foot); else c.foot.replaceChildren(); } c.foot.hidden = !foot;
       });
       Object.keys(cards).forEach(function (id) { if (!live[id]) { cards[id].li.remove(); delete cards[id]; } }); place(); drawn = true;
@@ -70,8 +71,8 @@
       var id = key.replace(/^(open|do)-/, ''), c = cards[id], b = c && c.li.isConnected && ((key[0] === 'd' && c.act) || c.name), l = !b && col && col.querySelectorAll('.bc__t'); if (l && l.length) b = l[Math.min(Math.max(at, 0), l.length - 1)];
       if (!b || !b.getClientRects().length) b = COLS.map(function (d) { return cols[d[0]]; }).filter(function (z) { return z.h.getClientRects().length; }).map(function (z) { return phone.matches ? z.tab : z.h; })[0]; if (phone.matches && (!b || !b.getClientRects().length)) b = cols[pick].tab; if (b) b.focus({ preventScroll: true });
     }
-    if (phone.addEventListener) phone.addEventListener('change', place);
+    if (phone.addEventListener) phone.addEventListener('change', redraw);
     return { draw: draw, focus: function (id) { near('open-' + id, null, 0); }, on: function (id) { return !!cards[id]; }, rest: function () { return !Object.keys(more).some(function (k) { return more[k]; }); }, reset: function () { more = {}; } };
   }
-  root.ATSAppsBoard = { mount: mount };
+  root.ATSAppsBoard = { mount: mount, tile: tile };
 })(window);

@@ -59,7 +59,7 @@
     else if (!labelOf(STAGES, st)) stage = 'applied';   // a status this page does not know: shown, and never rewritten unless the person moves it
     return { id: row.id, title: row.role || '', company: row.company || '', stage: stage, reason: reason,
       applied: day(row.applied_at), was: day(n.meta.Applied), follow_up: meet ? '' : day(row.follow_up_at), interview_at: row.interview_at || n.meta.Interview || (meet ? day(row.follow_up_at) : ''),
-      thanked: day(row.thanked_on || n.meta.Thanked), url: row.source_url || '', posting: row.posting_text || n.posting, notes: n.notes, resumeId: row.resume_id || '', created_at: row.created_at || row.applied_at || '' };
+      thanked: day(row.thanked_on || n.meta.Thanked), url: row.source_url || '', posting: row.posting_text || n.posting, notes: n.notes, resumeId: row.resume_id || '', created_at: row.created_at || row.applied_at || '', touched: row.updated_at || row.created_at || '' };
   }
   // the columns that must change for these edits, and only those
   function toPatch(row, changes, today, columns) {
