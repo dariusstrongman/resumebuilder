@@ -197,7 +197,7 @@
     function drawList() {
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
       var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], past = jobs.filter(function (j) { return j.stage === 'closed' || quiet(j); }), open_ = jobs.filter(function (j) { return past.indexOf(j) < 0; }), on = o.open && !bad && !waiting && jobs.length + flying.length + asks.length > 0;
-      listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-wait', waiting && !bad); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) { count(0); facts([]); }
+      listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-wait', waiting && !bad); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) { if (!waiting || bad) count(0); facts([]); }      // still waiting: the number of the last visit stays
       if (bad) $('jobsTroubleWords').textContent = o.trouble === 'plan' ? 'We could not check your plan, so your jobs are not shown. Nothing was changed.' : 'We could not load your jobs. They are still saved.'; if (!on) return;
       var all = jobs.length + flying.length; if (all < SEARCH_FROM && query) query = findIn.value = ''; $('jobsFindRow').hidden = all < SEARCH_FROM;
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });
@@ -228,7 +228,7 @@
       n.replaceChildren.apply(n, [[sent, 'sent'], [talk, talk === 1 ? 'interview' : 'interviews']].filter(function (x) { return x[0]; }).map(function (x) { var d = el('span'); d.append(el('b', '', String(x[0])), ' ' + x[1]); return d; }));
     }
     // the number on the tab is the number over the column "Needs you"
-    function count(n) { var c = $('appsCount'), w = n ? String(n) : ''; if (c.textContent !== w) { c.textContent = w; $('tabJobs').setAttribute('aria-label', 'Applications' + (n ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : '')); } }
+    function count(n) { root.ATSDashTabs.number('jobs', n, o.uid); }
     findIn.addEventListener('input', function () { query = findIn.value.trim(); pastShut = false; drawList(); });
     $('jobsShowAll').addEventListener('click', function () { query = findIn.value = ''; drawList(); findIn.focus(); });
 

@@ -24,8 +24,9 @@ html[data-job],html[data-view=edit],html[data-view]:not([data-tab=jobs]):not([da
 .glide{position:absolute;left:0;top:0;z-index:0;border-radius:11px;background:#fff;opacity:0;pointer-events:none;transition:transform .42s var(--glide),width .42s var(--glide),height .42s var(--glide),opacity .2s}
 .bar a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:11px}
 html:not([data-auto]) #tabAuto{display:none!important}
-/* the numbers hang over their tabs, so the tabs never move: how many applications need the person, in yellow, and how many jobs fit, in a calm colour */
-.feed-n,.apps-n{font-variant-numeric:tabular-nums;position:absolute;top:1px;right:-3px;min-width:20px;padding:3px 5px;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12px/14px var(--f-text);text-align:center;box-shadow:0 0 0 2px #0D2443}.feed-n{background:#D5E0F3;color:#0B1F3A}.feed-n:empty,.apps-n:empty{display:none}
+/* the numbers in the tabs: how many jobs fit, how many applications need the person. Both stand inside their tab, right after its word, in one shape on every width. One and two digits take the same room;
+   the numbers of the last visit are there at the first paint (account.html), and one that comes or goes later opens or closes softly */
+.tab-n{flex:none;box-sizing:border-box;min-width:31px;max-width:64px;margin-left:7px;padding:0 7px;overflow:hidden;border-radius:var(--r-pill);background:var(--act);color:var(--act-ink);font:700 12.5px/20px var(--f-text);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;transition:min-width .3s var(--glide),max-width .3s var(--glide),margin .3s var(--glide),padding .3s var(--glide),opacity .2s}.tab-n:empty{min-width:0;max-width:0;height:20px;margin-left:0;padding:0;opacity:0}
 
 /* the account picture: the first letter of their name, in the brand's yellow */
 .dash .bar__act .nav__signin{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid rgba(255,255,255,.4);border-radius:var(--r-md);color:#fff;font:600 15px/1 var(--f-text);text-decoration:none}
@@ -56,7 +57,7 @@ html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720p
   .acc-tabs{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0;margin:0 -6px}
   .dash .acc-tabs a.acc-tab{flex:1 1 auto;min-height:40px;padding:0 8px;font-size:15.5px}
   .dash .bar__act .nav__signin{min-height:42px}.dash .bar__act .nav__signin[data-auth=in]{width:42px}
-  .apps-n{top:-5px;right:0}
 }
 @media (max-width:480px){#resumesSay{min-height:3em}}      /* its words change once the resumes are in: two lines or one, the page stands still */
-@media (max-width:640px){.feed-n{display:none}.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}
+@media (max-width:640px){.tab-n{min-width:26px;margin-left:5px;padding:0 5px;font-size:12px}.dash .acc-tabs a.acc-tab{padding:0 7px;font-size:15px}.settings-view>.set{padding:20px 20px 10px}.settings-view>.set>.set__t{padding:0}}
+@media (max-width:389px){.tab-n{margin-left:3px;padding:0 4px}.dash .acc-tabs a.acc-tab{padding:0 4px;font-size:14px}}

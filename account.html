@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/account.css?v=20261230x">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1230all">
     <link rel="stylesheet" href="/assets/glide.css?v=1230all">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1230all"><link rel="stylesheet" href="/assets/apps-board.css?v=1230all">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1230res"><link rel="stylesheet" href="/assets/apps-board.css?v=1230all">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1230all">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=20261230p"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1230all">
@@ -78,8 +78,8 @@
 <header class="bar"><div class="bar__in">
 <a class="logo logo--owner" href="#jobs" aria-label="ATSHack, your dashboard"><img src="/assets/brand/logo-dark.svg" alt="ATSHack" width="183" height="36"></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
-                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="feed-n" id="feedCount"></span></a>
-                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="apps-n" id="appsCount"></span></a>
+                    <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="tab-n" id="feedCount"></span></a>
+                    <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="tab-n" id="appsCount"></span></a>
                     <a role="tab" class="acc-tab" id="tabAuto" data-tab-name="auto" href="#autopilot" aria-controls="autopilotHost">Autopilot</a>
                     <a role="tab" class="acc-tab" id="tabResumes" data-tab-name="resumes" href="#resumes" aria-controls="resumesView">Resumes</a>
                     <i class="glide" id="tabGlide" role="presentation" aria-hidden="true"></i>
@@ -102,7 +102,15 @@
                     root.setAttribute('data-moved', ''); mark(name);
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
-                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); } };
+                  window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
+                    number: function (name, n, user) { number(name, n); nums[name] = n; nums.user = user; try { localStorage.setItem(KEEP, JSON.stringify(nums)); } catch (e) {} } };
+                  // The numbers in the tabs. What they were at this member's last visit stands there at the first paint, so nothing moves when they come (12-30).
+                  var nums = {}, me = '', KEEP = 'atsTabNums'; try { me = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); me = (me.currentSession || me).user.id; var kept = JSON.parse(localStorage.getItem(KEEP)); if (kept && kept.user === me) nums = kept; else localStorage.removeItem(KEEP); } catch (e) {}
+                  function number(name, n) {
+                    var t = document.getElementById(name === 'feed' ? 'tabFeed' : 'tabJobs'), c = t.querySelector('.tab-n'), w = n > 0 ? n > 999 ? '999+' : String(n) : ''; if (c.textContent !== w) c.textContent = w;
+                    t.setAttribute('aria-label', name === 'feed' ? 'Jobs' + (w ? ', ' + n.toLocaleString('en-US') + (n === 1 ? ' fits' : ' fit') : '') : 'Applications' + (w ? ', ' + n + (n === 1 ? ' needs you' : ' need you') : ''));
+                  }
+                  ['feed', 'jobs'].forEach(function (k) { if (nums[k] > 0 && Math.floor(nums[k]) === nums[k]) number(k, nums[k]); });
                   mark(root.getAttribute('data-tab') || 'jobs'); slide(true); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slide(true); }); all.concat(list).forEach(function (t) { ro.observe(t); }); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { slide(true); });
                   list.addEventListener('click', function (e) {
                     var t = e.target.closest('[role="tab"]');
@@ -456,7 +464,7 @@
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1230all"></script>
 <script src="/assets/apps-board.js?v=1230all"></script>
-<script src="/assets/jobs-page.js?v=1230all"></script>
+<script src="/assets/jobs-page.js?v=1230res"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -1518,7 +1526,7 @@
         function on(yes, total) {
             try { if (yes) localStorage.setItem('atsJobFeed', user.id); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
             if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
-            if (total !== undefined) document.getElementById('feedCount').textContent = total ? total.toLocaleString('en-US') : '';
+            if (total !== undefined) window.ATSDashTabs.number('feed', total || 0, user.id);
             if (!yes) window.ATSDashTabs.again();
             if (typeof jobsPage !== 'undefined' && jobsPage) jobsPage.draw();      // the job sites stand under Jobs for you when that tab is there
         }
@@ -1622,5 +1630,5 @@
     });
 })();
 </script>
-<script src="/assets/account-menu.js?v=20261230z" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
+<script src="/assets/account-menu.js?v=1230res" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
 </html>
