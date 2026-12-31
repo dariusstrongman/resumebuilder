@@ -39,7 +39,7 @@ function client() {
   } }) };
   const real = window.fetch;
   window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).startsWith('https://api.atshack.com/v1/') ? real('/__v1/' + String(u).slice(27), o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
-  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid } })); } catch (e) {}
+  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {} } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
@@ -103,7 +103,7 @@ export async function world(seed = {}) {
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
-    send(TYPES['.html'], (path === '/account.html' ? lines(readFileSync(f, 'utf8')) : readFileSync(f, 'utf8')).replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+    send(TYPES['.html'], (path === '/account.html' ? lines(readFileSync(f, 'utf8')) : readFileSync(f, 'utf8')).replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   }
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };

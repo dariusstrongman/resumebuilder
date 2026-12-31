@@ -29,6 +29,8 @@
     document.getElementById('apiBody').innerHTML = body;
   }
   frame();
+  // the first paint already has the place of My answers for whoever had it when they signed in: nothing in the menu moves when the account is read
+  try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); if ((t.currentSession || t).user.app_metadata.apply === true) document.getElementById('toAnswers').hidden = false; } catch (e) {}
   // Which part is open: the address says it. A part this person does not have opens Account.
   var has = { answers: false };
   function part() { var h = location.hash.slice(1); return PARTS[h] && (h !== 'answers' || has.answers !== false) ? h : 'settings'; }
