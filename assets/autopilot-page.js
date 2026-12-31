@@ -103,7 +103,8 @@
     }
     function hold() { if (!st.rules || st.state === 'new') try { root.sessionStorage.setItem(DRAFT, JSON.stringify(r)); } catch (e) {} }      // this tab only, until it is saved on the server
     var WHY = { plan: 'Your plan has ended. Autopilot needs a plan.', locked: 'Your account is locked. Write to us and we look into it.', off: 'Autopilot is switched off right now. Try again later.', mark: 'Autopilot is not open for your account yet.', unchecked: 'We could not check your plan just now. Try again in a minute.', paused: 'Autopilot is paused. Turn it on first.' };
-    function why(e) { return WHY[e.reason] || (root.navigator.onLine === false ? 'You are offline. Connect to the internet and try again.' : e.message === 'signed-out' ? 'You were signed out. Sign in again.' : 'Our server did not answer. Try again in a minute.'); }
+    var FAR_ = 'We can\u2019t use this distance yet. Choose 10, 25, 50 or 100 miles.';      // our apply program may still know only these four
+    function why(e) { return e.field === 'miles' ? FAR_ : WHY[e.reason] || (root.navigator.onLine === false ? 'You are offline. Connect to the internet and try again.' : e.message === 'signed-out' ? 'You were signed out. Sign in again.' : 'Our server did not answer. Try again in a minute.'); }
     function plans() { var a = el('a', 'submit-btn', 'See plans'); a.href = '#plan'; return a; }
     var keyed = false; document.addEventListener('keydown', function () { keyed = true; }, true); document.addEventListener('pointerdown', function () { keyed = false; }, true);      // WebKit does not always say :focus-visible after Tab
     var again_ = null;      // what to do when the connection is back
@@ -156,7 +157,7 @@
     }
     function tell(say) {
       if (!count) return; count.classList.remove('is-wait'); count.replaceChildren(); wrong('place', fits && fits.field === 'place' ? BAD.place : ''); wrong('titles', fits && fits.field === 'titles' ? BAD.titles : '');
-      if (!fits) return void add(count, el('span', '', !r.titles.length ? 'Add a job, and we count what fits.' : 'Type your city and state, or a ZIP code.')); if (fits.field) return void add(count, el('span', '', fits.field === 'place' ? 'We do not know that place yet.' : 'Something here does not fit yet.'));
+      if (!fits) return void add(count, el('span', '', !r.titles.length ? 'Add a job, and we count what fits.' : 'Type your city and state, or a ZIP code.')); if (fits.field) return void add(count, el('span', '', fits.field === 'place' ? 'We do not know that place yet.' : fits.field === 'miles' ? FAR_ : 'Something here does not fit yet.'));
       if (fits.bad) return void add(count, el('span', '', 'We could not count the jobs just now. You can go on.'));
       if (!fits.fits) add(count, el('b', '', 'No open job fits right now.'), ' Try another job title, a longer way, or less strict rules.');
       else {
@@ -186,7 +187,7 @@
     async function keep() {
       clearTimeout(changed.t); if (!dirty || st.state === 'new') return; if (gap()) return saved('Not saved yet', true); var mine = edit; saved('Saving'); pressed();
       try { await save(); var a = await sure(A.get()); take(a); if (mine === edit) { dirty = false; if (JSON.stringify(norm(a.rules || r)) === JSON.stringify(r)) { keys.kept = copy([r, st.maxDay || 0]); keys.rules = JSON.stringify([false, keys.kept]); } else take(a); } pressed(); saved(st.state === 'running' ? 'Saved. It counts from the next job on.' : 'Saved.'); if (at === 'home') { paint(); if (st.agree === true) o.say('Saved. That needs your OK. Until then it works as before.', [['Read it', toAgree]]); } }
-      catch (e) { if (mine !== edit) return; if (e.field) wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); saved('Not saved. ' + (e.field ? '' : why(e)), true); }
+      catch (e) { if (mine !== edit) return; if (e.field && e.field !== 'miles') wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); saved('Not saved. ' + (e.field && e.field !== 'miles' ? '' : why(e)), true); }
     }
     // a number to dial in, the one control of the dashboard: ATSJobSearch.dial (assets/job-search.js, lane 3)
     function dial(id, x) { var d = root.ATSJobSearch.dial(x); d.input.id = d.node.querySelector('label').htmlFor = id; return d; }
@@ -336,7 +337,7 @@
       if (g) { if (g === 'place' && !document.getElementById('auPlace')) { r_open = true; keys.rules = ''; paintRules(); gap(); } return fail('Look over your rules first.', document.getElementById({ titles: 'auJob', place: 'auPlace', pay: 'auPay' }[g])); } if (!resume) return fail('You have no saved resume yet. Make one first, then come back.');
       jobs_ = null; stale = false; firstJobs(); live.textContent = 'We are looking for the first jobs.';
       try { var kit = await o.kit(resume); if (mine !== preparing) return; await save(kit); if (mine !== preparing) return; st.rules = null; hold(); var a = await sure(A.first(out)); if (mine !== preparing) return; jobs_ = list(a.jobs); firstJobs(); live.textContent = jobs_.length ? many(jobs_.length, 'job') + ' to look at. Nothing is sent before you press Start.' : 'No job fits right now.'; }
-      catch (e) { if (mine !== preparing) return; if (e.message === 'setup') { fail('We need your answers first.'); return o.setup(resume, function () { startOops.hidden = true; answers_(); if (at === 'home' && st.state === 'new') { agreeL.box.checked = ticked = true; prepare(); } }); } if (e.field) wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); fail(e.message === 'resume' ? 'We could not open that resume. Pick another one.' : e.field ? 'Look over your rules first.' : why(e)); }
+      catch (e) { if (mine !== preparing) return; if (e.message === 'setup') { fail('We need your answers first.'); return o.setup(resume, function () { startOops.hidden = true; answers_(); if (at === 'home' && st.state === 'new') { agreeL.box.checked = ticked = true; prepare(); } }); } if (e.field && e.field !== 'miles') wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); fail(e.message === 'resume' ? 'We could not open that resume. Pick another one.' : e.field ? 'Look over your rules first.' : why(e)); }
     }
     function firstJobs() {
       if (!firstBox) return; var ready = !!jobs_ && !stale, w = ticked && !ready; startB.setAttribute('aria-disabled', !(ticked && ready)); if (startB.textContent !== 'Starting' || !startB.disabled) startB.textContent = jobs_ && !jobs_.length ? 'Start and wait for jobs' : 'Start Autopilot';
@@ -421,9 +422,9 @@
       if (first_) {      // built once: the ring stays the same ring, so it glides from step to step
         b.className = 'au-c-live au-live g-card'; b.style.minHeight = ''; b.innerHTML = '<div class="au-orb"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88"/><circle class="au-pr" cx="100" cy="100" r="88" pathLength="100"/></svg><div class="au-in9"></div></div><div class="au-now9"></div><div class="au-day9"></div>';
       }
-      var orb = b.children[0], in_ = orb.lastChild, now = b.children[1], day = b.children[2], face = kind === 'off' ? HOLD : kind === 'done' ? CK : who ? root.ATSTile.letter(who.company) : GLASS; b.dataset.kind = kind; orb.className = 'au-orb is-' + kind + (kind === 'off' || kind === 'idle' && !last ? ' is-none' : '');
+      var orb = b.children[0], in_ = orb.lastChild, now = b.children[1], day = b.children[2], face = kind === 'off' ? HOLD : kind === 'done' ? CK : who ? root.ATSTile.letter(who.company) : GLASS; orb.className = 'au-orb is-' + kind + (kind === 'off' || kind === 'idle' && !last ? ' is-none' : '');
       orb.style.setProperty('--p', kind === 'run' ? s ? Math.max(0, s.at) * 25 + 8 : 0 : kind === 'done' || kind === 'idle' && last ? 100 : 0); if (in_.dataset.face !== face) { in_.dataset.face = face; if (face.charAt(0) === '<') in_.innerHTML = face; else in_.replaceChildren(el('span', 'au-lgb', face)); }
-      (first_ ? function (n_, f) { f(); } : height)(b, function () {
+      (first_ ? function (n_, f) { f(); } : height)(b, function () { b.dataset.kind = kind;      // inside: the height it glides from is the one that was seen
         var h = el('h2', ''), p = el('p', 'au-s'), card = go_ && go_.card || {}, ol = el('ol'), o4 = s || { order: ['opening', 'resume', 'answers', 'sending'], at: last ? 4 : -1 }, sl = el('div', 'au-sl');
         now.replaceChildren(add(el('p', 'au-dot' + (kind === 'run' || kind === 'done' ? '' : ' is-off')), el('i'), el('span', '', { run: s && s.at < 0 ? 'Next in line' : 'Applying now', off: 'Paused', done: 'Done for today', idle: 'Waiting for the next one' }[kind])), h, p);
         if (go_) { h.textContent = go_.title; p.textContent = [go_.company, card.place, card.pay, num(pct_(card, go_)) ? Math.round(pct_(card, go_)) + '% match' : ''].filter(Boolean).join(', '); }

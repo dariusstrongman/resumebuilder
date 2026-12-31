@@ -227,6 +227,7 @@
       return { id: x.id, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, asks: you || x.kind === 'ask', line: sent ? stamp(new Date(x.at || Date.now())).replace(/^Just now$/, 'Sent just now') : x.word === 'In line' && x.more ? x.more : x.word, tag: sent && Date.now() - x.at < 12e4 ? 'ok' : '', small: x.word === 'In line' ? '' : x.more, at: sent ? x.at || Date.now() : 9e15 + (/code/i.test(x.word + x.go) ? 1e12 : 0), act: run || sent ? null : { words: x.go, main: you, press: x.open } };
     }
     // a resume that may belong to a job: the person says so
+    var spentP = el('p', 'bd-spent'); function spentLine() { var w = o.spent ? o.spent() : ''; if (spentP.textContent !== w) spentP.textContent = w; return w ? spentP : null; }      // only on a day that is full
     function askCard(q) { var n = o.nameOf(q.resume); return { id: 'ask-' + q.resume.id, col: 'needs', title: 'Is this your resume for ' + M.nameOf(q.job) + '?', company: [n.main, n.sub].filter(Boolean).join(', ') + ', ' + o.fmtDate(q.resume.created_at), href: '#resumes', plain: true, asks: true, at: -1, open: function () { o.show(q.resume.id); }, step: -1, act: { words: 'Yes, add it', main: true, press: function () { q.yes(); } }, two: { words: 'No', press: function () { q.no(); } } }; }
     // ---- their own list: a company's page they opened from Jobs. Did they apply? Only this computer knows it, and only until they say so
     var WENT = 'atshack:went', went = []; try { var w_ = JSON.parse(localStorage.getItem(WENT) || 'null'); if (w_ && w_.user === uid && Array.isArray(w_.jobs)) went = w_.jobs.filter(function (x) { return x && x.id && (x.title || x.company) && Date.now() - x.at < 14 * 864e5; }); else if (w_) localStorage.removeItem(WENT); } catch (e) {}
@@ -253,7 +254,7 @@
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });
       var cards = open_.map(function (j) { var z = cardOf(j); z.notes = j.notes; if (z.col === 'needs' && !z.no) z.at = 1e9 - rank[z.id]; return z; }), items = flying.map(liveCard).concat(cards, asks.map(askCard), noPro ? went.map(wentCard) : []).sort(function (a, b) { return b.at - a.at; }), needs = items.filter(function (z) { return z.col === 'needs'; }).length;
       var hits = query ? items.filter(finds) : items, gone_ = query ? past.filter(function (j) { return M.matches(j, query); }) : past;
-      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { mine: noPro, note: noPro && root.ATS_APPLY ? proNote : null, all: !!query, talk: 'Interview' }); count(needs); facts(items); saying(items, true); goodNews();
+      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { foot: { run: spentLine() }, mine: noPro, note: noPro && root.ATS_APPLY ? proNote : null, all: !!query, talk: 'Interview' }); count(needs); facts(items); saying(items, true); goodNews();
       inPast = {}; past.forEach(function (j) { inPast[j.id] = 1; }); pastEl.hidden = !gone_.length; if (gone_.length) drawPast(gone_);
       noneEl.hidden = !!(hits.length + gone_.length); if (!noneEl.hidden) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d. ';
     }

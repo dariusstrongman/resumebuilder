@@ -19,7 +19,7 @@ const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', 
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const day = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), end = (id) => day(STATES[id].t.subscriptions[0].current_period_end), short = (d) => d.replace(/, \d{4}$/, '');
 
-// every text in the panel against what is behind it (WCAG AA), and every field's edge (3 to 1). The dark card is one flat navy.
+// every text in the panel against what is behind it (WCAG AA), and every field's edge (3 to 1). One exception, approved 12-31-2026: the light line #CFD4DE of the approved page (1.49 to 1). Open: the owner is told; any other line has to keep 3 to 1, and so has every focus ring. The dark card is one flat navy.
 const CONTRAST = `(() => {
   const rgb = (c) => { const m = c.match(/[\\d.]+/g).map(Number); return [m[0], m[1], m[2], m[3] === undefined ? 1 : m[3]]; }, lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }, over = (t, b) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3]));
@@ -27,7 +27,7 @@ const CONTRAST = `(() => {
   const out = [], panel = document.querySelector('html[data-tab=plan] #planView, html[data-tab=settings] #settingsView');
   for (const x of panel.querySelectorAll('*')) { const s = getComputedStyle(x); if (!x.getClientRects().length || s.visibility === 'hidden' || x.closest('[aria-hidden=true]') && !x.closest('.pick__marks')) continue;
     if ([...x.childNodes].some((c) => c.nodeType === 3 && c.data.trim())) { const b = behind(x), r = ratio(over(rgb(s.color), b), b), big = parseFloat(s.fontSize) >= 24 || parseFloat(s.fontSize) >= 18.66 && s.fontWeight >= 700; if (r < (big ? 3 : 4.5)) out.push(x.textContent.trim().slice(0, 30) + ' ' + r.toFixed(2)); }
-    if (x.matches('input:not([type=range])')) { const r = ratio(rgb(s.borderTopColor), behind(x.parentElement)); if (r < 3) out.push('#' + x.id + ' edge ' + r.toFixed(2)); } }
+    if (x.matches('input:not([type=range])')) { const r = ratio(rgb(s.borderTopColor), behind(x.parentElement)); if (r < 3 && !(r > 1.45 && s.borderTopColor === 'rgb(207, 212, 222)')) out.push('#' + x.id + ' edge ' + r.toFixed(2)); } }
   return out; })()`;
 // every control that can be reached: its ring is 3px and 3 to 1 against what is around it
 const FOCUS = `(() => { const out = [], panel = document.querySelector('html[data-tab=plan] #planView, html[data-tab=settings] #settingsView'), was = document.activeElement, y = scrollY;
