@@ -31,7 +31,7 @@ const others = {}; if (!arg('--only') || arg('--only') === 'strip') for (const [
   await part('plan ' + plan, { plan, feed: HELP }, async (t) => { if (phone) await open(t); same('plan ' + plan + ': words, button, switch', await t.js(LOOK), [line, words, true]); others[plan] = await t.js(PLACES); await flip(t); await pause(350); const z = await t.js(PLACES); for (const k of ['strip', 'side', 'switch', 'facts', 'button']) same(`plan ${plan}: ${k} stays when it is turned off`, z[k], others[plan][k]); });
   if (i > 0) process.argv[i + 1] = t0;
 }
-if (others.pro && others.none && others.pack) for (const p of ['pack', 'none']) for (const k of ['strip', 'side', 'switch', 'button']) same(`${k} has the same place and size for ${p} as for Pro`, others[p][k].filter((_, i) => i !== 1), others.pro[k].filter((_, i) => i !== 1));
+if (others.pro && others.none && others.pack) for (const p of ['pack', 'none']) for (const k of ['strip', 'side', 'switch', 'button']) ok(`${k} has the same place and size for ${p} as for Pro`, others[p][k].every((v, i) => i === 1 || Math.abs(v - others.pro[k][i]) <= 1), [others[p][k], others.pro[k]]);      // 1px: WebKitGTK rounds half a pixel either way
 
 await part('used up', { apply: true, feed: HELP, inject: PLAN }, async (t) => {
   if (phone) await open(t); const say = (o, p) => t.js(`window.__offer = ${JSON.stringify(o)}, window.__price = ${JSON.stringify(p)}, window.__feed.paint()`), over = [{ kind: 'one', pack: '$5', until: 'Jan 19' }, ' for $1'];
