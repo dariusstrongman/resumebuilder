@@ -2,7 +2,7 @@
 
 **See it:** `sh scripts/new_layout.sh`, then open http://127.0.0.1:4820. A menu at the top shows 0, 1, 2, 7, 8, 50 and 200 resumes, a ten-pack, the Jobs page, and postings of every shape. Buttons switch to 1024 and phone width. Invented people, only on this computer, nothing is sent or bought.
 
-Branch `cloud/dash-resumes-1230`, on top of `cloud/dash-all-1230` at 9a0a5466 (merged once, no conflict).
+Branch `cloud/dash-resumes-1230`, with `cloud/dash-all-1230` up to 71f0ba57. It was merged twice: once before the full test run, and again because new commits came during it. One conflict, the number on the Jobs tab: the version asked for here was kept.
 
 ## What changed
 
@@ -36,7 +36,26 @@ The words about how long files stay, prices and billing are unchanged. A test ch
 
 ## Tests
 
-TOTALS
+Every page test, on commit a56183f5 (after it only this report changed): **25,127 of 25,134 checks pass.** Chromium 12,602 of 12,606. WebKit 12,525 of 12,528.
+
+| Set | Chromium | WebKit |
+|---|---|---|
+| Resumes page (`test-glide-resumes`) | 648 of 648 | 646 of 646 |
+| The list by itself (`test-saved-resumes`) | 154 of 154 | 152 of 152 |
+| Postings of every shape (`test-about`, new) | 114 of 114 | 114 of 114 |
+| Jobs page (`test-job-feed-page`) | 2,048 of 2,051 | 2,050 of 2,051 |
+| Tabs and the joined dashboard (`test-dash-joined`) | 279 of 279 | 261 of 261 |
+| Dashboard (`test-dashboard`) | 1,260 of 1,261 | 1,250 of 1,250 |
+| Applying (`test-apply-page`) | 675 of 675 | 669 of 671 |
+| All others | all pass | all pass |
+
+Widths are 1440, 1024 and 390, except four sets that have no 1024 version (the list, the panel, one job's page, emails) and the postings, which do not depend on the width.
+
+**The 7 that failed** came while many tests ran at once:
+- 3 times "near you and remote". Under load it fails on `cloud/dash-all-1230` too: the check sometimes looks while the page is still reloading. Alone it passes on both branches.
+- 2 times "the line and the day", once "circle, two quick presses", once "edit details, remove". Repeated alone they pass (the first one was repeated at 1440).
+
+**Faults of this work that the tests found, fixed:** on a first phone visit the message "We could not load your resumes" stayed hidden; requirements were listed as duties in a posting written as one block; the tabs moved when a late zero came.
 
 WebKit here is WebKitGTK, not Safari on a real iPhone.
 
