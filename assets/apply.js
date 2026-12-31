@@ -103,7 +103,7 @@
         trouble = ''; signedOut = false; missed = 0; loaded = true;
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); delete mines[x.id]; if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); letGo();
         locals().forEach(function (p) { if (p.unsure && a_ > p.unsure) { p.unsure = 0; p.why = 'It did not reach our server. Nothing was sent.'; } });      // asked after the call was over, and our server does not have it
-      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
+      } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? moving() ? 'No connection right now. What you started goes on without this page.' : 'No connection right now. Nothing is sent without you.' : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
       paint(); var going = moving() || locals().some(function (p) { return p.unsure; }) || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
       if (!signedOut && (missed ? missed < 20 && !document.hidden : going)) timer = setTimeout(look, document.hidden ? 20000 : missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
@@ -421,6 +421,7 @@
       return add(foot, more(x.id), goes, add(el('div', 'jf-acts'), send, button('jf-second', 'Later', leave), button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
     }
     async function sendNow(x, tomorrow) {
+      if (busy[x.id]) return;      // one press is enough
       var d = draft(x), answers = {}, agreed = {}, a, why;
       (x.asks || []).forEach(function (q) { answers[q.ask] = d.answers[q.ask]; }); (x.agrees || []).forEach(function (g) { agreed[g.id] = d.agreed[g.id]; }); report(); busy[x.id] = 'send'; paint(); if (nextUp(x.id).length) { o.say('Sending to ' + (x.company || 'the company') + '. Here is the next one.'); onward(x.id); } await chain; var seen_ = d.seen || x.seen, left_ = root.navigator.onLine !== false;
       try { a = await o.calls.send(x.id, { seen: seen_, answers: answers, agreed: agreed, tomorrow: tomorrow || undefined }); } catch (e) { a = /signed-out/.test(e.message) ? { why: NO.link } : root.navigator.onLine === false && e.message === 'Failed to fetch' && e.name === 'TypeError' && !left_ ? { why: 'No connection. It was not sent.' } : { ok: true }; }

@@ -164,11 +164,12 @@ export class Store {
     });
   }
   // what may start now. The four numbers come from pace()
-  get free() { return `j.step = 'queued' and j.stop = 0 and j.after <= ?
+  // a page "asked for" in the future is a clock that was wrong and has been put right: it holds nobody up
+  get free() { const soon = Math.round(this.now()) + 60000; return `j.step = 'queued' and j.stop = 0 and j.after <= ?
         and (select count(*) from jobs b where b.person = j.person and b.step in ${LIVE} and b.wait = '') < ${+this.perPerson || 1}
-        and not exists (select 1 from jobs b where ${this.gaps.company ? "b.board != ''" : '0'} and b.board = j.board and b.id != j.id and (b.step in ${LIVE} or b.live != '' or b.began > ?))
+        and not exists (select 1 from jobs b where ${this.gaps.company ? "b.board != ''" : '0'} and b.board = j.board and b.id != j.id and (b.step in ${LIVE} or b.live != '' or b.began > ? and b.began <= ${soon}))
         and (select count(*) from jobs b where b.host = j.host and b.step in ${LIVE} and b.wait = '') < ?
-        and not exists (select 1 from jobs b where b.host = j.host and b.id != j.id and b.began > ?)`; }
+        and not exists (select 1 from jobs b where b.host = j.host and b.id != j.id and b.began > ? and b.began <= ${soon})`; }
   pace(now, perHost) { return [now, now - this.gaps.company, perHost, now - this.gaps.system]; }
   // Where a job stands and about how long it takes, in whole minutes. Honest means wide: from "everybody before it is quick" to "everybody is slow"
   place(person, id, slots = 1) {
@@ -467,7 +468,7 @@ export class Store {
     return this.step(() => {
       const row = this.get('select step, live from jobs where id = ? and person = ?', id, person), line = this.replies.row(person, id);
       if (row && (row.live || /^(opening|filling|SUBMITTING)$/.test(row.step))) return { ok: false, reason: 'closing' };
-      const sent = /^(sent|held)$/.test(row?.step) || line?.by === 'server' ? 'yes' : row?.step === 'unconfirmed' ? 'maybe' : '';
+      const sent = /^(sent|held)$/.test(row?.step) || line?.by === 'server' ? 'yes' : row?.step === 'unconfirmed' || row && this.pressedFor(person, id) ? 'maybe' : '';
       let file = false; try { file = !!row && !!this.one(id, person)?.job.fileOut; } catch (_) { /* it goes anyway */ }   // the company may have the resume although nothing was sent
       const mine = all && this.replies.remove(person, id), job = this.run('delete from jobs where id = ? and person = ?', id, person).changes;
       const press = all || !line ? this.run('delete from presses where job = ? and person = ?', id, person).changes : 0;
@@ -475,6 +476,8 @@ export class Store {
       return mine || job || press ? { ok: true, sent, file } : { ok: true, sent, file, reason: 'gone' };   // not here, or the second time: gone is gone
     });
   }
+  // Submit was pressed for it and nothing took that back: whatever else the card says, the company may have it
+  pressedFor(person, id) { try { const { job } = this.one(id, person); return !!job.claimedAt && !!this.get('select 1 from claims where person = ? and key = ? and at = ?', person, this.keyOf(person, job), job.claimedAt); } catch (_) { return false; } }
   stopped(person, id) { return !this.get(`select 1 from jobs where id = ? and person = ? and (step in ${LIVE} or live != '')`, id, person); }
   // the ones that had to stop first and have stopped now
   clearStopped() { for (const { id, person } of this.all(`select id, person from jobs where stop = 2 and step not in ${LIVE} and live = ''`)) this.clear(person, id); }

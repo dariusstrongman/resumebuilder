@@ -79,9 +79,9 @@ const cases = {
   async 'answers after 5 seconds'() { const w = await setup(); try { w.company.plan[1152] = { wait: 2500 }; const { now } = await w.whole(ANN, 1152); t.ok(now?.state === 'sent' && w.company.count(1152) === 1, 'sent, once', [seen(now), w.company.count(1152)]); } finally { await w.shut(); } },
   async 'answers after 40 seconds'() { const w = await setup(); try { w.company.plan[1153] = { wait: 20000 }; const { now } = await w.whole(ANN, 1153); t.ok(now?.state === 'sent' && w.company.count(1153) === 1, 'sent, once', [seen(now), w.company.count(1153)]); } finally { await w.shut(); } },
   async 'answers after 120 seconds'() { const w = await setup(); try { w.company.plan[1154] = { go: 'thanks', wait: 60000 }; const { now } = await w.whole(ANN, 1154), more = await again(w, 1154); t.ok(now?.state === 'not confirmed' && !UNTRUE.test(now.why) && w.company.count(1154) === 1 && more?.code === 'duplicate', 'we stop looking after a minute: not confirmed, never again', [seen(now), w.company.count(1154), seen(more)]); } finally { await w.shut(); } },
-  async 'the clock'() {   // a check that waits over midnight, and a clock that is set back
+  async 'the clock'() {   // a check that waits over midnight, and a clock that was wrong and is put right
     const w = await setup(); try { const day = 26 * 3600000;
-      for (const [n, shift, what] of [[1120, day, 'a day later'], [1121, -3 * 3600000, 'three hours back']]) { w.shift = 0; await w.apply(ANN, n); await w.comes(ANN, n, ['check']); w.shift = shift; await w.send(ANN, n); const now = await w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000), more = await again(w, n); t.ok(now?.state === 'sent' && w.company.count(n) === 1 && more?.code === 'duplicate', `Send ${what}: once`, [seen(now), w.company.count(n), seen(more)]); }
+      for (const [n, before, shift, what] of [[1120, 0, day, 'a day later'], [1121, day, 0, 'after a clock that ran a day ahead was put right']]) { w.shift = before; await w.apply(ANN, n); await w.comes(ANN, n, ['check']); w.shift = shift; await w.send(ANN, n); const now = await w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000), more = await again(w, n); t.ok(now?.state === 'sent' && w.company.count(n) === 1 && more?.code === 'duplicate', `Send ${what}: once`, [seen(now), w.company.count(n), seen(more)]); }
     } finally { await w.shut(); }
   },
   async 'the last one of the day'() {   // the limit is reached between the press on Send and the send
@@ -98,6 +98,45 @@ const cases = {
       t.ok(told.now?.state === 'sent' && w.company.count(1160) === 1 && bare(1160) === bare(1161), 'the same application goes out as without them, to the letter', [seen(told.now), bare(1160) === bare(1161)]);
     } finally { await w.shut(); }
   },
+  async 'pressed and refused'() {   // Submit was pressed, the page says no in its own way, and the person takes it out
+    const w = await setup(); try {
+      w.company.plan[1180] = { tail: `<script>const go = window.fetch; window.fetch = async (...all) => { const reply = await go(...all); if (/submit$/.test(String(all[0]))) { document.querySelector('form').insertAdjacentHTML('beforeend', '<p class="helper-text--error">We could not save your answers.</p>'); await new Promise(() => {}); } return reply; };</script>` };
+      const { now } = await w.whole(ANN, 1180), out = await w.call(ANN, 'DELETE', 'jobs/' + uuid(1180)), more = await again(w, 1180); t.ok(w.company.count(1180) === 1 && !UNTRUE.test(now?.why) && out.ok && out.sent === 'maybe' && more?.code === 'duplicate', 'the company may have it: "maybe" when it is taken out, and never again', [seen(now), out.sent, out.file, seen(more)]);
+    } finally { await w.shut(); }
+  },
+  async 'killed under the consent'() {   // nobody presses Send, so nobody would notice a second one
+    const w = await setup({ lane: true }); try { let n = 1200;
+      for (const [what, arm] of [['while it is filled in', (go) => { w.runner.hooks.looking = go; }], ['between the yes and the click', (go) => { w.runner.hooks.submitting = go; }], ['when the company has it', (go) => { w.company.onPost = go; }]]) {
+        n++; let done; const over = new Promise((yes) => { done = yes; }); arm(async () => { w.runner.hooks.looking = w.runner.hooks.submitting = null; w.kill().then(done); await sleep(300); });
+        await w.apply(ANN, n, { consent: { version: CONSENT.version, words: wordsFor('Harbor Co ' + n), kind: 'job' } }); await over; const now = await w.comes(ANN, n, ['sent', 'needs you', 'not confirmed', 'check'], 90000), had = w.company.count(n);
+        t.ok(had <= 1 && (now?.state === 'sent') === (had === 1 && now?.state !== 'not confirmed') && !(had && UNTRUE.test(now?.why)), `killed ${what}: at most once, and it says how it stands`, [had, seen(now)]); w.store.run('delete from claims');
+      }
+    } finally { await w.shut(); }
+  },
+  async 'a code of another job'() {
+    const w = await setup({ slots: 2 }); try {
+      for (const [n, code] of [[1210, 'AAAA1111'], [1211, 'BBBB2222']]) { w.company.plan[n] = { code }; await w.apply(ANN, n); await w.comes(ANN, n, ['check']); await w.send(ANN, n); await w.comes(ANN, n, ['confirm with employer']); }
+      const type = (n, code) => w.call(ANN, 'POST', `jobs/${uuid(n)}/code`, { code }); await type(1210, 'BBBB2222'); let now; for (let i = 0; i < 40 && !now?.codeTries; i++) { await sleep(500); now = await w.card(ANN, 1210); }
+      t.ok(now?.codeTries === 1 && !w.company.count(1210) && !w.company.count(1211), 'the code of the other job: wrong here, and nothing moves there', [now?.state, now?.codeTries, w.company.count(1210), w.company.count(1211)]);
+      await type(1210, 'AAAA1111'); await type(1211, 'BBBB2222'); const ends = await Promise.all([1210, 1211].map((n) => w.comes(ANN, n, ['sent', 'needs you', 'not confirmed'], 60000))); t.ok(ends.every(({ state }) => state === 'sent') && w.company.count(1210) === 1 && w.company.count(1211) === 1, 'then each its own: each once', ends.map(seen));
+    } finally { await w.shut(); }
+  },
+  async 'the same job at its other address'() {
+    const w = await setup(); try { const { now } = await w.whole(ANN, 1220); await w.apply(ANN, 1220, { id: uuid(91220), url: 'https://boards.greenhouse.io/acme/jobs/1220?gh_src=x#app' }); const more = await w.comes(ANN, 91220, w.END); t.ok(now?.state === 'sent' && more?.code === 'duplicate' && w.company.count(1220) === 1, 'known under its older address too', [seen(now), seen(more)]); } finally { await w.shut(); }
+  },
+  // ---- known and left as they are: these fail. They only run when they are named (reports/break-apply-1230/README.md) ----
+  async 'open: a form that sends twice'() {
+    const w = await setup(); try { w.company.plan[1190] = { tail: `<script>const go = window.fetch; window.fetch = (...all) => { if (/submit$/.test(String(all[0]))) go(...all); return go(...all); };</script>` }; const { now } = await w.whole(ANN, 1190); t.ok(w.company.count(1190) === 1, 'one press, one application, also when the company\'s own script posts it twice', [w.company.count(1190), seen(now)]); } finally { await w.shut(); }
+  },
+  async 'open: sends another way before Send'() {
+    const w = await setup(); try { w.company.plan[1191] = { tail: self('true', '', "'/acme/quick/jobs/1191'") }; await w.apply(ANN, 1191); await w.comes(ANN, 1191, w.END); t.ok(!w.company.count(1191), 'nothing arrives before Send, by whatever address', w.company.count(1191)); } finally { await w.shut(); }
+  },
+  async 'open: deleted and applied again'() {
+    const w = await setup(); try { await w.whole(ANN, 1192); await w.call(ANN, 'DELETE', 'me'); const { now } = await w.whole(ANN, 1192, { id: uuid(91192) }).then(async () => ({ now: await w.comes(ANN, 91192, w.END) })); if (now.state === 'check') { await w.send(ANN, 91192); await w.comes(ANN, 91192, ['sent']); } t.ok(w.company.count(1192) === 1, 'after "delete everything" the same job does not go a second time', [w.company.count(1192), seen(now)]); } finally { await w.shut(); }
+  },
+  async 'open: the line is gone'() {
+    const w = await setup(); try { w.dial = async () => { throw new Error('no line'); }; await w.apply(ANN, 1193); const now = await w.comes(ANN, 1193, w.END); t.ok(!/went somewhere else/.test(now?.why), 'our own line is gone: it does not say that the company\'s page went away', seen(now)); } finally { await w.shut(); }
+  },
   async 'two people'() {   // at the same job at the same moment. Nobody sees or moves anything of the other
     const w = await setup({ slots: 2 }); try {
       await Promise.all([w.apply(ANN, 1170), w.apply(BEN, 1170, { id: uuid(81170), profile: { firstName: 'Ben', lastName: 'Stone', email: 'ben.stone@example.com' } })]); const ann = await w.comes(ANN, 1170, ['check']); let ben; for (let i = 0; i < 60 && ben?.state !== 'check'; i++) { await sleep(500); ben = (await w.call(BEN, 'GET', 'jobs')).jobs[0]; }
@@ -108,5 +147,5 @@ const cases = {
     } finally { await w.shut(); }
   }
 };
-for (const [name, run] of Object.entries(cases)) if (!only || only.includes(name)) { console.log(name); try { await run(); } catch (error) { t.ok(false, name + ' broke', error.stack); } }
+for (const [name, run] of Object.entries(cases)) if (only ? only.includes(name) : !name.startsWith('open:')) { console.log(name); try { await run(); } catch (error) { t.ok(false, name + ' broke', error.stack); } }
 process.exit(t.end() ? 1 : 0);

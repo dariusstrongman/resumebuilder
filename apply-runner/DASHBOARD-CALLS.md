@@ -21,9 +21,9 @@ For the site side. Base address: `https://api.atshack.com/apply` (`window.ATS_AP
 |---|---|
 | `GET jobs` | `{ jobs: [card], sites: ['greenhouse','lever'], quick: [], today: { sent, limit: 3 }, `**`tailors: false, modes: ['review']`**` }` |
 | `POST jobs` | body `{ facts, applications: [one application] }` -> `{ ok, jobs: [card], refused: [{ id, reason }] }` |
-| `POST jobs/:id/send` | body `{ seen, answers, agreed }` -> `{ ok: true }` or `{ ok: false, reason, job: card }`. **`use` is ignored** |
+| `POST jobs/:id/send` | body `{ seen, answers, agreed }` -> `{ ok: true }` or `{ ok: false, reason, job: card }`. **`use` is ignored**. An answer over `max` (5,000 without one), or with nothing in it that can be seen, is `questions`: it is never cut |
 | `POST jobs/:id/later` | `{ ok: true }` |
-| `DELETE jobs/:id` | `{ ok }`. `false` while it is being sent. What was sent stays known, so it never goes twice |
+| `DELETE jobs/:id` | `{ ok, sent, file }`, `sent` and `file` as at `DELETE replies/:id`: **only without them is "Nothing was sent" true.** `ok: false` while it is being sent. What was sent stays known, so it never goes twice |
 | `GET jobs/:id/resume` | the file, `application/pdf` |
 | **`GET jobs/:id/picture`** | **`image/jpeg`: the company's form as we filled it in. Only when `card.picture`** |
 | **`GET jobs/:id/copy`** | **every answer and file that was sent, and `leftEmpty`: the optional questions nobody answered. Only when `card.copy`, for 7 days** |
@@ -54,7 +54,7 @@ Off unless `GET jobs` says `consent: { on: true, version, words, all }`. `words`
 | Call | What |
 |---|---|
 | `POST jobs` with `consent: { version, words, kind: "job" }` in the application | words with the company filled in. It goes to the end without Check and Send, unless something is the person's: an answer nobody gave, a signature, any box to agree to, convictions and checks, a code, a human check. Then the card stops as always, with `consentStop` |
-| `PUT consent` `{ all: true, version, words }`, `DELETE consent` | for every new job; off also takes it back for what stands in the line |
+| `PUT consent` `{ all: true, version, words }`, `DELETE consent` | for every new job; off also takes it back for what stands in the line. `kind: "all"` in an application counts only while it is on here: a page from before it was switched off gets Check and Send. For the first job, before this is saved, send `kind: "job"` |
 | `PUT me` with `picked: true` | the person chose the private answers themselves. Without it a saved "decline" counts as not chosen: an optional private question stays empty and stands in `leftEmpty`, a required one stops |
 | `PUT me` with `facts.avail` | when they can work, in their own words. Goes in word for word where the form lets them write, never as a choice from a list |
 | kind `rules` (Autopilot) | a plain "my information is true" box is ticked only when the words hold exactly `You may tick a box that says my information is true.` |
