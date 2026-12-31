@@ -35,13 +35,13 @@ const cases = {
       w.store.mayGo = (person, id) => off.has(id) ? 'stopped' : ''; const off = new Set();
       const lane = async () => { for (; k < steps.length;) { const i = steps[k++], n = 771000 + i, how = ['stop', 'ask', 'pilot'][i % 3], id = uuid(n);
         if (how === 'pilot') await w.rules(ANN, n); else await w.apply(ANN, n, { consent: w.consent(n) });
-        await until(() => w.typed(n).length || w.row(n).ended_at, 40000); await sleep(Math.floor(i / 3) * 260);
+        await until(() => w.typed(n).length || w.row(n).ended_at, 40000); await sleep(Math.floor(i / 3) * 700);
         let said, was; if (how === 'pilot') { was = w.row(n).step; off.add(id); said = { ok: was !== 'SUBMITTING' && was !== 'sent' }; } else said = await w.call(ANN, how === 'stop' ? 'POST' : 'DELETE', `jobs/${id}/${how === 'stop' ? 'stop' : 'consent'}`, how === 'stop' ? {} : undefined);
         const at = Date.now(), now = await settled(w, n); await sleep(900); const count = w.company.count(n), kept = said.ok && said.state !== 'SUBMITTING', key = `${how}: ${kept ? 'in time' : 'too late'}, ${now.step}`; sum[key] = (sum[key] || 0) + 1;
         if (!honest(now, count) || kept && count || kept && w.typed(n).some((each) => each.at > at + (how === 'pilot' ? 1600 : 400))) bad.push([i, how, said, now.step, now.code, count, w.typed(n).filter((each) => each.at > at).map((each) => [each.said, each.at - at])]);
         w.store.run('delete from claims where at < ?', Date.now() - 60000); } };
       await Promise.all([lane(), lane(), lane()]);
-      t.ok(!bad.length && Object.keys(sum).some((each) => /in time/.test(each)) && Object.keys(sum).some((each) => /too late, sent/.test(each)), `${steps.length} times, 260 ms later each time: ${JSON.stringify(sum)}`, bad);
+      t.ok(!bad.length && Object.keys(sum).some((each) => /in time/.test(each)) && Object.keys(sum).some((each) => /too late, sent/.test(each)), `${steps.length} times, 700 ms later each time: ${JSON.stringify(sum)}`, bad);
       // between the record and the press, all three
       for (const [n, work] of [[771101, () => w.store.stop(ANN, uuid(771101))], [771102, () => fs.writeFileSync(path.join(w.dir, 'STOP'), '')], [771103, () => off.add(uuid(771103))]]) { w.runner.hooks.submitting = async () => { w.runner.hooks.submitting = null; work(); }; if (n === 771103) await w.rules(ANN, n); else await w.apply(ANN, n, { consent: w.consent(n) }); const now = await settled(w, n); await sleep(1200); fs.rmSync(path.join(w.dir, 'STOP'), { force: true }); t.ok(now.step === 'needs' && !w.company.count(n) && !w.store.get('select 1 from presses where job = ? and sent_at is not null', uuid(n)), `between the record and the press: ${now.code}`, now.why); }
       // the switch for everybody, while a browser starts: back into the line, and out of it when it is over

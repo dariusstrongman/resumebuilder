@@ -49,6 +49,8 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
     }
     return said;
   };
+  // stopped or taken back: its page closes now, not at the runner's next look
+  const look = (person, id = '') => { for (const each of runner.sessions.values()) if (each.held.row.person === person && (!id || each.job.id === id)) each.glance(); };
   const today = (person) => store.usedToday(person);
   // on the way or waiting for them. These count for the day too, so that nobody ends with ten cards and a limit of three
   const moving = (person) => store.all("select id from jobs where person = ? and (step in ('queued','opening','filling') or wait not in ('', 'again')) and after <= ?", person, store.now()).length;
@@ -130,13 +132,13 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         return reply(404, {});
       }
       if (what === 'consent') {   // "keep it for all jobs". Off also takes it back for what still stands in the line
-        if (method === 'DELETE') { const { consentAll, ...rest } = store.kept(person); store.keep(person, rest); const got = store.consentOff(person); for (const each of runner.sessions.values()) if (each.held.row.person === person) each.glance(); return reply(200, got); }
+        if (method === 'DELETE') { const { consentAll, ...rest } = store.kept(person); store.keep(person, rest); const got = store.consentOff(person); look(person); return reply(200, got); }
         const said = await body(request, 5000);
         if (method !== 'PUT' || said.all !== true || said.version !== CONSENT.version || said.words !== CONSENT.words) return reply(400, { ok: false, reason: 'fields' });
         if (!systems.some((each) => store.lane(each))) return reply(200, { ok: false, reason: 'off' });
         store.keep(person, { ...store.kept(person), consentAll: { at: store.now(), version: said.version, words: said.words } }); return reply(200, { ok: true });
       }
-      if (what === 'stop' && method === 'POST') return reply(200, store.stopAll(person));
+      if (what === 'stop' && method === 'POST') { const got = store.stopAll(person); look(person); return reply(200, got); }
       if (what !== 'jobs') return reply(404, {});
       if (method === 'GET' && !id) return reply(200, { jobs: store.all('select * from jobs where person = ? order by queued_at desc, rowid desc limit 100', person).map((row) => card(store.read(row))), sites: store.halted ? [] : systems, quick: [], today: { sent: today(person), limit }, day: { used: today(person) + moving(person), limit, next: store.nextDay(person) }, room: { running: [...runner.sessions.values()].filter((each) => !each.holding).length, most: runner.places }, tailors: false, modes: ['review'], consent: store.lane(systems[0]) ? { on: true, version: CONSENT.version, words: CONSENT.words, all: kept_(person)?.at || null } : { on: false } });
       if (method === 'POST' && !id) {
@@ -157,7 +159,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
       }
       const held = store.one(id, person);
       if (!held) return reply(404, {});
-      if (method === 'DELETE' && part === 'consent') { const got = store.consentOff(person, id); runner.sessions.get(id)?.glance(); return reply(200, got); }   // its page closes now, not at the next look
+      if (method === 'DELETE' && part === 'consent') { const got = store.consentOff(person, id); look(person, id); return reply(200, got); }
       if (method === 'DELETE' && !part) return reply(200, await takeOut(person, id, false));
       if (method === 'GET' && !part) return reply(200, { ok: true, link: held.job.site.form, card: card(held) });
       if (method === 'POST' && part === 'later') return reply(200, { ok: true });
@@ -174,7 +176,7 @@ export function dashboard({ store, beside = null, runner, secret, ways = null, s
         if (session) { const got = await session.newCode(); if (!got.ok) return reply(200, got); for (const end = Date.now() + 10000; Date.now() < end && runner.sessions.get(id); ) await new Promise((done) => setTimeout(done, 100)); }
         return reply(200, runner.sessions.get(id) ? { ok: false, reason: 'busy' } : await store.restart(person, id));
       }
-      if (method === 'POST' && part === 'stop') return reply(200, store.stop(person, id));
+      if (method === 'POST' && part === 'stop') { const got = store.stop(person, id); look(person, id); return reply(200, got); }
       if (method === 'POST' && part === 'live') {
         if (!held.row.live || !runner.sessions.get(id)?.holding) return reply(200, { ok: false, reason: 'closed' });
         way(id, request.headers['x-way']);
