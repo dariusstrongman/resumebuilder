@@ -10,7 +10,7 @@
  * All stored text is set as text, never as HTML. */
 (function (root) {
   'use strict';
-  var M = root.ATSJobs.model, SEARCH_FROM = 10, WAIT = 2500, V = '?v=20261230pdf';
+  var M = root.ATSJobs.model, SEARCH_FROM = 10, WAIT = 2500, at = root.ATSFile ? function (src) { return root.ATSFile(src.replace('/assets/', '')); } : function (src) { return src + '?v=20261230pdf'; };      // the page's one list of versions (account.html)
   var ICON = {
     go: 'M5 12h13M13 6l6 6-6 6', day: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
     find: 'M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5', check: 'm5 12 5 5 9-10', back: 'M15 5l-7 7 7 7', page: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'
@@ -26,7 +26,7 @@
   function load(src) {
     return got[src] = got[src] || new Promise(function (yes, no) {
       var css = /\.css$/.test(src), e = el(css ? 'link' : 'script');
-      if (css) { e.rel = 'stylesheet'; e.href = src + V; } else { e.async = false; e.src = src + V; }
+      if (css) { e.rel = 'stylesheet'; e.href = at(src); } else { e.async = false; e.src = at(src); }
       e.onload = yes; e.onerror = function () { delete got[src]; e.remove(); no(new Error('piece')); };
       document.head.append(e);
     });
@@ -452,8 +452,9 @@
     // ---- after the page is on the screen: the words of the resumes, then the match for the rows, then the rest
     function warm() {
       var jobs = store.jobs(), some = o.open && jobs.some(function (j) { return j.posting.trim().length >= 100; });
-      load('/assets/find-jobs.js').then(drawFind, function () {});
-      o.texts(jobs.map(function (j) { return j.resumeId; })).then(function () { return some ? need(MATCH) : null; }).then(function () { if (root.ATSJobMatch) { matchOn = true; drawPanel(); } refreshJob(); if (o.open && jobs.length) return need(PAGE); }).catch(function () {});
+      var later = o.later || function (tabs, f) { f(); };      // fetched ahead of need: after the tab that is open
+      later(['jobs', 'job', 'feed'], function () { load('/assets/find-jobs.js').then(drawFind, function () {}); });
+      o.texts(jobs.map(function (j) { return j.resumeId; })).then(function () { return some ? new Promise(function (ok) { later(['jobs', 'job'], ok); }).then(function () { return need(MATCH); }) : null; }).then(function () { if (root.ATSJobMatch) { matchOn = true; drawPanel(); } refreshJob(); if (o.open && jobs.length) later(['jobs', 'job'], function () { need(PAGE).catch(function () {}); }); }).catch(function () {});
     }
 
     // Signing out asks here first (assets/account-menu.js): is something not on the server, one more try to save it (a few seconds at most), and letting go of it.

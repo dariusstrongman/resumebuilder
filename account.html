@@ -33,6 +33,12 @@
     <!-- First paint = the bar, the navy band, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
+    // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
+    window.ATS_V = {
+      'apply-calls.js': '1230g', 'apply.js': '1230all', 'better-wording.js': '1230b', 'apply.css': '1230all', 'apply-setup.js': '1230e', 'apply-setup.css': '1230c', '/extension/src-apply/apply/questions-data.js': '1230s', '/extension/src-apply/apply/person.js': '1230s',
+      'job-feed.js': '1230all', 'job-feed.css': '1230all', 'autopilot-early.js': '1230all', 'autopilot-page.js': '1230all', 'autopilot-page.css': '1230all', 'account-api.js': '1228b', 'sell-facts.js': '20261230b'
+    };      // not in the list: the files of assets/jobs-page.js, all with one version
+    window.ATSFile = function (n) { return (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
@@ -42,6 +48,16 @@
       d.setAttribute('data-tab', api ? 'settings' : /^(resumes|plan|settings)$/.test(h) ? h : /^autopilot(\/|$)/.test(h) && !/^autopilot\/do\//.test(h) ? 'auto' : feed && (!h || /^(feed(\/|$)|answers$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
       if (/^edit\/./.test(h)) { d.setAttribute('data-view', 'edit'); d.setAttribute('data-tab', 'resumes'); }
+      // The open tab's own files are asked for now, side by side, not one after another once the account is read. Members only.
+      function early(n) { var l = document.createElement('link'); l.rel = 'preload'; l.as = /\.css$/.test(n) ? 'style' : 'script'; l.href = ATSFile(n); document.head.appendChild(l); }
+      if (/^job\/./.test(h) && localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) ['job-page.css', 'job-emails.css', 'job-page.js', 'job-emails-texts.js', 'job-emails.js', 'posting-match.js', 'job-match.js'].forEach(early);      // one job's page (assets/jobs-page.js loads these)
+      if (feed) try {
+        var mark = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); mark = (mark.currentSession || mark).user.app_metadata || {};      // only with the marks the loaders ask for
+        var tab = d.getAttribute('data-tab'), on = mark.job_feed === true && (tab === 'feed' || tab === 'auto'), ahead = on ? ['job-feed.css'] : [];
+        if (on && tab === 'feed') ahead.push('job-feed.js');
+        if (on && mark.apply === true) ahead.push('apply-calls.js', 'apply.js', 'better-wording.js', 'apply.css'); if (on && mark.apply === true && tab === 'auto') ahead.push('autopilot-page.js');
+        ahead.forEach(early);
+      } catch (e) {}
       try {
         var s = JSON.parse(localStorage.getItem('atsDashShape') || 'null');
         if (s && s.v === 2 && s.w === innerWidth && s.h) {
@@ -54,7 +70,9 @@
       } catch (e) {}
     })();
     </script>
-<link rel="stylesheet" href="/assets/paper.css?v=20261230pdf"></head>
+<link rel="stylesheet" href="/assets/paper.css?v=20261230pdf">
+<style>.dash--account .account-main,.dash--account #feedView{min-height:100vh}.dash--account .dash-foot a{position:relative}.dash--account .dash-foot a::after{content:"";position:absolute;inset:-12px -8px}@media (max-width:640px){.dash--account .dash-foot nav{row-gap:24px}}
+@media (prefers-reduced-motion:reduce){.dash--account *,.dash--account *::before,.dash--account *::after{transition:none !important;scroll-behavior:auto !important}}</style></head>
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
@@ -117,7 +135,7 @@
 </div></header>
 <section class="view" id="viewHost" aria-label="Resume editor" hidden></section>
 <section class="view view--check" id="applyHost" aria-label="Your application" hidden></section>
-<script>/* Autopilot was open to this member at the last visit: its tab and its shape stand there from the first paint (assets/autopilot-early.js). The server is asked again */(function(){try{var t=JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));t=t.currentSession||t;if((localStorage.getItem('atsAutopilot')||'').split('|')[0]===t.user.id)document.write('<link rel="stylesheet" href="/assets/autopilot-page.css?v=1230j"><script src="/assets/autopilot-early.js?v=1230b"><\/script>');}catch(e){}})();</script>
+<script>/* Autopilot was open to this member at the last visit: its tab and its shape stand there from the first paint (assets/autopilot-early.js). The server is asked again */(function(){try{var t=JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token'));t=t.currentSession||t;if((localStorage.getItem('atsAutopilot')||'').split('|')[0]===t.user.id)document.write('<link rel="stylesheet" href="' + ATSFile('autopilot-page.css') + '"><script src="' + ATSFile('autopilot-early.js') + '"><\/script>');}catch(e){}})();</script>
 <main class="account-main">
         <p id="loadingState" class="visually-hidden" role="status">Loading your account&hellip;</p>
         <div id="dashboard" class="account-dashboard is-loading" aria-busy="true">
@@ -437,10 +455,9 @@
 <script src="/assets/saved-resumes.js?v=20261230cards"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/apps-board.js?v=1230d"></script>
-<script src="/assets/jobs-page.js?v=20261230au"></script>
+<script src="/assets/jobs-page.js?v=1230all"></script>
 <script src="/assets/handoff-store.js?v=20261230a"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
-<script src="/assets/account-api.js?v=1228b"></script>
 <script>
 (async function() {
     var sb = window.__atsSb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_PUBLISHABLE_KEY, { global: { fetch: ATSMemberFetch(window.SUPABASE_PUBLISHABLE_KEY) } });   // never as nobody: assets/member-fetch.js
@@ -486,12 +503,35 @@
     }
     window.ATSDashShape = rememberShape;
 
+    // What belongs to a tab nobody has opened waits until the open one is on the screen: it starts when that tab is pressed, or once the line has been quiet.
+    var up_ = new Promise(function(done) { document.addEventListener('atshack:up', function() { done(); }, { once: true }); }), quiet_ = new Promise(function(done) {
+        if (navigator.connection && navigator.connection.saveData) return;
+        var t = 0, o = null; function end() { if (o) o.disconnect(); done(); }
+        function again() { clearTimeout(t); t = setTimeout(end, 1500); }
+        document.addEventListener('atshack:up', function() { try { o = new PerformanceObserver(again); o.observe({ entryTypes: ['resource'] }); } catch (e) {} again(); setTimeout(end, 8000); }, { once: true });      // a page that never goes quiet still gets them
+    });
+    function openNow() { var m = /^#(autopilot|job)(\/|$)/.exec(location.hash); return m ? m[1] : window.ATSDashTabs.name(); }
+    function when(tabs, must) {      // must: also for who saves data, then once the open tab is up
+        return new Promise(function(done) {
+            function end() { window.removeEventListener('hashchange', look); done(); }
+            function look() { if (tabs.indexOf(openNow()) >= 0) end(); }
+            if (tabs.indexOf(openNow()) >= 0) return done();
+            window.addEventListener('hashchange', look); quiet_.then(end); if (must && navigator.connection && navigator.connection.saveData) up_.then(end);
+        });
+    }
+    var apiCode = null;
+    function apiLoad() {
+        return apiCode = apiCode || new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('account-api.js'); x.onload = yes; x.onerror = function() { apiCode = null; x.remove(); no(); }; document.head.append(x); });
+    }
+    when(['settings']).then(apiLoad).catch(function() {});
+
     // The API part of Settings loads its own data when it is opened, and only then.
     (function() {
         var part = document.getElementById('apiPart');
         function sync() {
-            if (part.open && window.ATSDashTabs.name() === 'settings') { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; }
-            else window.ATSAccountApi.close();
+            function wanted() { return part.open && window.ATSDashTabs.name() === 'settings'; }
+            if (!wanted()) { if (window.ATSAccountApi) window.ATSAccountApi.close(); return; }
+            apiLoad().then(function() { if (wanted()) { window.ATSAccountApi.open(sb, { paid: apiPaid }); apiPaid = false; } }, function() { document.getElementById('apiWaitMsg').textContent = 'That did not load. Check your connection and try again.'; });
         }
         function land() { if (location.hash !== '#api') return; if (!part.open) part.open = true; requestAnimationFrame(function() { part.scrollIntoView({ block: 'start', behavior: 'instant' }); var at = window.scrollY; setTimeout(function() { if (location.hash === '#api' && Math.abs(window.scrollY - at) < 2) part.scrollIntoView({ block: 'start', behavior: 'instant' }); }, 150); }); }
         part.addEventListener('toggle', sync);
@@ -1407,6 +1447,7 @@
     jobsPage = ATSJobsPage.mount({
         applyOn: applyOn,
         applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
+        later: function(tabs, f) { when(tabs).then(f); },
         store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
@@ -1429,12 +1470,13 @@
     if (applyOn) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
-            await Promise.all([part('script', '/assets/apply-calls.js?v=1230g'), part('script', '/assets/apply.js?v=1230x'), part('script', '/assets/better-wording.js?v=1230b').catch(function() {}), part('link', '/assets/apply.css?v=1230h'), document.querySelector('link[href*="job-feed.css"]') ? null : part('link', '/assets/job-feed.css?v=20261230g2')]);
+            await when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true);      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
+            await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('better-wording.js')).catch(function() {}), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
             var calls = ATSApplyCalls.make({ base: window.ATS_APPLY, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on || on.autopilot !== true) autoTab(false); if (!on || !on.on) return jobsPage.live(null);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
             window.ATSApplySetup = { open: async function(x) {
-                try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', '/extension/src-apply/apply/questions-data.js?v=1230s'), part('script', '/extension/src-apply/apply/person.js?v=1230s'), part('link', '/assets/apply-setup.css?v=1230c')]); await part('script', '/assets/apply-setup.js?v=1230e'); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
+                try { if (!window.ATSApplySetupScreen) { await Promise.all([part('script', ATSFile('/extension/src-apply/apply/questions-data.js')), part('script', ATSFile('/extension/src-apply/apply/person.js')), part('link', ATSFile('apply-setup.css'))]); await part('script', ATSFile('apply-setup.js')); } } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
                 ATSApplySetupScreen.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); } }));
             } };
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
@@ -1447,7 +1489,7 @@
                 text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             applying.look().then(function() { jobsPage.live(applying); });
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
-            if (on.autopilot === true) Promise.all([part('script', '/assets/autopilot-page.js?v=1230j'), part('link', '/assets/autopilot-page.css?v=1230j')]).then(function() {
+            if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
                 var row = autoRow = document.createElement('div'); row.hidden = true; rowInPlace();
                 autoTab(true); ATSAutopilotPage.mount({ calls: calls, row: row, line: document.getElementById('appsSay'), me: user.id, say: say, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
@@ -1479,10 +1521,12 @@
             if (typeof jobsPage !== 'undefined' && jobsPage) jobsPage.draw();      // the job sites stand under Jobs for you when that tab is there
         }
         function open() { if (feed && window.ATSDashTabs.name() === 'feed') feed.show((/^#feed\/(\d+)$/.exec(location.hash) || [])[1]); }
+        var due = false; function pressed() { if (due) return; due = true; requestAnimationFrame(function() { setTimeout(function() { due = false; open(); }); }); }
         // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
         var no = false, state = ask({ action: 'status' }).then(function(r) { no = r && (r.why === 'off' || r.ok && !r.on); if (no) on(false); }, function() {});
         if (!was) await state; if (no) return;
-        try { await new Promise(function(yes, no) { var c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = '/assets/job-feed.css?v=20261230g2'; c.onload = function() { document.head.append(j); }; c.onerror = j.onerror = no; j.src = '/assets/job-feed.js?v=20261230g2'; j.onload = yes; document.head.append(c); }); } catch (e) { return on(false); }
+        await when(['feed', 'settings']);
+        try { await new Promise(function(yes, no) { var has = document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]'), c = has || document.createElement('link'), j = document.createElement('script'); j.onerror = no; j.src = ATSFile('job-feed.js'); j.onload = yes; if (has) { if (has.sheet) return document.head.append(j); has.addEventListener('load', function() { document.head.append(j); }); return has.addEventListener('error', no); } c.rel = 'stylesheet'; c.href = ATSFile('job-feed.css'); c.onload = function() { document.head.append(j); }; c.onerror = no; document.head.append(c); }); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
             host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); },
@@ -1491,7 +1535,7 @@
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one', pack: (/\$\d+/.exec(document.querySelector('#packSell .buy__price strong').textContent) || [''])[0] }; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }
         });
-        jobFeed = feed; rowInPlace(); if (no) return; on(true); document.addEventListener('atshack:tab', open); window.addEventListener('hashchange', open); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
+        jobFeed = feed; rowInPlace(); if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
         open();
     })();
@@ -1507,6 +1551,7 @@
     }
     document.addEventListener('atshack:tab', keepHeights);
     revealDashboard();
+    document.dispatchEvent(new Event('atshack:up'));
     jobsPage.route();
     // back from one of the pages outside: the list stands where it was left
     try { var was = JSON.parse(sessionStorage.getItem('atshack:from-dash') || 'null'); if (was && was.user === user.id && was.y > 0 && was.back === window.location.hash && !/^#job/.test(was.back) && Date.now() - was.at < 6 * 3600000 && !window.scrollY) window.scrollTo({ top: was.y, left: 0, behavior: 'instant' }); } catch (e) {}
