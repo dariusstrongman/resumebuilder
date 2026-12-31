@@ -177,3 +177,12 @@ export function manyJobs(n) {
   const st = ['applied', 'applied', 'applied', 'interview', 'applied', 'rejected', 'applied', 'ghosted', 'offer', 'applied', 'withdrawn', 'applied'];
   return Array.from({ length: n }, (_, i) => job(i, { status: st[i % 12], resume_id: i % 3 ? null : 'r-' + (i % 4), source_url: i % 2 ? 'https://jobs.example.com/' + i : null, notes: i % 5 ? null : 'Spoke with the hiring manager. Day shift, starts in February.' }));
 }
+
+// ---- how an application is found on the page since 12-31: on its job in Jobs (its own button and the word in the list), by the number on Applications, and on the board. For the tests of applying
+export const HOW = {
+  own: "(() => { const w = document.querySelector('.jf-t:not(.jf-was *) .jf-main:not(.is-wait)'), b = w && w.querySelector('button.jf-go:not([hidden])'); return !!b && /\\bis-(run|ask|end|ok)\\b/.test(w.className) && b.getAttribute('aria-label') !== 'Starting' && b.getAttribute('aria-disabled') !== 'true' && b.getClientRects().length > 0; })()",      // the button of the open job leads to its application
+  needs: "+(document.getElementById('appsCount').textContent || 0)",      // the number on Applications: how many need them
+  marks: (kinds) => `[...document.querySelectorAll('.jf-job .jf-mine')].filter((x) => /jf-mine--(${kinds})\\b/.test(x.className)).length`,      // the word in the list of Jobs: run, you, later, sent, wait, bad, ask
+  bar: "(() => { const b = document.querySelector('.ap-bar:not([hidden])'); return !!b && b.getClientRects().length > 0; })()",      // the small card for a code that runs out
+  async open(t) { await t.until(HOW.own, 9000).catch(async () => { throw new Error('the job does not lead to its application: ' + await t.js("(document.querySelector('.jf-t:not(.jf-was *) .jf-main') || {}).outerHTML || location.hash")); }); await t.click('.jf-t:not(.jf-was *) .jf-main button.jf-go'); await t.until("location.hash.startsWith('#apply/')"); }
+};

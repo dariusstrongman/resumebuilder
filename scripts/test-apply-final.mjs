@@ -1,7 +1,7 @@
 // test-apply-final.mjs (12-30): one check or more for every finding of the second review (reports/apply-review-2-1230) on the page, and for what the join added. The real page, invented
 // people and jobs, a stand-in for our server (scripts/job_feed/apply_stub.mjs); the parts named "real server" run against our real one, its browser and an invented company's form.
 //   node scripts/test-apply-final.mjs [--browser chromium|webkit] [--width 1440|390] [--only "part;part"]       APPLY_SERVER=. before it: also the parts with the real server
-import { engine } from './dashboard_world.mjs';
+import { engine, HOW } from './dashboard_world.mjs';
 import { KINDS } from './job_feed/apply_stub.mjs';
 import { applyWorld, shut } from './job_feed/apply_world.mjs';
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : ''; }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -14,7 +14,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
     const w = await applyWorld({ quick: true, me: { profile: {}, facts: { setup: 2 }, yes: null, approved: 4e12 }, ...o }), t = await e.tab(width), S = w.stub; let step = 'open', shots = 0;
     const V = "document.querySelector('#applyHost')", h = {
       at: (s) => { step = s; }, S, w, t, view: () => t.js(V + '.innerText'), h1: (words) => t.until(`(${V}.querySelector('h1') || {}).textContent === ${JSON.stringify(words)}`).catch(async () => { throw new Error('wanted "' + words + '", saw: ' + (await t.js(V + '.innerText')).slice(0, 300)); }),
-      press: async (words, where = '#applyHost') => { await h.tap(words, where); if (/^Apply$/.test(words) && !h.stay) { await t.until("document.querySelector('.ap-bar:not([hidden]) button')"); if (await t.seen('.ap-bar')) await h.tap('', '.ap-bar'); else await h.tap('', '.jf-main'); await t.until("location.hash.startsWith('#apply/')"); } },
+      press: async (words, where = '#applyHost') => { await h.tap(words, where); if (/^Apply$/.test(words) && !h.stay) await HOW.open(t); },
       tap: async (words, where = '#applyHost') => { await t.until(`[...document.querySelectorAll(${JSON.stringify(where + ' button')})].some((b) => (${!words} || b.textContent.trim() === ${JSON.stringify(words)}) && !b.disabled && b.getClientRects().length)`).catch(() => { throw new Error('no button ' + words); }); await t.js(`document.querySelectorAll('[data-test-go]').forEach((b) => b.removeAttribute('data-test-go')); [...document.querySelectorAll(${JSON.stringify(where + ' button')})].find((b) => (${!words} || b.textContent.trim() === ${JSON.stringify(words)})).setAttribute('data-test-go', '')`); await t.click('[data-test-go]'); },
       shot: async (id) => { ok(N + name + ' ' + id + ': nothing wider than the screen', await t.js('document.documentElement.scrollWidth <= innerWidth')); if (arg('--shots')) await t.shot(`${arg('--shots')}/${width}-${++shots}-${name.replace(/[ :,]+/g, '-')}-${id}.png`); },
       posts: (what) => S.log.filter(([m, p]) => m === 'POST' && p.endsWith(what)),
@@ -38,7 +38,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   KINDS.two = { asks: [P, Q('Describe your last job.', { kind: 'long' })], agrees: [] }; KINDS.count = { asks: [P, Q('How many people did you lead?', { input: 'number', number: { min: 0, max: 60 } })], agrees: [] }; KINDS.pick = { asks: [P, { ask: 'Which store do you prefer?', kind: 'choice', options: ['North', 'South'] }], agrees: [] }; KINDS.pick1 = { asks: [{ ask: 'Which store do you prefer?', kind: 'choice', options: ['North', 'South'] }], agrees: [] };
 
   // ---- practice: it says so everywhere, and is never booked as an application ----
-  await part('practice', { kinds: ['plain'], practice: true }, async (h) => { const { t, S } = h; await green(h); await h.press('Apply for me', '.jf-bar'); await h.h1('Ready to send'); const before = await h.view(); await h.shot('ready');
+  await part('practice', { kinds: ['plain'], practice: true }, async (h) => { const { t, S } = h; await green(h); await h.press('Apply', '.jf-main'); await h.h1('Ready to send'); const before = await h.view(); await h.shot('ready');
     ok(N + 'practice: said before Send', /Test: this goes to our own practice form/.test(before) && !/Your resume goes to/.test(before), before); await h.tap('Send'); await h.h1('Test, nothing was sent'); const after = await h.view(); await h.shot('over');
     ok(N + 'practice: nothing says that it was sent', !/Sent to|under Applied|confirmed it/.test(after) && /did not get anything/.test(after), after); await wait(1500); ok(N + 'practice: the job is not under Applied', h.w.t.applications.length === 1 && h.w.t.applications.every((r) => /Stage: Saved/.test(r.notes) && !/What was sent on/.test(r.notes)) && !S.log.some(([m, p]) => /copy$/.test(p)), h.w.t.applications.map((r) => [r.status, r.notes])); });
 
