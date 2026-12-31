@@ -19,7 +19,9 @@
 
 **ANY NUMBER (12:15 AM, Darius: "wish it could like dial in"):** distance and lowest pay are a typed number with minus, plus (hold to run) and a slider, in Autopilot rules and in Change search. Distance 1 to 250 miles. Pay from empty (any) to 400 an hour or 900,000 a year, switch hour or year converts it. SERVER: the job search takes only 5, 10, 25, 50, 100 miles and Autopilot (`miles` in autopilot-rules.mjs) only 10, 25, 50, 100. Both must take any whole number from 1 to 250.
 
-**DESIGN GO (12-31 about 1 AM, Darius: "after the smooth/polish pass we should go live. this looks nice").** `look/dashboard.html` is the locked design. `look/tests/` holds its checks (they serve it at 127.0.0.1:4632).
+**JOB LIST (12-31, Darius: "says 102 jobs for you, im only seeing 5 on left"):** rows are three short lines (title, company and city, pay) with match and miles on the right. A line at the bottom always says where you are ("1 to 7 of 102 jobs"); a press goes one screen down, at the end back to the top. Hidden when all jobs fit, and on the phone, where the page itself scrolls.
+
+**DESIGN GO (12-31 about 1 AM, Darius: "after the smooth/polish pass we should go live. this looks nice").** He then found the job list unclear (below) and is still correcting: NOT locked. Build after his next go. `look/tests/` holds its checks (they serve it at 127.0.0.1:4632).
 
 **MY ANSWERS ON AUTOPILOT:** a card under the live row: missing answers with Yes and No right there ("If a job asks one of these, it waits for you"), or "Your N answers are ready". In the first-time setup it is step 2 of 4. The number missing also stands next to My answers in the profile menu.
 
