@@ -1,5 +1,5 @@
 // test-autopilot-page.mjs (12-30): the Autopilot page on the real dashboard, with invented people and jobs and a stand-in for our server.
-//   node scripts/test-autopilot-page.mjs [--browser chromium|webkit] [--width 1440|390] [--only part] [--shots folder]       exit 1 on any failure
+//   node scripts/test-autopilot-page.mjs [--browser chromium|webkit] [--width 1440|390] [--only part] [--shots folder] [--lane n, for WebKitGTK side by side]       exit 1 on any failure
 import { engine } from './dashboard_world.mjs';
 import { PEOPLE } from './job_feed/people.mjs';
 import { applyWorld, shut } from './job_feed/apply_world.mjs';
@@ -10,7 +10,7 @@ const ME = { profile: { firstName: 'Marisol', lastName: 'Vega', email: 'marisol.
 const RULES = 'Here is what we will look for', MODE = 'How should it work?';
 const NEVER = [['Make up an answer. If the form needs one we do not have, it waits for you.'], ['Sign your name or agree to legal terms for you.'], ['Guess about your health or a criminal record.', 'Voluntary questions, like disability or veteran status, get the choice you saved. Without one we leave them empty.'], ['Get around a page that asks if you are a person.'], ['Apply to a company on your skip list.'], ['Send the same job twice.']];
 let bad = 0, n = 0; const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', name, Q(seen ?? '').slice(0, 400)); } };
-const e = await engine(arg('--browser') || 'chromium');
+const e = await engine(arg('--browser') || 'chromium', +arg('--lane') || 0);
 for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) {
   const N = `${e.name.split(' ')[0]} ${width} `, V = "document.querySelector('#autopilotHost')";
   async function part(name, o, f) {
