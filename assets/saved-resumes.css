@@ -102,7 +102,7 @@
 .svr-win::backdrop{backdrop-filter:blur(5px)}
 .svr-win__head{grid-column:2;grid-row:1/3;min-width:0;padding:28px 24px 0}
 .svr-win__who{min-width:0;padding-right:36px}
-.svr .svr-win__name{color:var(--ink);font:560 27px/1.15 var(--f-disp);letter-spacing:-.01em;overflow-wrap:anywhere}
+.svr .svr-win__name{color:var(--ink);font:680 27px/1.15 var(--f-disp);letter-spacing:-.01em;overflow-wrap:anywhere}
 .svr-win__who .svr-sub{display:block;margin-top:8px;color:var(--ink-2);font-size:16px;line-height:1.5}.svr-win__who .svr-sub>span{display:block}.svr-win__who .svr-sub>span::before{content:none!important}.svr-for .svr-firm{color:inherit;font-weight:inherit}
 .svr-win__who.is-naming{padding-right:0;padding-top:26px}.svr-win__who.is-naming > :not(.svr-rename){display:none}.svr-win__who .svr-rename input{flex-basis:100%}.svr-win__who .svr-rename .svr-btn{flex:1}
 .svr .svr-win__x{position:absolute;right:12px;top:10px;z-index:3;border-radius:50%;background:#eef1f8;color:var(--ink)}

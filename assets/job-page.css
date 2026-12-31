@@ -19,7 +19,7 @@
 .jp__leave { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; color: var(--ink); font-size: 14.5px; font-weight: 600; }
 
 /* where you stand */
-.jp__top { padding: 28px 30px 20px; box-shadow: var(--shadow-card); }
+.jp__top { padding: 28px 30px 20px; box-shadow: var(--g-card); }
 .jp__title { max-width: 24em; color: var(--field); font: 600 clamp(28px, 3vw, 40px)/1.12 var(--f-disp); letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
 .jp__title.is-long { display: -webkit-box; max-width: none; overflow: hidden; font-size: clamp(21px, 2vw, 27px); line-height: 1.25; letter-spacing: -.01em; text-wrap: pretty; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
 .jp__facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 6px !important; color: var(--ink-2); font-size: 17px; }
@@ -57,7 +57,7 @@
 .jp__post, .jp__slot:not(:empty) { margin-top: 20px; }
 .jp__slot:empty { display: none; }
 
-.jp__ask { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 30px; min-height: 300px; padding: 0 30px; overflow: hidden; box-shadow: var(--shadow-card); }
+.jp__ask { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 30px; min-height: 300px; padding: 0 30px; overflow: hidden; box-shadow: var(--g-card); }
 .jp__askwords { align-self: center; padding: 30px 0 22px; }
 .jp__askwords .jp__h { color: var(--field); font: 600 25px/1.2 var(--f-disp); letter-spacing: -.01em; }
 .jp__askwords .jp__text { max-width: 30em; margin: 8px 0 20px; font-size: 16.5px; line-height: 25px; }
@@ -70,7 +70,7 @@
 .jp__note { min-height: 28px; color: var(--ink-2); font-size: 14px; line-height: 28px; }
 
 .jp__paper { padding: 0; overflow: hidden; }
-.jp__paper--resume { box-shadow: var(--shadow-card); }
+.jp__paper--resume { box-shadow: var(--g-card); }
 .jp__paperhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 20px 26px 0; }
 .jp__paperhead > :first-child { flex: 1 1 200px; min-width: 0; }
 .jp__sub { margin-top: 2px !important; color: var(--ink-3); font-size: 14.5px; line-height: 21px; overflow-wrap: anywhere; }
