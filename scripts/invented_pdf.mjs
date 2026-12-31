@@ -7,7 +7,7 @@ export function pdfOf(words) {
   const wrap = (t, size, bold, x) => { let line = ''; for (const w of t.split(' ')) { if (line && wide(line + ' ' + w, size, bold) > W - X - x) { put(line, size, bold, x); line = w; } else line += (line ? ' ' : '') + w; } if (line) put(line, size, bold, x); };
   for (const raw of String(words || '').split(/\r?\n/)) {
     const t = raw.replace(/\*\*/g, '').trim(); if (!t) { y -= 4; continue; } n++; const mid = (size, bold) => Math.max(X, (W - wide(t, size, bold)) / 2), caps = t === t.toUpperCase() && /[A-Z]{3}/.test(t), bullet = /^[-*\u2022]\s+(.*)$/.exec(t), two = raw.replace(/\*\*/g, '').split(/\t+/).map((x) => x.trim()).filter(Boolean);
-    if (n === 1) { put(t, 21, true, mid(21, true), 1.3); continue; } if (n < 5 && /@|\||\d{3}/.test(t)) { put(t, 9.5, caps, mid(9.5, caps)); continue; }
+    if (n === 1) { put(t, 21, true, mid(21, true), 1.3); continue; } if (n < 5 && (/@|\||\d{3}/.test(t) || n === 2 && t.length < 60 && !/^(EXPERIENCE|EDUCATION|SKILLS|SUMMARY|PROFESSIONAL)/.test(t))) { put(t, 9.5, caps, mid(9.5, caps)); continue; }
     if (caps && t.length < 60) { y -= 7; put(t, 10.5, true, X); out.push(`0.6 w ${X} ${(y + 10).toFixed(1)} m ${W - X} ${(y + 10).toFixed(1)} l S`); y -= 4; continue; }
     if (bullet) { put('\u2022', 9.5, false, X + 6); y += 9.5 * 1.36; wrap(bullet[1], 9.5, false, X + 17); continue; } if (two.length === 2) { const at = y; wrap(two[0], 9.8, true, X); const low = y; y = at; put(two[1], 9.5, true, W - X - wide(two[1], 9.5, true)); y = low; continue; } wrap(t, 9.5, false, X);
   }
