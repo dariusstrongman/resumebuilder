@@ -426,7 +426,7 @@
       (first_ ? function (n_, f) { f(); } : height)(b, function () {
         var h = el('h2', ''), p = el('p', 'au-s'), card = go_ && go_.card || {}, ol = el('ol'), o4 = s || { order: ['opening', 'resume', 'answers', 'sending'], at: last ? 4 : -1 }, sl = el('div', 'au-sl');
         now.replaceChildren(add(el('p', 'au-dot' + (kind === 'run' || kind === 'done' ? '' : ' is-off')), el('i'), el('span', '', { run: s && s.at < 0 ? 'Next in line' : 'Applying now', off: 'Paused', done: 'Done for today', idle: 'Waiting for the next one' }[kind])), h, p);
-        if (go_) { h.textContent = go_.title; p.textContent = [go_.company, card.place, card.pay, num(card.pct) ? Math.round(card.pct) + '% match' : ''].filter(Boolean).join(', '); }
+        if (go_) { h.textContent = go_.title; p.textContent = [go_.company, card.place, card.pay, num(pct_(card, go_)) ? Math.round(pct_(card, go_)) + '% match' : ''].filter(Boolean).join(', '); }
         else if (kind === 'off') { h.textContent = 'Nothing goes out'; p.textContent = 'Your rules and answers are kept. Turn it on when you want.'; }
         else if (!has) { h.textContent = 'No number for today yet'; p.textContent = 'Autopilot looks for new jobs every day.'; }
         else { h.textContent = t.sent ? many(t.sent, 'application') + ' sent today' : 'Nothing sent yet today'; p.textContent = kind === 'done' ? 'It looks for new jobs again tomorrow.' : 'Autopilot looks for new jobs every day.'; }
@@ -439,6 +439,8 @@
     }
 
     // ================================================================ one tap: jobs that fit and wait for a yes, one card at a time
+    // the match of the job that goes out: from our server, else as Jobs shows it
+    function pct_(c, g) { if (num(c.pct)) return c.pct; var l = o.jobs && o.jobs() || {}, j = (l.known || l.send || []).filter(function (x) { return x.title === g.title && x.company === g.company; })[0]; return j ? j.pct : null; }
     function ring(p) { if (typeof p !== 'number') return null; var x = el('span', 'au-ring', Math.round(p) + '%'); x.style.setProperty('--p', p); x.setAttribute('aria-label', Math.round(p) + '% match'); x.setAttribute('role', 'img'); return x; }
     function kindOf(h) { return /^full/i.test(h || '') ? 'Full-time' : /^part/i.test(h || '') ? 'Part-time' : h || ''; }
     function paintAsks() {

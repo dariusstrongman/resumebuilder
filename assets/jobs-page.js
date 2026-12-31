@@ -409,8 +409,8 @@
     function findWords() { var j = store.jobs()[0], r = o.lastResume(), p = o.profile(); return { title: (j && j.title) || p.target_role || (r && r.target_role) || '', place: p.target_location || '' }; }
     var wantFind = false;      // under Jobs for you when the person has that tab, else at the end of this one
     function drawFind() {
-      var part = $('findPart'), w = findWords(), feed = document.documentElement.hasAttribute('data-feed'), home_ = feed ? $('feedView').parentNode : $('jobsHome'); if (part.parentNode !== home_) { if (feed) $('feedView').after(part); else home_.append(part); }
-      part.hidden = !w.title && !wantFind || !feed && !wantFind && o.steps.on();
+      var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), none = feed && o.noFit && o.noFit(), w = feed ? none || { title: '' } : findWords(), home_ = feed ? $('feedView').parentNode : $('jobsHome'); if (part.parentNode !== home_) { if (feed) $('feedView').after(part); else home_.append(part); }
+      part.hidden = feed ? !none : !w.title && !wantFind || !wantFind && o.steps.on();      // with Jobs for you only when no job fits, with what they searched
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }

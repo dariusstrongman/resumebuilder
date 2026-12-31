@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { FIVE, person } from './dash_people.mjs';
 const port = +process.argv[2] || 4800, urls = {}; let i = 0; for (const k of Object.keys(FIVE)) urls[k] = (await person(k, { port: port + ++i })).url + '/account.html';
-const SHORT = { go: 'Pro', pro: 'Pro, Autopilot on', new: 'New', pack: '10-pack', none: 'No plan' }, FONT = readFileSync(new URL('../assets/fonts/figtree.woff2', import.meta.url));
+const SHORT = { go: 'Pro, apply run', pro: 'Pro, Autopilot on', new: 'New', pack: '10-pack', none: 'No plan' }, FONT = readFileSync(new URL('../assets/fonts/figtree.woff2', import.meta.url));
 const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The whole dashboard, preview</title><style>@font-face{font-family:Fig;src:url(/figtree.woff2);font-weight:300 900}*{box-sizing:border-box}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#F6F7F9;font:15px/1.5 Fig,system-ui,sans-serif;letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
 .pick{flex:none;display:flex;align-items:center;gap:8px;padding:8px 18px;background:#060f1e;color:#cfd8ea}.pick b{font-weight:400;margin-left:auto}.pick button{position:relative;padding:6px 13px;border:0;border-radius:9px;background:none;color:inherit;font:600 15px/1.5 Fig,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.pick button::after{content:"";position:absolute;inset:-5px 0}

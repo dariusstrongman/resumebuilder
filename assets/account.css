@@ -278,7 +278,7 @@ html:not([data-feed]) #tabFeed{display:none!important}
 html[data-tab=feed] #feedView{display:flex;flex-direction:column;gap:20px}
 
 /* the editor inside the dashboard (assets/dash-view.js) */
-html[data-view] footer{display:none!important}      /* the page under a view is hidden in assets/apps-board.css: over the board a view stands at the side */
+html[data-view]:not([data-view=autopilot]:not([data-do])) footer{display:none!important}      /* the page under a view is hidden in assets/apps-board.css: over the board a view stands at the side */
 html[data-view] .account-main:has(.is-loading.is-stuck){display:block!important}      /* the account does not load: the reason and its button, never an empty page */
 .view{display:flex;flex-direction:column;height:calc(100vh - 68px);height:calc(100dvh - 68px)}.view[hidden]{display:none}
 .view__bar{display:flex;align-items:center;min-height:52px;width:min(1240px,100% - 48px);margin:0 auto}
