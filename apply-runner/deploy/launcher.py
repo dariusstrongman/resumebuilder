@@ -62,7 +62,10 @@ FEED = os.environ.get('APPLY_NEIGHBOUR', 'https://api.atshack.com/job-feed/healt
 def answers():
     start = time.monotonic()
     try: urllib.request.urlopen(FEED, timeout=5).read(100)
-    except Exception: return None   # it does not answer at all: that is not because of us, or it is over soon
+    except urllib.error.HTTPError: pass   # an answer all the same
+    except Exception as error:
+        if isinstance(error, TimeoutError) or isinstance(getattr(error, 'reason', None), TimeoutError): return 9999   # it hangs: that may be us
+        return None   # nobody is there at all: that is not because of us
     return round((time.monotonic() - start) * 1000)
 async def watch():
     before = 0
@@ -71,7 +74,7 @@ async def watch():
             free = int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read())[1]) // 1024
             try: ours = int(open('/sys/fs/cgroup/apply.slice/memory.current').read()) // 1048576
             except OSError: ours = 0
-            feed = await asyncio.to_thread(answers); now = 9999 if feed is None else feed
+            feed = await asyncio.to_thread(answers); now = feed or 0
             with open(f'{HOME}/launch/room.tmp', 'w') as file: json.dump({'at': int(time.time()), 'free': free, 'ours': ours, 'feed': feed, 'slow': now > 800 and before > 800}, file)
             os.chmod(file.name, 0o644); os.rename(file.name, f'{HOME}/launch/room.json'); before = now
         except Exception as error: print('room:', type(error).__name__, flush=True)
