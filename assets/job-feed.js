@@ -392,7 +392,7 @@
       // applying from here (assets/apply.js): only for accounts that can, and only where our server fills in the form. Without it no word about it
       var ap = o.apply && o.apply(), at = ap && url && ap.takes(url) && o.store ? url : '', how = standing(url, have), can = !!(at && !how && (!have || have.stage === 'saved') && resume), start = null, agree;
       if (can) {
-        start = button(made ? GO : 'g-btn', made ? 'Apply with my tailored resume' : 'Apply with my resume as it is'); agree = ap.agree && ap.agree({ company: j.company });
+        start = button(made ? GO : 'g-btn jf-asis', made ? 'Apply with my tailored resume' : 'Apply with my resume as it is'); agree = ap.agree && ap.agree({ company: j.company });
         start.addEventListener('click', busy(start, 'Adding', async function () { var after = function () { onto(j.id); }; if (await ap.press({ agree: agree, fresh: !have, after: after, feed: j.id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }) === true) after(); }));
         var mine = el('a', '', 'My answers'); mine.href = '#answers'; under.append(add(el('p', 'jf-small jf-kept'), 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.')); if (agree) under.prepend(agree);
       }

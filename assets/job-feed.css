@@ -89,6 +89,6 @@
   .jf-t{align-items:flex-start;gap:12px}.jf-one .jf-tile{width:46px;height:46px;border-radius:13px;font-size:18px}.dash .jf-one h2{font-size:25px}.dash .jf-one h2.jf-long{font-size:20px}.jf-score{min-width:64px}.jf-score .jf-ring{width:62px;height:62px;font-size:16px}.jf-cap{max-width:72px;text-align:center;font-size:13px}
   .jf-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px;margin:18px 0;padding:15px 0}
   .jf-up{flex-direction:column;align-items:stretch;gap:14px;padding:16px}.jf-up>.g-btn,.jf-form .g-btn--go{width:100%}
-  .jf-bar .jf-acts .g-btn{flex:1 1 auto;padding:0 12px}.jf-resume label,.dash .jf-resume select{flex:1 1 100%}.jf-ask__line .g-btn{flex:1}.jf-b--up{height:170px}
+  .jf-bar .jf-acts .g-btn{flex:1 1 auto;padding:0 12px}.jf-bar .jf-acts .jf-asis{flex-basis:100%}.jf-resume{display:block}.jf-resume label{display:block;margin-bottom:6px}.jf-resume .jf-count{display:block}.jf-ask__line .g-btn{flex:1}.jf-b--up{height:170px}
 }
 @media (prefers-reduced-motion:reduce){.jf-bone i,.jf-b,.jf-in,.jf-ring.is-wait,.jf-grid.is-one .jf-one{animation:none}.jf-job,.jf-ways button,.jf-know .is-old{transition:none}.jf-ways button:active{transform:none}}
