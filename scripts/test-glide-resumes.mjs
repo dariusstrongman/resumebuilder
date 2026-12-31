@@ -27,7 +27,7 @@ async function at(id, f, more = {}) {
   try {
     await t.go(w.url + '/account.html#resumes'); await t.ready(); await f({ t, w, N, shot, list: (k) => t.until(`${LIST} === ${k}`, 15000), text: (q) => t.text(q), drawn: () => t.until("!!document.querySelector('.svr-pic__file.is-in')", 15000) });
     ok(N + 'nothing wider than the screen', await t.js(`document.documentElement.scrollWidth <= innerWidth && (innerWidth === ${W} || !document.querySelector('meta[name=viewport]'))`), await t.js('[innerWidth, document.documentElement.scrollWidth]')); ok(N + 'no script errors', !(await t.js('window.__errs.length')), await t.js('window.__errs'));
-    if (!more.moves) ok(N + 'nothing jumped', await t.js('window.__cls') < .05, await t.js('window.__cls'));
+    if (!more.moves) ok(N + 'nothing jumped', await t.js('window.__cls') < .05, await t.js('[window.__cls, window.__clsWhat]'));
     const small = await t.js("[...document.querySelectorAll('#resumesView button, #resumesView a, #resumesView .svr-tick')].filter((x) => x.getClientRects().length && !x.closest('.resting') && x.getBoundingClientRect().height < 43.9).map((x) => x.textContent + x.getBoundingClientRect().height)"); ok(N + 'every button is 44 high', !small.length, small);
     ok(N + 'one amber button at most', await t.js("[...document.querySelectorAll('#resumesView button, #resumesView a')].filter((x) => x.getClientRects().length && getComputedStyle(x).backgroundColor === 'rgb(255, 181, 71)').length") <= 1);
   } catch (x) { ok(N + 'finished', false, x.message); }

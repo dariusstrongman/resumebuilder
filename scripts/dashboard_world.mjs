@@ -41,7 +41,7 @@ function client() {
   try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {} } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
-  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
+  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; if (e.value > .01) (window.__clsWhat = window.__clsWhat || []).push(+e.value.toFixed(3) + ' ' + (e.sources || []).map((s) => (s.node && (s.node.id || s.node.className || s.node.nodeName) || 'gone') + ' ' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top)).join(', ')); })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
 }
 
 export async function world(seed = {}) {

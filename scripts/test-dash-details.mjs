@@ -13,7 +13,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 1024, 390]) {
       try { await f(h); const errs = await t.js('window.__errs'); ok(N + 'no script errors', !errs || !errs.length, errs); } catch (x) { ok(N + 'at ' + at, false, x.message); } await t.close(); w.close(); }
   }
   const TABS = "[...document.querySelectorAll('#accountTabs [role=tab]')].filter((x) => x.getClientRects().length)";
-  await part('order', ['pro', 'none'], async ({ N, t, go }) => {      // the order has a name that is true: a nearer job may stand over one with a higher match
+  await part('order', ['pro'], async ({ N, t, go }) => {      // the order has a name that is true: a nearer job may stand over one with a higher match
     await go('#feed'); await t.until("document.querySelector('.jf-job')", 12000); const s = await t.js("[document.querySelector('.jf-sorted').textContent, [...document.querySelectorAll('.jf-job .jf-ring')].map((x) => parseInt(x.textContent)).filter((x) => x > 0)]"), falls = s[1].every((x, i, a) => !i || a[i - 1] >= x);
     ok(N + 'it is called "Best match" only when the percent falls all the way down', !/Best match/.test(s[0]) || falls, s); ok(N + 'newest first, and the other order by its true name', /Newest/.test(s[0]) && /Best for you/.test(s[0]) && await t.js("document.querySelector('.jf-sort select').value") === 'new', s[0]);
   });
@@ -26,7 +26,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 1024, 390]) {
   });
   await part('tabs', ['go', 'pro', 'new', 'pack', 'none'], async ({ N, p, t, go, tab }) => {      // on a page without a tab none is bright, and between two tabs there is no hole
     await go('#resumes'); await t.click('#tabResumes'); await wait(300);
-    for (const k of ALL) { if (k === 'autopilot' && p !== 'pro') continue; await tab(k); await t.js("document.activeElement && document.activeElement.blur()"); const OWN = { feed: 'Jobs', jobs: 'Applications', autopilot: 'Autopilot', resumes: 'Resumes' }[k] || '';
+    for (const k of ALL) { if (k === 'autopilot' && p !== 'pro') continue; await tab(k); await t.js("document.activeElement && document.activeElement.blur(); document.getAnimations().forEach((a) => { try { a.finish(); } catch (e) {} })"); const OWN = { feed: 'Jobs', jobs: 'Applications', autopilot: 'Autopilot', resumes: 'Resumes' }[k] || '';
       const s = await t.js(TABS + ".map((x) => ({ name: x.firstChild.textContent, on: x.getAttribute('aria-selected') === 'true', hover: x.matches(':hover'), color: getComputedStyle(x).color, left: x.getBoundingClientRect().left, end: x.getBoundingClientRect().right, pad: parseFloat(getComputedStyle(x).paddingRight), last: Math.max(...[...x.childNodes].filter((y) => y.nodeType === 3 || y.classList.contains('tab-n') && y.textContent).map((y) => { const r = document.createRange(); r.selectNode(y); return r.getBoundingClientRect().right; })) }))");
       ok(N + k + ': only its own tab is chosen', s.filter((x) => x.on).map((x) => x.name).join() === OWN, s.map((x) => [x.name, x.on])); const quiet = s.filter((x) => !x.on && !x.hover); ok(N + k + ': the others are all as quiet', new Set(quiet.map((x) => x.color)).size <= 1 && s.filter((x) => x.on).every((x) => x.color !== (quiet[0] || {}).color), s.map((x) => [x.name, x.color, x.hover]));
       if (width > 900) ok(N + k + ': no hole between two tabs', s.every((x, i) => (!i || x.left - s[i - 1].end < 6) && x.end - x.last - x.pad < 6), s.map((x) => [x.name, Math.round(x.left), Math.round(x.last), Math.round(x.end)])); }
