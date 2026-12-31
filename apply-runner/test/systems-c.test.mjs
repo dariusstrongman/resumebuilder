@@ -23,6 +23,8 @@ function answersFor(card, person) {
   const agreed = card.agreements.map((each) => each.kind === 'tick' ? true : each.kind === 'pick' ? each.options[0] : each.kind === 'day' ? new Date().toLocaleDateString('en-CA') : person.name);
   return { answers, agreed };
 }
+// the thank-you page can come a moment before the practice company has counted what arrived, when the machine is busy
+const counted = async (page) => { await until(() => arrived[page], 5000); return arrived[page] || 0; };
 async function walk(id, name, who) {
   const form = forms(id)[name], person = people[who], key = uuid(++n), at = new URL(form.url), me = `${id}-${name}`, link = applyLink(form.url), tag = `${id}, ${name}`;
   for (const url of [form.url, ...form.pages.map((page) => page.url)]) { const spot = new URL(url); pages.set(spot.host + spot.pathname, html(form)); }
@@ -41,7 +43,7 @@ async function walk(id, name, who) {
     const sent = await w.store.send(me, key, { seal: w.store.cardOf(held).seal, ...mine });
     if (!sent.ok) { t.ok(false, `${tag}: their Send was not taken`, [sent, card.asks.map((each) => [each.ask, each.kind, each.options.slice(0, 3)]), mine]); break; }
   }
-  return { form, tag, key, job, me, at, count: arrived[at.pathname] || 0, step: last.row.step, code: last.row.code, why: last.job.why, proof: last.job.proof, signed, screens, asks: last.job.asks, wait: last.row.wait };
+  return { form, tag, key, job, me, at, count: await counted(at.pathname), step: last.row.step, code: last.row.code, why: last.job.why, proof: last.job.proof, signed, screens, asks: last.job.asks, wait: last.row.wait };
 }
 const applyLink = (url) => url;
 // what the person is told. Nobody has seen a real receipt of these four, so even a clear thank-you is "not confirmed" and says that it looks sent

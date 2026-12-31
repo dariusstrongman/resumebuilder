@@ -87,7 +87,7 @@ globalThis.applyPerson = (() => {
     const me = { ...names(lines[0]) };
     me.email = one(/(?<![\w.+'\u2019-])[\w+][\w.+'-]*@[\w-]+(?:\.[\w-]+)+/g);
     me.phone = one(/(?<!(?:\+|\b00)[\d ().-]{0,8})(?:\+?1[ .-]?)?\(?[2-9]\d\d\)?[ .-]?\d{3}[ .-]\d{4}(?!\d)|(?<!\d|(?:\+|\b00)[\d ().-]{0,8})[2-9]\d{9}(?!\d)/g);   // never the tail of a number from abroad: without its "+63" or "0063" it is somebody else's
-    const far = bits.some((bit) => /(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/.test(bit));   // a number from abroad: then "Munich, DE" is no town in Delaware
+    const far = one(/(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/g) || bits.some((bit) => /(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/.test(bit)); if (typeof far === 'string') me.farPhone = far;   // a number from abroad: then "Munich, DE" is no town in Delaware. farPhone: the whole number, for the setup to show. No form gets it before they approved it
     const places = bits.map((bit) => bit.match(/(?:^|, )([\p{L}][\p{L} .'-]{1,40}), ([A-Z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)(?: \d{5})?$/u)).filter(Boolean)
       .map(([, city, state]) => ({ city, code: STATES[state] ? state : Object.keys(STATES).find((code) => STATES[code] === state) })).filter((place) => place.code);
     if (places.length === 1 && !far) { me.city = places[0].city; me.state = places[0].code; me.country = 'US'; }
