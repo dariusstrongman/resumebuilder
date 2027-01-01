@@ -30,7 +30,7 @@ Source: <https://www.atshack.com/ats-resume-checker-no-sign-up.html>
 
 Check your resume right here. No account, no email and no card. Upload a PDF or Word file or paste the text, and your score out of 100 and the top problems to fix show up on this page in about 10 seconds.
 
-By ATSHack · Updated December 30, 2026 · How we check
+By ATSHack · Updated December 31, 2026 · How we check
 
 Drop your resume or browse
 
@@ -46,7 +46,7 @@ Only the resume. The score and the top problems appear on this page without a lo
 
 - An account or password | No
 
-- Your email | No. You can add it if you want the full report sent to you.
+- Your email | Not for the score, the problems and one worked fix. The other fixes open when you enter it, and a copy goes to your inbox.
 
 - A credit card | No. The check has no paid trial.
 
@@ -148,7 +148,7 @@ ATSHack rewrites your resume for one posting and emails a PDF and a Word file. O
 
 ##### Is there a free ATS resume checker with no sign-up?
 
-Yes. The ATSHack checker on this page scores your resume out of 100 and lists the top problems with no account, no email and no card. It takes about 10 seconds and you can use it 5 times a day.
+Yes. The ATSHack checker on this page scores your resume out of 100, names every problem it finds and shows one worked fix, with no account, no email and no card. The other fixes are free too, and open when you enter your email address. It takes about 10 seconds and you can use it 5 times a day.
 
 ##### Do I have to create an account to tailor my resume?
 
@@ -160,7 +160,7 @@ After a free check we do not keep it. If you ask for the emailed report, we keep
 
 ##### Will you email me if I only use the free check?
 
-No. We only have your email if you type it in to get the full report. That report comes with up to three follow-up tips, and you can unsubscribe anytime.
+No. We only have your email if you type it in to open the rest of the fixes. Then we send you one copy and up to three follow-up tips, and you can unsubscribe anytime.
 
 ##### Can I use this if I am applying to US jobs from another country?
 
@@ -7626,7 +7626,7 @@ Source: <https://www.atshack.com/resume-grader.html>
 
 Free tool
 
-Upload your resume or paste the text. In about 10 seconds you get an ATS score out of 100, a letter grade and the top problems pulling it down. Free, with no account and no card, up to 5 grades a day. Have a job in mind? Use the free Resume-to-Job Check.
+Upload your resume or paste the text. In about 10 seconds you get an ATS score out of 100, a letter grade and the problems pulling it down. Free, with no account and no card, up to 5 grades a day. Have a job in mind? Use the free Resume-to-Job Check.
 
 Drop your resume or browse
 
@@ -7646,9 +7646,9 @@ We don’t keep your resume after grading. If you ask for the emailed report, we
 
 - Time | About 10 seconds
 
-- What you see | A score out of 100, a letter grade, a one-sentence read and up to 3 top problems
+- What you see | A score out of 100, a letter grade, a one-sentence read, one worked fix, and every problem by name
 
-- What email adds | Optional: every problem with its fix, plus the strengths worth keeping. You also get up to three follow-up tips, and you can unsubscribe anytime.
+- What email adds | How to fix each of the other problems. It opens on the page right away, and we email you a copy. Up to three follow-up tips come after it, and you can unsubscribe anytime. Signed in? No email needed.
 
 - Your resume | Not kept after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
 
@@ -7716,7 +7716,7 @@ Add a missing skill only if you really have it. The same check has a page of its
 
 ##### Is the resume grader really free?
 
-Yes. The score, the letter grade and the top problems are free, with no account and no card. You can grade 5 resumes a day. The $1 tailoring is a separate, optional service.
+Yes. The score, the letter grade, the name of every problem we find and one worked fix are free, with no account, no card and no email. The other fixes are free too: they open on the page when you enter your email address. You can grade 5 resumes a day. The $1 tailoring is a separate, optional service.
 
 ##### Which file types can I grade?
 
