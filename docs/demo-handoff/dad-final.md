@@ -22,5 +22,9 @@ Evio from the link to Sent, a second job in one press, Autopilot from Start to f
 - The demo runs on the computer that started it. A real phone cannot open it, a narrow window can.
 - The first application takes about half a minute of waiting in the demo.
 - The same pasted link can show another number after a job search was saved (Evio: 23% before, 12% after), because the number also counts whether the job is what they look for.
-- After "Later" answers in the week view, "Ready to send" still wants a Send when the job was started by Autopilot.
+- A week later, a job Autopilot started still wants a Send after you answer its questions, although Autopilot says "Sends without asking". The panel says so now.
 - Words only: "Turned down" and "They said no" mean the same.
+
+## Proven on the last files
+demo_show 6 of 6 steps, twice in a row at each width. test-one-yes 63 of 63 at each width. test-autopilot-first 64 of 64 (1440). test-demo-free-apps 142 of 142. test-demo-link free and facts 76 of 76 (1440), suggest, tap, taps, people and again 100 of 100 (390). test-demo-truth 36 of 36. Three old expectations in test-autopilot-first were brought up to date: two texts the free lane had changed, and the quick tap before a suggested answer.
+Not run: test-demo-week, test-demo-phone, test-my-answers, test-autopilot-mail.

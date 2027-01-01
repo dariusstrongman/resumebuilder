@@ -1,5 +1,5 @@
 # The show: 3 minutes, 6 steps
-Before your dad sits down: in the project folder run `npm i --prefix .job-feed @electric-sql/pglite` once, then `node scripts/demo_all.mjs 4800`. When it says "ready", open http://127.0.0.1:4800/ . Jordan and all companies are made up. Nothing is bought or sent.
+Before your dad sits down: in the project folder take the newest demo (`git fetch`, then `git checkout cloud/dad-final-0101`), run `npm i --prefix .job-feed @electric-sql/pglite` once, then `node scripts/demo_all.mjs 4800`. When it says "ready", open http://127.0.0.1:4800/ . Jordan and all companies are made up. Nothing is bought or sent.
 
 The purple strip at the bottom is only for the demo. If anything goes wrong, press **New person** and start again at step 1.
 
