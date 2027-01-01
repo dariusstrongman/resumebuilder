@@ -94,7 +94,7 @@ let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, r
 const stock = stocker(list.d);
 async function feed(b) {
   await sync();
-  if (b.action === 'save' && b.prefs) { await stock(b.prefs); await list.d.sql("update job_feed_days set searches = '{}', job_ids = opened, slots = opened where user_id = $1", [me]); }      // the site stops at 3 different searches a day; the demo does not, so every title can be looked at
+  if (b.action === 'save' && b.prefs) { await stock(b.prefs); await list.d.sql("update job_feed_days set searches = '{}', pages = 0 where user_id = $1", [me]); }      // the site stops a free account at 30 different searches a day; the demo does not, so every title can be looked at
   const r = await list.d.ask(me, b); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
 }
 

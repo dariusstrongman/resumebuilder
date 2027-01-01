@@ -3,7 +3,9 @@ Read scripts/demo_all.mjs first: `node scripts/demo_all.mjs 4800` serves the das
 Nothing here goes live. Never push main, never open a pull request, never force push, no database or server change, no connector tools, no paid services, no questions. Git identity: selfoperate-dev / selfoperate-dev@users.noreply.github.com. Chromium: /opt/pw-browsers/chromium, `pip install playwright`, never `playwright install`; for node use a playwright package that fits it.
 
 ## Decided
-- A new person lands on Jobs with the search in the middle. 3 free jobs a day; nothing opens by itself, and opening one asks first ("Open this job? It uses 1 of your 3"); the rest are locked and say so calmly.
+- A new person lands on Jobs with the search in the middle: the job, the place, and "Near me and remote" already chosen. Free accounts see and open every job, like Pro: no count, no lock, no question. On a wide page the first job stands open. The one filled button on a job is "Tailor my resume, $1" (or uses 1 of 10, or included with Pro); "Apply on their site" is second.
+- Without a resume an opened job names what it asks for, offers "Add your resume" right there, and never says what a resume we have not seen is missing. Tailor asks for the file first, then goes on with this job.
+- Pro is, everywhere: we apply for you, 50 tailored resumes a month with a cover letter each, automatic tracking and reminders. Never "see all jobs".
 - "Your resume": UPLOAD ONLY (PDF or Word, choose or drop). No text box or paste anywhere in the dashboard, not even after a failed file. A failed file gets one plain sentence saying what is wrong and what to do, with Choose another file right there: a picture or scan, locked, too big, wrong kind; our own failure says it is on our side and offers Try again. The public Tailor and grader pages keep their paste boxes, untouched.
 - Free for every plan. View, Replace, Delete. After adding, match % shows on the jobs and Tailor is filled in.
 - The miles they chose are kept as long as one job is inside them. Farther jobs come only when there is none, and it says so.
