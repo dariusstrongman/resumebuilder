@@ -289,7 +289,7 @@ async function readFile(picked) {
       resumeStatus.textContent = '';
       window.reportFile({ file: 'reader' }, picked, 'tailor');
       pasteInstead();      // nothing on this page can open a file now, so the box is there at once
-      setError('We could not open your file. Paste your resume text here instead.', cv);
+      setError({ file: 'reader', title: 'We could not open your file.', line: 'Paste your resume text here instead.' }, cv);
       return;
     }
     if (intent !== editIntent) return;
