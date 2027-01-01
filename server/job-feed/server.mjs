@@ -11,6 +11,7 @@ import { address, limiter } from './limits.mjs';
 import { supabase } from './person.mjs';
 import { says } from './health.mjs';
 import { BYTES, gate, read } from './inside.mjs';
+import { linkDoor } from './link_door.mjs';
 import pg from 'pg';
 
 const env = process.env, need = (k) => env[k] || (console.error('missing ' + k), process.exit(2)), HOME = 'https://www.atshack.com', LISTEN = need('LISTEN');
@@ -19,6 +20,8 @@ const DB = { host: need('PGHOST'), port: +(env.PGPORT || 5432), user: 'feed_app'
 const LIMIT = { address: +(env.PER_ADDRESS || 300), strangers: +(env.PER_STRANGER || 20), person: +(env.PER_PERSON || 120), atOnce: 6, all: +(env.AT_ONCE || 240) };
 const byAddress = limiter(LIMIT.address), byStranger = limiter(LIMIT.strangers), byPerson = limiter(LIMIT.person), busy = new Map(), people = supabase(SUPA, KEY), EVERYONE = env.JOB_FEED_FOR === 'everyone';      // anything else: chosen accounts only (person.mjs)
 const note = (what) => console.log(JSON.stringify({ t: new Date().toISOString(), what }));
+// A pasted job link (link_door.mjs) the match with it (score_text.mjs) and a draft for a written question (draft_answer.mjs): only with READ_LINKS=on in service.env, and only for accounts with the mark apply. Everybody else hears "off"
+const LINKED = env.READ_LINKS === 'on', readLink = linkDoor({ on: LINKED, note });
 
 // ---- the threads that answer
 const wait = new Map(), crew = []; let next = 1;
@@ -70,6 +73,11 @@ const server = createServer({ requestTimeout: 15000, headersTimeout: 10000, keep
     const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > 64000) return no(413, 'size', { Connection: 'close' }); parts.push(c); }
     const raw = Buffer.concat(parts).toString('utf8'); if (raw.length > 16000) return no(413, 'size');
     let body; try { body = JSON.parse(raw); } catch { return no(400, 'body'); } if (!body || typeof body !== 'object' || Array.isArray(body)) return no(400, 'body');
+    if (['read_link', 'match_posting', 'draft_answer'].includes(body.action)) {
+      if (!LINKED || !me.applies) return say(200, { ok: false, why: 'off' });
+      if (body.action === 'read_link') { const r = await readLink(body.link, id, ip); return say(r.status, r.body, r.wait && { 'Retry-After': String(r.wait) }); }
+      const r = await work({ user: id, token, body }); if (r.code) note('match failed ' + r.code); return say(r.status, r.body);
+    }
     if (!EVERYONE && !me.chosen && body.action !== 'forget') return body.action === 'status' ? say(200, { ok: true, on: false }) : no(403, 'off');      // not chosen: the same answers as when the switch is off
     const r = await work({ user: id, token, body }); if (r.code) note('failed ' + r.code); return say(r.status, r.body);
   } catch (e) { if (e.code !== 'ECONNRESET') note('failed ' + String(e.code || e.name).slice(0, 40)); return no(500, 'server'); }

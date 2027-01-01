@@ -9,6 +9,8 @@ import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
 import { look } from '../../supabase/functions/_shared/job-feed/open.mjs';
 import { supabase } from './person.mjs';
 import { search } from './inside.mjs';
+import { MOST, scoreText } from './score_text.mjs';
+import { draftFrom } from './draft_answer.mjs';
 import { serve } from '../../scripts/job_feed/fast.mjs';
 vm.runInThisContext(serve(readFileSync(fileURLToPath(new URL('../../assets/posting-match.js', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')));
 const check = globalThis.ATSPosting.check; delete globalThis.document;
@@ -45,6 +47,8 @@ async function rpcFor(user, token) {
 parentPort.on('message', async ({ n, user, token, body, inside }) => {
   let r; try {
     if (inside) r = await ruled(inside);
+    else if (body?.action === 'match_posting') r = await scoreText({ posting: globalThis.ATSPosting, body, turn, breathe, person: async () => { const [resumes, who] = await Promise.all([people.resumes(user, token, MOST), call('job_feed_who', { p_user: user }).catch(() => ({}))]); return { resumes, prefs: who.prefs, loaded_at: who.loaded_at }; } });
+    else if (body?.action === 'draft_answer') { const mine = await people.resumes(user, token, MOST), ids = Array.isArray(body.resumes) ? body.resumes.slice(0, MOST) : null, done = await turn(); try { r = { status: 200, body: { ok: true, ...draftFrom(globalThis.ATSPosting.check, body.ask, ids ? ids.map((id) => mine.find((x) => x.id === id)).filter(Boolean) : mine) } }; } finally { done(); } }
     else if (body?.action === 'forget') { await call('job_feed_forget', { p_user: user }); r = { status: 200, body: { ok: true } }; }
     else r = await answer({ rpc: await rpcFor(user, token), check, stillOpen: (url, title) => look(url, title), clock: () => performance.now(), turn, breathe }, user, body);
   } catch (e) { r = e.code === 'sign-in' ? { status: 401, body: { ok: false, why: 'sign-in' } } : { status: 500, body: { ok: false, why: 'server' }, code: String(e.code || e.name).slice(0, 40) }; }   // the code only: a message can hold what a person typed

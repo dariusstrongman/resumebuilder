@@ -8,7 +8,24 @@
   // rather one time too many: a company that wants no AI must never get a text with our help in it
   var NO_AI = [new RegExp("\\b(?:no|not|non|zero)\\b[^.!?]{0,30}" + AI, 'i'), new RegExp("\\b(?:do not|don't|may not|must not|should not|cannot|can't|never|refrain from|avoid|without|instead of|rather than|free of|against|prohibit\\w*|forbid\\w*|ban\\w*|discourag\\w*|reject\\w*|disqualif\\w*)\\b[^.!?]{0,80}" + AI, 'i'),
     new RegExp(AI + "[^.!?]{0,90}\\b(?:not|never|prohibited|forbidden|banned|discouraged|disqualif\\w*|reject\\w*|removed|excluded|declined|disregarded|ignored|screened|detect\\w*|flagged|unacceptable)\\b", 'i'), new RegExp(AI + '[- ]free\\b', 'i'), /\bhuman[- ](?:written|made|only)\b|\bwritten by (?:a |an )?(?:real )?(?:human|person)\b/i, new RegExp('\\b(?:own words|written by you|own work)\\b[^.!?]{0,60}' + AI, 'i')];
-  function noAi() { return [].slice.call(arguments).some(function (text) { return NO_AI.some(function (pattern) { return pattern.test(line(text)); }); }) ? 'This company asks for no AI here, so we leave this one to you.' : ''; }
+  // no AI named, but the same wish
+  NO_AI.push(/\b(?:answers?|responses?|application|submission|writing|work)\b[^.!?]{0,40}\b(?:must|should|needs? to|ha(?:s|ve) to)\b[^.!?]{0,30}\b(?:your own|original)\b/i);
+  /* Sentence by sentence: a posting about work with AI is no such wish ("non-PHI data for AI testing", "we may use AI tools to help review applications"). Only two kinds are let through,
+   * the company's own use of AI and a duty of the job, and only when nothing in the sentence speaks to the person who applies. Everything unclear counts as "no AI". */
+  var ABOUT_YOU = /\b(?:you|yourself|applicants?|cover letters?|r[e\u00e9]sum[e\u00e9]s?|answer(?:s|ing)?|respon(?:ses?|ding)|submissions?|submit(?:ted|ting)?|interviews?|assessments?|essays?|questions?|apply|applying|application (?:form|process|materials?)|your (?:application|own|work)|please|form|ai[- ](?:generated|written|assistance|help))\b/i,
+    BUILT = /\b(?:ai|cloud|web|mobile|software|internal|business|enterprise|based|enabled|powered|driven|native|data)[- ]applications?\b/gi,
+    OURS = /^\W*(?:at [\w&. ]{1,40}, ?)?(?:we|our (?:team|recruiters|company|hiring team|recruiting team))\b[^;]{0,30}\b(?:uses?|using|relies|rely|utili[sz]e)\b/i, THEIRS = /\b(?:you|yourself|generated|written|applicants?|ask|require|expect)\b|\b(?:ai|a\.i\.)[- ]?detect|\bdetect\w* (?:the )?(?:use|ai|a\.i\.|gen)|\b(?:reject|disqualif|screen out)\w*/i,
+    DUTY = /\b(?:governance|testing|integrations?|models?|workflows?|pipelines?|products?|data|customers?|clients?|systems?|platforms?|code|features?|tools? such as|infrastructure|engineers?|deploy\w*|bias\w*|compliance|policies|experience (?:with|in))\b/i;
+  function banned(s) {
+    if (!NO_AI.some(function (pattern) { return pattern.test(s); })) return false;
+    if (OURS.test(s) && !THEIRS.test(s)) return false;
+    return !(DUTY.test(s) && !ABOUT_YOU.test(s.replace(BUILT, 'software')) && !/\bapplications?\b/i.test(s.replace(BUILT, 'software')));
+  }
+  function wantsNone(text) {
+    var all = String(text == null ? '' : text).replace(/\ba\. ?i\.?(?![a-z])/gi, 'AI').replace(/\b(?:e\. ?g|i\. ?e|etc|incl|esp|vs)\./gi, 'or').split(/\n+/).map(line).filter(Boolean);
+    return all.some(function (l, i) { return l.split(/[.!?;]+\s+/).some(banned) || l.length < 60 && !!all[i + 1] && new RegExp(AI, 'i').test(l) && !/^[-*\u2022]/.test(l) && banned(l + ' ' + all[i + 1].split(/[.!?;]+\s+/)[0]); });      // a short heading goes with its first sentence
+  }
+  function noAi() { return [].slice.call(arguments).some(wantsNone) ? 'This company asks for no AI here, so we leave this one to you.' : ''; }
   // law, health, a signature, who somebody is, money: their own words stay as they are
   var PRIVATE = /\b(?:sign(?:ature|ed)?|initial(?:s|ed)?|certify|attest|agree|consent|acknowledge|convict\w*|felony|misdemeanor|crim\w*|arrest\w*|lawsuit|legal\w*|visa|sponsor\w*|citizen\w*|immigration|authori[sz]ed|disab\w*|medical\w*|health|illness|injur\w*|pregnan\w*|accommodat\w*|drugs?|veteran|gender|race|ethnic\w*|religio\w*|age|date of birth|social security|salary|pay|wages?|compensation|terminated|fired|name|address|e-?mail|phone|green card|resident|residency|permit|eligib\w*|u\.?s\.? person|national\w*|born|identify|hispanic|latin[aox]?|sexual\w*|orientation|pronouns?|marital|married|spouse|children|allerg\w*|vaccin\w*|immuni[sz]\w*|smok\w*|tobacco|alcohol|nicotine|mental\w*|wellness|condition|limitations?|height|weight|rate|hourly|earn\w*|bonus\w*|commission|dismiss\w*|discharged|laid off|let go|resign\w*|quit|leaving|leave|left|background|disclos\w*|military|union|bankrupt\w*|credit|call you|reach you|contact)\b/i;
   // slang, doubt, another language, a joke: only they know what they mean
