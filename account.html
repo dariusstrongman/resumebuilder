@@ -45,7 +45,7 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '0101auto', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '0101remote', 'job-search.css': '0101remote', 'job-feed.js': '0101did2', 'job-feed.css': '0101did2', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101auto', 'autopilot-page.css': '0101auto', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'job-search.js': '0101remote', 'job-search.css': '0101remote', 'job-feed.js': '0101same', 'job-feed.css': '0101did2', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101auto', 'autopilot-page.css': '0101auto', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '0101auto', 'settings-page.js': '0101auto', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231critic', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
@@ -1132,7 +1132,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         function file(tag, n) { return new Promise(function(yes, no) { var has = tag === 'link' && document.querySelector('link[rel="stylesheet"][href*="' + n + '"]'), x = has || document.createElement(tag); if (has && has.sheet) return yes(); x.addEventListener('load', yes); x.addEventListener('error', no); if (has) return; if (tag === 'link') { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); document.head.append(x); }); }
         try { await Promise.all([Promise.all([file('link', 'job-feed.css'), file('link', 'job-search.css')]), file('script', 'job-search.js')]); await file('script', 'job-feed.js'); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
-            host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, own: own.ok ? own : null, did: did, resumes: function() { return (own.row() ? [own.row()] : []).concat(store.rows); }, nameOf: function(r) { return r.own ? 'Your resume' : resumeName(r).main; },
+            host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, own: own.ok ? own : null, did: did, reread: function() { return store.refresh(); }, resumes: function() { return (own.row() ? [own.row()] : []).concat(store.rows); }, nameOf: function(r) { return r.own ? 'Your resume' : resumeName(r).main; },
             text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); },
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', uses 1 of ' + totalCredits : ' for $1'; },

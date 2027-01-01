@@ -18,7 +18,7 @@ const caps = (o = {}) => d.sql('update job_feed_settings set opens_per_day = $1,
 same('the caps as they are installed', (await d.sql('select opens_per_day a, searches_per_day b, pages_per_day c from job_feed_settings'))[0], { a: 100, b: 30, c: 400 });
 // ---- the same list as Pro
 await save('store manager'); await save('store manager', {}, pro); await d.person({ ...free, resumes: pro.resumes.map((r, i) => ({ ...r, id: free.resumes[0].id.slice(0, -2) + (80 + i) })) });
-const plain = (r) => { const { pro: _, resumes: __, loaded_at: ___, prefs: ____, ...x } = r; return { ...x, jobs: r.jobs.map(({ url, ...j }) => j) }; };
+const plain = (r) => { const { pro: _, resumes: __, against: _____, loaded_at: ___, prefs: ____, ...x } = r; return { ...x, jobs: r.jobs.map(({ url, ...j }) => j) }; };
 for (const o of [{}, { page: 1 }, { page: 2 }, { sort: 'new' }, { where: 'near' }, { where: 'remote' }, { where: 'near', page: 1, sort: 'new' }]) same('free and Pro get the same list ' + JSON.stringify(o), plain(await list(o)), plain(await list(o, pro)));
 await d.person(free); let r = await list(); ok('a full page, the true total, and no word of a daily number', r.jobs.length === 30 && r.total === 70 && r.more === 40 && !('day' in r) && !('locked' in r) && !('free' in r), Object.keys(r)); ok('company, place and pay stand in every row', r.jobs.every((j) => j.company && (j.remote || j.place) && j.pay_min)); ok('with a resume, the match too', r.jobs.every((j) => typeof j.pct === 'number'));
 { const all = new Set(); for (let p = 0; p < 9; p++) { const x = await list({ page: p }); ids(x).forEach((i) => all.add(i)); if (!x.more) break; } same('page by page every job of the search', all.size, 70); }

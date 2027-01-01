@@ -160,8 +160,11 @@
     function mineStill() { try { var t = JSON.parse(root.localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t = t && (t.currentSession || t); return !!t && (!t.user || !o.me || t.user.id === o.me); } catch (e) { return false; } }
     function keyOf(where_) { return JSON.stringify([sort, where_ || side, type, only]); }
     function put_by(r, of) {      // of: the era it was asked in. False: it is of another search, plan or day than the lists here
-      if (of !== era || !mineStill()) return false; var s = JSON.stringify([r.prefs, r.pro, r.resumes, r.loaded_at]); if (s !== sign) { if (Object.keys(shelf).length) drop(); sign = s; } r.at = Date.now(); shelf[JSON.stringify([r.sorted, r.asked, r.kind, !!r.only])] = r; return true;
+      if (of !== era || !mineStill()) return false; var s = JSON.stringify([r.prefs, r.pro, r.resumes, r.against, r.loaded_at]); if (s !== sign) { if (Object.keys(shelf).length) drop(); sign = s; } r.at = Date.now(); shelf[JSON.stringify([r.sorted, r.asked, r.kind, !!r.only])] = r; return true;
     }
+    // the list and the open job are counted with the same resumes, or both are asked for again: a resume can be made while this page is open (Autopilot, another tab). against: what an answer was counted with
+    var heard_ = ''; function heard(r) { if (!list || !r || !r.against || !list.against || r.against === list.against || r.against === heard_) return; heard_ = r.against; known(r.matches.map(function (m) { return m.resume; })).then(function () { cv++; drop(); behind = true; renew(); }); }
+    function known(ids) { var mine = o.resumes(); return !o.reread || ids.every(function (id) { return mine.some(function (x) { return x.id === id; }); }) ? Promise.resolve() : Promise.resolve(o.reread()).catch(function () {}); }
     function onPage() { return !!G && G.isConnected; }
     function fade(x, still) { return setTimeout(function go() { if (document.documentElement.hasAttribute('data-again')) return setTimeout(go, LATE); if (still()) x.classList.add('is-late'); }, LATE); }      // data-again: right after a refresh nothing glides (assets/so-attrib.js), it would snap
     function wake(x) { x.classList.remove('is-late'); }      // what just came is as light as what it replaces, and comes up from there (--jf-late in job-feed.css)
@@ -228,6 +231,7 @@
           if (go > 30) throw Object.assign(new Error('slow'), { why: 'slow' });
           if (!calm && !kept_) head.querySelector('.jf-title p').textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
         }
+        if (list && r.against !== list.against && into === jobs) into = {};      // counted with other resumes than what is kept here
         if (root.ATSAuto) root.ATSAuto.learn(r.can_all); if (r.need === 'search') { list = owed = null; o.on(true, 0); form(r.start || {}); return; }
         if (from_) {      // the job that was open: it stays when it is in this list, else the first one, over a kept picture together with its details
           if (!has(r, open)) r = await further(r); if (mine !== turn) return; if (!has(r, open)) open = 0;
@@ -257,6 +261,7 @@
           var r = await ask(query(p || undefined)); if (mine !== turn) return; if (r.need) throw new Error('need'); if (r.checking) { if (++go > 30) throw new Error('slow'); continue; }
           if (!next) next = r; else { r.jobs.forEach(function (j) { if (!has(next, j.id)) next.jobs.push(j); }); next.page = r.page; next.more = r.more; } p++; if (!(r.more > 0)) break;
         }
+        if (next.against !== old.against) { if (into === jobs) into = {}; await known(next.resumes || []); if (mine !== turn) return; }
         next.sorted = sort; next.asked = side; next.kind = type = kindOf(next); next.only = only; stay(next, old); put_by(next, of); var gone = old.jobs.filter(function (j) { return !has(next, j.id); }), went = Object.keys(out_).map(function (id) { return out_[id]; });
         gone.forEach(function (j, i) { var row = rowFor(j, went); if (row) left.push(row); else return; for (var k = old.jobs.indexOf(j) + 1; k < old.jobs.length && !has(next, old.jobs[k].id); k++); instead[j.id] = k < old.jobs.length ? old.jobs[k].id : next.jobs.length ? next.jobs[next.jobs.length - 1].id : 0; });
         var to = open && !has(next, open) && instead[open] !== undefined ? instead[open] : open; if (wish) { if (wish.at !== open) wish = null; else if (has(next, wish.id)) { to = wish.id; delete instead[to]; wish = null; } else wish.at = to; }      // taken back: the job they were on opens again
@@ -518,8 +523,8 @@
       arrives(id, late);
     }
     // the resume this job is looked at with: the one they picked, the one made for this job, or the best of the server
-    function madeFor(j, r) {
-      var have = saved(link(r.job.url)), x = have && have.resumeId && o.resumes().filter(function (q) { return q.id === have.resumeId; })[0]; if (!x || !r.matches.some(function (m) { return m.resume === x.id; })) return '';
+    function madeFor(j, r) {      // never one with a lower number than the best of the server: the list shows that one
+      var have = saved(link(r.job.url)), x = have && have.resumeId && o.resumes().filter(function (q) { return q.id === have.resumeId; })[0]; if (!x || !r.matches.some(function (m) { return m.resume === x.id; })) return ''; var top_ = matchOf(r, r.best), mine_ = matchOf(r, x.id); if (top_ && pctOf(mine_) !== null && pctOf(mine_) < pctOf(top_)) return '';
       var a = low(x.target_role), b = low(j.title), c = low(r.job.original); return x.target_company && low(x.target_company) === low(j.company) && a && [b, c].some(function (t) { return t && ((' ' + t + ' ').indexOf(' ' + a + ' ') >= 0 || (' ' + a + ' ').indexOf(' ' + t + ' ') >= 0); }) ? x.id : '';
     }
     function resumeFor(j, r) { return (o.resumes().some(function (x) { return x.id === picked[j.id]; }) ? picked[j.id] : '') || madeFor(j, r) || r.best; }
@@ -529,7 +534,7 @@
       var early = tells.about ? null : ask({ action: 'needs', id: id }).catch(function () { return null; });
       return (all[id].coming = ask({ action: 'job', id: id }).then(function (r) {
         var row_ = !list.pro && list.jobs.filter(function (x) { return x.id === id; })[0]; if (row_ && !row_.url) row_.url = r.job.url;      // a free account's rows get their link when the job is opened
-        if (sent(r.about)) tells.about = true; var d = { data: r, early: early }; if (!early || sent(r.about)) { all[id] = d; return; }
+        if (sent(r.about)) tells.about = true; var d = { data: r, early: early }; if (all === jobs) heard(r); if (!early || sent(r.about)) { all[id] = d; return; }
         return Promise.race([early, new Promise(function (y) { setTimeout(y, 1200); })]).then(function (a) { if (a) d.words = a; all[id] = d; });
       }, function (e) {
         all[id] = { failed: e.why || 'server' }; }));
@@ -582,13 +587,13 @@
     function claimBack(j, t) { var d = jobs[j.id], m = d && d.data && matchOf(d.data, resumeFor(j, d.data)); if (!m) return; [m.near, m.miss].forEach(function (l) { var i = l.indexOf(t.label); if (i >= 0) l.splice(i, 1); }); m.mine = mineOf(m).concat(t.thing); reknow(j, t.thing); }
     async function keepSaying(j, save, undo) {
       var mine = ++sayings; try { await save(); } catch (e) { undo(); return o.say(offline() ? 'You are offline. Connect to the internet, then try again.' : 'That was not saved. Try again.'); }
-      if (mine !== sayings) return; Object.keys(jobs).forEach(function (id) { if (+id !== j.id) delete jobs[id]; }); drop(); behind = true; renew();      // the other jobs are counted again too, by the server
-      try { var box = {}; await fetchJob(j.id, box); var got = box[j.id] && box[j.id].data, d = jobs[j.id]; if (got && d && d.data && mine === sayings) { d.data.matches = got.matches; reknow(j); } } catch (e) {}
+      if (mine !== sayings) return; try { var box = {}; await fetchJob(j.id, box); var got = box[j.id] && box[j.id].data, d = jobs[j.id]; if (got) await known(got.matches.map(function (m) { return m.resume; })); if (mine !== sayings) return; if (got && d && d.data) { d.data.matches = got.matches; d.data.best = got.best; if (list) list.against = got.against; reknow(j); } } catch (e) {}
+      Object.keys(jobs).forEach(function (id) { if (+id !== j.id) delete jobs[id]; }); drop(); behind = true; renew();      // the other jobs are counted again too, by the server
     }
     // the match of the open job is another one now: the ring, the strip on top and the two lists. Nothing else on the page moves
     function reknow(j, focus) {
       var one = host.querySelector('.jf-one'), d = jobs[j.id]; if (open !== j.id || !one || !d || !d.data) return; var m = matchOf(d.data, resumeFor(j, d.data)), part = one.querySelector('.jf-know'), old = one.querySelector('.jf-score'), held = part && part.contains(document.activeElement) && document.activeElement.dataset.of; if (!m || !part) return;
-      var now = ring(m, true); if (old && now) old.replaceWith(now); var was = part.querySelectorAll('.jf-tags'), to = was.length ? was[was.length - 1].nextSibling : null; was.forEach(function (x) { x.remove(); }); [tags('You have', m.have, ''), asksFor(m, j)].forEach(function (x) { if (x) part.insertBefore(x, to); }); rebar(j.id); again(); var pick = one.querySelector('#jfResume'); if (pick) pick.closest('.jf-resume').replaceWith(which(one, j, d.data, pick.value));
+      var now = ring(m, true); if (old && now) old.replaceWith(now); var was = part.querySelectorAll('.jf-tags'), to = was.length ? was[was.length - 1].nextSibling : null; was.forEach(function (x) { x.remove(); }); [tags('You have', m.have, ''), asksFor(m, j)].forEach(function (x) { if (x) part.insertBefore(x, to); }); rebar(j.id); again(); var pick = one.querySelector('#jfResume'); if (pick) pick.closest('.jf-resume').replaceWith(which(one, j, d.data, resumeFor(j, d.data)));
       var f = focus && low(focus) || held, b = f && [].filter.call(part.querySelectorAll('[data-of]'), function (x) { return x.dataset.of === f; })[0]; if (b) b.focus({ preventScroll: true });
     }
     function asksFor(m, j) {
@@ -717,12 +722,15 @@
     }
     function names(l, most) { l = l.map(String); if (l.length > most) l = l.slice(0, most - 1).concat(n(l.length - most + 1) + ' more'); return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
     // the offer, honest: tailoring is only called helpful where the resume has something it does not show clearly. The bars count what the resume has: clearly, and clearly plus unclear
+    // why it is not near 100 although everything is there: the largest part of the rest, as our server names it. Without its word nothing is said
+    var REST = { little: 'Their posting names very little, so we cannot be surer.', asks: 'For the rest, check the years, school or level in their posting.', work: 'The rest is that your past job titles differ from this one.', title: 'The rest is that this title is not quite the one you look for.' };
+    function restOf(m) { return pctOf(m) !== null && pctOf(m) < 90 && REST[m.rest] ? ' ' + REST[m.rest] : ''; }
     function offerFor(j, r, resume) {
       var m = matchOf(r, resume), c = caseOf(j, r, resume), t = m ? m.total : 0, h = m ? m.have.length : 0, asks = r.asks ? r.asks.length : 0, near = m ? m.near.concat(mineOf(m)) : [], miss = m ? m.miss : [], sure = m ? m.papers || [] : [], open_ = miss.filter(function (x) { return sure.indexOf(x) < 0; });      // near: what tailoring can show, unclear there or told us once
       if (c === 'none') return ['', asks ? 'This job asks for' : 'Tailor it to this job', asks ? 'Add your resume to see in seconds ' + (asks === 1 ? 'if it covers this' : 'which of these it covers') + '. It is free.' : 'Add your resume, and what you have for this job goes up top, in their words.'];      // never a word about what a resume we have not seen lacks
       if (c === 'made') return ['fit', 'Your resume is tailored to this job', t ? 'It shows ' + n(h) + ' of the ' + many(t, 'thing') + ' they ask for.' : 'It is under Resumes too.'];
       if (c === 'few') return ['', 'Their posting gives few details', 'There is little to compare, so you can send your resume as it is.'];
-      if (c === 'fit') return ['fit', 'Your resume already shows ' + (t === 1 ? 'the one thing' : 'all ' + n(t) + ' things') + ' they ask for', list.pro ? 'No need to tailor it for this one.' : 'You can send it as it is.'];
+      if (c === 'fit') return ['fit', 'Your resume already shows ' + (t === 1 ? 'the one thing' : 'all ' + n(t) + ' things') + ' they ask for', (list.pro ? 'No need to tailor it for this one.' : 'You can send it as it is.') + restOf(m)];
       if (c === 'help') return ['help', 'You have ' + n(h + near.length) + ' of the ' + many(t, 'thing') + ' they ask for', h ? 'Your resume only shows ' + n(h) + '. Tailoring can show the other ' + (near.length === 1 ? 'one' : n(near.length)) + '.' : 'Your resume shows none of them clearly. Tailoring can show ' + (near.length === 1 ? 'that one' : 'those ' + n(near.length)) + '.'];
       return ['', 'They ask for ' + many(miss.length, 'thing') + ' your resume does not show', cap(names(miss, 4)) + '. Tailoring cannot add what you have not done. ' + (open_.length && o.did && o.did.ok ? 'If you have done ' + (miss.length === 1 ? 'it' : 'any of it') + ', tell us below.' : 'If you have ' + (miss.length === 1 ? 'it' : 'any of it') + ', add it to your resume first.')];
     }
