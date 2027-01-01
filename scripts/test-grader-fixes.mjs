@@ -43,22 +43,21 @@ function inlineScript(html, needle) {
 const app = read('app.js');
 async function sendCase(answer) {
   const doc = fakeDoc();
-  const events = []; const toasts = [];
-  doc.getElementById('graderEmailInput').value = 'someone@gmail.com'; doc.getElementById('graderEmailBtn'); doc.getElementById('graderEmailCapture');
+  const events = []; const toasts = []; const said = [];
   const win = { ATSEmail: { validateField: () => true }, _graderLastResult: { score: 70 }, _graderResumeText: 'resume text', SelfOperate: undefined };
   const ctx = vm.createContext({ document: doc, window: win, console, setTimeout, parseFloat,
-    track: (n, p) => events.push(n), toast: (m) => toasts.push(m), ATSFriendlyError: (e) => 'friendly', escapeHtml: esc,
+    track: (n, p) => events.push(n), toast: (m) => toasts.push(m), escapeHtml: esc, graderSentLine: (words) => said.push(words), graderRows: () => [],
     GRADER_EMAIL_VARIANT: 'v', GRADER_EMAIL_URL: 'https://relay.invalid/',
     fetch: () => answer.abort ? Promise.reject(new TypeError('Failed to fetch')) : Promise.resolve({ ok: answer.status < 400, status: answer.status, json: () => (answer.body === undefined ? Promise.reject(new Error('no json')) : Promise.resolve(answer.body)) }) });
-  vm.runInContext(fnSrc(app, 'graderScoreBand') + ['displayText', 'graderFix', 'graderReport', 'reportFailed'].map((n) => fnSrc(app, n) || '').join('') + fnSrc(app, 'sendGraderReport'), ctx);
-  ctx.sendGraderReport();
+  vm.runInContext(fnSrc(app, 'graderScoreBand') + ['displayText', 'graderFix', 'graderReport'].map((n) => fnSrc(app, n) || '').join('') + fnSrc(app, 'sendGraderReport'), ctx);
+  ctx.sendGraderReport('someone@gmail.com');
   await tick();
-  return { events, toasts, sent: doc.els.graderEmailCapture.classList.contains('is-sent') };
+  return { events, toasts, sent: said.some((w) => /^We sent a copy/.test(w)), told: /could not email.*open here/.test(said.at(-1)) };
 }
 for (const [name, ans] of [['HTTP 500 html', { status: 500 }], ['403 {message}', { status: 403, body: { message: 'Authorization data is wrong!' } }], ['500 {message}', { status: 500, body: { message: 'Error in workflow' } }],
   ['200 empty body', { status: 200 }], ['200 {ok:false}', { status: 200, body: { ok: false } }], ['network error', { abort: true }]]) {
   const r = await sendCase(ans);
-  ok(!r.sent && !r.events.includes('grader_email_given') && !r.events.includes('grader_email_capture') && r.events.filter((e) => e === 'grader_email_failed').length === 1, 'G-01/G-02 ' + name + ' is a failed send (no Sent box, no given/capture, one failed)');
+  ok(!r.sent && r.told && !r.events.includes('grader_email_given') && !r.events.includes('grader_email_capture') && r.events.filter((e) => e === 'grader_email_failed').length === 1, 'G-01/G-02 ' + name + ' is a failed send (says so, no given/capture, one failed)');
 }
 {
   const r = await sendCase({ status: 200, body: { ok: true } });
