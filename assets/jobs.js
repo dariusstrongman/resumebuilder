@@ -60,7 +60,7 @@
     else if (!labelOf(STAGES, st)) stage = 'applied';   // a status this page does not know: shown, and never rewritten unless the person moves it
     return { id: row.id, title: row.role || '', company: row.company || '', stage: stage, reason: reason,
       applied: day(row.applied_at), was: day(n.meta.Applied), follow_up: meet ? '' : day(row.follow_up_at), interview_at: row.interview_at || n.meta.Interview || (meet ? day(row.follow_up_at) : ''),
-      thanked: day(row.thanked_on || n.meta.Thanked), url: row.source_url || '', posting: row.posting_text || n.posting, notes: n.notes, resumeId: row.resume_id || '', created_at: row.created_at || row.applied_at || '', touched: row.updated_at || row.created_at || '' };
+      thanked: day(row.thanked_on || n.meta.Thanked), heard: /^\d+$/.test(n.meta.Heard || '') ? n.meta.Heard : '', url: row.source_url || '', posting: row.posting_text || n.posting, notes: n.notes, resumeId: row.resume_id || '', created_at: row.created_at || row.applied_at || '', touched: row.updated_at || row.created_at || '' };
   }
   // the columns that must change for these edits, and only those
   function toPatch(row, changes, today, columns) {
@@ -91,6 +91,7 @@
       if (columns) { delete meta.Interview; if (!sameMoment(row.interview_at, j.interview_at)) p.interview_at = j.interview_at ? /^.{10}$/.test(j.interview_at) ? new Date(j.interview_at + 'T12:00').toISOString() : j.interview_at : null; } else if (j.interview_at) meta.Interview = j.interview_at; else delete meta.Interview;
     }
     if (columns) { delete meta.Thanked; if (day(row.thanked_on) !== (j.thanked || '')) p.thanked_on = j.thanked || null; } else if (j.thanked) meta.Thanked = j.thanked; else delete meta.Thanked;
+    if (j.heard) meta.Heard = String(j.heard); else delete meta.Heard;      // when the company's email came that moved this job (assets/reply-mail.js): it moves it once, in every browser
     if (j.title !== old.title) p.role = j.title || null;
     if (j.company !== old.company) p.company = j.company || null;
     if (j.url !== old.url) p.source_url = j.url || null;
@@ -264,6 +265,7 @@
         if (!now.data) { rows = rows.filter(function (x) { return x.id !== id; }); throw new Error('gone'); }
         var was = toJob(row), is = toJob(now.data);
         put(now.data);
+        if (changes.heard && (is.heard !== was.heard || is.stage !== was.stage)) throw new Error('changed');      // another browser moved it, or the person did: that stands
         if (Object.keys(changes).some(function (k) { return typeof changes[k] === 'string' && /^(?:notes|posting|title|company|url)$/.test(k) && is[k] !== was[k] && is[k] !== changes[k]; })) throw new Error('changed');
       }
       throw new Error('busy');

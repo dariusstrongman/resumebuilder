@@ -2,6 +2,8 @@
 // Used by scripts/test-dashboard.mjs. Nothing leaves this computer: the Supabase library, the order server and every outside address are answered here.
 // The mock keeps each table's rows on this side, filters them by the signed-in person like the real row rules do, and enforces the status rule of
 // migrations/applications.sql, so a write the real table would refuse is refused here too. columns: true is the table after proposed.sql;
+// everyone: true serves assets/jobs.js with its switch the other way.
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -81,7 +83,7 @@ export async function world(seed = {}) {
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));
       if (path === '/__order' && w.fail && w.fail(body)) return send('application/json', JSON.stringify({ error: 'busy' }), 500);
       if (path === '/__order' && w.order) { const a = await w.order(body, new URL(q.url, 'http://x').searchParams.get('to')); return send('application/json', JSON.stringify(a.body), a.status || 200); }
-      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'C', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = (r ? w.pdf ? w.pdf(r) : pdfOf(r.tailored_resume_text) : readFileSync(join(ROOT, 'tests/papers/one-page.pdf'))).toString('base64');  /* the file shows this very person's words */ return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdfOf(r.cover_letter_text).toString('base64'), cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
+      if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'C', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); if (r && body.contact_email && w.contact) { const c = w.contact(r, body.contact_email); if (c.error) return send('application/json', JSON.stringify(c)); r = { ...r, tailored_resume_text: c.text, cover_letter_text: c.letter, ...(c.not ? {} : { contact_email: body.contact_email }) }; }  /* a copy for one application (scripts/job_feed/mail_stub.mjs) */ const pdf = (r ? w.pdf ? w.pdf(r) : pdfOf(r.tailored_resume_text) : readFileSync(join(ROOT, 'tests/papers/one-page.pdf'))).toString('base64');  /* the file shows this very person's words */ return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdfOf(r.cover_letter_text).toString('base64'), cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
       if (body.rpc) { (w.counted = w.counted || []).push(body); return send('application/json', JSON.stringify({ data: null, error: null })); }

@@ -22,8 +22,8 @@ export function demoAutopilot(S, d, o) {
   const real = {
     fits: fitting, first: async (r) => { seen.clear(); return (await fitting(r)).jobs.slice(); },
     ask: (y, n) => [...(me && me.facts && me.facts.workUS ? [] : [PERMIT]), ...(n === 2 ? [WEEKEND] : [])],      // the second company asks the one thing nobody but the person can know
-    sent(y) { const x = o.made(y); sent.set(y.id, { ...y, ...x }); },
-    copy(id) { const x = sent.get(id), p = me && me.profile || {}, f = me && me.facts || {}; return { at: Date.now(), link: x.url, files: [x.file], answers: [['First name', p.firstName || ''], ['Last name', p.lastName || ''], ['Email', p.email || ''], ['Phone', p.phone || ''], ['City', [p.city, p.state].filter(Boolean).join(', ')], [PERMIT.ask, f.workUS === 'no' ? 'No' : 'Yes'], ...Object.entries(x.said && x.said.answers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)]), ['Resume', x.file]] }; },
+    sent(y) { const to = S.mail ? S.mail.at() : ''; if (to) S.mail.sent({ id: y.id, title: y.title, company: y.company, place: y.place, at: Date.now(), address: to }); const x = { ...o.made(y, to), to }; sent.set(y.id, { ...y, ...x }); },
+    copy(id) { const x = sent.get(id), p = me && me.profile || {}, f = me && me.facts || {}; return { at: Date.now(), link: x.url, files: [x.file], answers: [['First name', p.firstName || ''], ['Last name', p.lastName || ''], ['Email', x.to || p.email || ''], ['Phone', p.phone || ''], ['City', [p.city, p.state].filter(Boolean).join(', ')], [PERMIT.ask, f.workUS === 'no' ? 'No' : 'Yes'], ...Object.entries(x.said && x.said.answers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)]), ['Resume', x.file]] }; },
     resume: (id) => o.pdf(sent.get(id).text),
   };
   const A = autopilotStub(S, { real, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 3 } }), inner = S.answer;
