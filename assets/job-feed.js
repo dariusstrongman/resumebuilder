@@ -557,7 +557,7 @@
       var miles = [q.miles, j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0];
       [['Pay', pay(j) ? payShort(j) : j.est && guessed(j) ? j.est : NONE], ['Hours', r ? 'kind' in q && (q.kind ? String(q.kind).replace(/^(full|part) time$/i, '$1-time') : NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r && 'years' in q ? q.years || NONE : r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
         ['Distance', j.remote ? 'Remote' : miles !== undefined ? (miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')) : j.place ? '' : NONE], ['Posted', j.posted ? ago(j.posted) : NONE], ['License', q.license || paper]]
-        .forEach(function (x) { if (x[1]) d.append(add(el('div'), termOf(x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : x[1] === j.est ? add(el('dd', 'jf-est'), el('span', '', guessed(j, true)), el('small', '', 'Our estimate, from similar jobs ' + j.est.from)) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
+        .forEach(function (x) { if (x[1]) d.append(add(el('div'), termOf(x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : x[1] === j.est ? add(el('dd', 'jf-est'), el('span', '', guessed(j, true)), el('small', '', 'Our estimate, from ' + (j.est.of || 'similar jobs') + ' ' + j.est.from)) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
       return d;
     }
     function which(one, j, r, use) {      // which resume this is checked against, and another one instead
