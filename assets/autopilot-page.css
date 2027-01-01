@@ -115,3 +115,6 @@ html[data-view=autopilot]:not(:has(.au-home)) .toast{top:calc(var(--bar) + 10px)
 .dash .au .au-kf--easy{display:flex;flex-wrap:wrap}.au .au-kf--easy>*{flex:1 1 170px}.au-aq--wide{flex-wrap:wrap}.au-aq--wide .au-chips{flex:0 1 auto;flex-wrap:wrap}.dash .au .au-top1{display:inline-flex;align-items:center;min-height:44px;margin:-11px 0 -11px 8px;padding:0 12px;border-radius:8px;background:#FFF1D6;color:#7A4A00;font-weight:600;text-decoration:none}
 @media(max-width:860px){.dash .au .au-top1{display:flex;width:max-content;min-height:44px;margin:8px 0 0}}
 .au .au-pace{margin:8px 0 0}
+.au-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;cursor:pointer;list-style:none}.au-fold>summary::-webkit-details-marker{display:none}.au-fold>summary b{font-weight:600;line-height:1.45}.au-fold>section{margin-top:12px}
+.dash .au .au-cap[hidden]{display:none}
+@media (max-width:640px){.au-fold>summary{padding:16px 18px;align-items:flex-start}}
