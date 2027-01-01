@@ -70,6 +70,6 @@ html[data-applying] body{padding-bottom:calc(var(--ap-h,120px) + env(safe-area-i
 @media (max-width:860px){html[data-view=apply] .toast.toast{top:100px;bottom:auto}}      /* under the head of the panel: never over the way out, and never over Send */
 .pn.pn--in .ap-count:has(+.ap-ask){display:none}.dash .pn--in .jf-acts .ap-later{min-width:0;padding:0 6px;border:0;background:none;box-shadow:none;color:var(--pn-link);font-size:14px}.pn--in .ap-left_{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}      /* the panel says it on top; heard, not seen */      /* the chip on top says it */
 
-.ap-rest summary{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--pn-link);font-weight:600;font-size:14px;cursor:pointer}.ap-rest summary::-webkit-details-marker{display:none}.pn--in .ap-last{margin-top:14px}
+.pn--in .ap-last{margin-top:14px}
 .dash .pn--in .ap-code,.dash .pn--in .ap-code__in{max-width:none;width:100%}.pn--in .ap-next{display:none}
 .pn--in .ck>.ap-passed.ap-passed{margin:0 0 16px;padding:10px 14px;border-radius:var(--r-md);background:#E7F5EC;color:#14532D;font-size:15px;font-weight:600;line-height:1.45}      /* one is on its way, here is the next (assets/apply.js, passed) */

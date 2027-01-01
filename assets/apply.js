@@ -546,7 +546,7 @@
         var open_ = nodes.filter(function (z) { return wrong(z.it) && (last() || z.page === sh.at); }); nodes.forEach(function (z) { var on = open_.indexOf(z) >= 0; z.node.classList.toggle('is-open', on); z.bad.hidden = !on; });
         if (open_.length) { if (open_[0].page !== sh.at) turn(open_[0].page, true); open_[0].node.scrollIntoView({ block: 'center', behavior: gently() }); var f = open_[0].node.querySelector('input,textarea,select,button'); if (f) f.focus({ preventScroll: true }); return; }
         if (!last()) { nodes.forEach(function (z) { if (z.page === sh.at && z.it.q) save(z.it); }); return turn(sh.at + 1); }
-        sh.over = true; sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); if (sh.all) forAll(); report();      // then everything once more on one page, with the resume and the letter: only there is Send
+        sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); sh.over = true; if (sh.all) forAll(); report();      // then everything once more on one page, with the resume and the letter: only there is Send
        
         shown = ''; paint(); var y = card(x.id); if (view === 'apply' && now === x.id && y && !todo(y).length && state(y) !== 'check') onward(x.id);
       }
@@ -630,13 +630,14 @@
     function allOf(x, c, rows) {
       var P = root.ATSApplyPlan, w = with_[x.id] || {}, saved_ = w.resume && !w.own && o.resumes().filter(function (r) { return r.id === w.resume && !r.own; })[0];
       if (P && x.resume && /\.pdf$/i.test(x.resume)) c.append(P.papers({ kind: 'resume', id: w.resume, title: 'Your resume', name: saved_ ? saved_.name : x.resume, files: async function () { return { resume_pdf_base64: (await o.calls.resume(x.id)).pdf }; }, paper: o.paper, edit: saved_ && o.edit, say: o.say }));
-      else if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Look at it', function (b) { showResume(b, x); })));
+      else if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Open', function (b) { showResume(b, x); })));
       if (P && w.letter && x.letter && o.files) c.append(P.papers({ kind: 'letter', id: w.letter, title: 'Your cover letter', name: x.letter, files: function () { return o.files(w.letter); }, letter: function () { return o.letterWords(w.letter); }, paper: o.paper, saveLetter: o.saveLetter, say: o.say })); else if (x.letterPlace === false) c.append(el('p', 'ck__empty', 'Their form has no place for a cover letter, so none goes along.'));
       differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); c.append(table(rows));
       (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
     }
     function check(x, c, h, note) {
       var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(rowOf);
+      (x.agrees || []).forEach(function (g) { var v = d.agreed[g.id]; if (v) rows.push([String(g.text), v === true ? 'I agree' : String(v)]); });      // what they agreed to goes along, so it stands here too
       if (x.consentStop) note = note || 'We did not send it by itself, because the company asks for something only you can decide: ' + x.consentStop; h.textContent = 'Ready to send'; send.setAttribute('aria-describedby', 'ckGoes');
       add(c, note || x.fileOut && x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
       allOf(x, c, rows); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
