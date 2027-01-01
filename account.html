@@ -501,7 +501,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/paper.js?v=1231dash"></script><script src="/assets/fail.js?v=20261230zz5"></script>
-<script src="/assets/saved-resumes.js?v=1231rest"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231pic2"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231rest"></script>
@@ -790,16 +790,16 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var store = ATSSavedResumes.createStore(sb, user, resumesR);
     if (!store.loaded) { try { await store.refresh(); } catch (eList) {} }
     // CLAIMS_MATCH: Pro tailorings appear here. The $1 path delivers by email.
-    var words = {}, letterWords = {};      // the text of a resume and its letter, read when something needs them
+    var pagePref = {}, words = {}, letterWords = {};      // the text of a resume and its letter, read when something needs them
     async function readTexts(ids) {
         ids = ids.filter(function(id, i) { return id && !(id in words) && ids.indexOf(id) === i; });
         for (var at = 0; at < ids.length; at += 40) {
-            var part = ids.slice(at, at + 40), r = await quietly(sb.from('resumes').select('id, tailored_resume_text, cover_letter_text').in('id', part).eq('user_id', user.id));
+            var part = ids.slice(at, at + 40), r = await quietly(sb.from('resumes').select('id, tailored_resume_text, cover_letter_text, page_pref').in('id', part).eq('user_id', user.id));
             if (r.error) throw r.error;
-            (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
+            (r.data || []).forEach(function(x) { words[x.id] = x.tailored_resume_text || ''; pagePref[x.id] = x.page_pref || ''; letterWords[x.id] = x.cover_letter_text || ''; if (letterWords[x.id].trim()) letters[x.id] = true; });
         }
     }
-    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], waiting: !(r.id in words), renamed: ATSSavedResumes.byBuilder(r, builderNames) ? false : undefined }); }
+    function withWords(r) { return Object.assign({}, r, { tailored_resume_text: words[r.id] || '', page_pref: pagePref[r.id] || '', cover_letter_text: letterWords[r.id] || '', has_letter: !!letters[r.id], waiting: !(r.id in words), renamed: ATSSavedResumes.byBuilder(r, builderNames) ? false : undefined }); }
     // The words of the rows that carry one of our own labels, for their names. Only those rows, after the page is on the screen. A read that fails settles them too.
     var namesRead = Promise.resolve();
     function learnNames() {
@@ -810,7 +810,8 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     learnNames(); store.onChange(learnNames);
 
     // The files are made by our server (a stored link stops working after 30 days, 12-29). Two askers share one request, and this open page remembers
-    // them. They are only ever in this page's memory: nothing is written to the browser's storage, so nobody finds them after sign-out (12-30).
+    // them. They are only ever in this page's memory: no file is written to the browser's storage, so nobody finds one after sign-out (12-30). The small pictures
+    // of the first pages are remembered until the sign-in ends (12-31, assets/resume-pictures.js).
     var filesOf = {};
     function getFiles(id) {
         return filesOf[id] = filesOf[id] || makeFiles(id).catch(function(e) { delete filesOf[id]; throw e; });
@@ -855,7 +856,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     }
 
     // The list and its window (assets/saved-resumes.js), made when the Resumes tab is first opened.
-    var resumeList = null, making = null;
+    var resumeList = null, making = null, pictures = ATSResumePictures.open(user.id);
+    function pictured() { if (store.loaded && store.rows.length >= store.total) pictures.only(store.rows.map(function(r) { return r.id; })); }      // a deleted resume takes its picture along, wherever it was deleted
+    store.onChange(pictured); pictured();
+    document.getElementById('goneSend').addEventListener('click', function() { pictures.clear(); });      // Delete my account
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
         document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
@@ -867,10 +871,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     function makeResumes() {
         return making = making || (async function() {
             if (store.loaded) await Promise.all([readTexts(store.rows.slice(0, 40).map(function(r) { return r.id; })).catch(function() {}), namesRead]);
+            await Promise.race([pictures.ready(store.rows.slice(0, 7).filter(function(r) { return r.id in words; }).map(function(r) { return { id: r.id, stamp: ATSSavedResumes.stampOf(withWords(r)) }; })), new Promise(function(go) { setTimeout(go, 600); })]);
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
-                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: getFiles, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
+                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: getFiles, pictures: pictures, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
                 rename: async function(id, name) {
                     var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
                     if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
@@ -1205,5 +1210,5 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 
 })();
 </script>
-<script src="/assets/account-menu.js?v=1231out" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
+<script src="/assets/account-menu.js?v=1231pic" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
 </html>
