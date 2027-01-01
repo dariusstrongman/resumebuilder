@@ -1,4 +1,4 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, LATE_GIVE_UP_MESSAGE, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231pack';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231pack';
 import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231pack';
 import { readResume } from './tailor-resume-file.js?v=1231read';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
@@ -521,7 +521,7 @@ form.addEventListener('submit', async (event) => {
     // a Pro period that is over here may be renewed by now: the server is asked for Pro first, and their pack is used when it says no
     const proFirst = code && window.planState === 'over' && window.isOwnPack?.(code);
     let result = await requestTailoring(proFirst ? { ...body, promo_code: undefined } : body);
-    if (proFirst && !result?.resume_text && result?.error !== LATE_GIVE_UP_MESSAGE) result = await requestTailoring(body);
+    if (proFirst && result?.payment_url) result = await requestTailoring(body);
     if (!code && result?.payment_url && (body.promo_code = await window.packAfterPro?.())) result = await requestTailoring(body);
     const unsure = window.packUnsure?.();
     window.removeEventListener('beforeunload', warnLeaving);

@@ -13,11 +13,11 @@ const pro = (used) => ({ subscriptions: [{ user_id: 'u-1', plan: 'pro_monthly', 
 const b = await createRequire(import.meta.url)('playwright').chromium.launch();
 let all = 0, bad = 0, nth = 0;
 
-async function person(name, { t = {}, out = false, foreign = {}, hash = '', slow = 300, badCheck = () => false, renewed = true, lag = false, ...more }, steps) {
+async function person(name, { t = {}, out = false, foreign = {}, hash = '', slow = 300, badCheck = () => false, renewed = true, proFails = false, lag = false, ...more }, steps) {
   if (ONLY && !name.includes(ONLY) || nth++ % PARTS !== PART - 1) return;
   const ok = (what, yes, got) => { all++; if (!yes) { bad++; console.log(`FAIL ${W} ${name}: ${what}  ${String(JSON.stringify(got)).slice(0, 300)}`); } };
   const w = await world({ t, ...(out ? { user: null, inject: "<script>{const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(!/auth-token/.test(k))s.call(this,k,v)}}</script>" } : {}), ...more });
-  const c = await b.newContext({ viewport: { width: W, height: W < 600 ? 844 : 900 }, isMobile: W < 600, hasTouch: W < 600 }), p = await c.newPage(), runs = [], pays = [], errs = [], kept = {}; let proUsed = (t.resumego_sessions || []).length;
+  const c = await b.newContext({ viewport: { width: W, height: W < 600 ? 844 : 900 }, isMobile: W < 600, hasTouch: W < 600 }), p = await c.newPage(), runs = [], pays = [], errs = [], kept = {}; let failed = 0, proUsed = (t.resumego_sessions || []).length;
   p.setDefaultTimeout(9000); p.on('pageerror', (e) => errs.push(e.message));
   const find = (code) => w.t.resumego_packs.find((r) => r.code === code);
   await c.route('**/*', (r) => (r.request().url().startsWith(w.url) ? r.fallback() : r.request().url().includes('stripe') ? r.fulfill({ contentType: 'text/html', body: 'stripe' }) : r.abort()));
@@ -30,11 +30,12 @@ async function person(name, { t = {}, out = false, foreign = {}, hash = '', slow
     const done = async (x) => { runs.push(q); await new Promise((k) => setTimeout(k, slow)); if (q.result_ticket) kept[q.result_ticket] = x; return say(x).catch(() => {}); };
     const own = find(q.promo_code);
     if (q.promo_code) { if (own ? own.uses_remaining < 1 : !foreign[q.promo_code]) return say({ error: 'That code is used up.' }); if (own) own.uses_remaining--; return done({ resume_text: RESUME + '\nFinished', cover_letter: q.include_cover_letter ? 'Dear team' : '' }); }
+    if (w.t.subscriptions.length && renewed && proFails) { failed++; return say({ error: 'The resume could not be made.' }); }
     if (w.t.subscriptions.length && renewed && proUsed < 50) { proUsed++; if (!lag) w.t.resumego_sessions.push({ id: 'n' + proUsed, user_id: 'u-1', stripe_session_id: 'PRO:n' + proUsed, status: 'complete', created_at: new Date().toISOString() }); return done({ resume_text: RESUME + '\nFinished' }); }
     pays.push(q); return say({ payment_url: 'https://checkout.stripe.com/c/pay/cs_test_invented' });
   });
   const s = {
-    p, w, ok, runs, pays, price: () => p.locator('#btnPrice').innerText(), status: async () => ((await p.locator('#promoInputWrap').isVisible()) ? p.locator('#promoStatus').innerText() : ''),
+    p, w, ok, runs, pays, failed: () => failed, price: () => p.locator('#btnPrice').innerText(), status: async () => ((await p.locator('#promoInputWrap').isVisible()) ? p.locator('#promoStatus').innerText() : ''),
     open: async () => { await p.goto(w.url + '/tailor/' + hash); await p.waitForFunction(() => window.ATSEmail && /known|over/.test(window.planState) && !window.promoChecking); await p.waitForTimeout(150); },
     again: async () => { await p.locator('dialog.tailor-progress').getByText('Back to workspace').click(); await p.waitForTimeout(1200); await s.press(); await p.waitForTimeout(2500); },
     unsure: async () => { await p.getByText('We could not check your plan or your 10-pack. Nothing was charged.').waitFor(); ok('Try again is there', await p.getByRole('button', { name: 'Try again' }).isVisible()); ok('still on the page, no run', /tailor/.test(p.url()) && !runs.length, runs.length); },
@@ -112,6 +113,7 @@ await person('review: signed out, the check of a typed code fails', { out: true,
 await person('review: the plan is never read', { t: P(pack(A, 10)), fail: (q) => q.table === 'subscriptions' }, async (s) => { await s.p.goto(s.w.url + '/tailor/'); await s.p.waitForFunction(() => window.planState === 'failed'); await s.fill(); await s.press(); await s.unsure(); s.ok('still here', !/stripe/.test(s.p.url())); s.w.fail = null; await s.p.getByRole('button', { name: 'Try again' }).click(); await s.freeRunOnly(A); });
 await person('review: Pro, the plan is never read', { t: pro(3), fail: (q) => q.table === 'subscriptions' }, async (s) => { await s.p.goto(s.w.url + '/tailor/'); await s.p.waitForFunction(() => window.planState === 'failed'); await s.fill(); await s.press(); await s.freeRun(''); });
 await person('review: Pro past its period, renewed', { t: { ...P(pack(A, 10)), ...late(3) } }, async (s) => { await s.open(); await s.fill(); await s.press(); await s.freeRun(''); s.ok('the pack is whole', s.w.t.resumego_packs[0].uses_remaining === 10); });
+await person('review: Pro past its period, renewed, and the run fails', { t: { ...P(pack(A, 10)), ...late(3) }, proFails: true }, async (s) => { await s.open(); await s.fill(); await s.press(); await s.p.waitForTimeout(2500); s.ok('it was tried as Pro', s.failed() === 1, s.failed()); s.ok('no credit, no checkout', s.w.t.resumego_packs[0].uses_remaining === 10 && !s.runs.length && !s.pays.length, [s.runs.length, s.pays.length]); });
 await person('review: Pro past its period, ended', { t: { ...P(pack(A, 10)), ...late(3) }, renewed: false }, async (s) => { await s.open(); await s.fill(); await s.press(); await s.freeRunOnly(A); });
 await person('review: a code taken out stays out after a refresh', { t: P(pack(A, 10)) }, async (s) => { await s.open(); await s.fill(); await s.p.click('#promoClose'); await s.p.waitForTimeout(400); await s.p.reload(); await s.p.waitForFunction(() => window.planState === 'known'); await s.p.waitForTimeout(700); s.ok('it stays out', (await s.price()) === '$1.00' && !(await s.p.inputValue('#promoCode')), await s.price()); await s.type(A); await s.press(); await s.freeRun(A); });
 await person('review: the pack ran out in another window', { t: P(pack(A, 1, 1), pack(B, 3, 2)) }, async (s) => { await s.open(); await s.fill(); s.w.t.resumego_packs[0].uses_remaining = 0; await s.press(); await s.p.waitForTimeout(2000); s.ok('said, no checkout', !s.pays.length && !s.runs.length, [s.runs.length, s.pays.length]); });
