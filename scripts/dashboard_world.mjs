@@ -21,6 +21,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // the page's side of the mock: the same calls supabase-js has, sent to /__db
 function client() {
   const post = async (body) => { const r = await fetch('/__db', { method: 'POST', body: JSON.stringify(body) }); const a = await r.json(); if (a.drop) return { data: null, count: null, error: { message: 'TypeError: Failed to fetch' } }; return a; };
+  const out = () => { try { return !!window.__canLeave && !!localStorage.getItem('demo:out'); } catch (e) { return false; } }, user = async () => out() ? { user: null } : post({ auth: 'user' });      // demo_all.mjs: who signed out is out until they sign in again
   const from = (table) => {
     const q = { table, act: 'select', f: [], order: [] };
     const api = {
@@ -32,13 +33,13 @@ function client() {
     return api;
   };
   window.supabase = { createClient: () => ({ from, rpc: (rpc, args) => post({ rpc, args }), storage: { from: () => ({}) }, auth: {
-    getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
-    getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: window.__who || 'invented', user: a.user } : null } }; },
-    updateUser: async (v) => post({ auth: 'update', v }), refreshSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null }, error: null }; }, signInWithPassword: async () => { const a = await post({ auth: 'user' }); return { data: { user: a.user, session: { access_token: 'invented', user: a.user } }, error: null }; }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
+    getUser: async () => { const a = await user(); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
+    getSession: async () => { const a = await user(); return { data: { session: a.user ? { access_token: window.__who || 'invented', user: a.user } : null } }; },
+    updateUser: async (v) => post({ auth: 'update', v }), refreshSession: async () => { const a = await user(); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null }, error: null }; }, signInWithPassword: async () => { const a = await user(); return { data: { user: a.user, session: { access_token: 'invented', user: a.user } }, error: null }; }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); if (window.__canLeave) localStorage.setItem('demo:out', '1'); return {}; }
   } }) };
   const real = window.fetch;
   window.fetch = (u, o) => String(u).includes('.supabase.co/rest/v1/') ? real('/__rest/' + String(u).split('/rest/v1/')[1], o) : String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order?to=' + encodeURIComponent(String(u).split('/webhook/')[1] || ''), o) : String(u).startsWith('https://api.atshack.com/v1/') ? real('/__v1/' + String(u).slice(27), o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
-  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {}, ...(window.__mail || {}) } })); } catch (e) {}
+  try { if (out()) localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); else localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {}, ...(window.__mail || {}) } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; if (e.value > .01) (window.__clsWhat = window.__clsWhat || []).push(+e.value.toFixed(3) + ' ' + (e.sources || []).map((s) => (s.node && (s.node.id || s.node.className || s.node.nodeName) || 'gone') + ' ' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top)).join(', ')); })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
