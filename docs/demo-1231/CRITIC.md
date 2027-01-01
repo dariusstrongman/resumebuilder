@@ -88,4 +88,25 @@ Walked on demo/all at 2423dc5e, at 1440x900 and 390x844 (768 for the week-later 
 - "652 jobs for you" with 3 to open. "652 jobs found" promises less.
 
 ## Second look
-Comes here after walk has gone through this list.
+Same walk again on fresh demos, 1440 and 390, after walk went through the list (walked on 2c821896 and 07c3ece6, a short look at cc837250).
+
+**All 13 points are fixed.** What I saw now:
+- Enter goes from the job to the city and then searches. Two boxes, Enter twice, 652 jobs.
+- "Apply on their site" stands next to the gold button, on the screen at both widths.
+- Typing "warehouse" in the top box gives "Find warehouse jobs".
+- Tailor takes the job I pressed without asking. Only after I changed the posting by hand does it ask; it names both jobs, and Enter takes the new one. My resume comes along, with its file name.
+- After paying: "For Order Picker at Lantern Hill Associates", and "Apply on their site" right there.
+- "A week later" works after any search, in about 1 second.
+- Go Pro goes straight to checkout. The green bar is gone at the next page. Best for you stays on top.
+
+**Two things came up in between, and walk had them already:**
+- Skipping the second Go Pro window also dropped "Pro renews until you cancel". That was a hole in my own fix. Now the Plan page says "Renews each month until then", and each year for yearly.
+- Press Apply, add a resume there, and go on to the next job at once: the application was lost and the job sat under Saved, though the screen said "Applying". This was older than today's fixes. Now it is kept, 4 of 4 tries.
+
+### Still open
+1. **Apply, then a refresh within about a third of a second, still loses the application.** 3 of 3 tries at 0 to 0.3 seconds; at 0.5 seconds it is kept. The button already says "Applying", and afterward nothing says that it did not start. Fix: `assets/apply.js`, write the note for this tab (`noteGoing`) at the press, before the row of the job is made, and let `wakeUp` make the row if it is missing. Or ask before leaving the page for that moment.
+2. **`scripts/test-jump.mjs` still fails: 13 of 243.** The three "box, pro" ones are new: they wait for the old sentence "Nothing found. Try a job title or a company.", and everything after them in that part is not checked. The test needs the new "Find ... jobs" row. The others failed before this list too.
+3. **`scripts/test-job-search.mjs` fails, before and after these fixes alike.** In the part I compared (390, shard 0/4) the same five checks fail on both, so it is not from this list. Somebody should find out whether the page or the test is wrong.
+4. **Small, phone:** the note under an estimated pay runs over five short lines in a narrow column. Give the pay the whole width there. The estimate itself is clear: its own color, and the word "estimate" each time.
+
+Passed on 07c3ece6, before the pay estimates were joined: test-dash-plan (636), test-apply-quick (15 at each width), test-demo-week (46), test-demo-phone (125), test-demo-mail. Not run again after that.
