@@ -671,12 +671,12 @@
 
     // ================================================================ save, tailor, open the company's page
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
-    function needs(j) { var d = jobs[j.id], e = d.early; d.early = null; return d.words ? Promise.resolve(d.words) : (e || Promise.resolve(null)).then(function (a) { return a || ask({ action: 'needs', id: j.id }); }).then(function (a) { return d.words = a; }); }
+    function needs(j) { var d = jobs[j.id] || {}, e = d.early; d.early = null; return d.words ? Promise.resolve(d.words) : (e || Promise.resolve(null)).then(function (a) { return a || ask({ action: 'needs', id: j.id }); }).then(function (a) { return d.words = a; }); }
     async function keep(j, url, resume) {        // one row in Applications, made once
-      var have = saved(url); if (have) return have.id;
-      if (jobs[j.id].row && o.store.get(jobs[j.id].row)) return jobs[j.id].row;      // taken out again (Undo, or in Applications): a new row
+      var have = saved(url), d = jobs[j.id] || {}; if (have) return have.id;      // d: held on to. The list may be read anew meanwhile (a resume was just added), and the job must not get lost between two presses (12-31)
+      if (d.row && o.store.get(d.row)) return d.row;      // taken out again (Undo, or in Applications): a new row
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
-      await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: owns(resume) ? '' : resume || '' }); jobs[j.id].row = id; return id;
+      await o.store.add(id, { title: d.data && d.data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: owns(resume) ? '' : resume || '' }); d.row = id; if (jobs[j.id]) jobs[j.id].row = id; return id;
     }
     // ================================================================ the main button, up by the title: one button that says what happens next, and turns into the circle
     // The circle knows nothing itself. It draws what apply.progress() says (assets/apply.js), and that is what our server said last. No clock, no percent, no guess.

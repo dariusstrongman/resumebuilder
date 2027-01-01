@@ -41,3 +41,4 @@ scripts/hottest_jobs/*.json
 supabase/functions/_shared/job-feed/posting-match.js
 .job-feed/
 session-*.md
+own-out/
