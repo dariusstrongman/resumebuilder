@@ -3,7 +3,7 @@
    Styles: /assets/grader-embed.css. Grading, result, email box: app.js (loaded by both pages).
    A page adds <div class="grader-shell" data-grader-mount data-grader-page="NAME"></div> and this script right after it.
    What this file also does so the home page stays light:
-   - the PDF and Word readers (pdf.js, mammoth) load only when a file of that type is picked (never on page load);
+   - the PDF and Word readers load only when a file of that type is picked (file-reader.js), never on page load;
    - the small helper scripts the email box and the "Fix my resume" button need load on first touch of the form;
    - every grader tracking event carries page=NAME (home, resume-grader or no-sign-up), each sent once, by app.js as before. */
 (function () {
@@ -55,11 +55,6 @@
             <!-- Result (populated by JS) -->
             <div class="grader-result" id="graderResult" style="display:none;"></div>`;
 
-  var CDN = {
-    pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-    pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-    word: 'https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js'
-  };
   var loading = {};
   function load(src) {
     if (!loading[src]) {
@@ -72,18 +67,6 @@
       });
     }
     return loading[src];
-  }
-
-  // Readers: only the one the picked file needs, and only if the page does not already have it.
-  function readersFor(file) {
-    var name = (file && file.name) || '';
-    if (/\.pdf$/i.test(name) && !window.pdfjsLib) {
-      return load(CDN.pdf).then(function () {
-        if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = CDN.pdfWorker;
-      });
-    }
-    if (/\.docx?$/i.test(name) && !window.mammoth) return load(CDN.word);
-    return Promise.resolve();
   }
 
   // Helpers the email box and the upsell button call (they already exist on /resume-grader.html).
@@ -128,15 +111,8 @@
 
   [].forEach.call(document.querySelectorAll('[data-grader-mount]'), mount);
 
-  // After app.js has run (it is a plain script above DOMContentLoaded): wrap its reader and its tracker.
+  // After app.js has run (it is a plain script above DOMContentLoaded): wrap its tracker.
   document.addEventListener('DOMContentLoaded', function () {
-    var read = window.extractTextFromFile;
-    if (typeof read === 'function' && !read.__graderLazy) {
-      window.extractTextFromFile = function (file) {
-        return readersFor(file).then(function () { return read(file); });
-      };
-      window.extractTextFromFile.__graderLazy = true;
-    }
     var track = window.track;
     if (typeof track === 'function' && !track.__graderPage) {
       window.track = function (event, params) {

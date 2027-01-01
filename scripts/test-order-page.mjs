@@ -194,7 +194,7 @@ for (const w of [390, 1440]) {
 
   run('hostile', async () => {
     const x = '<img src=x onerror="window.__pwn=1"><script>window.__pwn=1</script>', n = `${w} hostile text`, t = await open(w, () => order({ resume: { text: x + '\n' + x, pdf_base64: null, docx_base64: WORD }, letter: { text: x, pdf_base64: b64('letter.pdf'), docx_base64: null }, letter_status: 'ready', file_names: { resume: { docx: '../../x.html' } } }, { number: x, job_title: x + 'W'.repeat(300), company: x, date: x, expires_at: 7, updated_at: x }));
-    await t.go(); await t.ready(); await t.p.waitForTimeout(500); ok(n + ': stays text', await t.p.evaluate(() => !window.__pwn && !document.querySelector('main img') && document.querySelectorAll('main script').length === 6) && (await t.words()).includes('<img src=x'), await t.p.evaluate(() => document.querySelectorAll('main script').length)); ok(n + ': an unsafe file name is not used', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download') === 'Resume.docx', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download')); ok(n + ': a date that is not a date is left out', !(await t.words()).includes('Invalid')); await t.shot('hostile'); await t.end(n);
+    await t.go(); await t.ready(); await t.p.waitForTimeout(500); ok(n + ': stays text', await t.p.evaluate(() => !window.__pwn && !document.querySelector('main img') && document.querySelectorAll('main script').length === 7) && (await t.words()).includes('<img src=x'), await t.p.evaluate(() => document.querySelectorAll('main script').length)); ok(n + ': an unsafe file name is not used', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download') === 'Resume.docx', await t.p.locator('#orderResume [data-file=docx]').getAttribute('download')); ok(n + ': a date that is not a date is left out', !(await t.words()).includes('Invalid')); await t.shot('hostile'); await t.end(n);
   });
 
   run('keyboard', async () => {
@@ -215,8 +215,8 @@ run('header', async () => {
     if (SHOTS && w === 768) { await t.go(); await t.ready(); await t.shot('ready'); }
     if (SHOTS && w === 1024) { await t.go(); await t.ready(); await t.shot('ready'); }
     await t.end(n); const other = await open(w, () => ({ ok: true }), { signedIn }); await other.p.goto(B + '/tailor/'); await other.p.waitForTimeout(400); const there = await other.p.evaluate(bar); ok(n + ': same places as on /tailor/', here === there, [here, there]);
-    // every other page still draws with the reader it had
-    if (w === 1440 && !signedIn) { await other.p.evaluate((pdf) => { const d = document.createElement('div'); d.style.width = '600px'; document.body.append(d); window.ATSPaper.pages(d, { pdf }); }, b64('one-page.pdf')); await other.p.waitForTimeout(300); ok('other pages load the same preview reader as before', other.seen.some((r) => r.url === 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js')); }
+    // every other page draws with the same reader, from this site (12-31)
+    if (w === 1440 && !signedIn) { await other.p.evaluate((pdf) => { const d = document.createElement('div'); d.style.width = '600px'; document.body.append(d); window.ATSPaper.pages(d, { pdf }); }, b64('one-page.pdf')); await other.p.waitForTimeout(300); ok('other pages load the same preview reader from this site', other.seen.some((r) => r.url.endsWith('/assets/vendor/pdfjs-3.11.174/pdf.min.js'))); }
     await other.ctx.close();
   }
 });

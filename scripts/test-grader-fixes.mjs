@@ -65,23 +65,8 @@ for (const [name, ans] of [['HTTP 500 html', { status: 500 }], ['403 {message}',
   ok(r.sent && r.events.filter((e) => e === 'grader_email_capture').length === 1 && r.events.filter((e) => e === 'grader_email_given').length === 1 && !r.events.includes('grader_email_failed'), 'G-01/G-02 {ok:true} sends once: one capture, one given');
 }
 
-// ---- G-09: file rules and specific read errors
-{
-  const ctx = vm.createContext({});
-  const a = fnSrc(app, 'graderFileProblem'), b = fnSrc(app, 'graderReadMessage');
-  ok(!!a && !!b, 'G-09 graderFileProblem and graderReadMessage exist');
-  if (a && b) {
-    vm.runInContext(a + b, ctx);
-    const f = (name, size = 1000) => ctx.graderFileProblem({ name, size });
-    ok(f('a.pdf') === '' && f('A.DOCX') === '', 'G-09 pdf and docx are accepted');
-    ok(/\.docx or PDF/.test(f('old.doc')), 'G-09 .doc is refused at selection with the save-as message');
-    ok(/PDF or Word/.test(f('notes.txt')) && /PDF or Word/.test(f('noext')) && /PDF or Word/.test(f('resume.pdf.exe')), 'G-09 txt, no extension and .pdf.exe are refused');
-    ok(/too large/.test(f('a.pdf', 6 * 1024 * 1024)), 'G-09 over 5 MB is refused');
-    ok(/scanned/.test(ctx.graderReadMessage(new Error('PDF appears to be scanned or image-based. Please use the Paste Text tab.'))), 'G-09 scanned PDF keeps its specific message');
-    ok(/\.doc file/.test(ctx.graderReadMessage(new Error('.doc format is not supported. Please save as .docx'))), 'G-09 .doc read error keeps its specific message');
-    ok(/Paste text tab/.test(ctx.graderReadMessage(new Error('boom'))), 'G-09 unknown errors fall back to the generic line');
-  }
-}
+// ---- G-09: file rules and specific read errors live in assets/file-reader.js and are walked one by one in tests/file-reader.test.mjs
+ok(/ATSReader\.check\(file\)/.test(app) && /ATSReader\.read\(file\)/.test(app) && !/mammoth\.|pdfjsLib/.test(app), 'G-09 the grader checks and reads files only through file-reader.js');
 
 // ---- G-13: api.html signup uses the shared email check
 {
