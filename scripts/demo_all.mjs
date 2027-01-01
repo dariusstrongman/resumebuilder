@@ -4,6 +4,7 @@
 // computer, nothing is bought or sent, and what is typed or uploaded stays in memory and is gone with "Start over as a new person" or when this process ends.
 import { connect, createServer as door } from 'node:net';
 import { readFileSync } from 'node:fs';
+import { wages } from '../server/job-feed/pay.mjs';
 import { randomUUID } from 'node:crypto';
 import { free } from './job_feed/free_world.mjs';
 import { world } from './dashboard_world.mjs';
@@ -65,7 +66,7 @@ async function ownFile(url, q) {
 }
 
 // ---- the person
-const list = await free({ pay: JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')) }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, auto, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
+const list = await free({ pay: { ...JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')), wages } }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, auto, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 /** Autopilot for this person: what it sends gets its own tailored resume and stands in Applications by itself (scripts/demo_autopilot.mjs) */
 function autopilot(s, more) {
