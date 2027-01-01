@@ -4,6 +4,8 @@ import { autopilotStub } from './job_feed/autopilot_stub.mjs';
 import { PERMIT } from './job_feed/apply_stub.mjs';
 // "over 30,000": how many open jobs of the real list our server could apply to on 01-01-2027. The demo's own list is small, so it says the real number; live it is counted after every load (job_feed_loaded)
 export const CAN_APPLY = 30001;
+/** the one yes of the demo, letter for letter as its card says it (ONE_YES in assets/apply.js): another text is refused, as on our server */
+export const ONE = { version: '2', words: ['ATSHack can apply for me', 'Fill in and send applications with my details.', 'Make an account on an employer\u2019s site when it needs one, and keep that password locked for me.', 'Save parts of an application as we go, like Workday does.', 'With Autopilot on, pick jobs that match and apply, up to the daily number I set.'].join('\n') };
 const WEEKEND = { ask: 'Can you work one weekend day?', kind: 'yesno', options: ['Yes', 'No'] };
 /** S: the apply stub of this person. d: the demo's database. o: { id() a new id, stock(prefs), person() the row of who is signed in, made(job) writes the resume and the application and gives back { resume, text }, pdf(text), before: what it sent earlier, rules } */
 export function demoAutopilot(S, d, o) {
@@ -26,7 +28,7 @@ export function demoAutopilot(S, d, o) {
     copy(id) { const x = sent.get(id), p = me && me.profile || {}, f = me && me.facts || {}; return { at: Date.now(), link: x.url, files: [x.file], answers: [['First name', p.firstName || ''], ['Last name', p.lastName || ''], ['Email', x.to || p.email || ''], ['Phone', p.phone || ''], ['City', [p.city, p.state].filter(Boolean).join(', ')], [PERMIT.ask, f.workUS === 'no' ? 'No' : 'Yes'], ...Object.entries(x.said && x.said.answers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)]), ['Resume', x.file]] }; },
     resume: (id) => o.pdf(sent.get(id).text), month: o.month,
   };
-  const A = autopilotStub(S, { real, speed: 2, maxDay: 10, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 5 } }), inner = S.answer;
+  const A = autopilotStub(S, { real, one: ONE, speed: 2, maxDay: 10, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 5 } }), inner = S.answer;
   S.answer = async (method, path, body) => { const a = await inner(method, path, body); if (/^me$/.test(path.split('?')[0])) me = method === 'GET' ? a.body.me : body && body.me || null; return a; };
   if (o.rules) S.answer('GET', 'me').then(() => real.first(A.rules)).then((q) => { A.queue = q; A.drive(); }).catch((e) => console.error('autopilot', e.message));
   return A;
