@@ -4032,7 +4032,7 @@ Tailoring rewrites your lines to match the posting you paste. The facts stay the
 
 Length
 
-One page is the default and suits most people. With a long career, we recommend two.
+One page is the default and suits most people. With a long career, you can choose two.
 
 Cover letter
 
@@ -7652,23 +7652,23 @@ We don’t keep your resume after grading. If you ask for the emailed report, we
 
 - Your resume | Not kept after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
 
-Updated December 30, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
+Updated December 31, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
 
 ### What is a good resume score?
 
-On this grader, 75 or higher is a good score: most of your bullets show results and only a few gaps are left. A score of 90 or higher is excellent. From 60 to 74 the resume is mixed, and below 60 it needs real work before you send it.
+On this grader, 80 or higher is a good score: most of your bullets show results and only a few gaps are left. A score of 90 or higher is excellent. From 70 to 79 the resume is fair, with gaps to fix. From 60 to 69 it is mixed, and below 60 it needs real work before you send it.
 
 - Score | What it means | What to do next
 
-- A · 90+ | Most bullets show a result, the wording is tight and the text reads cleanly | Stop polishing. Match it to each posting.
+- A · 90–100 | Most bullets show a result, the wording is tight and the text reads cleanly | Stop polishing. Match it to each posting.
 
-- B · 75–89 | Most bullets show results, with a few gaps | Fix the top problems, then grade it once more
+- B · 80–89 | Most bullets show results, with a few gaps | Fix the top problems, then grade it once more
 
-- C · 60–74 | A mix of duties and results, with clear weak spots | Add numbers to the bullets in your last two jobs
+- C · 70–79 | Many bullets show results, but the gaps are easy to spot | Fix the top problems, then add numbers where they are missing
 
-- D · 40–59 | Mostly duties with no numbers, or text that comes out scrambled | Make sure the text reads in order, then rewrite duties as results
+- D · 60–69 | A mix of duties and results, with clear weak spots | Add numbers to the bullets in your last two jobs
 
-- F · 0–39 | Hard to read, or most of the content is missing | Paste the text to see what software sees, then rebuild from there
+- F · 0–59 | Mostly duties with no numbers, or text that is scrambled or missing | Paste the text to see what software sees, then rewrite duties as results
 
 ### What does the resume grader check?
 

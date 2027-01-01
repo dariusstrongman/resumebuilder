@@ -59,7 +59,7 @@ def server(state):
                     return route.fulfill(status=500, headers=CORS, content_type="application/json", body='{"error":"Internal error"}')
                 if state["mode"] == "refuse":
                     return route.fulfill(status=400, headers=CORS, content_type="application/json", body='{"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}')
-                body = json.dumps({"score": 62, "grade": "C", "summary": "Clear.", "issues": [{"title": "No numbers", "description": "Add one."}]}) if part == "resume-tailor" else "{}" if part == "/auth/v1/" else ok
+                body = json.dumps({"score": 62, "grade": "D", "summary": "Clear.", "issues": [{"title": "No numbers", "description": "Add one."}]}) if part == "resume-tailor" else "{}" if part == "/auth/v1/" else ok
                 return route.fulfill(status=200, headers=CORS, content_type="application/json", body=body)
         return route.abort()
     return handle
