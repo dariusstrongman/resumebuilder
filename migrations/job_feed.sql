@@ -59,6 +59,13 @@ create table if not exists public.job_feed_days (
   primary key (user_id, day)
 );
 
+-- (12-31) job_ids: every job shown that day. slots: the ones in front of them now. opened: locked in. searches: a hash for each different search counted that day, search: the one the slots are from.
+-- What was shown before these columns came counts as opened, so nobody gets a second day out of the change.
+do $$ begin if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'job_feed_days' and column_name = 'opened') then
+  alter table public.job_feed_days add column opened bigint[] not null default '{}', add column slots bigint[] not null default '{}', add column searches text[] not null default '{}', add column search text not null default '';
+  update public.job_feed_days set opened = job_ids, slots = job_ids;
+end if; end $$;
+
 -- Remembered match counts. stamp changes when the resume, the posting or the way of counting does.
 create table if not exists public.job_feed_scores (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -216,6 +223,61 @@ $$;
 -- The jobs this person was given in the last days (job_feed_days is kept for about 8).
 create or replace function public.job_feed_lately(p_user uuid) returns bigint[] language sql stable set search_path = public as $$
   select coalesce(array_agg(distinct i), '{}') from job_feed_days d, unnest(d.job_ids) i where d.user_id = p_user
+$$;
+-- THE FREE DAY (12-31). job_feed_take above is only kept for the way back to the code before this; nothing here calls it.
+-- A free person may OPEN p_cap jobs a day. Until a job is opened, another search may put other jobs in the places that are left, for 3 different searches a day. Everything is decided under the lock of
+-- the person's own row, so tabs, races, a search forgotten and typed again, or an edited question all meet the same numbers.
+-- One search, however it is written: the titles in any order, the place as a point; distance and place say nothing when only remote jobs are wanted, the unit says nothing without a pay. With the person in it, so the hash alone tells nobody what was searched.
+create or replace function public.job_feed_search_key(p job_feed_prefs) returns text language sql immutable set search_path = public as $$
+  select md5(p.user_id::text || '|' || (select coalesce(string_agg(distinct t, ',' order by t), '') from (select trim(regexp_replace(lower(x), '\s+', ' ', 'g')) as t from unnest(regexp_split_to_array(p.title, '[,;]')) x) y where t <> '')
+    || '|' || p.remote || '|' || case when p.remote = 'only' then '' else coalesce(p.lat::text, '') || '|' || coalesce(p.lon::text, '') || '|' || p.miles end || '|' || case when p.pay is null then '' else trim_scale(p.pay)::text || p.pay_unit end)
+$$;
+-- p_best: the jobs of the search, best first. p_not: applied to. p_at: when the search p_best was made for was saved; null comes back when another one was saved meanwhile, and the caller asks again.
+-- ids: today's jobs, still open. opened: which of them are locked in. used: how many of the day are gone. left: different searches left. late: this search is one too many, the jobs are from the one before.
+create or replace function public.job_feed_day(p_user uuid, p_best bigint[], p_cap int, p_not bigint[], p_at text) returns jsonb language plpgsql set search_path = public as $$
+declare d date := (now() at time zone 'America/Chicago')::date; r job_feed_days; p job_feed_prefs; k text; live bigint[]; kept bigint[]; waiting bigint[]; more bigint[] := '{}'; used int; free int; late boolean := false; turn boolean := false;
+begin
+  insert into job_feed_days (user_id, day) values (p_user, d) on conflict do nothing;
+  select * into r from job_feed_days where user_id = p_user and day = d for update;
+  select * into p from job_feed_prefs where user_id = p_user;
+  if not found or to_jsonb(p)->>'updated_at' is distinct from p_at then return null; end if;
+  k := job_feed_search_key(p);
+  if k <> r.search and cardinality(p_best) > 0 then      -- a search that finds nothing costs nothing and changes nothing
+    if k = any (r.searches) then turn := true;
+    elsif cardinality(r.searches) < 3 then turn := true; r.searches := r.searches || k;
+    else late := true; end if;
+    if turn then r.search := k; end if;
+  elsif k <> r.search then late := cardinality(r.searches) >= 3 and not k = any (r.searches); end if;
+  -- a job that closed since is not held against the person; one they applied to is
+  select coalesce(array_agg(j.id), '{}') into live from job_feed_jobs j where j.id = any (r.slots || r.opened) and j.closed_at is null;
+  used := (select count(*) from unnest(r.opened) m where m = any (live)); free := greatest(0, p_cap - used);
+  select coalesce(array_agg(m order by o), '{}') into waiting from (select m, o from unnest(r.slots) with ordinality u(m, o) where not turn and not m = any (r.opened) and m = any (live) and not m = any (p_not) order by o limit free) x;
+  if not late and k = r.search and free > cardinality(waiting) then
+    -- never more different jobs in a day than 3 searches show, and 3 more for what was applied to or closed: no order of steps gets past that
+    select coalesce(array_agg(b order by o), '{}') into more from (
+      select b, o from (select b, o, count(*) filter (where not b = any (r.job_ids)) over (order by o) as news from (select b, min(o) as o from unnest(p_best) with ordinality u(b, o) group by b) q
+        where not b = any (p_not) and not b = any (r.opened) and not b = any (waiting)) q
+      where news <= p_cap * cardinality(r.searches) + 3 - cardinality(r.job_ids) order by o limit free - cardinality(waiting)) x;
+  end if;
+  -- the places stay where they are; the opened ones are never taken out
+  select coalesce(array_agg(m order by o), '{}') into kept from unnest(r.slots) with ordinality u(m, o) where m = any (r.opened) or m = any (waiting);
+  kept := kept || more;
+  update job_feed_days set job_ids = r.job_ids || array(select m from unnest(more) m where not m = any (r.job_ids)), slots = kept, searches = r.searches, search = r.search where user_id = p_user and day = d;
+  return jsonb_build_object('ids', to_jsonb(array(select m from unnest(kept) with ordinality u(m, o) where (m = any (live) or m = any (more)) and not m = any (p_not) order by o)),
+    'opened', to_jsonb(array(select m from unnest(r.opened) m where m = any (live) and not m = any (p_not))), 'used', least(used, p_cap), 'left', greatest(0, 3 - cardinality(r.searches)), 'late', late);
+end $$;
+-- Opening is the one step that counts: the text, the link and the match of a job are only handed over after this said yes.
+create or replace function public.job_feed_open(p_user uuid, p_id bigint, p_cap int) returns boolean language plpgsql set search_path = public as $$
+declare d date := (now() at time zone 'America/Chicago')::date; r job_feed_days;
+begin
+  select * into r from job_feed_days where user_id = p_user and day = d for update; if not found then return false; end if;
+  if p_id = any (r.opened) then return true; end if;
+  if not p_id = any (r.slots) or (select count(*) from job_feed_jobs j where j.id = any (r.opened) and j.closed_at is null) >= p_cap then return false; end if;
+  update job_feed_days set opened = r.opened || p_id where user_id = p_user and day = d; return true;
+end $$;
+-- The jobs this person opened in the last days. Not the ones only shown: the applications table is theirs to write, so a row typed in there must not open anything.
+create or replace function public.job_feed_opened(p_user uuid) returns bigint[] language sql stable set search_path = public as $$
+  select coalesce(array_agg(distinct i), '{}') from job_feed_days d, unnest(d.opened) i where d.user_id = p_user
 $$;
 create or replace function public.job_feed_scores_get(p_user uuid, p_ids bigint[]) returns jsonb language sql stable set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('job', job_id, 'resume', resume_id, 'stamp', stamp, 'have', have, 'total', total, 'part', part, 'whole', whole)), '[]') from job_feed_scores where user_id = p_user and job_id = any (p_ids)
