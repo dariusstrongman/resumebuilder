@@ -134,7 +134,7 @@ export function stocker(d) {
     for (const t of titles) { const c = common(t), h = hash(t), all = 90 + h % 240; if (!c) continue; if (c > .1) { for (const at of [here, ...next, ...around.slice(0, 3)]) add(t, at, Math.round(all * c * size(at) + (hash(t + at.name) % 10) / 10)); if (DESK.test(t)) add(t, here, Math.round((12 + h % 24) * c), 'remote'); }
       else [here, ...around.slice(0, 9)].forEach((at) => add(t, at, Math.round((/casino/.test(t) && at.state === 'NV' ? 40 : 4) * size(at) * (hash(t + at.name) % 100) / 100), false, true)); }
     for (const at of [here, ...around.slice(0, 1)]) { const key = 'mix|' + at.name + at.state; if (made.has(key)) continue; made.add(key); const n = Math.ceil(2 + 44 * size(at)); EVERYDAY.slice().sort((a, b) => hash(a + at.name) - hash(b + at.name)).slice(0, n).forEach((t, i) => add(t, at, i < 3 || size(at) > .3 ? 2 : 1, false, false, 'mix')); }      // what any town has: shown, and said so, when nobody lists the job they typed
-    const put = jobs.splice(0); for (let i = 0; i < put.length; i += 200) await d.rpc('job_feed_put', { p: put.slice(i, i + 200) }); await d.rpc('job_feed_loaded', {}); return put.length;
+    const put = [...new Map(jobs.splice(0).reverse().map((j) => [j.id, j])).values()].reverse();      /* an everyday title that was also searched is there once */ for (let i = 0; i < put.length; i += 200) await d.rpc('job_feed_put', { p: put.slice(i, i + 200) }); await d.rpc('job_feed_loaded', {}); return put.length;
   }
   return (p) => (asked = asked.then(() => stock(p), () => stock(p)));
 }
