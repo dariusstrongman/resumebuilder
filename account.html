@@ -35,8 +35,8 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231own4', 'job-search.css': '1231new', 'job-feed.js': '1231own3', 'job-feed.css': '1231open', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231demo', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'job-search.js': '1231own3', 'job-search.css': '1231new', 'job-feed.js': '1231walk', 'job-feed.css': '1231walk', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231week', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231week', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -504,10 +504,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231own4"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/apps-board.js?v=1231rest"></script>
-<script src="/assets/plan-page.js?v=1231new"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/apps-board.js?v=1231week"></script>
+<script src="/assets/plan-page.js?v=1231week"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231near"></script>
+<script src="/assets/jobs-page.js?v=1231week"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -995,7 +995,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; }, spent: function() { return applying && applying.spent ? applying.spent() : ''; },
         applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
         later: function(tabs, f) { when(tabs).then(f); },
-        store: jobStore, uid: user.id, open: canUse, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
+        store: jobStore, uid: user.id, open: canUse, kept: function() { return Promise.resolve(sb.from('applications').select('id', { count: 'exact', head: true }).eq('user_id', user.id)).then(function(r) { return r.error ? 0 : r.count; }); }, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
