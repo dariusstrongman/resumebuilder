@@ -24,7 +24,7 @@ await Promise.all([[1440, 4871], [390, 4872]].map(async ([W, port]) => {
     await p.waitForTimeout(1000); ok(W + ' the message is gone by itself', !(await f.locator('#toast.is-on').count()));
     await f.locator('#pastGo').click(); await f.locator('#pastList').getByText('Closed before you applied').waitFor({ timeout: 5000 }); await p.waitForTimeout(500); await shot('past');
     await go('#feed'); await f.locator('.jf-job').first().waitFor({ timeout: 20000 }); await shot('jobs'); await go('#resumes'); ok(W + ' seven resumes', /^7 saved/.test(await f.locator('#resumesSay').innerText()), await f.locator('#resumesSay').innerText()); await shot('resumes'); await go('#plan'); await p.waitForTimeout(700); await shot('plan'); await go('#answers'); await p.waitForTimeout(700); await shot('answers');
-    await go('#jobs'); await p.click('#p'); await f.getByText('Pro updates this list by itself').waitFor({ timeout: 10000 }); await is('without Pro the sent ones stay', 'sent', '8'); await shot('free'); await p.click('#n'); await f.getByText('find jobs that fit you').waitFor({ timeout: 10000 });
+    await go('#jobs'); await p.click('#p'); await f.getByText('Pro updates this list and reminds you').waitFor({ timeout: 10000 }); await is('without Pro the sent ones stay', 'sent', '8'); await shot('free'); await p.click('#n'); await f.getByText('find jobs that fit you').waitFor({ timeout: 10000 });
   } catch (e) { ok(W + ' the walk', false, e.message.slice(0, 300)); if (out) await p.screenshot({ path: `${out}/week-stop-${W}.png` }); }
   ok(W + ' no script errors', !errs.length, errs); d.kill();
 }));
