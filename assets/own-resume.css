@@ -20,3 +20,4 @@
 /* its room, before it is known: nothing under it moves when it comes */
 .own.is-wait{min-height:141px}.own.is-wait.is-empty{min-height:259px}
 @media (max-width:640px){.own.is-wait{min-height:189px}.own.is-wait.is-empty{min-height:263px}}
+#resumesView .own .g-btn{border-radius:12px}      /* the shape of the other buttons on Resumes */
