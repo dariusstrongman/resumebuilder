@@ -119,6 +119,9 @@ const stock = stocker(list.d);
 async function feed(b) {
   await sync();
   // the two calls of the real job server for a pasted link (server/job-feed): the same code, so a number and a draft here are what the live ones would be
+  if (b.action === 'match_posting' && b.job && b.job.url) {      // a job of our own list: the number that stands on its card, also after a refresh. The live server does not know the address yet (docs/demo-handoff/dad-free.md)
+    const row = (await list.d.sql('select id from job_feed_jobs where url = $1 limit 1', [String(b.job.url)]))[0], seen = row && await list.d.ask(me, { action: 'job', id: Number(row.id) }), m = seen && seen.status === 200 && seen.body.matches; if (m && m.length) return { status: 200, body: { ok: true, scores: m.map((x) => ({ resume: x.resume, pct: x.pct })) } };
+  }
   if (b.action === 'match_posting') return scoreText({ posting: globalThis.ATSPosting, body: b, turn: async () => () => {}, breathe: async () => {}, person: async () => ({ resumes: textsNow(), prefs: (await list.d.sql('select * from job_feed_prefs where user_id = $1', [me]))[0] || null, loaded_at: new Date().toISOString() }) });
   if (b.action === 'suggest_answer') { const ids = Array.isArray(b.resumes) ? b.resumes.slice(0, 10) : [], mine = textsNow().filter((r) => ids.includes(r.id)), own = mine.filter((r) => (w.t.own_resumes || []).some((x) => x.id === r.id)); return { status: 200, body: { ok: true, ...suggestions(b, (own.length ? own : mine).map((r) => r.text)) } }; }      // from the resume they brought: the ones the demo makes name what the posting asks for
   if (b.action === 'draft_answer') { const mine = textsNow(), ids = Array.isArray(b.resumes) ? b.resumes.slice(0, 10) : []; return { status: 200, body: { ok: true, ...draftFrom(globalThis.ATSPosting.check, b.ask, ids.map((id) => mine.find((r) => r.id === id)).filter(Boolean)) } }; }

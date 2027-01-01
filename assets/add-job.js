@@ -92,7 +92,8 @@
         if (w && w.url && w.kind === 'tailor') { var site = el('a', 'g-btn aj-site', 'Apply on their site'); site.href = w.url; site.target = '_blank'; site.rel = 'noopener noreferrer'; site.dataset.key = 'site'; site.addEventListener('click', function (e) { if (busy || !job.title) e.preventDefault(); choose('site', site); }); acts.append(site); }
         if (w && w.both) { let_ = el('label', 'aj-let'); var tick = el('input'); tick.type = 'checkbox'; tick.dataset.key = 'letter'; letter = false; tick.addEventListener('change', function () { letter = tick.checked; main.textContent = w.words + (letter ? w.both : w.price); }); let_.append(tick, el('span', '', 'Add a cover letter')); }
       }
-      acts.append(go('Save for later', 'saved'), go('I already applied', 'applied'));
+      if (job.typed && w && w.kind === 'tailor') { main.classList.remove('aj-main'); acts.replaceChildren(go('I already applied', 'applied', true), go('Save for later', 'saved'), main); }      // no link and no posting: it is typed in to keep track of it
+      else acts.append(go('Save for later', 'saved'), go('I already applied', 'applied'));
       var pro = w && w.pro ? el('p', 'aj-pro') : null; if (pro) { var pa = el('a', '', 'Pro applies for you.'); pa.href = '#plan'; pa.dataset.key = 'pro'; pa.addEventListener('click', function () { o.open(false); }); pro.append(pa); }
       var will = el('p', 'aj-will'), p = job.seen && !job.closed && o.plan ? o.plan({ title: job.title, company: job.company, url: job.url || '', posting: posting() }) : null, mine = job; will.id = 'addWill'; will.hidden = !p;      // its room is there from the start, so nothing moves when the words come
       if (p) p.then(function (t) { if (job === mine) will.textContent = t || ''; }, function () {});

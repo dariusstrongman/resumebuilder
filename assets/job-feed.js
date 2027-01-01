@@ -765,7 +765,7 @@
         if (c !== 'none' && url && (list.pro || c === 'made')) {
           var l = el('label', 'jf-switch'), i = el('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = wants(j, r, resume, url); up.classList.toggle('is-off', !i.checked); i.addEventListener('change', function () { want[j.id] = { on: i.checked, paid: !!deal().over }; up.classList.toggle('is-off', !i.checked); tail(); again(); room(); });
           add(l, i, add(el('span'), el('b', '', c === 'made' ? 'Tailor it again' : 'Tailor my resume'), d.line && el('small', '', d.line)), el('i')); up.append(add(el('div', 'jf-up__s'), l));
-        } else if (d.line) words.append(el('small', '', (c === 'none' && d.price ? 'Tailoring is ' : '') + d.line));
+        } else if (d.line) words.append(el('small', '', (d.price ? 'Tailoring is ' : '') + d.line));
         if (c === 'none') up.append(adds('g-btn jf-add', 'Add your resume'));
         if (c === 'help' || c === 'none') up.append(studyLine());
       }
@@ -788,14 +788,14 @@
     function autoNote() {
       var A = root.ATSAuto, pro = list.pro, on_ = ''; if (!A || A.told() || !(o.launched && o.launched())) return null; try { on_ = (root.localStorage.getItem('atsAutopilot') || '').split('|')[1] || ''; } catch (e) {}
       if (pro && (!document.documentElement.hasAttribute('data-auto') || on_ && on_ !== 'new')) return null;
-      var x = el('div', 'jf-auto'), gone_ = function () { A.told(true); x.remove(); glow(); };
-      return add(x, el('p', '', A.lead + ' ' + A.scope()), add(el('div'), pro ? button('g-btn', 'Set it up', function () { gone_(); root.location.hash = '#autopilot'; }) : button('g-btn', 'See how', function () { gone_(); forMe(); }), button('own-link', 'Not now', gone_)));
+      var p_ = o.prices ? o.prices() : ['$15'], x = el('div', 'jf-auto'), gone_ = function () { A.told(true); x.remove(); glow(); };
+      return add(x, el('p', '', pro ? A.lead + ' ' + A.scope() : 'Apply by yourself here, or let Pro do it: ' + A.lead + ' ' + p_[0] + ' a month.'), add(el('div'), pro ? button('g-btn', 'Set it up', function () { gone_(); root.location.hash = '#autopilot'; }) : button('g-btn', 'See how', function () { gone_(); forMe(); }), button('own-link', 'Not now', gone_)));
     }
     // without Pro: what Autopilot does and what it costs, said once, calmly. Their own way stands right beside it
     function forMe() {
       var d = el('dialog', 'jf-ask'), h = el('h2', '', 'Autopilot applies for you'), A = root.ATSAuto, p = o.prices ? o.prices() : ['$15', '$99'], x = button('jf-ask__x', '', shut), ul = el('ol'), from = document.activeElement, down = null; h.id = 'jfAsk'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); function shut() { d.close(); }
       x.append(draw_('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, [draw_('path', { d: 'M6 6l12 12M18 6L6 18' })]));
-      [['Set it up once', 'Job titles, area, lowest pay and how many a day.'], ['It picks, tailors and applies', A ? A.scope() : 'It works on the jobs marked \u201CWe can apply\u201D.'], ['It keeps track', 'Applications fills in by itself. It asks you only what it can\u2019t know.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
+      [['Set it up once', 'Job titles, area, lowest pay and how many a day.'], ['It picks, tailors and applies', (A ? A.scope() : 'It works on the jobs marked \u201CWe can apply\u201D.').replace('marked \u201CWe can apply\u201D', 'whose form we can fill in')], ['It keeps track', 'Applications fills in by itself. It asks you only what it can\u2019t know.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
       add(d, add(el('header'), h, x), ul, add(el('p', 'jf-ask__p'), el('b', '', p[0] + ' a month'), ' or ' + p[1] + ' a year. You also get 50 tailored resumes a month, each with a cover letter, and automatic tracking and reminders. Cancel anytime.'), add(el('div', 'jf-acts'), button(NAVY, 'See Pro', function () { shut(); o.plan(); }), button('g-btn', 'Not now', shut)));
       d.addEventListener('pointerdown', function (e) { down = e.target; }); d.addEventListener('click', function (e) { if (e.target === d && down === d) shut(); }); d.addEventListener('close', function () { d.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); }); host.append(d); d.showModal(); h.focus({ preventScroll: true });
     }

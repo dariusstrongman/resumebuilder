@@ -319,7 +319,7 @@
       var x = applying && applying.card && applying.card(j.id), ours = x && /^(sent|not confirmed)$/.test(x.state) ? x : null, gave = sentWords(j), res = j.resumeId && o.resumes().filter(function (r) { return r.id === j.resumeId; })[0], C = ours && applying.calls || {}; if (!drawnBy) { panel.replaceChildren(); drawnBy = true; } panel.dataset.was = ''; panel.classList.toggle('is-first', j.stage === 'saved'); panel.setAttribute('aria-label', M.nameOf(j));
       P.open(Object.assign({ link: M.webLink(j.url) || '' }, ours, { id: j.id, title: titleOf(j), company: j.title ? j.company : '', job: j }), {
         host: panel, close: leavePanel, words: noPro && !ours && !gave ? { sent: 'Applied', used: 'What you used' } : null, byHand: noPro, newsSay: ours && !noPro && root.ATSReplyMail && root.ATSReplyMail.address() ? 'We read their replies and move it for you. What you tap here counts.' : 'Tell us when you hear from them.', save: function (id, c) { fresh[id] = Date.now(); return store.save(id, c); }, told: function (what, day, words) { news(store.get(j.id) || j, what, day, words); },
-        copy: C.copy, resume: C.resume, picture: C.picture, paper: ours && applying.paper, kept: gave && !(ours && ours.copy) ? gave.rows : null, resumeOf: res && !(j.stage === 'saved' && askSent !== j.id) ? {      /* a saved one shows both in assets/apply-plan.js */
+        copy: C.copy, resume: C.resume, picture: C.picture, paper: ours && applying.paper, kept: gave && !(ours && ours.copy) ? gave.rows : null, resumeOf: res && !(j.stage === 'saved' && (askSent !== j.id || madeRow(j))) ? {      /* a saved one shows both in assets/apply-plan.js */
           name: o.nameOf(res).main, letter: o.hasLetter(res.id), open: function () { o.show(res.id); } } : null,
         facts: function () { return JSON.stringify([askSent, today(), res && res.id, late7(j), !!applying, note_ === j.id, wrote_(j), j.stage === 'saved' && plan() && plan().facts(j)]); }, top: function (node) { topOf(j, node); }, end: function (node) { endOf(j, node); }
       });
@@ -329,6 +329,12 @@
     function boxOf(node, name, words, list) { var b = el('div', 'pn-box pn-box--top'); if (name) b.append(el('b', '', name)); if (words) b.append(el('p', '', words)); if (list) b.append(acts_(list)); node.append(b); return b; }
     function wrote_(j) { return root.ATSReplyMail ? root.ATSReplyMail.said(j.id) : null; }      // what the company's email said (assets/reply-mail.js)
     // what stands right under the chip
+    /** While we ask if they applied, their site is open in the other tab: the files they need there stay in reach. */
+    function papersOf(j, node) {
+      var P = root.ATSApplyPlan, r = madeRow(j), x = r && { id: r.id, files: function () { return o.files(r.id); }, letter: function () { return o.letter(r.id); }, paper: o.prep && o.prep.paper, edit: o.edit, download: o.download, say: o.say }; if (!x) return;
+      node.append(P.papers(Object.assign({ kind: 'resume', title: 'Your resume' }, x))); if (o.hasLetter(r.id)) node.append(P.papers(Object.assign({ kind: 'letter', title: 'Your cover letter' }, x)));
+    }
+    function madeRow(j) { return root.ATSApplyPlan && o.files && o.download && o.prep && o.prep.paper && j.resumeId && o.resumes().filter(function (r) { return r.id === j.resumeId && !r.own; })[0] || null; }
     function topOf(j, node) {
       var wrote = wrote_(j); if (wrote) boxOf(node, wrote.head, wrote.who + ', ' + new Date(wrote.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + (wrote.subject ? ': \u201c' + wrote.subject + '\u201d' : '') + '. The email is in your inbox, ' + wrote.inbox + '.' + (wrote.first ? ' It starts: \u201c' + wrote.first + '\u201d' : ''));
       var d = dueOf(j);
@@ -337,7 +343,7 @@
       else if (late7(j) && !(wrote && wrote.kind !== 'received')) followUp(j, node);
       else if (j.follow_up && j.stage !== 'closed' && !noPro) { var p = el('p', 'pn-soft', 'We remind you here on ' + sayDay(j.follow_up) + '.'); p.style.marginTop = '12px'; node.append(p); }
       if (j.stage !== 'saved') return;
-      if (askSent === j.id) boxOf(node, 'Did you apply?', j.url ? 'You opened their page.' : '', [go_('Yes, I applied', function () { askSent = ''; keep('ask', ''); applied_(j); }, 'yes', true), go_('Not yet', function () { askSent = ''; keep('ask', ''); drawPanel(); }, 'no')]);
+      if (askSent === j.id) boxOf(node, 'Did you apply?', j.url ? 'You opened their page.' : '', [go_('Yes, I applied', function () { askSent = ''; keep('ask', ''); applied_(j); }, 'yes', true), go_('Not yet', function () { askSent = ''; keep('ask', ''); drawPanel(); }, 'no')]), papersOf(j, node);
       else if (plan()) node.append(plan().node(j));
     }
     // after a week without a word: we write the note, they send it from their own email. Copied, it asks again in a week
@@ -375,7 +381,7 @@
       function change(c) { saveFrom(id, c).then(function () { if (shownId === id) o.say('Saved.'); }, function () { var j = job(); if (j) E.draw(j); }); }
       stage.addEventListener('change', function () { var c = { stage: stage.value, reason: '' }, j = job(); if (stage.value !== 'saved' && !j.applied) c.applied = today(); change(c); }); why.addEventListener('change', function () { change({ stage: 'closed', reason: why.value }); });
       day.addEventListener('change', function () { if (day.value) change({ applied: day.value }); }); again.addEventListener('change', function () { if (!again.validity.badInput) change({ follow_up: again.value }); });
-      var see = el('a', 'g-btn pn-plain', 'See the posting'), pen = go_('Edit details', function () { details(id); }, 'details'), out_ = go_('Remove', function () { remove(id); }, 'remove'), did_ = go_('I already applied', function () { var j = job(); if (j) applied_(j); }, 'did'), more_ = go_('More', function () { E.open = !E.open; E.draw(job()); }, 'more'); more_.className = 'g-btn pn-plain pn-more__go'; did_.className = 'g-btn pn-plain'; see.target = '_blank'; see.rel = 'noopener noreferrer'; see.dataset.key = 'out'; pen.className = out_.className = 'g-btn pn-plain'; acts.append(did_, see, pen, out_); n.append(acts); n.prepend(more_);
+      var see = el('a', 'g-btn pn-plain', 'See the posting'), pen = go_('Edit details', function () { details(id); }, 'details'), out_ = go_('Remove', function () { remove(id); }, 'remove'), did_ = go_('I already applied', function () { var j = job(); if (j) applied_(j); }, 'did'), more_ = go_('More', function () { E.open = !E.open; E.draw(job()); }, 'more'); more_.className = 'g-btn pn-plain pn-more__go'; did_.className = 'g-btn pn-plain pn-did'; see.target = '_blank'; see.rel = 'noopener noreferrer'; see.dataset.key = 'out'; pen.className = out_.className = 'g-btn pn-plain'; acts.append(did_, see, pen, out_); n.append(acts); n.prepend(more_);
       function value(i, v) { if (i !== document.activeElement && i.value !== v) i.value = v; }
       E.dirty = function () { return due !== null; }; E.flush = put;
       E.draw = function (j) {
