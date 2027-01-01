@@ -424,10 +424,10 @@
     // ================================================================ Find jobs like this
     var finder = null;
     function findWords() { var j = store.jobs()[0], r = o.lastResume(), p = o.profile(); return { title: (j && j.title) || p.target_role || (r && r.target_role) || '', place: p.target_location || '' }; }
-    // under Jobs for you when the person has that tab, else at the end of this one
+    // never for who has the Jobs tab: there a search that nothing fits shows our own closest jobs (12-31). Without that tab, at the end of this one
     function drawFind() {
-      var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), none = feed && o.noFit && o.noFit(), w = feed ? none || { title: '' } : findWords(), home_ = feed ? $('feedView').parentNode : $('jobsHome'); if (part.parentNode !== home_) { if (feed) $('feedView').after(part); else home_.append(part); }
-      part.hidden = feed ? !none : !w.title || !emptyBox.hidden;      // with Jobs for you only when no job fits, with what they searched
+      var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), w = feed ? null : findWords(), home_ = $('jobsHome'); if (part.parentNode !== home_) home_.append(part);
+      part.hidden = feed || !w.title || !emptyBox.hidden;
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }
@@ -548,7 +548,7 @@
     function warm() {
       var jobs = store.jobs(), some = o.open && jobs.some(function (j) { return j.posting.trim().length >= 100; });
       var later = o.later || function (tabs, f) { f(); };      // fetched ahead of need: after the tab that is open
-      later(['jobs', 'job', 'feed'], function () { load('/assets/find-jobs.js').then(drawFind, function () {}); });
+      if (!document.documentElement.hasAttribute('data-feed')) later(['jobs', 'job'], function () { load('/assets/find-jobs.js').then(drawFind, function () {}); });
       o.texts(jobs.map(function (j) { return j.resumeId; })).then(function () { return some ? new Promise(function (ok) { later(['jobs', 'job'], ok); }).then(function () { return need(MATCH); }) : null; }).then(function () { if (root.ATSJobMatch) { matchOn = true; drawPanel(); } refreshJob(); if (o.open && jobs.length) later(['jobs', 'job'], function () { need(PAGE).catch(function () {}); }); }).catch(function () {});
     }
 
