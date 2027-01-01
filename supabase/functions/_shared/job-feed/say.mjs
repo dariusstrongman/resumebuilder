@@ -41,6 +41,7 @@ export function spell(w, beside = false) {      // beside: stands next to a titl
   const max = mine || beside ? 1 : w.length < 6 ? 1 : w.length < 9 ? 2 : 3, s = sound(w); let best = w, top = -1e9;
   for (const [c, n] of COMMON) { if (mine && (n < mine * 150 || c[0] !== w[0] || w.length < 5)) continue; const d = apart(w, c, max); if (d > max) continue; if (d > 2 && sound(c) !== s) continue; const v = Math.log(n) - d * 3.2 - (c[0] !== w[0] ? 3 : 0) + (sound(c) === s ? 3 : 0) + (c.at(-1) === w.at(-1) ? .5 : 0); if (v > top) { top = v; best = c; } }
   if (best === w && !mine && w.length > 7) for (let i = 3; i < w.length - 2; i++) { const a = w.slice(0, i), b = w.slice(i); if ((WORDS.get(a) || 0) > 700 && (WORDS.get(b) || 0) > 700) { best = a + ' ' + b; break; } }      // "truckdriver"
+  if (!mine && w.length > 6) for (const r of REAL) if (r.length > 6 && apart(w, r, 1) < 2) best = r;      // "zokeeper"
   if (spelled.size > 5000) spelled.clear(); spelled.set(key, best); return best;
 }
 const known = (t) => (t.split(' ').some((w) => SMALL.has(w)) ? false : t.includes(' ') ? (TITLES.get(t) || 0) >= 30 || (!!family(t) && t.split(' ').length < 4) : !/^(?:technician|specialist|assistant)$/.test(t) && LONE.test(t) && (WORDS.get(t) || 0) >= 25);

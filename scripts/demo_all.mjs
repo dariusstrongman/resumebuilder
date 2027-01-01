@@ -9,8 +9,7 @@ import { free } from './job_feed/free_world.mjs';
 import { world } from './dashboard_world.mjs';
 import { applyStub, KINDS, PERMIT, SPONSOR, TRUE } from './job_feed/apply_stub.mjs';
 import { apiStub } from './job_feed/api_stub.mjs';
-import { jobsFor, kindOf, real } from './demo_jobs.mjs';
-import { spots } from '../supabase/functions/_shared/job-feed/sources.mjs';
+import { kindOf, stocker } from './demo_jobs.mjs';
 import { paper } from './dash_people.mjs';
 import { pdfOf } from './invented_pdf.mjs';
 import { demoMail } from './demo_mail.mjs';
@@ -63,7 +62,7 @@ async function ownFile(url, q) {
 }
 
 // ---- the person
-const list = await free(), made = new Set(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
+const list = await free(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 function fresh() {
   const id = randomUUID(); me = id; later = null; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ASKING, anyCode: true }); api = apiStub({ key: false }); stub.given = true; stub.pdf = paper(resumeOf({ title: 'Store Manager', company: '', needs: [] }));
@@ -73,7 +72,7 @@ function setPro(on, plan = 'pro_monthly') { const ago = later && on ? (Date.now(
 /** the same person after a week, with Pro: seven days of jobs, resumes and answers (scripts/demo_week.mjs) */
 async function aWeekLater() {
   await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); await feed({ action: 'save', prefs: WEEK_SEARCH });
-  const jobs = await list.d.sql("select id, title, company, url, posting from job_feed_jobs where family = $1 and city = 'Dallas' and not remote order by posted desc, id limit 120", [familyOf(WEEK_SEARCH.title)]);
+  const jobs = await list.d.sql("select id, title, company, url, posting from job_feed_jobs where title ilike $1 and city = 'Dallas' and not remote order by posted desc, id limit 120", ['%' + WEEK_SEARCH.title + '%']);
   const x = week({ jobs, letterOf, uid: me, id: randomUUID }); later = x; w.t = { ...w.t, ...x.t }; w.t.profiles[0].target_role = 'Store Manager'; w.t.profiles[0].target_location = WEEK_SEARCH.place; w.user.created_at = x.joined;
   const pdf = stub.pdf; stub = applyStub({ kinds: ASKING, anyCode: true, me: x.me }); stub.pdf = pdf; stub.given = true; for (const c of x.cards) stub.jobs.set(c.id, c); setPro(true); await list.d.sql('update job_feed_jobs set closed_at = now() where id = $1', [x.gone]); oneByOne(() => feed({ action: 'list' })).catch(() => {});      // the match numbers are worked out while the person looks at Applications
 }
@@ -84,21 +83,12 @@ async function sync() {
 }
 let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, run));
 
-/** Any job title near any US city: its made-up jobs are put in the list the moment it is searched, and the search is told that they belong to it. */
-const familyOf = (t) => 'demo:' + t.toLowerCase().trim(), titlesIn = (p) => (Array.isArray(p.titles) ? p.titles : String(p.title || '').split(/[,;/\n]+/)).map((t) => String(t).trim()).filter((t) => t && real(t)).slice(0, 6);
-async function stock(prefs) {
-  let spot = null; for (const q of spots(prefs.place || '')) { spot = await list.d.rpc('job_feed_place', { q }); if (spot) break; }
-  if (!spot) spot = { name: 'Dallas', state: 'TX', lat: 32.79, lon: -96.77 }; const a = spot.lat, b = spot.lon;
-  const near = (await list.d.sql("select name, state, lat, lon from job_feed_places where name !~ '^\\d' and lat between $1::real - 0.32 and $1::real + 0.32 and lon between $2::real - 0.38 and $2::real + 0.38 order by size desc limit 9", [a, b])).filter((x) => x.name !== spot.name), zip = /^\d/.test(spot.name), towns = zip ? near.length ? near : [{ ...spot, name: 'Downtown' }] : [spot, ...near];
-  for (const t of titlesIn(prefs)) { const key = t.toLowerCase() + '|' + towns[0].name + towns[0].state; if (made.has(key)) continue; made.add(key); const jobs = jobsFor(t, towns, familyOf(t)).map((j) => ({ ...j, id: j.id + (made.size % 1000) * 4e9 })); for (let i = 0; i < jobs.length; i += 200) await list.d.rpc('job_feed_put', { p: jobs.slice(i, i + 200) }); }
-  await list.d.rpc('job_feed_loaded', {});
-}
-const withFamily = async (name, args) => { if (args && args.p && Array.isArray(args.p.families)) args = { ...args, p: { ...args.p, families: [...args.p.families, ...titlesIn({ title: args.p.title || args.p_title || prefsTitle }).map(familyOf)] } }; return list.d.rpc(name, args); };
-let prefsTitle = '';
+/** Any job near any US city: its made-up jobs are put in the list the moment it is searched (demo_jobs.mjs), and the site's own search finds them. */
+const stock = stocker(list.d);
 async function feed(b) {
   await sync();
-  if (b.action === 'save' && b.prefs) { const p = b.prefs; prefsTitle = Array.isArray(p.titles) ? p.titles.join(', ') : p.title || ''; await stock(p); await list.d.sql("update job_feed_days set searches = '{}', job_ids = opened, slots = opened where user_id = $1", [me]); }      // the site stops at 3 different searches a day; the demo does not, so every title can be looked at
-  const r = await list.d.ask(me, b, { rpc: withFamily }); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
+  if (b.action === 'save' && b.prefs) { await stock(b.prefs); await list.d.sql("update job_feed_days set searches = '{}', job_ids = opened, slots = opened where user_id = $1", [me]); }      // the site stops at 3 different searches a day; the demo does not, so every title can be looked at
+  const r = await list.d.ask(me, b); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
 }
 
 // ---- the order server
@@ -179,7 +169,7 @@ async function page(path, q) {
     return { type: 'application/json', body: JSON.stringify(rows.slice(0, +url.searchParams.get('limit') || 100)) };
   }
   if (path.startsWith('/demo-mail')) { const last = w.t.resumes.filter((r) => r.target_role && r.title !== 'Cleaned-up resume').pop(); return demoMail(path, url.searchParams.get('look'), { email: w.user.email, first: w.user.user_metadata.display_name.split(' ')[0], role: last ? last.target_role : 'Office Administrator' }); }
-  if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the month'}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
+  if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the ' + (sub() && sub().plan === 'pro_yearly' ? 'year' : 'month')}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
   return null;
 }
 w = {}; w = await world({ ...fresh(), port: 0, columns: true, mail: true, inject: GUARD, ids: randomUUID, order, page, api: null,

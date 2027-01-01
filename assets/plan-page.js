@@ -25,18 +25,18 @@
       // Pro: what is in it, and the bill
       + '<div class="pl-pro" id="billPart" hidden><section class="pl-list g-card" id="inclCard" aria-labelledby="inclH"><h2 class="g-h2" id="inclH">Included in your plan</h2><div id="inclList"></div></section>'
       + '<section class="pl-bill g-card" id="bill" aria-labelledby="billH"><h2 class="g-h2" id="billH">Billing</h2><p class="pl-next"><strong id="planDetail"></strong><span id="billNext"></span></p>'
-      + '<div class="pl-act"><button type="button" class="g-btn" id="billGo">Manage billing</button><p id="planMore"></p></div></section></div>'
+      + '<div class="pl-act"><button type="button" class="g-btn" id="billGo">Manage billing</button><button type="button" class="pl-link" id="planStop">Cancel Pro</button><p id="planMore"></p></div></section></div>'
       // no plan or a 10-pack: the two things to buy
       + '<div class="pl-offers" id="buys" hidden><section class="pl-offer pl-offer--pro g-card" id="planCard" aria-labelledby="planCardH"><h2 class="g-h2" id="planCardH">Pro</h2><p class="pl-lead" id="proLead"></p>'
       + '<div class="pl-seg" role="group" aria-label="How you pay"><button type="button" data-plan="pro_monthly" aria-pressed="true">Monthly</button><button type="button" data-plan="pro_yearly" aria-pressed="false">Yearly, save $81</button></div>'
-      + '<p class="pl-usd"><strong id="proUsd">$15</strong><span id="proPer">a month</span></p><button type="button" class="g-btn g-btn--go" id="planCta">Go Pro</button><p class="pl-fine">Cancel any time</p><ul id="proList"></ul></section>'
+      + '<p class="pl-usd"><strong id="proUsd">$15</strong><span id="proPer">a month</span></p><button type="button" class="g-btn g-btn--go" id="planCta">Go Pro</button><p class="pl-fine">Cancel anytime</p><ul id="proList"></ul></section>'
       + '<section class="pl-offer g-card" id="packCard" aria-labelledby="packCardH"><h2 class="g-h2" id="packCardH">10-pack</h2><p class="pl-lead" id="packLead"></p><div id="packSell"><p class="buy__price pl-usd"><strong>$5</strong><span>once</span></p></div>'
       + '<button type="button" class="g-btn" id="buyPackBtn" data-pay="covered">Get 10 resumes</button><div class="pl-code" id="codePart"><div class="pl-code__do"><button type="button" class="pl-link" id="packCreditsView" hidden>Show my code</button><button type="button" class="pl-link" id="codeOpen" aria-expanded="false" aria-controls="settingsClaimForm">I have a code</button></div>'
       + '<form id="settingsClaimForm" hidden><label class="visually-hidden" for="claimCode">10-pack code</label><div class="pl-code__row"><input type="text" id="claimCode" class="g-field" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX" aria-describedby="claimMsg"><button type="submit" class="g-btn" id="claimPackBtn">Add</button></div><p class="pl-code__say" id="claimMsg" aria-live="polite">It is in your receipt email. The resumes then belong to this account.</p></form></div>'
       + '<p class="pl-what" id="packDetail">10 tailored resumes, each with a cover letter. They never expire.</p></section></div>'
       // which one costs least
       + '<section class="pl-pick g-card" id="pickPart" aria-labelledby="pickH" hidden><div><h2 class="g-h2" id="pickH"><label for="pickN">How many resumes this month?</label></h2><div class="pl-rng"><output id="pickOut" for="pickN">10</output><input type="range" id="pickN" min="1" max="50" step="1" value="10"></div><p id="pickSay"></p></div>'
-      + '<div class="pl-cols" id="pickCols"><div id="colOne"><span>One at a time</span><div><i></i></div><b></b></div><div id="colPack"><span>Ten-pack</span><div><i></i></div><b></b></div><div id="colPro"><span>Pro</span><div><i></i></div><b></b></div></div><p class="visually-hidden" id="pickBest" aria-live="polite"></p></section>'
+      + '<div class="pl-cols" id="pickCols"><div id="colOne"><span>One at a time</span><div><i></i></div><b></b></div><div id="colPack"><span>10-pack</span><div><i></i></div><b></b></div><div id="colPro"><span>Pro</span><div><i></i></div><b></b></div></div><p class="visually-hidden" id="pickBest" aria-live="polite"></p></section>'
       + '<p class="trust-line" id="planTrust">Secure checkout by Stripe. Free fix or refund if it breaks. Questions? <a href="mailto:contact@atshack.com">contact@atshack.com</a></p></div>';
   }
   frame();
@@ -120,6 +120,7 @@
         document.body.style.overflow = '';
         if (planLastFocus && planLastFocus.focus) planLastFocus.focus();
     }
+    window.addEventListener('hashchange', function() { if (!planPicker.hidden) closePlan(); });      // Back leaves the page: the window goes with it, never over another tab
     planPicker.addEventListener('click', function(e) { if (e.target.closest('[data-plan-close]')) closePlan(); });
     document.addEventListener('keydown', function(e) { if (!planPicker.hidden && e.key === 'Escape') closePlan(); });
     document.getElementById('planContinue').addEventListener('click', function() {
@@ -166,6 +167,8 @@
 
     document.getElementById('payFix').addEventListener('click', function() { openPortal(this); });
     billGo.addEventListener('click', function() { openPortal(billGo); });
+    // canceling has its own words on the page: nobody has to guess that it is behind Manage billing. Canceled already: the same place turns it back on
+    document.getElementById('planStop').addEventListener('click', function() { openPortal(this, sub && sub.cancel_at_period_end ? undefined : 'cancel'); });
     // Monthly or yearly: the choice goes along into the window before the checkout, where the refund terms stand
     var seg = document.querySelectorAll('.pl-seg button');
     function period(plan) { var y = plan === 'pro_yearly'; seg.forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.plan === plan)); }); document.getElementById('proUsd').textContent = y ? '$99' : '$15'; document.getElementById('proPer').textContent = y ? 'a year' : 'a month'; var r = planPicker.querySelector('input[value="' + plan + '"]'); if (r) r.checked = true; }
@@ -196,15 +199,15 @@
     function paintPick() {
         var want = +pickN.value, n = Math.max(0, want - totalCredits), packs_ = Math.ceil(n / 10), pack = packs_ * 5, pro = 15, least = Math.min(n, pack, pro), on = n > 0 && !document.getElementById('pickPart').hidden, tie = on && [n, pack, pro].filter(function(x) { return x === least; }).length > 1, say = '';
         if (!n) say = 'You have enough. Your ' + totalCredits + (totalCredits === 1 ? ' resume covers' : ' resumes cover') + ' that.';
-        else if (totalCredits) say = 'Your ' + totalCredits + (totalCredits === 1 ? ' covers' : ' cover') + ' the first ' + (totalCredits === 1 ? 'one' : 'ones') + '. This is for the other ' + n + '.';
-        document.getElementById('pickSay').textContent = say; document.getElementById('pickSay').classList.toggle('is-bare', !say); if (tie) { var same = document.createElement('span'); same.id = 'pickTie'; same.textContent = (say ? ' ' : '') + 'Two cost the same.' + (pack === least && packs_ * 10 > n ? ' What is left of a ten-pack never expires.' : ''); document.getElementById('pickSay').append(same); }      // on a phone the two green bars say it alone, so nothing under the slider moves
+        else if (totalCredits) say = 'Your ' + totalCredits + (totalCredits === 1 ? ' covers' : ' cover') + ' the first ' + (totalCredits === 1 ? 'one' : 'ones') + '. This is for the other ' + (n === 1 ? 'one' : n) + '.';
+        document.getElementById('pickSay').textContent = say; document.getElementById('pickSay').classList.toggle('is-bare', !say); if (tie) { var same = document.createElement('span'); same.id = 'pickTie'; same.textContent = (say ? ' ' : '') + 'Two cost the same.' + (pack === least && packs_ * 10 > n ? ' What is left of a 10-pack never expires.' : ''); document.getElementById('pickSay').append(same); }      // on a phone the two green bars say it alone, so nothing under the slider moves
         document.getElementById('pickOut').textContent = want; pickN.setAttribute('aria-valuetext', want + (want === 1 ? ' resume' : ' resumes') + ' this month'); pickN.style.setProperty('--at', (want - 1) / 49);
         [['colOne', n], ['colPack', pack], ['colPro', pro]].forEach(function(c) {
             var row = document.getElementById(c[0]); row.classList.toggle('is-low', on && c[1] === least); row.querySelector('i').style.width = Math.max(2, c[1] / 50 * 100) + '%'; row.querySelector('b').textContent = '$' + c[1];
-            if (c[0] === 'colPack') row.querySelector('span').textContent = packs_ > 1 ? packs_ + ' ten-packs' : 'Ten-pack';
+            if (c[0] === 'colPack') row.querySelector('span').textContent = packs_ > 1 ? packs_ + ' 10-packs' : '10-pack';
         });
         // for a screen reader: the bars in one sentence
-        document.getElementById('pickBest').textContent = !on ? '' : 'Costs least: ' + [['one at a time', n], [packs_ > 1 ? packs_ + ' ten-packs' : 'a ten-pack', pack], ['Pro', pro]].filter(function(x) { return x[1] === least; }).map(function(x) { return x[0]; }).join(' or ') + ', $' + least + '.';
+        document.getElementById('pickBest').textContent = !on ? '' : 'Costs least: ' + [['one at a time', n], [packs_ > 1 ? packs_ + ' 10-packs' : 'a 10-pack', pack], ['Pro', pro]].filter(function(x) { return x[1] === least; }).map(function(x) { return x[0]; }).join(' or ') + ', $' + least + '.';
     }
     pickN.addEventListener('input', paintPick);
 
@@ -250,19 +253,19 @@
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML.replace(/"/g, '&quot;'); }
     function openPacks() {
         modalTitle.textContent = 'Your 10-pack codes';
-        modalDate.textContent = 'Uses remaining';
+        modalDate.textContent = 'Resumes left';
         modal.querySelector('.modal__panel').classList.add('modal__panel--pack');
         var rows = packs.map(function(p) {
             return '<div class="pack-list__row">'
                 + '<div class="pack-list__main">'
                 +   '<code class="pack-list__code">' + esc(p.code) + '</code>'
-                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' uses remaining\u00a0· Never expires</span>'
+                +   '<span class="pack-list__uses">' + p.uses_remaining + ' of ' + (p.uses_total || 10) + ' resumes left\u00a0· Never expires</span>'
                 + '</div>'
                 + '<button type="button" class="pack-list__copy" data-code="' + esc(p.code) + '">Copy code</button>'
                 + '</div>';
         }).join('');
-        modalBody.innerHTML = '<p class="pack-sum"><strong>' + totalCredits + ' of ' + packTotalUses + ' uses remaining</strong><span class="pack-sum__tag">Never expire</span></p>'
-            + '<p class="modal__hint">To use a credit, paste a code into the promo field on the tailoring form. Each tailoring uses one credit.</p>'
+        modalBody.innerHTML = '<p class="pack-sum"><strong>' + totalCredits + ' of ' + packTotalUses + ' resumes left</strong><span class="pack-sum__tag">Never expire</span></p>'
+            + '<p class="modal__hint">You do not need to type it while you are signed in: Tailor uses your 10-pack by itself, one for each resume.</p>'
             + '<div class="pack-list">' + rows + '</div>';
         modalBody.querySelectorAll('.pack-list__copy').forEach(function(b) {
             b.addEventListener('click', function() {
@@ -312,30 +315,32 @@
         var note = payFailed ? ['Pro is paused', 'Your saved resumes stay here.'] : ends ? ['You canceled', 'Pro stays on until ' + (renew ? day(renew) : 'your paid time is over') + ', and you won\u2019t be charged again.'] : isPro && proLeft <= 5 && !hasPack ? [proLeft ? proLeft + ' left until ' + soon : 'You used all 50', (proLeft ? 'After that, each' : 'Until ' + soon + ', each') + ' extra resume is $1.' + (applies ? applyWords : '')] : null;
         show('haveNote', !!note); if (note) { $('noteH').textContent = note[0]; $('noteP').textContent = note[1]; } $('haveNote').classList.toggle('pl-note--calm', ends); show('noteBuy', !!note && isPro && !ends); show('payFix', payFailed);
         show('packMore', member && hasPack); $('packMoreH').textContent = 'Plus ' + totalCredits + ' from your ' + (packs.length > 1 ? '10-packs' : '10-pack');
-        $('packMoreP').textContent = (payFailed ? 'These still work.' : proLeft ? 'We use your 50 first, then these.' : 'Your 50 are used, so we use these now.') + ' They never expire, even if you cancel Pro. Add your code when you tailor.';
+        $('packMoreP').textContent = (payFailed ? 'These still work.' : proLeft ? 'We use your 50 first, then these.' : 'Your 50 are used, so we use these now.') + ' They never expire, even if you cancel Pro. Tailor uses them by itself.';
         paintGot();
         // what is in Pro: only what this account has. The bill
         var incl = [applies ? ['We apply for you', 'Press Apply. We fill in the form and send it.', '#jobs'] : ['Every resume saved', 'Read it, change it or download it again.', '#resumes'], ['A resume for each job', '50 a month, PDF and Word, all saved.', finds ? '#resumes' : '/tailor/'], ['A cover letter with each', 'Included every time.', '#resumes'], finds ? ['Every job that fits', 'All of them, not 3 a day.', '#feed'] : ['One list for all your jobs', 'With its resume, its stage and a day to follow up.', '#jobs']];
         $('inclList').innerHTML = incl.map(function(x) { return '<a href="' + x[2] + '"><b>' + x[0] + '</b><span>' + x[1] + '</span>' + GO + '</a>'; }).join(''); show('inclCard', isPro);
         $('planDetail').textContent = payFailed ? 'Open bill' : ends ? 'Nothing more' : yearly ? '$99' : '$15'; $('billNext').textContent = payFailed ? 'Waiting for your card' : ends ? 'Pro ends' + (renew ? ' on ' + day(renew) : ' when your paid time is over') : renew ? 'Next payment on ' + day(renew) : 'See your next payment on Stripe';
-        $('planMore').textContent = ends ? 'After that, your resumes stay until you delete them, and you can download them anytime. To keep Pro, press Manage billing and turn it back on.' : 'Change your card, get receipts or cancel. It opens Stripe, our payment company.';
+        $('planMore').textContent = ends ? 'After that, your resumes stay until you delete them, and you can download them anytime. Changed your mind? Press Keep Pro.' : (payFailed ? '' : 'Renews each ' + (yearly ? 'year' : 'month') + ' until you cancel. ') + 'Your card and receipts are on Stripe, our payment company.'; show('planStop', isPro); $('planStop').textContent = ends ? 'Keep Pro' : 'Cancel Pro';
         // a 10-pack, and the two things to buy
         $('tenNum').textContent = totalCredits + ' of ' + packTotalUses + ' resumes left'; $('tenSay').textContent = totalCredits <= 2 ? 'Nearly used up. ' + (totalCredits === 1 ? 'It never expires' : 'They never expire') : 'They never expire'; $('haveGo').href = finds ? '#feed' : '/tailor/';
         $('proLead').textContent = applies ? 'We apply for you.' : 'A resume for every job you want.'; $('packLead').textContent = applies ? 'You send them yourself.' : 'For a few jobs.';
-        $('proList').innerHTML = [applies ? 'We fill in the form and send it' : 'Every resume saved here, ready to edit or send again', '50 tailored resumes a month', 'A cover letter with each one', finds ? 'Every job that fits, not 3 a day' : 'One list for all your jobs, with a reminder to follow up'].map(function(x) { return '<li>' + CHECK + x + '</li>'; }).join('');
+        $('proList').innerHTML = [finds ? 'Every job that fits, not 3 a day' : 'One list for all your jobs, with a reminder to follow up', '50 tailored resumes a month', 'A cover letter with each one', applies ? 'We fill in the form and send it' : 'Every resume saved here, ready to edit or send again'].map(function(x) { return '<li>' + CHECK + x + '</li>'; }).join('');
+        $('packDetail').textContent = '10 tailored resumes, each with a cover letter. They never expire.' + (finds ? ' Jobs stay at 3 a day.' : '');      // who comes from a locked job must not buy this one for it
         $('buyPackBtn').textContent = hasPack ? 'Get 10 more' : 'Get 10 resumes';
         // codes: beside the thing they belong to
         var code = $('codePart'), home = member ? $('bill') : $('packCard'), after = member ? null : $('packDetail'); if (code.parentNode !== home) home.insertBefore(code, after); show('packCreditsView', hasPack); $('packCreditsView').textContent = packs.length > 1 ? 'Show my codes' : 'Show my code';
+        planPicker.querySelector('.plan-modal__lead').textContent = (finds ? 'Every job that fits is open, and you get' : 'You get') + ' 50 tailored resumes a month, each with a cover letter.';
         paintPick();
         // Settings: what goes with the account
-        show('goneCredits', hasPack); $('goneCredits').textContent = 'You have ' + totalCredits + ' unused 10-pack ' + (totalCredits === 1 ? 'credit' : 'credits') + '. Use them first.';
+        show('goneCredits', hasPack); $('goneCredits').textContent = 'You have ' + totalCredits + (totalCredits === 1 ? ' resume' : ' resumes') + ' left in your 10-pack. Use ' + (totalCredits === 1 ? 'it' : 'them') + ' first.';
         show('gonePro', member && !ends); $('gonePro').textContent = 'You still have Pro. Cancel it first under Plan, Manage billing, so no new payment starts.';
         document.getElementById('proBadge').hidden = !isPro;
         // the one plan line, in the band
-        var packLeft = totalCredits + ' of ' + packTotalUses + ' pack uses left';
+        var packLeft = totalCredits + ' of ' + packTotalUses + ' left in your 10-pack';
         document.getElementById('planLine').textContent = planFailed ? 'We could not load your plan.'
-            : isPro ? proLeft + ' of 50 tailorings left' + (hasPack ? '\u00a0· ' + packLeft : '')
-            : hasPack ? packName + '\u00a0· ' + totalCredits + ' of ' + packTotalUses + ' uses left' : 'Pay as you go\u00a0· $1 per tailoring';
+            : isPro ? proLeft + ' of 50 resumes left' + (hasPack ? '\u00a0· ' + packLeft : '')
+            : hasPack ? packName + '\u00a0· ' + totalCredits + ' of ' + packTotalUses + ' resumes left' : 'No plan\u00a0· $1 for each resume';
         // the plan at the top, on every tab. Unknown: nothing stands there, never a wrong plan. The prices are the ones on the Plan tab
         // Pro with a pack: the month's 50 are counted first, once they are used it is the pack
         var onPack = isPro && !proLeft && hasPack, left = isPro && !onPack ? proLeft : totalCredits, tag = $('planTag'), kind = planFailed ? '' : isPro ? 'pro' : hasPack ? 'pack' : payFailed ? 'late' : 'free'; tag.hidden = !kind; tag.className = 'plan-tag plan-tag--' + kind + (isPro && !hasPack && proLeft <= 5 ? ' is-low' : '');

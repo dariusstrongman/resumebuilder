@@ -18,7 +18,7 @@
     var form = btn.closest("form");
     if (form && form.querySelector(".buy__row")) return "";
     var pro = /pro_(monthly|yearly)/.test((btn.getAttribute("data-plan") || "") + (btn.getAttribute("href") || "")) || btn.id === "planContinue";
-    return pro ? "Pro renews until you cancel, any time." : "Pay once. Nothing renews.";
+    return pro ? "Pro renews until you cancel." : "Pay once. Nothing renews.";
   }
   function add(btn) {
     var last = btn;

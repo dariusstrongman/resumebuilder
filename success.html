@@ -95,7 +95,7 @@
                 <span class="pack-banner__label">10-pack code applied</span>
                 <span class="pack-banner__code" id="packBannerCode"></span>
                 <span class="pack-banner__sep">&middot;</span>
-                <span class="pack-banner__uses"><strong id="packBannerUses">0</strong> uses left</span>
+                <span class="pack-banner__uses"><strong id="packBannerUses">0</strong> resumes left</span>
             </div>
             <p id="letterDelayed" role="status" hidden style="max-width:560px;margin:0 auto 16px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint);text-align:left"><strong>Your cover letter is taking a little longer.</strong> You don’t need to do anything. We’ll email it to you as soon as it’s done.</p>
             <p id="pdfNote" role="status" hidden style="max-width:560px;margin:0 auto 16px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--tint);text-align:left"></p>
@@ -106,24 +106,16 @@
 
             <!-- Pro upsell: shown to everyone post-purchase. Highest-intent moment in the funnel. -->
             <div class="success-upsell" id="successUpsell">
-                <p class="success-upsell__eyebrow">Doing this more than once a week?</p>
-                <h2 class="success-upsell__title">Pro is $0.30 per resume.</h2>
-                <p class="success-upsell__sub">$15 a month or $99 a year for up to 50 tailored resumes a month. Cancel anytime.</p>
-                <ul class="success-upsell__benefits">
-                    <li>Saved resume history in your dashboard. Files are kept while you’re a Pro member.</li>
-                    <li>A cover letter with every tailored resume</li>
-                    <li>Application tracker with follow-up reminders</li>
-                    <li>10-day money-back guarantee on annual</li>
-                </ul>
+                <h2 class="success-upsell__title">Applying to a lot of jobs?</h2>
+                <p class="success-upsell__sub">Pro is 50 tailored resumes a month, each with a cover letter. Cancel anytime.</p>
                 <div class="success-upsell__cta">
-                    <button data-pay type="button" id="upsellGoPro" data-plan="pro_monthly" class="submit-btn submit-btn--inline">
-                        <span class="submit-btn__label">Go Pro &middot; $15/mo</span>
+                    <button data-pay type="button" id="upsellGoPro" data-plan="pro_monthly" class="submit-btn submit-btn--inline submit-btn--light">
+                        <span class="submit-btn__label">Go Pro, $15 a month</span>
                     </button>
                     <button data-pay type="button" id="upsellGoProYearly" data-plan="pro_yearly" class="submit-btn submit-btn--inline submit-btn--light">
-                        <span class="submit-btn__label">Go Pro Yearly &middot; $99/yr</span>
+                        <span class="submit-btn__label">Go Pro, $99 a year</span>
                     </button>
                 </div>
-                <p class="success-upsell__small">Annual: 10-day money-back guarantee &middot; cancel anytime &middot; <a href="/help.html">help</a></p>
             </div>
 
             <div class="success-footer-cta">
@@ -138,31 +130,19 @@
             <div class="success-check">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l2.5 2.5L16 9"/></svg>
             </div>
-            <h1 class="success-h">Your 10-pack code is ready.</h1>
-            <p class="success-sub">A copy was emailed to <strong id="packDeliveryEmail">your email</strong>. If you don’t see it within a few minutes, please check your spam folder. Save this code, it never expires.</p>
+            <h1 class="success-h">Your 10 resumes are ready.</h1>
+            <p class="success-sub">Your code was emailed to <strong id="packDeliveryEmail">your email</strong>. Check your spam folder if you don’t see it.</p>
             <div class="pack-code-box">
                 <div class="pack-code-label">Your 10-pack code</div>
                 <div class="pack-code" id="packCode">--</div>
-                <div class="pack-code-meta"><span id="packUses">10</span> uses remaining</div>
-                <button type="button" class="submit-btn submit-btn--inline" id="packCopyBtn"><span class="submit-btn__label">Copy code</span></button>
+                <div class="pack-code-meta"><span id="packUses">10</span> resumes left. They never expire.</div>
+                <button type="button" class="submit-btn submit-btn--inline submit-btn--light" id="packCopyBtn"><span class="submit-btn__label">Copy code</span></button>
             </div>
-            <p class="success-sub" style="margin-top:1.5rem;">The button below fills your code in for you. One use per resume.</p>
+            <p class="success-sub" style="margin-top:1.5rem;">You don’t need to type it. The button below uses it for you.</p>
             <div class="success-buttons">
                 <a href="/tailor/" class="submit-btn submit-btn--inline">
                     <span class="submit-btn__label">Tailor my first resume</span>
                 </a>
-            </div>
-
-            <!-- Pack-buyer upsell: they're price-sensitive but committed; pitch annual Pro -->
-            <div class="success-upsell">
-                <p class="success-upsell__eyebrow">Heavy job hunt?</p>
-                <h2 class="success-upsell__title">Pro Annual is $0.17 per resume.</h2>
-                <p class="success-upsell__sub">$99 a year for 50 tailored resumes every month, each with a cover letter, plus the application tracker and saved resume history. That is $81 less than paying monthly (45% off), with a 10-day money-back guarantee on the annual plan.</p>
-                <div class="success-upsell__cta">
-                    <a href="/pricing.html" class="submit-btn submit-btn--inline">
-                        <span class="submit-btn__label">Compare Pro plans</span>
-                    </a>
-                </div>
             </div>
         </div>
 
@@ -566,7 +546,6 @@
             document.querySelector('#pack .success-h').textContent = 'Your 9 more resumes are ready.';
             document.querySelector('#pack .pack-code-label').textContent = 'Your code for 9 resumes';
             document.querySelector('#pack a.submit-btn .submit-btn__label').textContent = 'Tailor my next resume';
-            document.querySelectorAll('#pack .success-upsell').forEach(function(n) { n.hidden = true; });   // they just bought: no second offer
             if (params.get('letter') === '1') document.querySelector('#pack .success-sub').insertAdjacentHTML('afterend', '<p class="success-sub"><strong>The cover letter for your first job</strong> comes soon, by email.</p>');
         }
         window.ATSAnalytics?.trackPurchase(sessionId, 'pack', more ? 4.00 : 5.00, more ? 'resume_deal_9' : 'resume_pack_10', more ? '9 more resumes' : '10-pack code');

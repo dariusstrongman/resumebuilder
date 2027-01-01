@@ -15,7 +15,7 @@
  * "About this job" shows a short start of the posting's own words: `about` from the server ({ start, duties }), or, while a server does not send it, the same cut from its answer to `needs` by read() below. All job text is untrusted: it goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var PRO = 'Go Pro, $15 a month', ALL = 'See them all with Pro', PHONE = '(max-width:900px)';
+  var PRO = 'Go Pro, $15 a month', ALL = 'See them all with Pro', COST = '$15 a month, or $99 a year. Cancel anytime.', PHONE = '(max-width:900px)';
   var FAILED = { gone: 'This job is no longer listed.', limit: 'This job is not in your list any more.' }, GO = 'g-btn g-btn--go', NAVY = 'g-btn g-btn--main';      // yellow only for tailoring, applying and paying
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
@@ -346,7 +346,7 @@
     }
     function change() { return button('g-btn jf-change', 'Change search', function () { form(wanted()); }); }
     // other titles, when we did not understand the words or found nothing: one tap looks for that one instead
-    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); list_.slice(0, 5).forEach(function (t) { d.append(button('g-btn', String(t), function () { var had = kinds(list) ? titles(list.prefs).slice(0, 5) : []; had.push(String(t)); widen({ title: had.join(', '), titles: had }); })); }); return d; }
+    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); d.append(el('span', '', 'Or look for:')); list_.slice(0, 5).forEach(function (t) { d.append(button('g-btn', String(t), function () { var had = kinds(list) ? titles(list.prefs).slice(0, 5) : []; had.push(String(t)); widen({ title: had.join(', '), titles: had }); })); }); return d; }
     function away(j) { if (j.remote) return ''; if (typeof j.miles === 'number' && j.miles >= 0) return j.miles < 1 ? 'under a mile away' : many(Math.round(j.miles), 'mile') + ' away'; return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
     // the match number, when the server gives one: words, number and a thin bar, so it reads without the colour too. Without it the count stands there as before
     function pctOf(x) { return x && typeof x.pct === 'number' && x.pct >= 0 && x.pct <= 100 ? Math.round(x.pct) : null; }
@@ -443,10 +443,11 @@
         var b = button('jf-shut', null, function () { chooseLocked(at, b); }), i = el('span', 'g-tile jf-tile'), p = pctOf(j), r = el('span', 'jf-rt'), m = typeof j.miles === 'number' && j.miles >= 0 ? j.miles : null; i.setAttribute('aria-hidden', 'true'); i.append(draw_('svg', { viewBox: '0 0 24 24', focusable: 'false' }, [draw_('path', { d: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3' })]));
         add(r, p !== null && ring(j), (j.remote || m !== null) && el('span', 'jf-far', j.remote ? 'Remote' : m < 1 ? 'Under a mile' : many(Math.round(m), 'mile'))); if (!phone()) b.setAttribute('aria-current', open === -1 - at ? 'true' : 'false'); u.append(add(el('li'), add(b, i, add(el('span', 'jf-job__w'), el('b', '', j.title), el('span', 'jf-hid', 'Company and pay with Pro')), r)));
       });
-      return add(w, rows.length ? u : null, add(el('div', 'jf-lock'), el('b', '', l.closest ? many(l.more, 'more job') : n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), button(GO, ALL, o.plan)));
+      return add(w, rows.length ? u : null, add(el('div', 'jf-lock'), el('b', '', l.closest ? many(l.more, 'more job') : n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), button('g-btn', ALL, o.plan)));      // quiet: the filled button on the page is the one of the job that is open
     }
     // a press on a locked row shows what there is of it and the one way to the rest: on the right of a wide page, under the row on a phone. It asks our server for nothing
-    function proPart(said) { return add(el('div', 'jf-peek'), el('p', '', said), button(GO, ALL, o.plan)); }
+    // what it costs stands under the button, and what is free comes with it: the free jobs that are left, or the ones of tomorrow
+    function proPart(said) { var left = leftOf(list); return add(el('div', 'jf-peek'), el('p', '', said), button(GO, ALL, o.plan), el('p', 'jf-uses', COST), el('p', 'jf-uses', left ? 'You still have ' + many(left, 'free job') + ' today.' : list.free + ' new free jobs come tomorrow.')); }
     function chooseLocked(at, b) {
       var li = b.parentNode, had = li.querySelector('.jf-peek'); if (phone()) { host.querySelectorAll('.jf-locked li .jf-peek').forEach(function (x) { x.parentNode.querySelector('.jf-shut').setAttribute('aria-expanded', 'false'); x.remove(); }); b.setAttribute('aria-expanded', String(!had)); if (!had) { li.append(proPart('The company, the pay and the full job come with Pro.')); var low_ = li.getBoundingClientRect().bottom - root.innerHeight + 96; if (low_ > 0) root.scrollBy(0, low_); } return; }
       open = -1 - at; current(); glow(); lockedPane(host.querySelector('.jf-one'), at); live.textContent = list.locked[at].title + '. The company, the pay and the full job come with Pro.';
@@ -461,7 +462,7 @@
     function peek(one, j) {
       var left = leftOf(list), f = facts(j, { job: j }, null), b = left && button(NAVY, 'Open this job', function () { may[j.id] = true; if (detail(one, j.id, true) !== 'later') one.scrollTop = 0; live.textContent = j.title + ', ' + j.company + ' is open.'; });
       onJob = 0; ready(one); delete one.of; delete one.dataset.kept; one.dataset.id = j.id; one.dataset.full = 'peek'; one.scrollTop = 0;
-      one.replaceChildren(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), el('h2', '', j.title), el('p', 'jf-sub', [j.company, where(j)].filter(Boolean).join(', '))), ring(j, true)), f, left ? add(el('div', 'jf-peek'), b, el('p', 'jf-uses', 'Uses 1 of your ' + left + ' free jobs left today.')) : proPart('You have no free jobs left today. Pro opens every job.'));
+      one.replaceChildren(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), el('h2', '', j.title), el('p', 'jf-sub', [j.company, where(j)].filter(Boolean).join(', '))), ring(j, true)), f, left ? add(el('div', 'jf-peek'), b, el('p', 'jf-uses', left === 1 ? 'Uses your last free job today.' : 'Uses 1 of your ' + left + ' free jobs left today.')) : proPart('You have no free jobs left today. Pro opens every job.'));
     }
     // a job was opened: our server has counted it. The row, the line and the kept lists say the same as the next answer would
     function nowOpen(id, r) {
@@ -470,9 +471,10 @@
     }
     var drawnAs = '', drawnFor = null;      // the order and the list that are on the page
     function draw(calm, turned) {
-      if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = roll_ && kept_ ? roll_.scrollTop : !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false); host.classList.toggle('is-free', !list.pro);
+      if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = roll_ && kept_ ? roll_.scrollTop : !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false); var none = list.closest || list.total > 0 && list.wider && !list.wider.exact;      // none: nothing is just what they asked for
+       host.classList.toggle('is-free', !list.pro);
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
-      add(wrap, add(el('h1', '', l.closest ? 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !l.closest ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
+      add(wrap, add(el('h1', '', none ? 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !none ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
       var put_ = function () { head.replaceChildren(wrap, change()); }; if (!(in_ && headed(wrap))) put_(); oneLine();
       if (l.note) head.append(el('p', 'jf-note' + (at === 'all' ? '' : ' is-off'), l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);      // the note is about All; on the other sides its room stays, so the cards keep their place
       if (!shown.length && !l.loaded_at) { head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), chips(p)), change()); fill(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button(NAVY, 'Look again', function () { load(); })])); return; }
@@ -734,7 +736,8 @@
     // what tailoring can do here, from the match alone. made: this resume is the one made for this job
     function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length ? 'help' : 'gap'; }
     // used up: the month's 50 are gone and there is no pack, so the next one costs money. Then tailoring is off by itself, also where it was turned on while it was still included
-    function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : c === 'help' && !d.over; }
+    // free: a resume that fits as it is needs no $1, so tailoring is off there and the switch stands beside it
+    function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' && c !== 'fit' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : c === 'help' && !d.over; }
     function mainFor(j, r, url, resume) {
       var have = url && saved(url), p = slowly(j), ap = o.apply && o.apply(), soon = o.applySoon && o.applySoon(), known = ap && ap.known ? ap.known() : 'yes';
       if (p) return stepLook(p); if (starting[j.id]) return { kind: 'run is-line', words: 'Applying', name: 'Starting', say: 'Starting', done: 0, now: -1 };
@@ -751,7 +754,7 @@
     }
     // to the Tailor page with this job; its way back leads to this very job (assets/from-dash.js takes the address of the page they left)
     async function toTailor(j, url, resume) { address(j.id); if (o.store && url) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined }); }
-    function costs() { var x = o.offer && o.offer(); return !x || x.kind === 'pro' ? '' : x.kind === 'pack' ? ', 1 credit' : ', ' + ((/\$\d+(\.\d\d)?/.exec(o.price()) || [])[0] || '$1'); }
+    function costs() { var x = o.offer && o.offer(); return !x || x.kind === 'pro' ? '' : x.kind === 'pack' ? ', uses 1 of ' + n(x.left) : ', ' + ((/\$\d+(\.\d\d)?/.exec(o.price()) || [])[0] || '$1'); }
     // what tailoring costs this person, in one short line, from the numbers their dashboard already has. Unknown (the plan did not load): nothing is said about it. over: Pro, and all of this month's are used
     function deal() {
       var x = o.offer && o.offer(), price = (/\$\d+(\.\d\d)?/.exec(o.price()) || [])[0], over = !!(x && x.kind === 'one' && list && list.pro);
@@ -789,7 +792,7 @@
       } else if (past_) up = null;
       else {
         var m_ = matchOf(r, resume); up.classList.add('is-' + (x[0] || 'calm')); var said_ = el('p', '', x[2]), key_ = 'Add your resume'; if (c === 'none' && x[2].indexOf(key_) >= 0) { var cut_ = x[2].split(key_); said_.replaceChildren(cut_[0], adds('own-link', key_), cut_[1]); } add(words, el('b', '', x[1]), said_, m_ && m_.total ? blocks(m_) : null); up.append(words);
-        if (c !== 'none' && url && (list.pro || c === 'made')) {
+        if (c !== 'none' && url && (list.pro || c === 'made' || c === 'fit')) {
           var l = el('label', 'jf-switch'), i = el('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = wants(j, r, resume, url); up.classList.toggle('is-off', !i.checked); i.addEventListener('change', function () { want[j.id] = { on: i.checked, paid: !!deal().over }; up.classList.toggle('is-off', !i.checked); tail(); again(); room(); });
           add(l, i, add(el('span'), el('b', '', c === 'made' ? 'Tailor it again' : 'Tailor my resume'), d.line && el('small', '', d.line)), el('i')); up.append(add(el('div', 'jf-up__s'), l));
         } else if (d.line) words.append(el('small', '', d.line));

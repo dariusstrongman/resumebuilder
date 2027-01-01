@@ -28,15 +28,15 @@
     <link rel="stylesheet" href="/assets/dash-bar.css?v=1231new"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231own3">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231walk">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1231dash', 'apply.js': '1231apply', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231own3', 'job-search.css': '1231new', 'job-feed.js': '1231apply', 'job-feed.css': '1231apply', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231week', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231week', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'apply-calls.js': '1231dash', 'apply.js': '1231apply2', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '1231own3', 'job-search.css': '1231new', 'job-feed.js': '1231apply2', 'job-feed.css': '1231apply2', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231apply2', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231week', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -211,7 +211,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <div class="acc-stuck" id="loadProblem" role="alert"><p><strong>Your account is taking too long to load.</strong> Check your connection and try again.</p><button type="button" class="submit-btn submit-btn--inline submit-btn--light" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
 
             <!-- payment banners sit above every tab -->
-            <div id="upgradeOkBanner" class="upgrade-ok" role="status" hidden><strong>You're on Pro!</strong> <span id="upgradeOkText">You have 50 tailorings available.</span></div>
+            <div id="upgradeOkBanner" class="upgrade-ok" role="status" hidden><strong>You have Pro.</strong> <span id="upgradeOkText"></span></div>
 
             <!-- UPGRADE FULFILL FAILURE BANNER (if any) -->
             <div id="upgradeFailBanner" class="upgrade-banner" hidden>
@@ -274,7 +274,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <!-- RESUMES TAB: the list and the window are assets/saved-resumes.js -->
             <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
                 <header class="page-h g-head rs-head"><div class="rs-head__t"><h1>Resumes</h1><p id="resumesSay">Open one, change it, or use it for another job.</p></div><div class="rs-bar" id="resumesBar"></div><button type="button" class="g-btn g-btn--go rs-new" id="resumesNew" hidden>Tailor a resume</button></header>
-                <section class="own" id="ownResume" aria-label="Your own resume" hidden></section>
+                <section class="own is-empty is-wait" id="ownResume" aria-label="Your own resume"></section><script>try{var w_=localStorage.getItem('atshack:own');if(w_==='has')document.getElementById('ownResume').classList.remove('is-empty');if(w_==='off')document.getElementById('ownResume').hidden=true}catch(e){}</script>
                 <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>
                 <p class="quiet-line" id="retentionNote" hidden>Your resumes stay here until you delete them. Download them anytime.</p>
             </div>
@@ -403,13 +403,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     <div class="modal__panel plan-modal__panel" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
         <header class="modal__head">
             <div class="modal__head-info">
-                <p class="modal__eyebrow">ATSHack Pro</p>
-                <h2 class="modal__title" id="planModalTitle">Upgrade to Pro</h2>
+                <h2 class="modal__title" id="planModalTitle">Go Pro</h2>
             </div>
             <button type="button" class="modal__close" data-plan-close="1" aria-label="Close">&times;</button>
         </header>
         <div class="plan-modal__body">
-            <p class="plan-modal__lead"><strong>50 resume tailorings every month.</strong> Your count resets at the start of each billing period.</p>
+            <p class="plan-modal__lead">Every month you get 50 tailored resumes, each with a cover letter.</p>
             <fieldset class="plan-opts">
                 <legend class="visually-hidden">Billing period</legend>
                 <label class="plan-opt">
@@ -417,23 +416,23 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                     <span class="plan-opt__radio" aria-hidden="true"></span>
                     <span class="plan-opt__body">
                         <span class="plan-opt__top"><span class="plan-opt__label">Monthly</span></span>
-                        <span class="plan-opt__price">$15<small>/month</small></span>
-                        <span class="plan-opt__sub">Cancel anytime; past months are not refunded</span>
+                        <span class="plan-opt__price">$15<small> a month</small></span>
+                        <span class="plan-opt__sub">Cancel anytime. Past months are not refunded.</span>
                     </span>
                 </label>
                 <label class="plan-opt">
                     <input type="radio" name="planChoice" value="pro_yearly">
                     <span class="plan-opt__radio" aria-hidden="true"></span>
                     <span class="plan-opt__body">
-                        <span class="plan-opt__top"><span class="plan-opt__label">Annual</span><span class="plan-picker__badge">Save 45%</span></span>
-                        <span class="plan-opt__price">$99<small> billed annually</small></span>
-                        <span class="plan-opt__sub">$8.25/month&nbsp;&middot; 10-day money-back guarantee</span>
+                        <span class="plan-opt__top"><span class="plan-opt__label">Yearly</span><span class="plan-picker__badge">Save $81</span></span>
+                        <span class="plan-opt__price">$99<small> a year</small></span>
+                        <span class="plan-opt__sub">Cancel anytime. 10-day money-back guarantee.</span>
                     </span>
                 </label>
             </fieldset>
             <p class="plan-modal__terms"><a href="/terms.html#refunds">Refund terms</a></p>
             <div class="plan-modal__actions">
-                <button type="button" class="pop__btn" data-plan-close="1">Cancel</button>
+                <button type="button" class="pop__btn" data-plan-close="1">Not now</button>
                 <button data-pay type="button" class="submit-btn submit-btn--inline" id="planContinue"><span class="submit-btn__label">Continue to checkout</span></button>
             </div>
         </div>
@@ -501,11 +500,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231own3"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231walk"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231week"></script>
-<script src="/assets/plan-page.js?v=1231apply"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=1231apply2"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
 <script src="/assets/jobs-page.js?v=1231week"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
@@ -776,7 +775,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         left: function(n) { proLeft = n; }, jobs: function() { return jobStore && !jobStore.failed ? jobStore.jobs() : null; }, drawn: function() { if (window.__atsPlan) { window.__atsPlan.proLeft = isPro ? proLeft : null; document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan })); } if (jobsPage) jobsPage.draw(); } });      // left: read again when the person comes back to this browser tab
     document.getElementById('dashboard').classList.toggle('plan-failed', planFailed);
     if (upgradeJustDone && isPro) {
-        document.getElementById('upgradeOkText').textContent = 'You have ' + proLeft + ' tailorings available this billing period.';
+        document.getElementById('upgradeOkText').textContent = (window.ATS_JOB_FEED && (user.app_metadata || {}).job_feed === true ? 'Every job is open, and you have ' : 'You have ') + proLeft + ' resumes this month. Cancel anytime under Plan and billing.';
         document.getElementById('upgradeOkBanner').hidden = false;
     }
 
@@ -871,7 +870,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? '' : 'Open one, change it, or use it for another job.';
         document.getElementById('resumesNew').hidden = !n; window.ATSDashTabs.many(store.loaded ? store.rows.length > 7 : null, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
     }
-    function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; }
+    function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits : '$1 for each job'; }
     function tailorNew() { return startTailor({}); }
     document.getElementById('resumesNew').addEventListener('click', tailorNew); sayResumes(store.loaded ? store.total : 0);
     function makeResumes() {
@@ -1012,7 +1011,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
-        price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
+        price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', uses 1 of ' + totalCredits : ', $1'; },
         files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
         applyFor: { can: function(j) { return !!applying && !!(j.resumeId || toSend()) && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || toSend() }); } }
     });
@@ -1108,7 +1107,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, own: own.ok ? own : null, resumes: function() { return (own.row() ? [own.row()] : []).concat(store.rows); }, nameOf: function(r) { return r.own ? 'Your resume' : resumeName(r).main; },
             text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); },
             store: canUse && !jobStore.failed ? jobStore : null,
-            price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
+            price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', uses 1 of ' + totalCredits : ' for $1'; },
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one', until: isPro ? newOnes() : '', pack: priceAt('#packSell') }; },
             tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }, prices: function() { var x = document.querySelector('#proSell .buy__price'), all = x && x.textContent.match(/\$\d+/g) || []; return [all[0] || '$15', all[1] || '$99']; }
         });

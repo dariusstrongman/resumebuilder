@@ -328,7 +328,7 @@ async function walk(E, width) {
     await pause(150); await t.click('.svr-row--new [data-act=tailor]'); await t.until("!!document.querySelector('.fail-box')"); await t.click('.fail-box button'); w.fail = null; await pause(80);
     await t.click('.svr-row--new [data-act=tailor]'); await t.until("location.pathname === '/tailor/'"); await t.until("/Pinecrest Goods/.test(document.body.innerText + [...document.querySelectorAll('textarea')].map((e) => e.value).join())"); ok(n + 'a failed read says so and the button works again; the Tailor page has the resume', true);
   }, { shot: 'free-one-resume' });
-  test('code pack', { t: { ...NAME, ...PACK, resumes: [resume(0)] } }, async (t, w, n) => { await atResumes(t); ok(n + 'credits, not dollars', /7 credits/.test(await t.text('.svr-cost')) && (await t.text('#planTag')) === '7 resumes left', [await t.text('.svr-cost'), await t.text('#planTag')]); });
+  test('code pack', { t: { ...NAME, ...PACK, resumes: [resume(0)] } }, async (t, w, n) => { await atResumes(t); ok(n + 'credits, not dollars', /Uses 1 of your 7/.test(await t.text('.svr-cost')) && (await t.text('#planTag')) === '7 resumes left', [await t.text('.svr-cost'), await t.text('#planTag')]); });
 
   test('open to everyone', { t: { ...NAME, resumes: [resume(1)], resumego_sessions: sessions(1), applications: many().slice(0, 4) }, everyone: true }, async (t, w, n) => {
     ok(n + 'the same page with the switch the other way: the board and the price', (await t.js("document.querySelectorAll('.bc').length")) === 4 && !(await t.seen('#proLine')) && (await t.js("document.querySelector('.bc[data-job=j-000] .bc__do').textContent")) === 'Tailor my resume, $1', await t.js("document.querySelector('#board').innerText"));

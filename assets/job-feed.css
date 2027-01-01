@@ -9,7 +9,7 @@
 .jf-title{flex:1 1 420px;min-width:0}
 .dash .jf-head h1{overflow-wrap:anywhere}
 .jf-head p{margin:3px 0 0;color:var(--g-soft);font-size:15px;line-height:1.5;overflow-wrap:anywhere}.jf-head>h1+p{flex-basis:100%;margin-top:-6px}
-.jf-head .jf-note{color:var(--ink);font-weight:600}.jf-note,.jf-offer{flex:1 1 100%}.jf-head .jf-note{margin:0}.jf-note.is-off{visibility:hidden}.jf-offer{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.jf-say .jf-offer{justify-content:center;margin:16px 0}
+.jf-head .jf-note{color:var(--ink);font-weight:600}.jf-note,.jf-offer{flex:1 1 100%}.jf-head .jf-note{margin:0}.jf-note.is-off{visibility:hidden}.jf-offer{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.jf-offer>span{align-self:center;color:var(--ink);font-weight:600}.jf-say .jf-offer>span{flex:1 1 100%}@media(max-width:700px){.jf-offer>span{flex:1 1 100%}}.jf-say .jf-offer{justify-content:center;margin:16px 0}
 /* what they look for: small buttons, as big as a finger through the space around them */
 .jf-head .jf-look{min-height:31px;padding-top:4px}      /* the room of the buttons that come */
 .jf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.jf-pickd{position:relative;max-width:100%;padding:5px 11px;border:0;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 1px var(--line-2);color:#374151;font:550 14px/21px var(--f-text);text-align:left;overflow-wrap:anywhere;cursor:pointer;transition:background .1s}.jf-pickd::after{content:"";position:absolute;inset:-7px -3px}.jf-pickd:hover{background:#F7F8FA}
