@@ -58,7 +58,7 @@ function boot(search, store = {}, now = NOW, { referrer = '', land = '/', naviga
       win.ATSEmail = { validateField: () => true };
       win._graderLastResult = { score: 80 };
       win._graderResumeText = 'Sample resume';
-      win.sendGraderReport();
+      win.sendGraderReport('visitor@example.com');
       return calls.at(-1);
     },
   };
