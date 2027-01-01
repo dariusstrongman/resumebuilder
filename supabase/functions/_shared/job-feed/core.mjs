@@ -197,7 +197,7 @@ export async function answer(ctx, user, body) {
 
   if (act === 'job' || act === 'check' || act === 'needs') {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
-    if (!who.pro && !(await rpc('job_feed_open', { p_user: user, p_id: id, p_cap: who.free_per_day })) && !((await rpc('job_feed_opened', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad('limit', 403);      // all three hand over what a locked job keeps back, so each of them opens it first. One they applied to still opens for some days, if they had opened it: the person writes the applications table themselves
+    if (!who.pro && !(await rpc('job_feed_open', { p_user: user, p_id: id, p_cap: who.free_per_day, p_first: body.first === true })) && !((await rpc('job_feed_opened', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad(body.first === true ? 'first' : 'limit', 403);      // first: the page asked by itself and the day had begun already, in another tab. All three hand over what a locked job keeps back, so each of them opens it first. One they applied to still opens for some days, if they had opened it: the person writes the applications table themselves
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
     // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
     if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });
