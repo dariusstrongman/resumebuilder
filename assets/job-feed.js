@@ -148,7 +148,7 @@
     function sumOf(l) { var t = kinds(l); return t ? t.reduce(function (a, x) { return a + (x.counts && x.counts.all || 0); }, 0) : sides(l) ? l.counts.all : l.total; }
     function asIt() { sort = list.sorted; side = list.asked; type = list.kind; only = !!list.only; remember(); marked(); }      // the buttons as the list on the page was asked
     function marked() {      // the pressed button and the order, as they are asked now
-      [['jf-types', type], ['jf-where', side]].forEach(function (x) { host.querySelectorAll('.' + x[0] + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === String(x[1]))); }); }); var s = host.querySelector('.jf-sort select'); if (s) s.value = sort; var c_ = host.querySelector('.jf-can button'); if (c_) c_.setAttribute('aria-pressed', String(only));
+      [['jf-types', type], ['jf-where', side], ['jf-sort', sort]].forEach(function (x) { host.querySelectorAll('.' + x[0] + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === String(x[1]))); }); }); var c_ = host.querySelector('.jf-can button'); if (c_) c_.setAttribute('aria-pressed', String(only));
     }
 
     // ================================================================ what was on the page stays until what comes is here. The one rule for the list and for the job beside it:
@@ -228,7 +228,7 @@
           if (go > 30) throw Object.assign(new Error('slow'), { why: 'slow' });
           if (!calm && !kept_) head.querySelector('.jf-title p').textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
         }
-        if (r.need === 'search') { list = owed = null; o.on(true, 0); form(r.start || {}); return; }
+        if (root.ATSAuto) root.ATSAuto.learn(r.can_all); if (r.need === 'search') { list = owed = null; o.on(true, 0); form(r.start || {}); return; }
         if (from_) {      // the job that was open: it stays when it is in this list, else the first one, over a kept picture together with its details
           if (!has(r, open)) r = await further(r); if (mine !== turn) return; if (!has(r, open)) open = 0;
           if (!open && kept_ && firstOf(r)) await Promise.race([fetchJob(firstOf(r), into), new Promise(function (y) { setTimeout(y, 2500); })]); if (mine !== turn) return; from_ = null;
@@ -370,8 +370,7 @@
       var bar = el('div', 'jf-sorted'), all = [['new', 'Newest'], ['best', 'Best for you']];      // not "Best match": our server puts what is near first, then the match, then how new it is, so an 88% next door stands over a 95% far away
       if (Array.isArray(l.sorts) && l.sorts.indexOf('near') >= 0) all.push(['near', 'Closest']);
       bar.append(el('span', '', 'Sorted by'));
-      var hold = el('div', 'jf-sort'), s = el('select'); s.setAttribute('aria-label', 'Sort the jobs'); all.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; s.append(q); }); s.value = sort;
-      s.addEventListener('change', function () { sort = s.value; chose = true; turnTo().then(function () { var q = host.querySelector('.jf-sort select'), at = document.activeElement; if (q && (!at || at === document.body)) q.focus({ preventScroll: true }); }); }); hold.append(s); bar.append(hold); return bar;
+      bar.append(choice('jf-sort', 'Sort the jobs', all, sort, function (v) { sort = v; chose = true; })); return bar;      // two or three orders: all in sight, one press
     }
     // the line under the list: where they are in it. A press goes one screen down, at the end back to the top. Not there when all of them can be seen, and not on a phone, where the page itself scrolls
     var lineT = 0; function lineSoon() { if (!lineT) lineT = root.requestAnimationFrame(function () { lineT = 0; line(); }); }
@@ -415,9 +414,9 @@
     // the new column into the one on the page: the order, the buttons and the line under the list stay the same elements, so nothing blinks and the pressed button keeps the focus. Gives the list that is on the page
     function settle(col, card) {
       var was = G.querySelector('.jf-side'), roll = was.querySelector('.jf-roll'), a = was.querySelector('.jf-ways'), b = card.querySelector('.jf-ways'), names = function (w) { return w ? [].map.call(w.querySelectorAll('button'), function (x) { return x.parentNode.className + x.dataset.k + x.firstChild.data; }).join('|') : ''; };
-      if (was.children.length !== col.children.length || !was.querySelector('.jf-sorted') !== !col.querySelector('.jf-sorted') || !was.querySelector('.jf-sorted select') !== !col.querySelector('.jf-sorted select') || !a !== !b || names(a) !== names(b)) { was.replaceWith(col); return card; }
+      if (was.children.length !== col.children.length || !was.querySelector('.jf-sorted') !== !col.querySelector('.jf-sorted') || was.querySelectorAll('.jf-sort button').length !== col.querySelectorAll('.jf-sort button').length || !a !== !b || names(a) !== names(b)) { was.replaceWith(col); return card; }
       if (a) { var now = b.querySelectorAll('button'); a.querySelectorAll('button').forEach(function (x, i) { var s = x.querySelector('span'), n_ = now[i].querySelector('span'); if (s && n_ && s.textContent !== n_.textContent) s.textContent = n_.textContent; else if (!s !== !n_) x.replaceChildren.apply(x, [].slice.call(now[i].childNodes)); x.setAttribute('aria-pressed', now[i].getAttribute('aria-pressed')); }); b.remove(); }
-      var s_ = was.querySelector('.jf-sort select'); if (s_) s_.value = sort; [].slice.call(roll.childNodes).forEach(function (x) { if (x !== a) x.remove(); }); roll.classList.remove('has-glow'); roll.append.apply(roll, [].slice.call(card.childNodes)); return roll;
+      was.querySelectorAll('.jf-sort button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === sort)); }); [].slice.call(roll.childNodes).forEach(function (x) { if (x !== a) x.remove(); }); roll.classList.remove('has-glow'); roll.append.apply(roll, [].slice.call(card.childNodes)); return roll;
     }
     function current() { host.querySelectorAll('.jf-job').forEach(function (b) { b.setAttribute('aria-current', +b.dataset.id === open ? 'true' : 'false'); }); }
     var drawnAs = '', drawnFor = null;      // the order and the list that are on the page
@@ -425,7 +424,7 @@
       if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = roll_ && kept_ ? roll_.scrollTop : !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false); var none = list.closest || list.total > 0 && list.wider && !list.wider.exact;      // none: nothing is just what they asked for
        host.classList.toggle('is-free', !list.pro);
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
-      add(wrap, add(el('h1', '', none ? 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !none ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
+      add(wrap, add(el('h1', '', none ? p.remote === 'only' && list.closest === 'work' && shown.length && !shown.some(function (j) { return j.remote; }) ? 'No remote jobs today' : 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !none ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
       var put_ = function () { head.replaceChildren(wrap, change()); }; if (!(in_ && headed(wrap))) put_(); oneLine();
       if (l.note) head.append(el('p', 'jf-note' + (at === 'all' ? '' : ' is-off'), l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);      // the note is about All; on the other sides its room stays, so the cards keep their place
       if (!shown.length && !l.loaded_at) { head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), chips(p)), change()); fill(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button(NAVY, 'Look again', function () { load(); })])); return; }
@@ -443,6 +442,7 @@
       if (two) ways.append(choice('jf-where', 'Where the jobs are', [['all', 'All', two.all], ['near', 'Near you', two.near], ['remote', 'Remote', two.remote]], at, function (v) { side = v; remember(); }));
       if (does() && (l.only || l.apply > 0 && l.apply < l.total)) { var can_ = button('', 'Only jobs we can apply to', function () { only = !only; can_.setAttribute('aria-pressed', String(only)); turnTo().then(function () { var q = host.querySelector('.jf-can button'), at_ = document.activeElement; if (q && (!at_ || at_ === document.body)) q.focus({ preventScroll: true }); }); }); can_.append(' ', el('span', '', n(l.apply))); can_.dataset.k = 'can'; can_.setAttribute('aria-pressed', String(!!l.only)); ways.append(add(el('div', 'jf-can'), can_)); }
       if (ways.firstChild) card.append(ways);
+      var tell_ = autoNote(); if (tell_) card.append(tell_);
       if (mine && mine.noResume) card.append(add(el('div', 'jf-few jf-none'), el('b', '', 'No saved resume shows this work yet'), el('p', '', 'Your matches here are low because of that. Tailor your resume to one of these jobs first.')));
       if (!shown.length) card.append(el('p', 'jf-end', l.only ? 'None that we can apply to right now.' : 'No job here right now.'));
       // another order: what can be seen first, the rest in the next frame, so nothing stutters
@@ -760,7 +760,7 @@
         if (o.store && url && !have) { save = button('g-btn', 'Save'); save.addEventListener('click', busy(save, 'Saving', async function () { var id = await keep(j, url, resume); marks(); rebar(j.id); again(); var a = host.querySelector('.jf-saved'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.';
           if (o.store.drop) o.say('Saved to your list', [['Undo', function () { var x = o.store.get(id); if (!x || x.stage !== 'saved') return; var gone_ = o.store.drop(id); marks(); rebar(j.id); again(); live.textContent = 'Removed from your list.'; Promise.resolve(gone_).catch(function () { marks(); rebar(j.id); again(); o.say('It was not removed. Try again.'); }); }]]); })); }
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#job/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }
-        if (save) { keep_.append(save); acts.append(keep_); } if (ours) acts.append(add(button('g-btn jf-pro', 'Apply for me', function () { forMe(j); }), el('i', '', 'Pro'))); acts.hidden = !acts.firstChild;
+        if (save) { keep_.append(save); acts.append(keep_); } if (ours) acts.append(add(button('g-btn jf-pro', 'Apply for me', forMe), el('i', '', 'Pro'))); acts.hidden = !acts.firstChild;
         if (can && (!on || !d.price) || first_) {      // what goes along, and their yes, before the press
           var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), first_ ? 'We ask for your resume, then fill in their form with it and ' : on ? 'We tailor your resume, then fill in the form with it and ' : 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
         }
@@ -768,12 +768,19 @@
       }
       tail(); add(deed, acts, under); return add(bar, up);
     }
-    // without Pro: what Apply for me does and what it costs, said once, calmly. Their own way stands right beside it
-    function forMe(j) {
-      var d = el('dialog', 'jf-ask'), h = el('h2', '', 'We can apply for you'), who = j.company || 'the company', p = o.prices ? o.prices() : ['$15', '$99'], x = button('jf-ask__x', '', shut), ul = el('ol'), from = document.activeElement, down = null; h.id = 'jfAsk'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); function shut() { d.close(); }
+    // Autopilot, said once above the list: to somebody without Pro what it is, to a Pro member who has not turned it on where it is. "Not now" or a look at it, and it is gone for good
+    function autoNote() {
+      var A = root.ATSAuto, pro = list.pro, on_ = ''; if (!A || A.told() || !(o.launched && o.launched())) return null; try { on_ = (root.localStorage.getItem('atsAutopilot') || '').split('|')[1] || ''; } catch (e) {}
+      if (pro && (!document.documentElement.hasAttribute('data-auto') || on_ && on_ !== 'new')) return null;
+      var x = el('div', 'jf-auto'), gone_ = function () { A.told(true); x.remove(); glow(); };
+      return add(x, el('p', '', A.lead + ' ' + A.scope()), add(el('div'), pro ? button('g-btn', 'Set it up', function () { gone_(); root.location.hash = '#autopilot'; }) : button('g-btn', 'See how', function () { gone_(); forMe(); }), button('own-link', 'Not now', gone_)));
+    }
+    // without Pro: what Autopilot does and what it costs, said once, calmly. Their own way stands right beside it
+    function forMe() {
+      var d = el('dialog', 'jf-ask'), h = el('h2', '', 'Autopilot applies for you'), A = root.ATSAuto, p = o.prices ? o.prices() : ['$15', '$99'], x = button('jf-ask__x', '', shut), ul = el('ol'), from = document.activeElement, down = null; h.id = 'jfAsk'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); function shut() { d.close(); }
       x.append(draw_('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, [draw_('path', { d: 'M6 6l12 12M18 6L6 18' })]));
-      [['We fill in their form', 'With your resume. You can look at other jobs while we do.'], ['You answer what we can\u2019t know', 'Like your shifts. We remember it for the next job.'], ['You check it and press Send', 'Nothing goes to ' + who + ' before that.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
-      add(d, add(el('header'), h, x), ul, add(el('p', 'jf-ask__p'), el('b', '', p[0] + ' a month'), ' or ' + p[1] + ' a year. With 50 tailored resumes a month, each with a cover letter, and automatic tracking and reminders. We apply for you on jobs marked so. Cancel anytime.'), add(el('div', 'jf-acts'), button(NAVY, 'See Pro', function () { shut(); o.plan(); }), button('g-btn', 'Not now', shut)));
+      [['Set it up once', 'Job titles, area, lowest pay and how many a day, 3 at most.'], ['It picks, tailors and applies', A ? A.scope() : 'It works on the jobs marked \u201CWe can apply\u201D.'], ['It keeps track', 'Applications fills in by itself. It asks you only what it can\u2019t know.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
+      add(d, add(el('header'), h, x), ul, add(el('p', 'jf-ask__p'), el('b', '', p[0] + ' a month'), ' or ' + p[1] + ' a year. You also get 50 tailored resumes a month, each with a cover letter, and automatic tracking and reminders. Cancel anytime.'), add(el('div', 'jf-acts'), button(NAVY, 'See Pro', function () { shut(); o.plan(); }), button('g-btn', 'Not now', shut)));
       d.addEventListener('pointerdown', function (e) { down = e.target; }); d.addEventListener('click', function (e) { if (e.target === d && down === d) shut(); }); d.addEventListener('close', function () { d.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); }); host.append(d); d.showModal(); h.focus({ preventScroll: true });
     }
     // the part under the facts again, when something about it changed. The rest of the job stays where it is
