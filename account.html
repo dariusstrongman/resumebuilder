@@ -46,7 +46,7 @@
     if (window.ATS_ONE_YES === true) (function () { var first = null; document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button,a,summary,[role=button]'); if (e.detail > 1 && e.detail % 2 === 0 && b && b !== first) { e.preventDefault(); e.stopImmediatePropagation(); return; } first = b; }, true); })();
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '0101link', 'apply.js': '0101one', 'apply-plan.js': '0101dadg', 'apply-plan.css': '0101dadg', 'better-wording.js': '0101yes', 'answers-page.js': '0101one', 'apply.css': '0101yes', 'apply-setup.js': '0101link', 'apply-setup.css': '0101link', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'apply-calls.js': '0101link', 'apply.js': '0101one', 'apply-plan.js': '0101dadg', 'apply-plan.css': '0101dadg', 'better-wording.js': '0101yes', 'answers-page.js': '0101dadg', 'apply.css': '0101yes', 'apply-setup.js': '0101link', 'apply-setup.css': '0101link', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
       'job-search.js': '0101c', 'job-search.css': '0101c', 'job-feed.js': '0101dadg', 'job-feed.css': '0101free', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101free', 'autopilot-page.css': '0101free', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '0101c', 'settings-page.js': '0101c', 'jump.js': '0101link', 'jump.css': '1231dash', 'reply-address.js': '0101c', 'reply-address.css': '0101c', 'reply-mail.js': '0101c', 'good-news.js': '1231dash', 'app-panel.js': '0101free', 'app-panel.css': '0101free'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
@@ -781,7 +781,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     document.getElementById('dashboard').classList.toggle('plan-failed', planFailed);
     var toldPro = false; try { toldPro = !!pendingUpgradeSession && sessionStorage.getItem('atshack:pro-told') === pendingUpgradeSession; sessionStorage.setItem('atshack:pro-told', pendingUpgradeSession || ''); } catch (e) {}
     if (upgradeJustDone && isPro && !toldPro) {
-        document.getElementById('upgradeOkText').textContent = (window.ATS_JOB_FEED && (user.app_metadata || {}).job_feed === true ? 'Every job is open, and you have ' : 'You have ') + proLeft + ' resumes this month. Cancel anytime under Plan and billing.';
+        document.getElementById('upgradeOkText').textContent = (window.ATS_JOB_FEED && (user.app_metadata || {}).job_feed === true ? (window.ATS_ONE_YES === true ? 'From now on we can apply for you, and you have ' : 'Every job is open, and you have ') : 'You have ') + proLeft + ' resumes this month. Cancel anytime under Plan and billing.';
         document.getElementById('upgradeOkBanner').hidden = false;
         window.addEventListener('hashchange', function() { document.getElementById('upgradeOkBanner').hidden = true; }, { once: true });      // said once, on the page they land on
     }
