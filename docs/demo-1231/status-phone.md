@@ -10,6 +10,7 @@ Where: `assets/phone.css` (the last stylesheet of the dashboard), small parts of
 - Empty Applications and Resumes jumped up 48 px after loading. They stand still.
 - iPhone: no box zooms the page in any more (all 16 px). Menu lines, footer links and the close button are 44 px to press.
 - 768: two cards in a row in Applications, the two offers beside each other, the application panel with short lines, no empty room in the blue box of a job.
+- Tailor from the dashboard: at 768 the Back button was cut off, at 390 the last tab. All fit now, the first tab is called Jobs like in the dashboard, and a member no longer reads "No account needed".
 
 ## Seen, not mine
 - "Underwater basket weaver" is read as "underwriter banker water", and jobs with that title are shown. An unknown title should stay as typed (search).
