@@ -118,3 +118,4 @@ html[data-view=autopilot]:not(:has(.au-home)) .toast{top:calc(var(--bar) + 10px)
 .au-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;cursor:pointer;list-style:none}.au-fold>summary::-webkit-details-marker{display:none}.au-fold>summary b{font-weight:600;line-height:1.45}.au-fold>section{margin-top:12px}
 .dash .au .au-cap[hidden]{display:none}
 @media (max-width:640px){.au-fold>summary{padding:16px 18px;align-items:flex-start}}
+.au-fold>summary .au-or{margin:0;flex:none;line-height:1.45;min-height:0;padding:0}

@@ -400,7 +400,7 @@
       var t = j.resumeId ? o.text(j.resumeId) : '', r = j.resumeId && o.resumes().filter(function (x) { return x.id === j.resumeId; })[0];
       return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '' } : null });
     }
-    function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
+    function latest() { var r = o.lastResume(), t = r ? o.text(r.id) : ''; if (!t && window.ATS_ONE_YES === true) { r = o.resumes().filter(function (x) { return o.text(x.id); })[0]; t = r ? o.text(r.id) : ''; } return t; }      // one that was made a moment ago is not read yet: then the one before it
     $('jobsRetry').addEventListener('click', function () {
       var b = this; if (o.trouble === 'plan') return location.reload();
       b.disabled = true; b.textContent = 'Loading'; store.reload().catch(function () { store.failed = true; }).then(function () { b.disabled = false; b.textContent = 'Try again'; draw(); warm(); });
