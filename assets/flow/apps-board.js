@@ -5,7 +5,7 @@
  * A card is one element for as long as it lives, so it slides when its state changes. Its column grows and shrinks along, a stack fans open from where it lay, a number changes softly. With reduced motion everything is simply there. All text is set as text, never as HTML.
  *
  * ATSAppsBoard.mount(host, null, kept: { get(), set(open) } what is open) -> { draw(items, o), focus(id), on(id): is there a card of it, in a stack or not, rest(): is every stack closed, win(id): a short ring around a card, for good news }
- *   item = { id, col, title, company, line, tag: '' | 'ok' | 'wait' its colour, small, chip: [words, 'due' | 'day'] a small word under the line, step: 0..4 or -1, busy: we work on it right now (the tile gets a turning ring, and without a step the bar just moves), open: press, href, act: { words, main, press, href, out, label }, two: { words, press }, off: { words, press } takes it off the list, no: { words, ways: [[words, press]] } }
+ *   item = { id, col, title, company, line, tag: '' | 'ok' | 'wait' its colour, small, chip: [words, 'due' | 'day'] a small word under the line, step: 0..4 or -1, busy: we work on it right now (the tile gets a turning ring), since: when the writing of the resume began, open: press, href, act: { words, main, press, href, out, label }, two: { words, press }, off: { words, press } takes it off the list, no: { words, ways: [[words, press]] } }
  *   o = { all: every card at once, the long columns scroll (a search), foot: { column: node }, talk: the name of the fourth column, mine: their own list, note: a node between the columns and Saved } */
 (function (root) {
   'use strict';
@@ -19,6 +19,12 @@
   // the letter tile of a company (assets/tile.js). Calm and white like every tile of the dashboard, its look is .bc__logo
   function tile(node, name) { var c = root.ATSTile.letter(name); put(node, c); node.hidden = !c; }
 
+  // One bar from the press to the end. Writing the resume fills the first half by the time it usually takes (about 50 seconds) and waits there until it is really done; after that it stands at the real step our server is at
+  function bar(steps, z) {
+    var i = steps.firstChild, writes = z.busy && z.since > 0, on = steps.classList.contains('bc__steps--write'); if (writes && !on) i.style.animationDelay = -Math.max(0, Math.min(90, (Date.now() - z.since) / 1000)).toFixed(1) + 's';
+    steps.classList.toggle('bc__steps--write', !!writes); i.style.width = writes ? '48%' : z.step >= 0 ? [60, 72, 84, 94][z.step] + '%' : z.busy ? '52%' : ''; if (!writes) i.style.animationDelay = '';
+  }
+
   function card(id) {
     var z = null, c = { li: el('li', 'bc'), name: el('a', 'bc__t'), co: el('p', 'bc__co'), line: el('p', 'bc__line'), tag: el('span'), small: el('span', 'bc__small'), chip: el('span', 'bc__chip'), logo: el('span', 'bc__logo'), who: el('div', 'bc__who'), top: el('div', 'bc__top'), steps: el('span', 'bc__steps'), do_: el('div', 'bc__do'), act: null, two: null, no: null, noWas: '', col: '' }, h = el('h3');
     c.li.dataset.job = id; c.name.dataset.key = 'open-' + id; h.append(c.name); c.line.append(c.tag, c.small); c.steps.append(el('i')); c.steps.setAttribute('aria-hidden', 'true'); c.logo.setAttribute('aria-hidden', 'true'); c.who.append(h, c.co); c.top.append(c.logo, c.who); c.li.append(c.top, c.line, c.steps, c.chip, c.do_);
@@ -26,7 +32,7 @@
     function make(a) { var b; if (a.href) { b = el('a'); if (a.out) { b.target = '_blank'; b.rel = 'noopener noreferrer'; } b.addEventListener('click', function () { if (z.act.press) z.act.press(b); }); } else b = button('', function () { z.act.press(b); }); b.dataset.key = 'do-' + id; return b; }
     c.set = function (item) {
       z = item; c.col = z.col; put(c.name, z.title); c.name.href = z.href; put(c.co, z.company || ''); c.co.hidden = !z.company; tile(c.logo, z.plain ? '' : z.company || z.title); put(c.tag, z.line || ''); c.tag.className = 'bc__say' + (z.tag ? ' bc__say--' + z.tag : ''); c.tag.hidden = !z.line; put(c.small, (z.small || '').replace(/^\w/, function (l) { return l.toUpperCase(); })); c.small.hidden = !z.small; c.line.hidden = !z.line && !z.small; put(c.chip, z.chip ? z.chip[0] : ''); c.chip.className = 'bc__chip' + (z.chip ? ' bc__chip--' + z.chip[1] : ''); c.chip.hidden = !z.chip;
-      c.li.classList.toggle('is-busy', !!z.busy); c.steps.hidden = !(z.step >= 0) && !z.busy; c.steps.classList.toggle('bc__steps--any', !(z.step >= 0)); c.steps.firstChild.style.width = z.step >= 0 ? [10, 38, 66, 90][z.step] + '%' : '';      // the real step our server is at, never a guess
+      c.li.classList.toggle('is-busy', !!z.busy); c.steps.hidden = !(z.step >= 0) && !z.busy; bar(c.steps, z);
       var kind = z.act ? (z.act.href ? 'a' : 'b') + !!z.act.out : ''; if (c.kind !== kind) { var had = c.act && c.act === document.activeElement; if (c.act) c.act.remove(); c.act = z.act ? make(z.act) : null; if (c.act) c.do_.prepend(c.act); c.kind = kind; if (had && c.act) c.act.focus({ preventScroll: true }); }
       if (c.act) { put(c.act, z.act.words); c.act.className = 'job-btn' + (z.act.main ? ' bc__go' : ''); if (z.act.href) c.act.href = z.act.href; c.act.setAttribute('aria-label', z.act.words + ': ' + (z.act.label || [z.title, z.company].filter(Boolean).join(' at '))); if (z.act.mail) c.act.dataset.email = '1'; else delete c.act.dataset.email; }
       if (!z.two !== !c.two) { if (c.two) c.two.remove(); c.two = z.two ? button('job-btn', function () { z.two.press(c.two); }) : null; if (c.two) c.do_.append(c.two); } if (c.two) put(c.two, z.two.words);
