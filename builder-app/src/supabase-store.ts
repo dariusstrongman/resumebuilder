@@ -10,6 +10,7 @@ import {
   type SaveIssue,
 } from "./store";
 import { resumeToEditorText } from "./editor-text.mjs";
+import { hasWriting } from "./model";
 
 declare global {
   interface Window {
@@ -53,6 +54,7 @@ export class SupabaseResumeStore implements ResumeStore {
       if (document.visibilityState === "hidden") flush();
     });
   }
+  kept = (id: string) => this.local.kept(id);
   status = () => this.message;
   issue = (id: string) => this.issues.get(id);
   private stop(id: string, issue: SaveIssue) {
@@ -106,11 +108,12 @@ export class SupabaseResumeStore implements ResumeStore {
     if (this.userId) await this.adopt();
   }
   private async adopt() {
-    for (const item of await this.local.list()) {
-      const record = await this.local.load(item.id);
+    for (const record of await this.local.all()) {
+      // A resume with nothing in it is not put into the account.
+      if (!record.remoteId && !hasWriting(record.data)) continue;
       // A draft another person saved to their account on this computer stays theirs: it is never sent to this account.
-      if (!record || (record.remoteUserId && record.remoteUserId !== this.userId)) continue;
-      if (!record.remoteId || record.syncPending) this.queue(item.id);
+      if (record.remoteUserId && record.remoteUserId !== this.userId) continue;
+      if (!record.remoteId || record.syncPending) this.queue(record.id);
     }
     if (!this.pending.size) this.announce("Saved to your account");
     this.listeners.forEach((fn) => fn());
@@ -126,6 +129,7 @@ export class SupabaseResumeStore implements ResumeStore {
   async save(id: string, patch: ResumePatch) {
     await this.local.save(id, { ...patch, syncPending: true });
     await this.ready;
+    if (!this.kept(id)) return;
     if (!this.userId) return this.announce("Saved on this device");
     const owner = (await this.local.load(id))?.remoteUserId;
     if (owner && owner !== this.userId) this.stop(id, "other-account");
@@ -181,13 +185,10 @@ export class SupabaseResumeStore implements ResumeStore {
           "Saved on this device. Account list could not load; reload to retry.",
         );
       else {
-        const locals = await this.local.list();
         const mapped = new Map<string, string>();
-        for (const item of locals) {
-          const r = await this.local.load(item.id);
-          if (r?.remoteId && (!r.remoteUserId || r.remoteUserId === user))
+        for (const r of await this.local.all())
+          if (r.remoteId && (!r.remoteUserId || r.remoteUserId === user))
             mapped.set(r.remoteId, r.id);
-        }
         const legacy: ResumeListing[] = [];
         for (const row of data ?? []) {
           if (!row.builder_json) {
@@ -206,6 +207,8 @@ export class SupabaseResumeStore implements ResumeStore {
               const json = row.builder_json,
                 savedAt = savedAtOf(row),
                 here = await this.local.load(localId);
+              // an empty one that an earlier builder saved by only being opened
+              if (!here && !hasWriting(json.data ?? json)) continue;
               await this.local.save(localId, {
                 // reading the list is not an edit: the newest resume stays the one that was worked on last
                 updatedAt: here && here.remoteSavedAt === savedAt ? here.updatedAt : (savedAt ?? row.created_at),
@@ -365,7 +368,9 @@ export class SupabaseResumeStore implements ResumeStore {
     for (const [id, revision] of [...this.pending]) {
       if (this.userId !== user) return;
       try {
-        if (!(await this.local.load(id))) {
+        const draft = this.kept(id) ? await this.local.load(id) : null;
+        // Deleted meanwhile, or emptied again before it ever reached the account: nothing to send.
+        if (!draft || (!draft.remoteId && !draft.pendingRemoteId && !hasWriting(draft.data))) {
           this.pending.delete(id);
           continue;
         }
