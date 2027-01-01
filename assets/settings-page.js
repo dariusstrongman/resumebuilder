@@ -306,7 +306,7 @@
     function card(words, button) { var c = document.createElement('div'); c.className = 'an-wait g-card'; c.append(words); if (button) c.append(button); host.replaceChildren(c); }
     function late() {
       if (host.dataset.on || part() !== 'answers' || ATSDashTabs.name() !== 'settings') return;
-      if (root.ATSPlanPage && !ATSPlanPage.pro) { var a = document.createElement('a'); a.className = 'g-btn g-btn--main'; a.href = '#plan'; a.textContent = 'See Pro'; return card('We use these answers when we apply for you. That is part of Pro.', a); }
+      if (root.ATSPlanPage && !ATSPlanPage.pro) { var a = document.createElement('a'); a.className = 'g-btn g-btn--main'; a.href = '#plan'; a.textContent = 'See Pro'; return card('Autopilot uses these answers when it applies for you. It is part of Pro.', a); }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'g-btn'; b.textContent = 'Try again'; b.addEventListener('click', function() { location.reload(); }); card('Your answers did not load.', b);
     }
     function look() { if (part() === 'answers' && ATSDashTabs.name() === 'settings' && !host.dataset.on) setTimeout(late, root.ATSPlanPage && ATSPlanPage.pro === false ? 0 : 12000); }
