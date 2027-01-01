@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
     <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/apps-board.css?v=1231rest">
-    <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
+    <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash"><link rel="stylesheet" href="/assets/first-day.css?v=1231day">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231rest">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
@@ -67,6 +67,8 @@
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
       var feed = false; try { var mine = localStorage.getItem('atsJobFeed'); if (mine) { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t.currentSession || t; feed = t.user.id === mine; } } catch (e) {}   // "Jobs for you" was on at this member's last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
+      // FIRST_DAY (12-31): until this browser knows that this person has something here, a plain outline stands on Applications, so neither the welcome nor the normal page is ever seen by the wrong person (settled under FIRST DAY below, looks in assets/first-day.css)
+      d.setAttribute('data-day', 'wait'); try { var day = JSON.parse(localStorage.getItem('atsDay')), own = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); own = own.currentSession || own; if (day.user === own.user.id && day.first === false) d.removeAttribute('data-day'); } catch (e) {}
       try { var au = localStorage.getItem('atsAutopilot'), who = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); who = who.currentSession || who; if (au && au.split('|')[0] === who.user.id) d.setAttribute('data-auto', ''); } catch (e) {}   // Autopilot was on offer at the last visit
       d.setAttribute('data-tab', api || /^(answers|search|settings|api|privacy)$/.test(h) ? 'settings' : /^(resumes|plan)$/.test(h) ? h : /^autopilot(\/|$)/.test(h) && !/^autopilot\/do\//.test(h) ? 'auto' : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
@@ -99,7 +101,7 @@
 <body class="dash dash--account">
 <!-- The dashboard has its own slim bar: logo, tabs, account. The website's menu (assets/menubar.html) is not stamped here on purpose (12-30). -->
 <header class="bar"><div class="bar__in">
-<a class="logo logo--owner bar__logo" href="#jobs" aria-label="ATSHack, your dashboard"><svg viewBox="0 0 110 100" aria-hidden="true"><mask id="lgm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="130"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#000" stroke-width="22"/></mask><path d="M6,94 L41,8 L59,8 L94,94 L74,94 L50,33 L26,94 Z" fill="#fff" mask="url(#lgm)"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#FFB547" stroke-width="12"/></svg><span>ATSHack</span></a>
+<a class="logo logo--owner bar__logo" href="/" aria-label="ATSHack home"><svg viewBox="0 0 110 100" aria-hidden="true"><mask id="lgm" maskUnits="userSpaceOnUse" x="-10" y="-10" width="130" height="130"><rect x="-10" y="-10" width="130" height="130" fill="#fff"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#000" stroke-width="22"/></mask><path d="M6,94 L41,8 L59,8 L94,94 L74,94 L50,33 L26,94 Z" fill="#fff" mask="url(#lgm)"/><path d="M30,64 L46,79 L99,23" fill="none" stroke="#FFB547" stroke-width="12"/></svg><span>ATSHack</span></a>
                 <div class="acc-tabs" id="accountTabs" role="tablist" aria-label="Your account">
                     <a role="tab" class="acc-tab" id="tabFeed" data-tab-name="feed" href="#feed" aria-controls="feedView">Jobs<span class="tab-n" id="feedCount"></span><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></svg></a>
                     <a role="tab" class="acc-tab" id="tabJobs" data-tab-name="jobs" href="#jobs" aria-controls="jobsView">Applications<span class="tab-n" id="appsCount"></span><svg class="tab-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v12h-4z"/></svg></a>
@@ -181,7 +183,7 @@ document.getElementById('jumpPlace').addEventListener('click',open);
 document.addEventListener('keydown',function(e){if(e.defaultPrevented||e.isComposing||e.repeat)return;var k=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k',s=e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey;if(!k&&!s)return;
 var t=e.target,other=document.querySelector('dialog[open]:not(.jump)')||[].some.call(document.querySelectorAll('.modal,[aria-modal=true]'),function(m){return m.getClientRects().length;});      // another window is open: it goes first
 if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false]),iframe')))return;e.preventDefault();if(!other)open();});})();</script>
-<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
+<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||(u.user_metadata||{}).display_name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
 <div id="searchHost" hidden></div><div id="jumpHost" hidden></div><div id="newsHost" aria-hidden="true" hidden></div>
@@ -266,6 +268,29 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 </section>
                 <section class="account-section part find" id="findPart" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
                 <p class="quiet-line" id="proLine" hidden>Want one list for every job, with its resume, its stage and a day to follow up? It is part of Pro. <a href="#plan">See your plan</a></p>
+                <!-- FIRST DAY (assets/first-day.js): all there is while the account has no resume, no saved job, no pack and no Pro. Last in here on purpose: the page's own title stays the first one -->
+                <div class="day-wait" aria-hidden="true"><i></i><i></i><i></i></div>
+                <section class="day g-focus" id="dayOne" aria-labelledby="dayHi" hidden>
+                    <header class="page-h g-head"><h1 id="dayHi">Welcome to ATSHack.</h1><p>Show us a job you want. We rewrite your resume to match it, using only what is true for you.</p></header>
+                    <form class="g-card day__card" id="dayForm" autocomplete="off" novalidate onsubmit="event.preventDefault();if(!window.ATSFirstDayOn)window.ATSDayPressed=true">
+                        <div class="day__part">
+                            <h2 class="g-h2"><label for="dayJob">The job</label></h2>
+                            <p class="day__say" id="dayJobSay" role="status">Copy the whole job posting and paste it here.</p>
+                            <textarea class="day__box" id="dayJob" spellcheck="false" placeholder="Paste the job posting" aria-describedby="dayJobSay"></textarea>
+                        </div>
+                        <div class="day__part" role="group" aria-labelledby="dayCvH">
+                            <h2 class="g-h2" id="dayCvH">Your resume</h2>
+                            <p class="day__say" id="dayCvSay" role="status">A PDF or Word file, up to 5 MB.</p>
+                            <div class="day__box day__drop" id="dayDrop">
+                                <p class="day__name" id="dayName" hidden></p>
+                                <div class="day__pick"><input type="file" class="visually-hidden" id="dayFile" accept=".pdf,.docx" aria-labelledby="dayCvH dayPick" aria-describedby="dayCvSay"><label class="g-btn g-btn--main" id="dayPick" for="dayFile">Choose a file</label><button type="button" class="day__link" id="dayPaste">Paste the text instead</button></div>
+                            </div>
+                            <textarea class="day__box" id="dayCv" spellcheck="false" placeholder="Paste all of your resume" aria-labelledby="dayCvH" aria-describedby="dayCvSay" hidden></textarea>
+                        </div>
+                        <div class="day__go"><button type="submit" class="g-btn g-btn--go" id="dayGo" aria-describedby="dayCost">Tailor my resume</button><p id="dayCost">$1. You get a PDF and a Word file in about a minute.</p></div>
+                    </form>
+                    <p class="day__quiet">Not ready to apply? <a href="/resume-grader.html">See how your resume scores, free</a></p>
+                </section>
                 </div>
                 <div id="jobHost" hidden></div>
                 <div class="job-wait" id="jobWait" aria-hidden="true" hidden><i class="sk sk--mid"></i><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--btn"></i></div><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div></div>
@@ -505,10 +530,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231rest"></script>
-<script src="/assets/plan-page.js?v=1231rest"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=1231day"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
 <script src="/assets/jobs-page.js?v=1231live"></script>
-<script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
+<script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/need.js?v=20261230zz5"></script><script src="/assets/first-day.js?v=1231day"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
 (async function() {
@@ -729,6 +754,8 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     }
 
     var profile = profileR.data || {};
+    // The sign-up form keeps the name with the sign-in (login.html, display_name); the profile row starts with the email only. Until a name is saved in Settings, the one from the sign-up counts.
+    if (!(profile.display_name || '').trim()) profile.display_name = String((user.user_metadata || {}).display_name || '').trim();
     var emailName = (user.email || '').split('@')[0];
     // no name given: a greeting without one, never the start of the email address
     function iAm() { var me = { id: user.id, name: (profile.display_name || '').trim(), email: user.email || '' }; try { localStorage.setItem('atsMe', JSON.stringify({ id: me.id, name: me.name })); } catch (e) {} var l = document.getElementById('navAuthLink'); if (l) l.setAttribute('data-letter', ((me.name || me.email).trim().charAt(0) || 'A').toUpperCase()); window.ATSMe = me; document.dispatchEvent(new CustomEvent('atshack:me')); }      // for the account picture and its menu
@@ -1167,13 +1194,32 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // The height of each part, kept for the next visit's outline. Only in the plain state a visit opens in.
     function keepHeights() {
         requestAnimationFrame(function() {
-            if (document.getElementById('dashboard').classList.contains('is-loading') || window.ATSDashTabs.name() !== 'jobs' || !jobsPage.plain()) return;
+            if (firstDay || document.getElementById('dashboard').classList.contains('is-loading') || window.ATSDashTabs.name() !== 'jobs' || !jobsPage.plain()) return;
             var h = {};
             document.querySelectorAll('#jobsHome [data-part]').forEach(function(p) { h[p.dataset.part] = Math.round(p.getBoundingClientRect().height * 100) / 100; });
             rememberShape({ v: 2, w: window.innerWidth, h: h, due: ATSJobs.model.nextDue(jobStore.jobs(), ATSDate.today()) });
         });
     }
     document.addEventListener('atshack:tab', keepHeights);
+
+    // ── FIRST DAY ─────────────────────────────────────────────────────────
+    // Somebody with nothing here yet gets one start (assets/first-day.js) in the place of Applications. Only when every answer is in and says "nothing": a read that failed is never taken for an
+    // empty account. It is settled before the page is shown, and noted for the next visit's first paint (the top of this file).
+    var emptyHere = !planFailed && !isPro && !payFailed && !(sub && /^pro_/.test(sub.plan || '')) && !totalCredits && !totalSessionsR.error && !lifetimeCount && store.loaded && !store.total, sure = !planFailed && !totalSessionsR.error && store.loaded;
+    if (emptyHere) { var savedR = await quietly(sb.from('applications').select('id', { count: 'exact', head: true }).eq('user_id', user.id)); if (savedR.error) sure = false; emptyHere = !savedR.error && !savedR.count; }
+    var firstDay = null;
+    function dayIs(first) {
+        document.getElementById('jobsHome').classList.toggle('is-first', first); document.getElementById('dayOne').hidden = !first;
+        if (first) document.documentElement.setAttribute('data-day', 'first'); else document.documentElement.removeAttribute('data-day');
+        try { if (sure) localStorage.setItem('atsDay', JSON.stringify({ user: user.id, first: first })); } catch (e) {}
+    }
+    function dayOver() { if (!firstDay || !(store.total || store.rows.length || jobStore.jobs().length)) return; firstDay.end(); firstDay = null; dayIs(false); jobsPage.draw(); keepHeights(); }
+    dayIs(emptyHere);
+    if (emptyHere) {
+        firstDay = ATSFirstDay.mount({ uid: user.id, name: function() { return profile.display_name || ''; }, rests: rests, read: ATSJobs.model.readPaste, job: ATSJobs.model.nameOf, fail: function(e) { ATSFail.box(ATSFriendlyError(e, 'openResume')); } });
+        store.onChange(dayOver); jobStore.onChange(dayOver);
+        window.addEventListener('pageshow', function(e) { if (e.persisted && firstDay) store.refresh().then(dayOver, function() {}); });      // back with the browser's button, maybe with the first resume made
+    }
     revealDashboard();
     document.dispatchEvent(new Event('atshack:up'));
     jobsPage.route();

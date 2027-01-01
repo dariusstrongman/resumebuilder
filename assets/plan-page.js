@@ -338,7 +338,7 @@
         // the plan at the top, on every tab. Unknown: nothing stands there, never a wrong plan. The prices are the ones on the Plan tab
         // Pro with a pack: the month's 50 are counted first, once they are used it is the pack
         var onPack = isPro && !proLeft && hasPack, left = isPro && !onPack ? proLeft : totalCredits, tag = $('planTag'), kind = planFailed ? '' : isPro ? 'pro' : hasPack ? 'pack' : payFailed ? 'late' : 'free'; tag.hidden = !kind; tag.className = 'plan-tag plan-tag--' + kind + (isPro && !hasPack && proLeft <= 5 ? ' is-low' : '');
-        tag.textContent = kind === 'pro' ? left + ' left' : kind === 'pack' ? left + (left === 1 ? ' resume left' : ' resumes left') : kind === 'late' ? 'Pro is paused' : 'Get 10 for $5';
+        tag.textContent = kind === 'pro' ? left + ' left' : kind === 'pack' ? left + (left === 1 ? ' resume left' : ' resumes left') : kind === 'late' ? 'Pro is paused' : '10 resumes for $5';
         if (kind === 'pro') { var word = document.createElement('i'); word.textContent = 'Pro'; tag.prepend(word, ' '); }
         tag.setAttribute('aria-label', onPack ? 'Pro, your 50 are used, ' + left + ' left in your 10-pack. Your plan' : kind === 'pro' ? 'Pro, ' + left + ' left this month. Your plan' : kind === 'free' ? 'Get 10 resumes for $5. Plans' : tag.textContent + '. Your plan');
         tag.dataset.say = kind === 'pro' ? proLeft + ' of 50 resumes left' + (hasPack ? '\n' + totalCredits + ' more in your ' + (packs.length > 1 ? '10-packs' : '10-pack') : '') : kind === 'pack' ? totalCredits + resumes(totalCredits) + ' left' : kind === 'late' ? 'Pro is paused' : kind ? 'No plan' : '';

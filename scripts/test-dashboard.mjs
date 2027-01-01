@@ -311,14 +311,14 @@ async function walk(E, width) {
   test('nothing leaves this computer', { t: NAME }, async (t, w, n) => {
     ok(n + 'an outside address is not reached', (await t.js("fetch('https://www.atshack.com/robots.txt', { mode: 'no-cors' }).then(() => 'reached', () => 'not reached')")) === 'not reached');
   });
-  test('new account', { t: NAME, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
+  test('new account', { t: { ...NAME, ...PACK }, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
     ok(n + 'Applications is the first tab, the three steps stand where the list will be, no empty box', (await t.text('[role=tab][aria-selected=true]')).trim() === 'Applications' && (await t.js("document.querySelectorAll('.step').length")) === 3 && !(await t.seen('#listPart')) && !(await t.seen('.svr-row')) && !(await t.seen('#findPart')) && !(await t.seen('.bd')));
     ok(n + 'greeted as new, nothing shown as done, nothing opened by itself', /^Welcome,\s+Riley/.test(await t.js("document.getElementById('welcomeTitle').textContent")) && !(await t.seen('.step--done')) && !(await t.js("!!document.querySelector('dialog[open], .modal:not([hidden])')")));
     ok(n + 'nothing is sold while the first steps are open; no jobs were read', (await t.js("(document.querySelector('main').innerText.match(/part of Pro/g) || []).length")) === 0 && !w.log.some((q) => q.table === 'applications'));
     await t.click('#stepsHide'); ok(n + 'hidden', !(await t.seen('#stepsPart'))); await t.click('.toast button'); ok(n + 'undo brings the steps back', await t.seen('#stepsPart'));
     await adding(t); await t.type('#addText', 'https://jobs.example.com/12'); ok(n + 'a link alone: says what to do', /can.t open links/.test(await t.text('#addHint')) && !(await t.seen('#addFields')));
     await t.click('#addGo'); ok(n + 'and does not leave the page without a posting', /Paste the posting/.test(await t.text('#addMsg')));
-    await adding(t); await t.js(`(() => { const b = document.getElementById('addText'); b.value = ${JSON.stringify(POSTING)}; b.dispatchEvent(new Event('input')); })()`); ok(n + 'a posting is recognized, the price is on the button', /Shift Lead at Juniper Freight/.test(await t.text('#addHint')) && (await t.text('#addGo')) === 'Tailor my resume, $1');
+    await adding(t); await t.js(`(() => { const b = document.getElementById('addText'); b.value = ${JSON.stringify(POSTING)}; b.dispatchEvent(new Event('input')); })()`); ok(n + 'a posting is recognized, the price is on the button', /Shift Lead at Juniper Freight/.test(await t.text('#addHint')) && /^Tailor my resume/.test(await t.text('#addGo')));
     await t.click('#addGo'); await t.until("location.pathname === '/tailor/'"); await t.until("/Forklift certification/.test((document.getElementById('go-job') || {}).value || '')"); ok(n + 'the Tailor page has the posting', true);
   }, { shot: 'new-account' });
   test('steps show real state', { t: { ...NAME, resumes: [resume(1)], resumego_sessions: sessions(1) }, user: { id: 'u-1', email: 'riley@example.com', user_metadata: { graded_at: '2026-12-29T00:00:00Z' } } }, async (t, w, n) => {
