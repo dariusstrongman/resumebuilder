@@ -67,6 +67,9 @@
     return out;
   }
 
+  /** Whose resumes are these? [{ name, of: [their names] }], one for each name that stands on them (who, from account.html). A sample or one made for somebody else is then left out. */
+  function people(list, same) { var all = []; (list || []).forEach(function (r) { if (!r.who) return; var p = all.filter(function (x) { return same(x.name, r.who); })[0]; if (p) p.of.push(r.name); else all.push({ name: r.who, of: [r.name] }); }); return all; }
+
   var draft = null;      // what was typed before "Skip for now", for this visit only
   function make(me, got, who, yesWords) {
     var f = { profile: Object.assign({}, me && me.profile), facts: Object.assign({}, me && me.facts), yes: me && me.yes || null, two: {}, note: {}, hint: '', skills: [], certs: [], languages: [], leaving: [], allCerts: false, noSkills: false };
@@ -212,7 +215,13 @@
 
     function read() {
       var slow, late = new Promise(function (_, no) { slow = setTimeout(function () { no(new Error('slow')); }, 12000); });
-      Promise.race([Promise.resolve().then(o.resumes), late]).then(function (list) { return { list: list || [] }; }, function () { return { list: [], failed: true }; }).then(function (r) { clearTimeout(slow); if (!d.isConnected) return; f = !o.edit && draft || make(o.me, collect(r.list), o.who || {}, o.yesWords); paint(r); });
+      Promise.race([Promise.resolve().then(o.resumes), late]).then(function (list) { return { list: list || [] }; }, function () { return { list: [], failed: true }; }).then(function (r) { clearTimeout(slow); if (!d.isConnected) return; var all = o.pick && o.same ? people(r.list, o.same) : []; if (all.length > 1) return whose(all, r); ready(r); });
+      function ready(r) { f = !o.edit && draft || make(o.me, collect(r.list), o.who || {}, o.yesWords); paint(r); }
+      // asked once, for all of it: not the name, the email, the phone and the town one after the other
+      function whose(all, r) {
+        pct.textContent = 'One question first'; var box = el('div', 'su__who'); all.forEach(function (x) { var b = button('su__whob', '', function () { o.pick(x.name); ready(Object.assign({}, r, { list: r.list.filter(function (y) { return !y.who || o.same(y.who, x.name); }) })); h.focus({ preventScroll: true }); }); add(b, el('b', '', x.name), el('small', '', x.of.slice(0, 2).join(', ') + (x.of.length > 2 ? ' and ' + (x.of.length - 2) + ' more' : ''))); box.append(b); });
+        body.replaceChildren(h, el('p', 'su__p', 'Your saved resumes carry more than one name. Which one is you? We leave the others out.'), box); foot.replaceChildren();
+      }
     }
 
     function count() {
@@ -250,5 +259,5 @@
     }
     read();
   }
-  root.ATSApplySetupScreen = { open: open, collect: collect, make: make, items: items, result: result, certName: certName, fields: fields, asks: asks, counts: counts, answered: answered, setting: setting, SHORT: SHORT };
+  root.ATSApplySetupScreen = { people: people, open: open, collect: collect, make: make, items: items, result: result, certName: certName, fields: fields, asks: asks, counts: counts, answered: answered, setting: setting, SHORT: SHORT };
 })(window);

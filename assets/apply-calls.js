@@ -25,6 +25,7 @@
     return {
       origin: new URL(o.base, root.location.href).origin,
       status: function () { return call('GET', 'status'); },
+      look: function (url) { return call('GET', 'look?url=' + encodeURIComponent(url)); },      // before anything is made: { letter: 'file' | 'text' | '' (their form has no place for one), closed }. An older server answers 404: then nobody knows yet
       jobs: function () { return call('GET', 'jobs'); },
       hand: function (application, facts, tomorrow, picked) { return call('POST', 'jobs', { facts: facts || {}, applications: [application], tz: tz(), tomorrow: tomorrow || undefined, picked: picked === true || undefined }, 60000); },
       send: function (id, said) { return call('POST', one(id, 'send'), Object.assign({ tz: tz() }, said)); },

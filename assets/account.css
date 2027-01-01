@@ -66,7 +66,6 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .job-wait .account-section{min-height:210px}
 .job-gone{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .job-gone p{flex:1 1 260px;margin:0;font-size:16.5px}
-#jobHost{min-width:0}
 
 /* one kind of button for every small action */
 .dash .job-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;color:var(--ink)!important;font:600 15px/1.15 var(--f-text);text-decoration:none;text-align:center;cursor:pointer}

@@ -119,5 +119,7 @@
     box.addEventListener('focus', function () { if (!state) look(false); });      // a link that was there before: from a draft
     return { words: function () { var link = lone(box.value); if (!link) return ''; if (link !== tried) start(link); return state === 'reading' ? 'We are reading the posting. One moment.' : words; }, quiet: quiet };
   }
-  root.ATSReadLink = { on: ON, mount: mount, write: write, lone: lone, text: text, starts: starts };
+  /** One link, read once, without a box (assets/apply-plan.js): Promise of { job: { title, company, place, closed, all: the posting as text } } or { why }; null while the reader is off. */
+  function read(v) { var l = lone(v); if (!ON || !l || !root.fetch || !root.AbortController) return null; return ask(l, new AbortController()).then(function (a) { return a.job ? { job: Object.assign({}, a.job, { all: text(a.job) }) } : a; }); }
+  root.ATSReadLink = { on: ON, read: read, mount: mount, write: write, lone: lone, text: text, starts: starts };
 })(window);

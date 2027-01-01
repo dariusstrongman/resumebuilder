@@ -22,7 +22,8 @@
       stage.replaceChildren(wait, frame); o.host.hidden = false; html.setAttribute('data-view', 'edit'); root.scrollTo(0, 0); back.focus({ preventScroll: true });
     }
     function hide() {
-      open = ''; sure = false; html.removeAttribute('data-view'); o.host.hidden = true; stage.replaceChildren(); frame = null;
+      open = ''; sure = false; if (html.getAttribute('data-view') === 'edit') html.removeAttribute('data-view');      /* the panel it returns to may stand there already */
+      o.host.hidden = true; stage.replaceChildren(); frame = null;
       root.scrollTo({ top: y, left: 0, behavior: 'instant' }); if (focus && focus.isConnected && focus !== document.body) focus.focus({ preventScroll: true }); focus = null;
     }
     // the way out: back to where the person came from, or to the resumes when the address was opened directly

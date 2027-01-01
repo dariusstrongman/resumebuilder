@@ -23,7 +23,7 @@
       var jobs = o.can('feed') ? o.jobs() : [], total = Math.max(jobs.length, o.total() || 0), word = q && total > jobs.length ? 'Jobs, the first ' + jobs.length + ' of ' + total.toLocaleString('en-US') : 'Jobs';
       (q ? jobs : jobs.slice(0, 4)).forEach(function (j) { out.push({ group: word, name: j.title || 'Job', note: [j.company, j.pct > 0 ? Math.round(j.pct) + '%' : ''].filter(Boolean).join(', '), press: function () { o.go('#feed/' + j.id); } }); });
       if (!q) return out;      // these two only when somebody looks for them
-      o.applications().forEach(function (j) { out.push({ group: 'Applications', name: j.title || j.company || 'Job', note: [j.title ? j.company : '', STAGE[j.stage] || ''].filter(Boolean).join(', '), press: function () { o.go('#job/' + encodeURIComponent(j.id)); } }); });
+      o.applications().forEach(function (j) { out.push({ group: 'Applications', name: j.title || j.company || 'Job', note: [j.title ? j.company : '', STAGE[j.stage] || ''].filter(Boolean).join(', '), press: function () { o.go('#jobs/' + encodeURIComponent(j.id)); } }); });
       o.resumes().forEach(function (r) { out.push({ group: 'Resumes', name: r.name, note: r.note || '', press: function () { o.resume(r.id); } }); });
       return out;
     }
