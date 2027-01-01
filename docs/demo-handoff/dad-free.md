@@ -15,6 +15,7 @@ Branch cloud/dad-free-0101, from demo/dad-base-0101. Walked at 1440 and 390 with
 11. **A bare "$1, or 10 for $5"** under "You can send it as it is" now says "Tailoring is $1, or 10 for $5", with a pack "Tailoring uses 1 of your 9".
 12. **The Tailor page** (demo data): it listed "Pay: $18.00 - $22.00 an hour" as a skill, lost the company, and its report called words missing that stand in the resume.
 13. "I already applied" stood twice in one panel. A job typed in by hand leads with "I already applied", not with tailoring without a posting. "You have Pro" says what is new: we can apply for you. The demo billing page names the day Pro ends.
+14. Without a resume, the panel of a saved job offered only "Add my resume". Their site and "I already applied" stand there too now.
 
 ## Looked at and fine
 One press from a job to the checkout, the price on the button and once more on the checkout page only. Going back without paying, a double press on the price, a refresh while the resume is written: one order, one resume. Posting and resume stay on the Tailor page after refresh and Back. The same link twice opens the job that is there. A typed job survives a refresh. Rename, open, delete with Undo in Resumes. Cancel and Keep Pro. Nothing stuck out sideways at either width.
@@ -27,3 +28,7 @@ One press from a job to the checkout, the price on the button and once more on t
 
 ## Behind a switch
 Every change in the shared page files (assets/, account.html) stands behind ATS_ONE_YES, so the live page stays as it is. One harmless CSS line in assets/apply-plan.css has no effect without it. The rest is in scripts/demo_all.mjs.
+
+## Proven
+test-demo-free-apps 142 of 142 (both widths), test-one-yes 63 of 63 at each width, test-demo-link freeflow and manual 74 of 74 at 1440, freeflow, free and theirs 81 of 81 at 390, test-demo-truth 36 of 36. One old expectation in test-one-yes was changed: it wanted the agreement card gone after "Turn it off"; it now stays with "Turn it on", and that is checked too. After the last edit (14) only test-demo-free-apps and test-demo-link free and manual were run again.
+Not run: test-demo-phone, test-my-answers, test-autopilot-first, test-autopilot-mail and the older test-demo-link parts.

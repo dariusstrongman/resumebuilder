@@ -110,6 +110,7 @@
       var held = n.contains(document.activeElement) && document.activeElement.dataset.key; n.replaceChildren(); n.dataset.state = making ? 'making' : 'ready';
       function back() { if (!held) return; var f = n.querySelector('[data-key="' + held + '"]'); if (f) f.focus({ preventScroll: true }); }
 
+      function did() { return NEW && byHand && o.applied ? button('g-btn pn-plain apl-did', 'I already applied', 'did', function () { o.applied(o.get(s.id) || j); }) : ''; }      // also before there is a resume or a posting: somebody may only keep track
       if (s.reading) { add(n, el('b', 'apl-h', 'Reading the posting'), el('p', 'pn-soft', 'A few seconds.')); return; }
       if (!j.title) { var t = field('Job title', 'title', typed(s, 'title', '')), c = field('Company', 'company', typed(s, 'company', j.company)); n.append(ask(s, 'What is this job called?', url ? 'We could not read it from the link.' : '', [t, c], 'Save', function () { var v = t.i.value.trim(); return v ? { title: v, company: c.i.value.trim() } : 'Type the job title first.'; })); return back(); }
       if (s.closed) { add(n, el('b', 'apl-h', 'This job has closed'), el('p', 'pn-soft', named(j) + ' does not take applications for it any more.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'See other jobs', 'feed', o.feed))); return; }
@@ -118,10 +119,10 @@
         var wants = s.making ? s.wants : { tailor: true, letter: paid.letter }, l = el('ol', 'pn-steps'); [wants.tailor ? 'Writing your resume for this job' : 'Getting ready', wants.letter && 'Writing your cover letter'].filter(Boolean).forEach(function (w, i) { var li = el('li', i ? '' : 'is-now', w); if (!i) li.setAttribute('aria-current', 'step'); l.append(li); });
         add(n, l, el('p', 'pn-soft', '' + (paid ? 'It is paid. About a minute. It is kept in Resumes too, also when you leave.' : 'About a minute. Keep this page open until then. You can look at other jobs.'))); return;
       }
-      if (!have.length) { add(n, el('b', 'apl-h', 'First, your resume'), el('p', 'pn-soft', 'We write the one for this job from it. Only what is true in it goes in.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'Add my resume', 'add-resume', async function (b) { b.setAttribute('aria-disabled', 'true'); try { await o.addResume(); } catch (e) {} b.removeAttribute('aria-disabled'); s.drawn = ''; draw(s); }))); return back(); }
+      if (!have.length) { add(n, el('b', 'apl-h', 'First, your resume'), el('p', 'pn-soft', 'We write the one for this job from it. Only what is true in it goes in.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'Add my resume', 'add-resume', async function (b) { b.setAttribute('aria-disabled', 'true'); try { await o.addResume(); } catch (e) {} b.removeAttribute('aria-disabled'); s.drawn = ''; draw(s); }), NEW && byHand && url ? site(s, url, 'site') : null), did()); return back(); }
       if (need && !posting && s.paste !== 'skip') {
         var p = field('Text of the posting', 'posting', typed(s, 'posting', j.posting), 'textarea'); n.append(ask(s, 'Paste the text of the posting', 'We write your resume for it, so we need what they ask for.', [p], 'Save it', function () { var v = p.i.value.trim(); return v.length >= LEAST ? { posting: v.slice(0, 20000) } : 'That is too short. Copy the whole posting.'; }));
-        n.append(add(el('div', 'pn-acts'), url && out('Open the posting', url, 'see'), button('g-btn pn-plain', 'Use my resume as it is', 'asis', function () { s.own = true; s.letter = false; s.paste = 'skip'; draw(s); }))); return back();
+        n.append(add(el('div', 'pn-acts'), url && out('Open the posting', url, 'see'), button('g-btn pn-plain', 'Use my resume as it is', 'asis', function () { s.own = true; s.letter = false; s.paste = 'skip'; draw(s); })), did()); return back();
       }
 
       // ---- one line for the resume, one for the letter, one for the plan, one button. Everything else waits behind Change
