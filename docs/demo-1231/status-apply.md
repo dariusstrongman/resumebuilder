@@ -30,3 +30,9 @@ Branch demo/apply. Nothing live. Everything against the stand-ins, made-up compa
 - Reloading in the very instant of the press can leave it on "Tailoring your resume" for up to 3 minutes before it offers Try again.
 - For a free person both Apply buttons stand under the text about the job, below the fold on a small screen.
 
+## Checked
+- scripts/test-apply-quick.mjs (new, the whole story at 1440 and 390): 30 of 30. Apply page 258, final 168, break 112, setup 238, My answers 306, money 63: all pass, in Chromium. (One page check failed in the full run because a version tag had the word apply in it; the tag is gone and that part passes again. The full run was before the last merge; after it the quick, money and whole-way parts were run again.) Safari's engine is not installed here, so it was not run.
+- Fails on demo/all without this branch too, not touched: two parts of test-own-resume.mjs (sign out, deleted in the dashboard), and "and never under Applications" in test-applications-page.mjs.
+- test-job-feed-page.mjs cannot start: it needs facts.mjs, which is not in this repository. test-apply-sheet.mjs needs the real server and was not run.
+
+LANE COMPLETE
