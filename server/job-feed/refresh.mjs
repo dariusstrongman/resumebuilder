@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { connect, load } from './load.mjs';
+import { makePay } from './pay.mjs';
 import { seen, tight, watch } from './guard.mjs';
 const HOME = process.env.FEED_HOME || '/srv/job-feed', DIR = HOME + '/work', FILE = HOME + '/state/refresh.json', NOW = HOME + '/state/now', at = (p) => fileURLToPath(new URL('../../' + p, import.meta.url)), DAYS = '30', GROWS = 5, started = Date.now();
 let before = {}; try { before = JSON.parse(readFileSync(FILE, 'utf8')); } catch {}
@@ -41,7 +42,7 @@ let state; try { state = JSON.parse(readFileSync(DIR + '/state.json', 'utf8')); 
 const read_s = seconds(); if (state.lost > state.wanted * .1 && !accept) await fail(`${Math.round(state.lost / state.wanted * 100)} percent of the list could not be read: ${(state.kept_old || []).slice(0, 3).join('; ')}`);
 const trim = await run(process.execPath, ['--max-old-space-size=2500', at('scripts/job_feed/2_trim.mjs'), '--dir', DIR, '--days', DAYS, '--parts', '2', '--pack']); if (trim !== 0) await fail(`trimming the list stopped (${trim})`);
 const trim_s = seconds() - read_s, packed = statSync(DIR + '/jobs.ndjson.gz').size / 1073741824; let r;
-try { const db = await connect(); r = await load(db, DIR + '/jobs.ndjson.gz', { accept, log: console.log, room: () => { const why = tight(seen(HOME), { disk: packed * GROWS + 1, mem: 2 }); if (why) throw Object.assign(new Error(why), { room: true }); } }); await db.end(); } catch (e) { await fail(e.looks || e.room ? e.message : 'loading stopped: ' + (e.code || e.message), e.looks ? 4 : e.room ? 5 : 1); }
+try { const db = await connect(); r = await load(db, DIR + '/jobs.ndjson.gz', { accept, log: console.log, room: () => { const why = tight(seen(HOME), { disk: packed * GROWS + 1, mem: 2 }); if (why) throw Object.assign(new Error(why), { room: true }); } }); r.pay = await makePay(db, console.log); await db.end(); } catch (e) { await fail(e.looks || e.room ? e.message : 'loading stopped: ' + (e.code || e.message), e.looks ? 4 : e.room ? 5 : 1); }
 // A source that was kept from an earlier day is normal for a day; for 3 days, or a big one, somebody is told
 const kept = {}; for (const k of state.kept_old || []) { const n = k.split(':')[0]; kept[n] = before.kept?.[n] || new Date().toISOString().slice(0, 10); }
 const total = Object.values(state.sources).reduce((n, s) => n + s.us, 0), late = Object.entries(kept).filter(([n, since]) => !state.sources[n] ? !state.kept_old.includes(n + ': not in the list today') : state.sources[n].us > total * .05 || Date.now() - Date.parse(since) > 3 * 86400000).map(([n]) => n);

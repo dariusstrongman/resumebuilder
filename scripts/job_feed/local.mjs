@@ -58,6 +58,6 @@ export async function database(o = {}) {
     for (const r of p.resumes || []) await sql('insert into resumes values ($1, $2, $3, $4)', [r.id, p.id, r.tailored_resume_text, r.created_at || new Date().toISOString()]);
   }
   const on = (yes) => sql('update job_feed_settings set enabled = $1', [yes]);
-  const ask = (user, body, more = {}) => answer({ rpc, check, stillOpen: o.stillOpen || look, clock: () => performance.now(), ...more }, user, body);
+  const ask = (user, body, more = {}) => answer({ rpc, check, pay: o.pay, stillOpen: o.stillOpen || look, clock: () => performance.now(), ...more }, user, body);
   return { db, sql, rpc, person, on, ask, close: () => db.close() };
 }

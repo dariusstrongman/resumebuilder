@@ -3,6 +3,7 @@
 // The real pages and the real job server code (a Postgres inside this process). The order server, the apply server, the sign-in and the checkout are stand-ins: nothing leaves this
 // computer, nothing is bought or sent, and what is typed or uploaded stays in memory and is gone with "Start over as a new person" or when this process ends.
 import { connect, createServer as door } from 'node:net';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { free } from './job_feed/free_world.mjs';
@@ -68,7 +69,7 @@ async function ownFile(url, q) {
 }
 
 // ---- the person
-const list = await free(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
+const list = await free({ pay: JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')) }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 function fresh() {
   const id = randomUUID(); me = id; later = null; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ASKING, anyCode: true }); api = apiStub({ key: false }); stub.given = true; stub.pdf = paper(resumeOf({ title: 'Store Manager', company: '', needs: [] }));

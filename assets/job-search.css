@@ -75,3 +75,4 @@ html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf
 @media(max-width:900px){html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page){padding-top:clamp(0px,4vh,40px)}html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf-head h1{font-size:26px}.js-win--page .js-form{padding:4px 18px 0}.js-win--page .js-foot{padding:8px 18px 18px}}
 /* an empty pay says Any, not "$Any an hour" */
 .js-dial__v:has(input[type=text]:placeholder-shown:not(:focus))>span,.js-dial__v:has(input[type=text]:placeholder-shown:not(:focus))>em{display:none}
+.js-est{color:#6D5A96}      /* our estimate of the pay, as in job-feed.css */
