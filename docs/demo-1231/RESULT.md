@@ -39,6 +39,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 - **Going Pro:** monthly or yearly is asked once, with the refund terms on the page. The best matches come first. The green bar goes away.
 - **Applications without Pro** never says "No applications yet" to somebody who just applied elsewhere.
 - **The demo:** "A week later" works after any search, and a switch that fails says so. The made-up tailored resume carries the name and number of the resume that was added.
+- **An application could get lost, found at the end.** Somebody new pressed Apply, added a resume and went straight to the next job: the first one was only saved, not sent, and nobody was told. Fixed, and tested at once, after a moment and with a reload.
 
 ## What is still weak
 - Tailoring for an application runs in the page: it has to stay open for about a minute. Our server could do it instead.
