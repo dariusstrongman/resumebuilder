@@ -971,7 +971,7 @@ function renderGraderResult(d) {
     var CIRC = 2 * Math.PI * 52; // 326.726
 
     resultEl.innerHTML = '<div class="grader-result-grid">'
-        + '<div class="grader-gauge-col">'
+        + '<div class="grader-gauge-side"><div class="grader-gauge-col">'
           + '<h3 class="grader-sr" id="graderResultHead" tabindex="-1">Your resume scored ' + score + ' out of 100' + ', grade ' + gradeLetter + '.</h3>'
           + '<div class="gauge" aria-hidden="true">'
             + '<svg viewBox="0 0 120 120" class="gauge-svg">'
@@ -988,7 +988,7 @@ function renderGraderResult(d) {
           + graderLiftHtml(score)
           + '<div class="grader-offer">' + graderPaidButton(view, 'graderTopBtn') + (view.gate ? '<p class="grader-jump"><a href="#graderEmailCapture">or see how to fix it yourself</a></p>' : '') + '</div>'
           + '<p class="grader-honest">This is our score. Employers do not see it, and there is no single ATS score.</p>'
-        + '</div>'
+        + '</div></div>'
         + '<div class="grader-details-col">'
           + (fix ? graderFixHtml(fix) : '')
           + (top ? '<section class="grader-top" aria-labelledby="graderTopHead"><h4 id="graderTopHead">' + (rows.length === 1 ? 'The one thing to fix' : 'Start with this one') + '</h4>' + graderRowHtml(top, 1, true) + '</section>' : '')
