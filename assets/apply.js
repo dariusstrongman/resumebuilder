@@ -504,7 +504,7 @@
     function drafted(f, q, x, node, put, says, skip) {
       if (q.kind !== 'long' && !(q.kind === 'text' && f.tagName === 'TEXTAREA') || !o.draft) return;      // a one-line box of a form can ask for a few sentences too
       var k = x.id + q.ask, D = drafted_[k]; if (f.value.trim() && !D) return; if (!D) D = drafted_[k] = { texts: null, at: 0, more: 2, taps: [], tap: null };
-      function get(avoid) { return Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume, max: q.max, avoid: avoid, required: q.optional !== true, taps: D.taps.concat(toldBefore(q.ask)).slice(0, 4) })).catch(function () { return null; }).then(function (r) { D.suggested = D.suggested || !!(r && r.suggested); D.tap = !avoid && r && r.tap && (r.tap.choices || []).length > 1 ? r.tap : null; D.why = r && r.why || ''; return (r && r.texts || []).map(fit).filter(function (t) { return t && (!D.texts || D.texts.indexOf(t) < 0); }); }); }
+      function get(avoid) { return Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume, max: q.max, avoid: avoid, required: q.optional !== true, taps: D.taps.concat(toldBefore(q.ask)).slice(0, 4) })).catch(function () { return null; }).then(function (r) { D.suggested = D.suggested || !!(r && r.suggested); D.tap = !avoid && r && r.tap && (r.tap.choices || []).length > 1 ? r.tap : null; D.why = r && r.why || ''; var before = !avoid && !D.tap && saidBefore(q.ask); if (before) D.suggested = true; return (before ? [before] : []).concat(r && r.texts || []).map(fit).filter(function (t, i, l) { if (l.indexOf(t) < i) return false; return t && (!D.texts || D.texts.indexOf(t) < 0); }); }); }
       function fit(t) { return q.max && t.length > q.max ? (t.slice(0, q.max + 1).match(/^[\s\S]*[.!?](?=\s|$)/) || [''])[0].trim().slice(0, q.max) : t; }      // cut after a whole sentence, or not at all
       var tag = el('p', 'ap-draft', 'Looking in your resume'), other = button('jf-plain ap-other', 'Show me another', another); tag.setAttribute('role', 'status'); f.before(tag); f.classList.add('is-draft'); f.after(other); other.hidden = true;
       function ours() { return !!D.texts && D.texts[D.at] === f.value; }
@@ -524,8 +524,9 @@
         var t = D.tap, words = el('p', 'ap-tap__q', t.ask), more = el('form', 'ap-tap__more'), what = el('input'), go = el('button', 'jf-second', 'Go on'), said = ''; if (ask_box) ask_box.remove(); tag.textContent = 'One quick question, then we suggest an answer'; f.hidden = true; words.id = f.id || 'apTap' + Object.keys(drafted_).indexOf(k);
         ask_box = el('div', 'ap-tap'); more.hidden = true; what.type = 'text'; what.maxLength = t.more && t.more.max || 60; what.placeholder = t.more && t.more.hint || ''; what.autocomplete = 'off'; go.type = 'submit'; words.id += 'q'; var l = el('label', '', (t.more && t.more.ask || 'On what?') + ' You can leave this empty.'); l.append(what); add(more, l, go);
         more.addEventListener('submit', function (e) { e.preventDefault(); tell(said, what.value.trim()); });
-        add(ask_box, words, big(t.choices, '', function (w) { said = w; if (!t.more || /^just learning/i.test(w)) return tell(w, ''); more.hidden = false; what.focus(); }, words.id), more, button('jf-plain ap-mine', 'Write my own', function () { shut(true); })); tag.after(ask_box);
-        function tell(w, on) { var T = { ask: t.ask, answer: w, what: on, skill: t.skill || '' }; D.taps.unshift(T); if (T.skill) keepTold(T); D.tap = null; shut(); f.hidden = true; tag.textContent = 'Writing it from what you said'; get().then(function (l) { D.texts = l; f.hidden = false; then_(true); }); }
+        var end = el('div', 'ap-tap__end'); if (t.skip) end.append(button('jf-plain', 'Skip, just suggest one', function () { tell(t.skip, ''); })); end.append(button('jf-plain', 'Write my own', function () { shut(true); }));
+        add(ask_box, words, big(t.choices, '', function (w) { said = w; if (!t.more || /^just learning/i.test(w)) return tell(w, ''); more.hidden = false; what.focus(); }, words.id), more, end); tag.after(ask_box);
+        function tell(w, on) { var T = { ask: t.ask, answer: w, what: on, skill: t.skill || '' }; D.taps.unshift(T); if (T.skill && T.skill !== 'reason' && w !== t.skip) keepTold(T); D.tap = null; shut(); f.hidden = true; tag.textContent = 'Writing it from what you said'; get().then(function (l) { D.texts = l; f.hidden = false; then_(true); }); }
       }
       function then_(now_) {
         if (!f.value.trim() && D.texts.length) return show(); var i = D.texts.indexOf(f.value); if (i >= 0) { D.at = i; return label(); } if (D.tap && !f.value.trim()) return asks();
@@ -534,7 +535,18 @@
       (D.going = D.going || get().then(function (l) { D.texts = l; })).then(function () { then_(); });
     }
     // what they told us with a tap ("Where have you used Python?" At work), kept with their answers: the ones about this question first
-    function toldBefore(ask) { return (me && me.facts && me.facts.told || []).filter(function (t) { return t.skill && ask.toLowerCase().indexOf(String(t.skill).toLowerCase()) >= 0; }); }
+    function toldBefore(ask) { var k = lasting(ask); return (me && me.facts && me.facts.told || []).filter(function (t) { return t.skill && (k && String(t.skill).split('-')[0] === k || ask.toLowerCase().indexOf(String(t.skill).toLowerCase()) >= 0); }); }
+    // a written answer that is as true at the next company: their customers, a strength, a difficult person, experience with one thing. Never why they want this job, and no answer that names a company that asked
+    function lasting(ask) {
+      var t = String(ask).toLowerCase(), m; if (/^why\b|\b(?:us|our|this (?:job|role|company|position))\b(?! about)/.test(t.replace(/^(?:please )?(?:tell|give) us\b/, ''))) return '';
+      if (/\bcustomer (?:service|care|support)\b|\bexperience\b.*\bcustomers?\b/.test(t)) return 'customers'; if (/\bstrengths?\b/.test(t)) return 'strength'; if (/\btime\b.*\b(?:difficult|upset|angry|unhappy)\b/.test(t)) return 'story';
+      return (m = /\bexperience (?:with|in|using) ([a-z+# ]{2,30}?)[.?]?$/.exec(t)) ? 'with ' + m[1] : '';
+    }
+    function saidBefore(ask) { var k = lasting(ask); return k && me && me.facts && me.facts.said && me.facts.said[k] || ''; }
+    function keepSaid(x, what) {
+      var k = what.skip || typeof what.answer !== 'string' ? '' : lasting(what.ask || ''), t = k ? what.answer.trim() : '', firm = String(x.company || '').toLowerCase(); if (t.length < 20 || firm && t.toLowerCase().indexOf(firm) >= 0 || saidBefore(what.ask) === t) return;
+      me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts); me.facts.said = Object.assign({}, me.facts.said); me.facts.said[k] = t; o.calls.saveMe(me).catch(function () {});
+    }
     function keepTold(t) {
       me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts); me.facts.told = (me.facts.told || []).filter(function (z) { return z.ask !== t.ask; }).concat([Object.assign({ where: t.answer, remember: true }, t)]).slice(-20); o.calls.saveMe(me).catch(function () {});
     }
