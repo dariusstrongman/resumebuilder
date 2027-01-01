@@ -8,10 +8,12 @@ html[data-day=wait] .is-loading #jobsHome>.day-wait{display:block!important}
 .day,.day-wait{--day-box:clamp(190px,100dvh - 650px,320px)}.day{display:block}
 .dash .day h1{overflow-wrap:anywhere}.day .g-head p{font-size:17px;color:var(--ink-2)}
 .day__card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 32px;margin-top:20px;padding:24px 28px 26px}
-.day__part{min-width:0}
+.day__part{display:flex;flex-direction:column;min-width:0}
+.day__jobs{display:none;margin:10px 0 0;color:var(--ink-2);font-size:15px;line-height:1.5}.day[data-jobs] .day__jobs{display:block;visibility:hidden}html[data-feed] .day .day__jobs{display:block;visibility:visible}      /* only for who has the Jobs tab */
+.dash .day__jobs a{display:inline-block;padding:10px 0;margin:-10px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}.dash .day__jobs a:hover{text-decoration-color:currentColor}
 .dash .day .g-h2{font-size:20px}.day .g-h2 label{cursor:text}
 .day__say{margin:3px 0 12px;min-height:23px;color:var(--ink-2);font-size:15px;line-height:1.5}.day__say[data-state=failed],.day__say[data-state=bad]{color:var(--g-bad);font-weight:600}
-.dash .day .day__box{box-sizing:border-box;display:block;width:100%;height:var(--day-box);margin:0;border-radius:var(--r-md)}
+.dash .day .day__box{box-sizing:border-box;display:block;flex:1 0 auto;width:100%;height:var(--day-box);margin:0;border-radius:var(--r-md)}
 .dash .day textarea.day__box{padding:13px 15px;border:1px solid var(--line-2);background:#fff;color:var(--ink);font:400 16px/1.5 var(--f-text);resize:none;overflow:auto}.dash .day textarea.day__box::placeholder{color:#6A7386;opacity:1}
 .dash .day .day__box[hidden]{display:none}
 .dash .day .day__drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;border:1px dashed #A9B1C0;background:var(--paper);text-align:center}.dash .day .day__drop.is-over{border-color:var(--g-focus);background:#fff}
