@@ -4,6 +4,7 @@
 // computer, nothing is bought or sent, and what is typed or uploaded stays in memory and is gone with "Start over as a new person" or when this process ends.
 import { connect, createServer as door } from 'node:net';
 import { readFileSync } from 'node:fs';
+import { wages } from '../server/job-feed/pay.mjs';
 import { randomUUID } from 'node:crypto';
 import { free } from './job_feed/free_world.mjs';
 import { world } from './dashboard_world.mjs';
@@ -66,7 +67,7 @@ async function ownFile(url, q) {
 }
 
 // ---- the person
-const list = await free({ pay: JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')) }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, auto, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
+const list = await free({ pay: { ...JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')), wages } }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, auto, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 /** the copy for one application: the address where companies reply takes the place of their own email at the top */
 const withEmail = (text, to) => { const own = to && (String(text).split('\n').filter((l) => l.trim()).slice(0, 8).join('\n').match(/[\w.+%-]+@[\w-]+(?:\.[\w-]+)+/) || [])[0]; return own ? String(text).replaceAll(own, to) : text; };
@@ -211,7 +212,7 @@ async function page(path, q) {
   if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the ' + (sub() && sub().plan === 'pro_yearly' ? 'year' : 'month')}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
   return null;
 }
-w = {}; w = await world({ ...fresh(), port: 0, columns: true, mail: true, inject: GUARD, ids: randomUUID, order, page, api: null,
+w = {}; w = await world({ ...fresh(), port: 0, columns: true, reminderRule: true, mail: true, mail_auto: true, inject: GUARD, ids: randomUUID, order, page, api: null,
   apply: async (...a) => (w.user.app_metadata.apply ? stub.answer(...a) : { status: 403, body: { ok: false } }), feed: (b) => oneByOne(() => feed(b)) });
 w.api = (...a) => api.answer(...a); setInterval(() => { if (original && !holds()) original = null; w.log.length = 0; if (w.asked) w.asked.length = 0; stub.log.length = 0; api.log.length = 0; }, 5000);
 // the address is taken last and as soon as it is free, so a new copy can be warmed up and given the person before the old one goes: nobody sees a gap

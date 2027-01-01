@@ -1,7 +1,8 @@
 /* assets/jobs.js (12-30): the person's jobs. One row per job in the table `applications` (migrations/applications.sql). This file is the only place
  * that reads or writes them; every block of the dashboard (today, the list, the job's page, the match, the emails) draws from the one store below.
  *
- * WHO CAN USE THE JOB TRACKER is one switch, right below. 'pro' is how it has always been; 'everyone' opens it to every signed-in person.
+ * WHO CAN USE THE LIST is one switch, right below: 'everyone' with an account (the owner, 12-31). Without Pro it is kept by hand: nothing moves by itself and
+ * nothing reminds (assets/jobs-page.js, noPro). Applying for them, updates by themselves and reminders are Pro. 'pro' closes the list again for everybody else.
  *
  * Stages: Saved, Applied, Interview, Offer, Closed. The table knows six older statuses and nothing else, so:
  *   applied, interview, offer      the same stage
@@ -15,7 +16,7 @@
  */
 (function (root) {
   'use strict';
-  var WHO_CAN_USE_JOBS = 'pro';   // 'pro' or 'everyone'
+  var WHO_CAN_USE_JOBS = 'everyone';   // 'pro' or 'everyone'
 
   // ---------------------------------------------------------------- the data, no page needed (tested by scripts/test-dashboard.mjs)
   var STAGES = [['saved', 'Saved'], ['applied', 'Applied'], ['interview', 'Interview'], ['offer', 'Offer'], ['closed', 'Closed']];
@@ -212,8 +213,6 @@
   function slow(p) {   // a line that never answers becomes a failure the person can act on
     return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { var e = new Error('timeout'); e.name = 'TimeoutError'; no(e); }, root.ATSJobsWait || 15000); })]);
   }
-  /** how many they kept, for somebody whose list is not open: only the number is asked for */
-  async function count(sb, uid) { var r = await sb.from('applications').select('id', { count: 'exact', head: true }).eq('user_id', uid); return r.error ? 0 : r.count || 0; }
   async function readAll(sb, uid) {
     var rows = [];
     for (;;) {
@@ -387,6 +386,6 @@
     return s;
   }
 
-  root.ATSJobs = { model: model, canUse: canUse, readAll: readAll, count: count, createStore: createStore };
+  root.ATSJobs = { model: model, canUse: canUse, readAll: readAll, createStore: createStore };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.ATSJobs;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -65,6 +65,8 @@ export async function world(seed = {}) {
       const count = out.length; if (q.range) out = out.slice(q.range[0], q.range[1] + 1); if (q.limit) out = out.slice(0, q.limit);
       out = out.map(cols); return { data: q.opt?.head ? null : q.one ? out[0] || null : out, count: q.opt?.count ? count : null, error: null };
     }
+    // migrations/applications_free.sql: without Pro no new day to follow up is set, the rest of the row is saved
+    if (q.table === 'applications' && w.reminderRule && !w.t.subscriptions.filter(mine).slice(-1).some((s) => /^pro_(monthly|yearly)$/.test(s.plan) && s.status === 'active')) for (const v of [].concat(q.v || [])) if (v.follow_up_at) { if (q.act === 'insert') v.follow_up_at = null; else delete v.follow_up_at; }
     if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id || q.table === 'own_resumes' && x.user_id === r.user_id || q.table === 'did_this' && x.user_id === r.user_id && x.thing.toLowerCase() === r.thing.toLowerCase()) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
     if (q.act === 'upsert') { let r = T.find((x) => x.id === q.v.id); if (r) Object.assign(r, q.v); else T.push(r = { ...q.v }); out = [r]; }
     if (q.act === 'update') { out = T.filter(hit); for (const r of out) { const e = bad({ ...r, ...q.v }); if (e) return { data: null, error: e }; } out.forEach((r) => Object.assign(r, q.v)); }
@@ -110,7 +112,6 @@ export async function world(seed = {}) {
     if (w.readers && /\/(app|tailor-resume-file|file-reader)\.js$/.test(path)) return send(TYPES['.js'], readFileSync(join(ROOT, normalize(path)), 'utf8').replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\//g, '/assets/vendor/pdfjs-3.11.174/').replace(/https:\/\/unpkg\.com\/mammoth@1\.8\.0\/mammoth\.browser\.min\.js/g, '/__mammoth.js'));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
-    if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (w.links && path === '/assets/read-link.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace('var ON = false;', 'var ON = true;').replace('https://api.atshack.com/job-feed', '/__links'));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
     send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};window.__mail = ${JSON.stringify(w.mail && w.user ? { email: w.user.email, user_metadata: w.user.user_metadata, created_at: w.user.created_at } : {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));

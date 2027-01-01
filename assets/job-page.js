@@ -259,9 +259,15 @@
       leave.replaceChildren(el('span', '', line)); if (again) leave.append(stay); else go.textContent = 'Leave now'; leave.append(go);
     }
 
+    // kept by hand (no Pro): the page names no follow-up day, asks for none and is never late
+    function byHand(s) {
+      if (!o.byHand) return s; var i = job.stage === 'interview' && moment(job.interview_at);
+      if (job.stage === 'applied') return { now: 'Applied' + (moment(job.applied) ? ' ' + say(moment(job.applied)) : '') + '.', next: '', more: '' };
+      return i && (s.thank || / sent\.$/.test(s.now)) ? { now: s.now.replace(/ Thank-you note sent\.$/, ''), next: 'How did it go?', more: 'Move the stage above when you hear from them.' } : s;
+    }
     function draw(typing) {
       if (!STAGES.some(function (s) { return s[0] === job.stage; })) job.stage = 'saved';
-      var name = words(job.title), where = [words(job.company), words(job.place)].filter(Boolean), url = link(job.url), s = standing(job), has = !!job.resume, posting = words(job.posting);
+      var name = words(job.title), where = [words(job.company), words(job.place)].filter(Boolean), url = link(job.url), s = byHand(standing(job)), has = !!job.resume, posting = words(job.posting);
       page.dataset.stage = job.stage; set(title, name || 'Untitled job'); title.classList.toggle('is-long', name.length > 70); if (name.length > 160) title.title = name; else title.removeAttribute('title');
       set(who, where.join('\u00a0\u00b7 ')); who.hidden = !where.length; out.hidden = !url; if (url) out.href = url; else out.removeAttribute('href'); facts.hidden = !url && !where.length && !o.edit;
       radios[job.stage].checked = true;
@@ -270,7 +276,7 @@
       set(askText, 'Your own experience, in the words this posting uses. You get a PDF and a Word file.');
       if (!has && !askPic.firstChild) root.ATSPaper.wait(askPic, { text: '' }).stop();
       resume.fill(job.resume); letter.fill(job.letter && (words(job.letter.text) || job.letter.pdf) ? job.letter : null); add.hidden = !has || !letter.box.hidden || o.addLetter === false;
-      meet.box.hidden = job.stage !== 'interview'; meet.fill(typing); follow.fill(typing); sent.hidden = !(s.thank && o.thanks); why.hidden = !(o.reasons && job.stage === 'closed'); if (whyPick.value !== (job.reason || '')) whyPick.value = job.reason || ''; follow.box.hidden = !!o.reasons && job.stage === 'closed'; quick.hidden = !s.offer; set(quick.lastChild, 'Use ' + say(inAWeek(), true));
+      meet.box.hidden = job.stage !== 'interview'; meet.fill(typing); follow.fill(typing); next.hidden = !!o.byHand && !(job.stage === 'interview' || job.stage === 'closed'); sent.hidden = !(s.thank && o.thanks); why.hidden = !(o.reasons && job.stage === 'closed'); if (whyPick.value !== (job.reason || '')) whyPick.value = job.reason || ''; follow.box.hidden = !!o.byHand || !!o.reasons && job.stage === 'closed'; quick.hidden = !s.offer; set(quick.lastChild, 'Use ' + say(inAWeek(), true));
       if (area.value !== (job.notes || '') && !('notes' in waiting)) { area.value = job.notes || ''; if (page.isConnected) grow(); }
       fold.hidden = !posting; none.hidden = !!posting; post.hidden = !posting && !!o.quietPosting; set(postText, posting); set(sum.children[1], fold.open ? 'Hide' : 'Show'); shut.hidden = posting.length < 1500;
       show();

@@ -61,7 +61,7 @@
   .dash .apps-h>p,.dash .apps-h .apps-h__say{min-height:45px}.apps-h__say p+p::before{content:none}
   .bd,.bd--mine{grid-template-columns:minmax(0,1fr)}.bd__c{min-height:0}
   .dash .jobs-home .jobs-find{position:relative;top:auto;right:auto;display:block;width:auto;margin:0 0 20px}.dash .jobs-home .jobs-find[hidden]{display:none}.dash .jobs-home .jobs-find input[type=text]{width:100%;font-size:16px}
-  .bd-sv__say,.bd__c--saved .bc .bc__line{display:none}.bd__c--saved .bc{grid-template-columns:minmax(0,1fr) auto}.bd__c--saved .bc__top{gap:14px}.dash #jobsHome .bd__c--saved .bc__do .job-btn{white-space:normal;max-width:132px}
+  .bd-sv__say,.bd__c--saved .bc .bc__line{display:none}.bd__c--saved .bc{grid-template-columns:minmax(0,1fr) auto}.bd__c--saved .bc__top{gap:14px}.dash #jobsHome .bd__c--saved .bc__do .job-btn{white-space:normal;max-width:132px}.bd__c--saved .bc:has(.bc__do--two){grid-template-columns:minmax(0,1fr);row-gap:10px}.dash #jobsHome .bd__c--saved .bc__do--two .job-btn{max-width:none}
   .bd-past__l{grid-template-columns:minmax(0,1fr)}.dash .bd-past__go{flex-wrap:wrap;gap:6px 12px}.bd-past__say{order:3;width:100%;margin:0}.bd-pro{padding:4px 2px}
 }
 .side-dim{position:fixed;inset:0;z-index:50;background:#0a1a3352;animation:side-dim .22s ease-out}.side-dim[hidden]{display:none}

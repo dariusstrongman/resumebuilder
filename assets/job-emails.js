@@ -283,7 +283,8 @@
         if (i.full) { var b = button('je-pick', i.label, function () { picked = i.id; if (shown.id !== i.id) show(i); }); b.dataset.email = i.id; list.appendChild(b); }
         else list.appendChild(el('span', 'je-pick je-pick--pro', i.label)).appendChild(el('small', '', 'Pro'));
       });
-      var locked = items.some(function (i) { return !i.full; });
+      if (opts.openOnly) [].forEach.call(list.querySelectorAll('.je-pick--pro'), function (x) { x.remove(); });      // the list kept by hand has no locked rows
+      var locked = !opts.openOnly && items.some(function (i) { return !i.full; });
       more.textContent = ''; more.hidden = !locked;
       if (locked) { more.appendChild(document.createTextNode('Pro includes all of these emails. ')); if (typeof opts.upgrade === 'function') more.appendChild(button('je-link', 'See Pro', function () { opts.upgrade(); })); }
       sheet.hidden = !mine;

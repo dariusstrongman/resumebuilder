@@ -398,5 +398,7 @@ export function judge(job, count, p) {
   raw = Math.min(raw, limit); const down = gaps.reduce((x, g) => x * (g.down || 1), 1); if (down < 1) raw = Math.max(Math.min(raw, 40), raw * down);
   const plain = gaps.filter((g) => g.cap).sort((a, b) => a.cap - b.cap); let cap = 100; plain.forEach((g, i) => { cap = i ? cap * (.5 + g.cap / 200) : g.cap; });
   const over = !gaps.length && p.years !== null && p.years >= 10 && (p.level ?? 1) >= 2 && (levelOf(job.title) ?? 1) <= 1 && !(h.opt || []).some((o) => o[0] >= 3);
-  return { pct: Math.max(1, Math.min(99, Math.round(plain.length ? Math.min(raw, cap * (.6 + .4 * raw / 100)) : raw * (over ? .9 : 1)))), gaps: plain.concat(gaps.filter((g) => !g.cap)).filter((g) => g.text).map(({ kind, text }) => ({ kind, text })), unsure, over, low: plain.length > 0 || limit <= 50, facts };
+  // what keeps a resume that shows everything under 100: the largest part of it, by name. Nothing about the person: 'little' the posting names one or two things only, 'asks' years, school or a level are asked for and not plainly there, 'work' the titles of their jobs, 'title' the title they look for
+  const lost = [3 * (.85 - kin(p, job)), job.want === undefined ? 0 : 2 * (1 - job.want)], rest = whole < 3 ? 'little' : gaps.length || limit < 100 || facts.some((f) => f[0] !== 'have') ? 'asks' : over || Math.max(...lost) < .2 ? undefined : lost[0] >= lost[1] ? 'work' : 'title';
+  return { rest, pct: Math.max(1, Math.min(99, Math.round(plain.length ? Math.min(raw, cap * (.6 + .4 * raw / 100)) : raw * (over ? .9 : 1)))), gaps: plain.concat(gaps.filter((g) => !g.cap)).filter((g) => g.text).map(({ kind, text }) => ({ kind, text })), unsure, over, low: plain.length > 0 || limit <= 50, facts };
 }

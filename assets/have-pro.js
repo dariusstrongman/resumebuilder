@@ -85,7 +85,7 @@
     var said = document.querySelector('[data-member-line]'); if (said) said.textContent = words(info);
     if (hero && !said) { var p = document.createElement('p'); p.dataset.memberLine = ''; p.style.cssText = 'margin:0 0 12px;font-weight:700'; p.textContent = words(info); hero.closest('.acts').before(p); undo.push(function () { p.remove(); }); }
     var end = document.querySelector('.close [data-member="plan"]'), ask = end && end.closest('.close').querySelector('p');
-    if (ask && !ask.dataset.member) { var asks = ask.textContent; ask.dataset.member = 'line'; ask.textContent = words(info) + ' Your resumes, your tracker and your plan are in your account.'; undo.push(function () { ask.textContent = asks; delete ask.dataset.member; }); }
+    if (ask && !ask.dataset.member) { var asks = ask.textContent; ask.dataset.member = 'line'; ask.textContent = words(info) + ' Your resumes, your applications and your plan are in your account.'; undo.push(function () { ask.textContent = asks; delete ask.dataset.member; }); }
     document.dispatchEvent(new CustomEvent('atshack:member', { detail: info }));
     return made;
   }
