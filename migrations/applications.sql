@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════
--- Applications tracker (Pro feature)
+-- Applications: the list is for everybody with an account, reminders are Pro (applications_free.sql)
 -- Run in Supabase SQL Editor for project: jjiizicwjldusuteffnb
 -- ════════════════════════════════════════════════════════════════════════
 

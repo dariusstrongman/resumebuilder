@@ -63,7 +63,7 @@ if (!child) {
   same('no company on the resume: ask', fit([R({ target_company: null })]), ['r', false]);
   same('another company, older than the order, already used, or from the Builder: never', [fit([R({ target_company: 'Maple & Main' })]), fit([R({ created_at: '2026-12-30T11:00:00Z' })]), fit([R()], [{ resumeId: 'r' }]), fit([R({ built: true })])], [null, null, null, null]);
   const js = ['jobs.js', 'jobs-page.js', 'apps-board.js'].map((f) => readFileSync(join(ROOT, 'assets', f), 'utf8')), page = readFileSync(join(ROOT, 'account.html'), 'utf8'), sql = readFileSync(join(ROOT, 'reports/dash-final-1230/proposed.sql'), 'utf8');
-  ok('one switch, set to Pro', (js.join('').match(/WHO_CAN_USE_JOBS = 'pro';/g) || []).length === 1);
+  ok('one switch, open to everybody with an account', (js.join('').match(/WHO_CAN_USE_JOBS = 'everyone';/g) || []).length === 1);
   ok('only the store touches the table', !/from\('applications'\)/.test(js[1] + page) && js[0].split('\n').filter((l) => /from\('applications'\)\.(select|update|delete)/.test(l)).every((l) => /user_id/.test(l)));
   ok('stored text is never written as HTML', !/innerHTML|insertAdjacentHTML|outerHTML|document\.write/.test(js.join('').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   ok('no em dash, no word about AI', !/\u2014|&mdash;|\bAI\b/.test(js.join('') + page.slice(page.indexOf('<main')).replace('are never used to train an AI model', '')));      // the promise in Settings is the one place that has to name it
@@ -313,13 +313,10 @@ async function walk(E, width) {
     ok(n + 'an outside address is not reached', (await t.js("fetch('https://www.atshack.com/robots.txt', { mode: 'no-cors' }).then(() => 'reached', () => 'not reached')")) === 'not reached');
   });
   test('new account', { t: { ...NAME, ...PACK }, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, created_at: new Date().toISOString() } }, async (t, w, n) => {
-    ok(n + 'Applications is the first tab, no list of first steps, no empty box', (await t.text('[role=tab][aria-selected=true]')).trim() === 'Applications' && !/Getting started|Hide this list/.test(await t.text('main')) && !(await t.seen('#listPart')) && !(await t.seen('.svr-row')) && !(await t.seen('.bd')));
+    ok(n + 'Applications is the first tab, no list of first steps, no empty box', (await t.text('[role=tab][aria-selected=true]')).trim() === 'Applications' && !/Getting started|Hide this list/.test(await t.text('main')) && !(await t.seen('.svr-row')) && !(await t.seen('.bc')));
     ok(n + 'greeted as new, nothing shown as done, nothing opened by itself', /^Welcome,\s+Riley/.test(await t.js("document.getElementById('welcomeTitle').textContent")) && !(await t.js("!!document.querySelector('dialog[open], .modal:not([hidden])')")));
-    ok(n + 'no jobs were read', !w.log.some((q) => q.table === 'applications'));
-    await adding(t); await t.type('#addText', 'https://jobs.example.com/12'); ok(n + 'a link alone: says what to do', /can.t open links/.test(await t.text('#addHint')) && !(await t.seen('#addFields')));
-    await t.click('#addGo'); ok(n + 'and does not leave the page without a posting', /Paste the posting/.test(await t.text('#addMsg')));
-    await adding(t); await t.js(`(() => { const b = document.getElementById('addText'); b.value = ${JSON.stringify(POSTING)}; b.dispatchEvent(new Event('input')); })()`); ok(n + 'a posting is recognized, the price is on the button', /Shift Lead at Juniper Freight/.test(await t.text('#addHint')) && /^Tailor my resume/.test(await t.text('#addGo')));
-    await t.click('#addGo'); await t.until("location.pathname === '/tailor/'"); await t.until("/Forklift certification/.test((document.getElementById('go-job') || {}).value || '')"); ok(n + 'the Tailor page has the posting', true);
+    ok(n + 'the list is theirs, and empty', w.log.some((q) => q.table === 'applications') && /^Jobs you save or apply to show up here\./.test(await t.text('#jobsEmpty')) && !/part of Pro/.test(await t.text('main')), await t.text('#jobsEmpty'));
+    await adding(t); await t.js(`(() => { const b = document.getElementById('addText'); b.value = ${JSON.stringify(POSTING)}; b.dispatchEvent(new Event('input')); document.getElementById('addGo').click(); })()`); await t.until("document.querySelector('.bd__c--sent .bc')"); ok(n + 'a posting adds the job, with its name', w.t.applications.some((r) => r.role === 'Shift Lead' && r.company === 'Juniper Freight' && !r.follow_up_at), w.t.applications);
   }, { shot: 'new-account' });
   test('one resume, free', { t: { ...NAME, resumes: [resume(0)] } }, async (t, w, n) => {
     await atResumes(t); ok(n + 'the last resume, its day, its price', /Operations Manager at Larkspur/.test(await newest(t)) && /\w+ \d+/.test(await t.text('.svr-row--new .svr-day')) && /\$1/.test(await t.text('.svr-cost')));
@@ -330,8 +327,8 @@ async function walk(E, width) {
   }, { shot: 'free-one-resume' });
   test('code pack', { t: { ...NAME, ...PACK, resumes: [resume(0)] } }, async (t, w, n) => { await atResumes(t); ok(n + 'credits, not dollars', /Uses 1 of your 7/.test(await t.text('.svr-cost')) && (await t.text('#planTag')) === '7 resumes left', [await t.text('.svr-cost'), await t.text('#planTag')]); });
 
-  test('open to everyone', { t: { ...NAME, resumes: [resume(1)], resumego_sessions: sessions(1), applications: many().slice(0, 4) }, everyone: true }, async (t, w, n) => {
-    ok(n + 'the same page with the switch the other way: the board and the price', (await t.js("document.querySelectorAll('.bc').length")) === 4 && !(await t.seen('#proLine')) && (await t.js("document.querySelector('.bc[data-job=j-000] .bc__do').textContent")) === 'Tailor my resume, $1', await t.js("document.querySelector('#board').innerText"));
+  test('open to everyone', { t: { ...NAME, resumes: [resume(1)], resumego_sessions: sessions(1), applications: many().slice(0, 4) } }, async (t, w, n) => {
+    ok(n + 'without Pro: the same board, by hand', (await t.js("document.querySelectorAll('.bc').length")) === 4 && (await t.js("document.querySelector('.bc[data-job=j-000] .bc__do').textContent")) === 'OpenI applied', await t.js("document.querySelector('#board').innerText"));
     await openJob(t, 'j-000'); ok(n + 'the job has the price too', /Tailor my resume for this job, \$1/.test(await t.text('.jp')));
   }, { shot: 'free-tracker-open' });
 
@@ -472,7 +469,7 @@ async function walk(E, width) {
   });
 
   test('jobs did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'applications' }, async (t, w, n) => { ok(n + 'says so, the rest of the page works', /could not load your jobs/.test(await t.text('#listPart'))); await atResumes(t); await t.js("location.hash = '#jobs'"); await pause(200); w.fail = null; await t.click('#jobsRetry'); await t.until("document.querySelectorAll('.bc').length > 3"); });
-  test('plan did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'subscriptions' }, async (t, w, n) => ok(n + 'a Pro member is not told to buy Pro', /could not check your plan/.test(await t.text('#listPart')) && !/part of Pro|\$1/.test(await t.text('main')), await t.text('main')));
+  test('plan did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'subscriptions' }, async (t, w, n) => ok(n + 'the list is there, and a Pro member is not told to buy Pro', (await t.js("document.querySelectorAll('.bc').length")) > 3 && !/part of Pro|See Pro|\$1\b/.test(await t.text('main')), await t.text('main')));
   test('resumes did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'resumes' }, async (t, w, n) => { ok(n + 'the jobs still work', (await t.js("document.querySelectorAll('.bc').length")) > 3); await t.click('#tabResumes'); await t.until("/could not load your resumes/.test(document.getElementById('resumeHost').innerText)"); });
 
   test('refresh moves nothing', pro({ applications: many() }), async (t, w, n) => {

@@ -21,7 +21,7 @@ await part('free, told once', async () => {
 });
 await part('the same words', async () => {
   await go('#plan'); const t = await has('Plan', '#planView', SAY, '50 tailored resumes a month, each with a cover letter', 'Automatic tracking and reminders'); ok('Plan: Autopilot, resumes, tracking', t.indexOf(SAY) < t.indexOf('50 tailored resumes a month, each') && t.indexOf('50 tailored resumes a month, each') < t.indexOf('Automatic tracking and reminders'), t.slice(0, 500)); await p.locator('#planCard').scrollIntoViewIfNeeded(); await shot('plan');
-  await go('#jobs'); await has('Applications', '#jobsView', SAY); await shot('free-applications');
+  await go('#jobs'); ok('Applications, empty and free: one plain sentence, no offer', /Jobs you save or apply to show up here/.test(await text('#jobsView')) && !/Autopilot|Pro\b/.test(await text('#jobsView')), await text('#jobsView')); await shot('free-applications');
   for (const [at, s] of [['/pricing.html', '.pcard'], ['/pro.html', 'body']]) { await p.goto(B + at); await settle(); const x = await text(s); ok(at + ': the same words, first', x.includes(SAY) && x.indexOf(SAY) < x.indexOf('Automatic tracking and reminders'), x.slice(0, 600)); await p.evaluate(() => { const x = [...document.querySelectorAll('.pcard li')].find((l) => /Autopilot/.test(l.textContent)); if (x) x.scrollIntoView({ block: 'center' }); }); await shot(at.slice(1, -5)); }
 });
 await part('their resume', async () => { await go('#feed'); await p.waitForSelector('.jf-addcv'); await p.locator('.jf-addcv button, .jf-addcv a').first().click(); await settle(); await p.setInputFiles('dialog.own-box input[type=file]', here('../tests/papers/one-page.docx')); await settle(5000); });

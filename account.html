@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/assets/account.css?v=1231new">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231walk2"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/apps-board.css?v=0101free">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101did">
@@ -45,8 +45,8 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '0101auto', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '0101remote', 'job-search.css': '0101remote', 'job-feed.js': '0101same', 'job-feed.css': '0101did2', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101auto', 'autopilot-page.css': '0101auto', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '0101auto', 'settings-page.js': '0101auto', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231critic', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'job-search.js': '0101remote', 'job-search.css': '0101remote', 'job-feed.js': '0101join', 'job-feed.css': '0101join', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101auto', 'autopilot-page.css': '0101auto', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '0101join', 'settings-page.js': '0101auto', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '0101join', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -279,7 +279,6 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 </section>
                 <section class="apps-none" id="jobsEmpty" aria-labelledby="emptyTitle" hidden><p><b id="emptyTitle">No applications yet.</b> <span id="emptySay">Jobs you apply to or save show up here.</span></p><button type="button" class="g-btn g-btn--main" id="emptyFind">Add a job</button></section>
                 <section class="account-section part find" id="findPart" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
-                <p class="quiet-line" id="proLine" hidden>Automatic tracking and reminders: every job with its resume, its stage and a day to follow up. It is part of Pro. <a href="#plan">See your plan</a></p>
                 </div>
                 <div id="jobHost" hidden></div>
                 <div class="job-wait" id="jobWait" aria-hidden="true" hidden><i class="sk sk--mid"></i><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--btn"></i></div><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div></div>
@@ -321,7 +320,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                             <li><div><b>A resume tailored to each job</b><p>Give us the posting and we rewrite your resume for that job. 50 a month, as PDF and Word.</p></div><a class="g-link" href="/tailor/" data-pay="covered">Tailor one</a></li>
                             <li><div><b>A cover letter with each one</b><p>Tick the box when you tailor. It is included.</p></div></li>
                             <li><div><b>Every resume saved</b><p>Read it, change it or download it again.</p></div><a class="g-link" href="#resumes">My resumes</a></li>
-                            <li><div><b>One list for all your jobs</b><p>With its resume, its stage and a day to follow up.</p></div><a class="g-link" href="#jobs">My applications</a></li>
+                            <li><div><b>A list that updates itself</b><p>Sent, replies and interviews, with a reminder to follow up.</p></div><a class="g-link" href="#jobs">My applications</a></li>
                         </ul>
                     </section>
                     <section class="buy g-card" id="planCard" aria-labelledby="planCardH">
@@ -517,12 +516,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231j0354"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231j0354"></script><script src="/assets/did-this.js?v=0101a"></script>
-<script src="/assets/jobs.js?v=1231j0354"></script>
+<script src="/assets/jobs.js?v=0101free"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231week"></script>
-<script src="/assets/plan-page.js?v=0101auto"></script><script src="/assets/settings-page.js?v=0101auto"></script>
+<script src="/assets/plan-page.js?v=0101free2"></script><script src="/assets/settings-page.js?v=0101auto"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=0101auto"></script>
+<script src="/assets/jobs-page.js?v=0101free"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -951,6 +950,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             left.push(o);
             questions.push({ job: j, resume: hit.resume, yes: function() { link(o, j, hit.resume); }, no: function() { writeOrders(readOrders().map(function(x) { return x.job === o.job ? Object.assign({}, x, { no: (x.no || []).concat(hit.resume.id) }) : x; })); bringResumesHome(); } });
         });
+        if (!isPro && !planFailed) keepTailored(known, questions.map(function(q) { return q.resume.id; }).concat(left.length ? known.filter(function(r) { return left.some(function(o) { return Date.parse(r.created_at) > o.at - 60000; }); }).map(function(r) { return r.id; }) : []));
         writeOrders(left); jobsPage.ask(questions.filter(function(q, i) { return questions.findIndex(function(z) { return z.resume.id === q.resume.id; }) === i; }));
         function link(o, j, r, told) {
             jobStore.save(j.id, { resumeId: r.id }).then(function() {
@@ -960,6 +960,17 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 if (!told) bringResumesHome();
             }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]], true); });
         }
+    }
+    // A resume made for a job on the Tailor page itself: the job goes into their list as saved, once. Its row gets the id of the resume, so two tabs make one row; what they took out stays out
+    function keepTailored(known, asked) {
+        var KEY = 'atshack:homed', done = []; try { var was = JSON.parse(localStorage.getItem(KEY) || 'null'); if (was && was.user === user.id) done = was.ids; } catch (e) {}
+        var jobs = jobStore.jobs(), m = ATSJobs.model, fresh = known.filter(function(r) { return !r.built && r.target_role && !resumeName(r).derived && Date.now() - Date.parse(r.created_at) < 864e5 && done.indexOf(r.id) < 0 && asked.indexOf(r.id) < 0; }); if (!fresh.length) return;
+        fresh.forEach(function(r) {
+            if (jobs.some(function(j) { return j.resumeId === r.id; })) return; var role = ATSSavedResumes.storedRole(r.target_role) || r.target_role;
+            var twin = jobs.filter(function(j) { return m.plain(j.title) === m.plain(role) && m.plain(j.company) === m.plain(r.target_company); })[0];
+            (twin ? twin.resumeId ? Promise.resolve() : jobStore.save(twin.id, { resumeId: r.id }) : jobStore.add(r.id, { title: String(role).slice(0, 200), company: r.target_company || '', stage: 'saved', resumeId: r.id })).catch(function() {});
+        });
+        try { localStorage.setItem(KEY, JSON.stringify({ user: user.id, ids: done.concat(fresh.map(function(r) { return r.id; })).slice(-50) })); } catch (e) {}
     }
     // back on this tab after an order in another one, or with the browser's Back button
     async function lookAgain() { if (!readOrders().length) return; try { await store.refresh(); paintResumes(); bringResumesHome(); } catch (e) {} }
@@ -1029,12 +1040,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); return id;
     }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
-    var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed), applySoon = applyOn;
+    var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && isPro && canUse && !jobStore.failed), applySoon = applyOn;
     jobsPage = ATSJobsPage.mount({
         applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; }, spent: function() { return applying && applying.spent ? applying.spent() : ''; },
-        applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
+        applySlot: window.ATS_APPLY && isPro && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
         later: function(tabs, f) { when(tabs).then(f); },
-        store: jobStore, uid: user.id, open: canUse, kept: function() { return ATSJobs.count(sb, user.id); }, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
+        store: jobStore, uid: user.id, open: canUse, unsure: planFailed, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
@@ -1137,7 +1148,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', uses 1 of ' + totalCredits : ' for $1'; },
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one', until: isPro ? newOnes() : '', pack: priceAt('#packSell') }; },
-            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }, prices: function() { var x = document.querySelector('#proSell .buy__price'), all = x && x.textContent.match(/\$\d+/g) || []; return [all[0] || '$15', all[1] || '$99']; }
+            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }, went: jobsPage, prices: function() { var x = document.querySelector('#proSell .buy__price'), all = x && x.textContent.match(/\$\d+/g) || []; return [all[0] || '$15', all[1] || '$99']; }
         });
         jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); own.onChange(function() { feed.stale(true); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();

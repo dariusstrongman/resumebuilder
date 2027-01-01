@@ -12,6 +12,7 @@
  *   paper(node, { pdf, label }) shows a resume inside the panel (ATSPaper.pages)
  *   host: a node of the page (the dashboard: #jobPanel). Then the panel stands in it: the page shows it, keeps its address and its focus, and closes it with close()
  *   told(what, changes): the page keeps an answer of the person itself, closes the panel, moves the card and offers Undo. what: wait, interview, offer, no, up
+ *   byHand: without Pro, so nothing here promises a reminder
  *   words: { sent, news, used }, top(node, state), end(node, state): what the page adds over and under the parts here      kept: { rows } the answers that stand in the notes of the job      again: true when a closed one can go back
  * A card says who it is with data-app="<id>": the focus goes back there, also when the board has drawn its cards again.
  * The panel says only what our server said. "Nothing was sent" needs fileOut: 0 from the server. What is not confirmed is never sent again from here.
@@ -373,12 +374,12 @@
   function never(a) { var j = job(a); return j.stage === 'closed' && !j.reason && !j.applied && !a.x.state; }
   function newsPart(a, k) {
     if (never(a)) return null;
-    var s = section(k === 'offer' ? 'Did that change?' : k === 'no' ? 'Did they write back?' : k === 'interview' ? 'How did it go?' : 'Did they answer?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait') || z[0] === 'up' && !(k === 'no' && calls.told)); });
+    var s = section(k === 'offer' ? 'Did that change?' : k === 'no' ? 'Did they write back?' : k === 'interview' ? 'How did it go?' : 'Did they answer?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait') || z[0] === 'wait' && calls.byHand || z[0] === 'up' && !(k === 'no' && calls.told)); });
     if (m) { var w = el('p', '', m.words); w.tabIndex = -1; w.dataset.key = 'said'; s.append(add(el('div', 'pn-said'), w, m.was && button('Undo', undo, 'undo'))); }
     if ((k === 'offer' || k === 'no' && !calls.told) && !a.more) { s.append(acts(button('Change it', function () { a.more = true; a.focus = 'news-' + list[0][0]; paint(); }, 'more'))); return s; }
     // the two that count as buttons, the rest one press away
     var g = el('div', 'pn-news'), q = el('div', 'pn-news pn-news--quiet'), first = k === 'interview' ? ['offer', 'no'] : k === 'sent' || k === 'yours' ? ['interview', 'no'] : list.map(function (z) { return z[0]; }); [g, q].forEach(function (z) { z.setAttribute('role', 'group'); z.setAttribute('aria-labelledby', 'pn-news'); });
-    list.forEach(function (z) { var main = first.indexOf(z[0]) >= 0; (main ? g : q).append(button(z[1], function (y, b) { news(y, z[0], b); }, 'news-' + z[0], main ? '' : 'pn-plain')); }); s.append(g); if (q.firstChild && !a.other) s.append(button('Something else', function () { a.other = true; a.focus = q.firstChild.dataset.key; paint(); }, 'other', 'pn-plain')); else if (q.firstChild) s.append(q); return s;
+    list.forEach(function (z) { var main = first.indexOf(z[0]) >= 0; (main ? g : q).append(button(z[0] === 'up' && calls.byHand ? 'Move it back to Applied' : z[1], function (y, b) { news(y, z[0], b); }, 'news-' + z[0], main ? '' : 'pn-plain')); }); s.append(g); if (q.firstChild && !a.other) s.append(button('Something else', function () { a.other = true; a.focus = q.firstChild.dataset.key; paint(); }, 'other', 'pn-plain')); else if (q.firstChild) s.append(q); return s;
   }
   // when the interview is, asked in the box on top. In the person's own page there is no Skip: leaving it empty is that
   function dayForm(a) {
