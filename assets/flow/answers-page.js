@@ -44,8 +44,8 @@
       return Promise.race([Promise.resolve(all), new Promise(function (yes) { setTimeout(yes, 12000, []); })]).catch(function () { return []; });      // without them only "From your resume" is missing
     }
     function fresh() { f = S.make(now.me, got, o.who ? o.who() : {}, now.yesWords); }
-    function ready() { return !!(now.me && now.me.approved); }
-    function tell() { if (!ready() || !S) return; var all = S.items(f), m = all.filter(function (i) { return !i.done; }).length; document.dispatchEvent(new CustomEvent('atshack:answers', { detail: { missing: m, all: all.length } })); }
+    function ready() { return !!(now.me && (now.me.approved || now.me.picked)); }      // picked: they answered on the way to their first application (01-01)
+    function tell() { if (!ready() || !now.me.approved || !S) return; var all = S.items(f), m = all.filter(function (i) { return !i.done; }).length; document.dispatchEvent(new CustomEvent('atshack:answers', { detail: { missing: m, all: all.length } })); }
     function peek() { if (root.ATSDashTabs && ATSDashTabs.name() === 'settings' && now.view !== 'answers' && !f) read().then(tell, function () {}); }
     document.addEventListener('atshack:tab', peek); setTimeout(peek);
     root.addEventListener('hashchange', function () { if (location.hash !== '#answers') flush(); }); root.addEventListener('pagehide', flush);

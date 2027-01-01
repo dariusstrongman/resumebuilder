@@ -72,7 +72,7 @@
     var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', quiet = 0, chain = Promise.resolve(), waits = 0, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
     document.addEventListener('pointerdown', function () { touch(1); }, true); document.addEventListener('keydown', function () { touch(1); }, true); document.addEventListener('scroll', function () { touch(0); }, { passive: true, capture: true });
 
-    var K = root.ATSApplyKnown || { topic: function () { return ''; }, prefill: function () { return null; }, learn: function () { return null; }, private_: function () { return false; }, LEGAL: [] }, knows_ = {}, privGone = false, privData = null;
+    var K = root.ATSApplyKnown || { topic: function () { return ''; }, prefill: function () { return null; }, learn: function () { return null; }, private_: function () { return false; }, LEGAL: [] }, knows_ = {}, privGone = false, privRedo = '', privData = null;
     function card(id) { return jobs.filter(function (x) { return x.id === id; })[0] || null; }
     function name(x) { return [x.title, x.company].filter(Boolean).join(' at '); }
     function stopped(x) { return x.state === 'needs you' && x.code === 'stopped'; }
@@ -177,7 +177,7 @@
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); tidy(x); if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); locals().forEach(function (p) { if (p.unsure && !--p.unsure) { p.posted = false; p.maybe = !!p.clearing; p.why = p.clearing ? 'We could not see how the last try ended, so we did not start again. Check your email, then press Try again.' : 'It did not start. Nothing was sent.'; p.clearing = false; } }); letGo(); resend(); Object.keys(wantOut).forEach(function (id) { var p = wantOut[id]; if (card(id)) { delete wantOut[id]; setTimeout(function () { takeOut(p); }); } else if (!mines[id] || !mines[id].unsure) { delete wantOut[id]; if (mines[id] === p) delete mines[id]; o.say(BLIND); } });
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. ' + (onItsWay() ? 'This page shows how it stands when you are online again.' : 'Nothing is sent without you.') : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length || state(x) === 'check'; })) readMe().then(function () { shown = ''; paint(); }, function () {});
-      jobs.forEach(function (x) { if (state(x) === 'check' || todo(x).length) knowCard(x); });
+      jobs.forEach(function (x) { if (state(x) === 'check' || todo(x).length) knowCard(x); if (privRedo === x.id && state(x) === 'check' && !busy[x.id] && !mines[x.id]) { privRedo = ''; again(x); } });
       paint(); var going = moving() || Object.keys(mines).some(function (id) { return mines[id].unsure; }) || unsaved() || locals().some(function (p) { return p.unsure; }) || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
       if (!signedOut && (missed ? missed < 20 && !document.hidden : going)) timer = setTimeout(look, document.hidden ? 20000 : missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
     }
@@ -278,8 +278,10 @@
       delete wantOut[id];
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), all: !!(allow && allow.all), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id]; noteWith(id, { go: 1 }); noteGoing(); noted();
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: p.consent.version, words: job.agree && job.agree.all || allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
-      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); p.going = run(p); return true;
+      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); p.going = run(p); firstTime(p); return true;
     }
+    // the very first one: its panel opens with the small private screen while we start, so the choice is there before the form is filled in
+    function firstTime(p) { if (!K.privateBox || p.consent || privGone) return; (meState === 'ok' ? Promise.resolve() : readMe()).then(function () { if (privAsks() && mines[p.id] === p && !p.why && !view) { if (o.quiet) o.quiet(/^We\u2019re on it/); open(p.id); } }, function () {}); }
     async function run(p) {
       var id = p.id, job = p.job;
       try {
@@ -694,6 +696,8 @@
       go_ = button('submit-btn', 'Go on', function () {
         privGone = true; me = Object.assign({ profile: {}, yes: null }, me, { facts: Object.assign({}, me && me.facts, f), picked: true }); var mine = {}; K.FOUR.concat('hispanic').forEach(function (k) { if (f[k] !== undefined) mine[k] = f[k]; });
         chain = chain.then(readMe).then(function () { me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, mine); me.picked = true; return o.calls.saveMe(me); }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { o.say('Your choices were not saved. They stay empty on forms. You can set them in My answers.', null, true); });
+        // chosen after this form was filled in: once more, with it. "Prefer not to say" and left empty are the same answer
+        if (card(now) && K.FOUR.some(function (k) { return f[k] !== 'decline'; })) { privRedo = now; var id_ = now; chain.then(function () { soon(); var x = card(id_); if (x && state(x) === 'check' && privRedo === id_) { privRedo = ''; o.say('We add your choices to this form. It takes a moment.'); again(x); } }); }
         o.view.dataset.key = ''; shown = ''; paint(); page(true);
       }, 'private'); add(c, add(el('div', 'jf-acts'), go_));
     }
