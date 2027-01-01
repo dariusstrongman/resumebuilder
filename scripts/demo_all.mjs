@@ -24,15 +24,21 @@ function jobOf(text, id) {
   const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
 }
 const needsOf = (t) => (String(t || '').split(/requirements:?/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years|what you get|insurance|paid time/i.test(x)).slice(0, 6);
-function resumeOf(j) {
+/** the name and the contact line of the resume they gave, so what comes back is theirs at the top; Jordan's when there is none */
+function topOf(text) {
+  const own = typeof w === 'object' && w && w.t && (w.t.own_resumes || [])[0], l = String(text || own && own.body || '').replace(/\*\*/g, '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
+  const at = l.findIndex((x) => /\S+@\S+\.\S+|\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.test(x)), name = l[0] || ''; if (at < 1 || l[at].length > 110 || !/^[\p{L}.' -]{4,40}$/u.test(name)) return ['Jordan Sample', 'Dallas, TX | 214-555-0142 | sample.person@example.com'];
+  return [name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : name, l[at]];
+}
+function resumeOf(j, text) {
   const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, '');
-  return ['**Jordan Sample**', j.title, 'Dallas, TX | 214-555-0142 | sample.person@example.com', '', 'PROFESSIONAL SUMMARY',
+  const top = topOf(text); return ['**' + top[0] + '**', j.title, top[1], '', 'PROFESSIONAL SUMMARY',
     `${base} with 6 years of experience, ready for the ${j.title} role${j.company ? ' at ' + j.company : ''}. Known for ${needs[0]} and ${needs[1]}, steady work and clear notes.`, '', 'PROFESSIONAL EXPERIENCE',
     `**${base}, Sample Street Group, Dallas, TX** | Apr 2022 - Present`, ...k.duties.map((x) => '- ' + x + '.'), '- Cut repeat errors by 18% with a short daily checklist.', '- Train 4 new people a year.',
     `**${base}, Made-Up Partners, Irving, TX** | Jun 2020 - Mar 2022`, `- Used ${needs[2] || needs[0]} and ${needs[3] || needs[1]} every day.`, '- Answered questions the same day and followed up.', '- Kept records complete for two yearly reviews.', '- Filled in for the team lead during vacations.', '',
     'SKILLS', 'Core: ' + needs.join(', '), 'Languages: Spanish (conversational)', '', 'EDUCATION', 'Associate degree, Made-Up Community College, Dallas, TX, 2020'].join('\n');
 }
-const letterOf = (j) => { const k = kindOf(j.title); return `Jordan Sample\nDallas, TX | 214-555-0142 | sample.person@example.com\n\nDear Hiring Manager,\n\nI would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have done this work in Dallas, with ${k.needs[0]} and ${k.needs[1]} in every week of it.\n\nLast year we cut repeat errors by 18% with a short checklist we filled in every morning. I would bring that habit with me, along with a calm way of training new people.\n\nThank you for reading. I would be glad to talk.\n\nSincerely,\nJordan Sample`; };
+const letterOf = (j, text) => { const k = kindOf(j.title), top = topOf(text); return `${top[0]}\n${top[1]}\n\nDear Hiring Manager,\n\nI would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have done this work in Dallas, with ${k.needs[0]} and ${k.needs[1]} in every week of it.\n\nLast year we cut repeat errors by 18% with a short checklist we filled in every morning. I would bring that habit with me, along with a calm way of training new people.\n\nThank you for reading. I would be glad to talk.\n\nSincerely,\n${top[0]}`; };
 // a small, real Word file: stored parts in a zip
 function docx(text) {
   const x = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), run = (t, b, z) => `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b ? '<w:b/>' : ''}<w:sz w:val="${z}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
@@ -95,7 +101,7 @@ async function feed(b) {
 const buy = (what) => { const id = 'cs_test_' + randomUUID().replace(/-/g, ''); carts.set(id, { id, ...what }); return { body: { payment_url: ORIGIN + '/demo-checkout/' + id } }; };
 function finish(c) {      // the order is paid: make the resume once, save it, tie it to its job
   if (c.done) return c.done; const o = c.order, j = jobOf(o.job_posting, o.job_id), tidy = !o.job_posting;
-  const row = { id: randomUUID(), user_id: me, title: tidy ? 'Cleaned-up resume' : [j.title, j.company].filter(Boolean).join(', '), target_role: j.title, target_company: j.company || null, tailored_resume_text: resumeOf(j), cover_letter_text: o.include_cover_letter ? letterOf(j) : null, builder_json: null, created_at: at(), updated_at: at() };
+  const row = { id: randomUUID(), user_id: me, title: tidy ? 'Cleaned-up resume' : [j.title, j.company].filter(Boolean).join(', '), target_role: j.title, target_company: j.company || null, tailored_resume_text: resumeOf(j, o.resume), cover_letter_text: o.include_cover_letter ? letterOf(j, o.resume) : null, builder_json: null, created_at: at(), updated_at: at() };
   w.t.resumes.push(row); w.t.resumego_sessions.push({ id: randomUUID(), user_id: me, status: 'complete', stripe_session_id: c.id || 'PRO:' + row.id, result_resume_id: row.id, created_at: at() }); const a = o.job_id && w.t.applications.find((x) => x.id === o.job_id); if (a) a.resume_id = row.id;
   return c.done = { ...files(row), resume_id: row.id, email: o.user_email || w.user.email, ats_report: undefined };
 }
@@ -135,7 +141,7 @@ const sheet = (title, body) => ({ body: `<!doctype html><html lang="en"><head><m
 const back = '<a href="/account.html">Back to the dashboard</a>';
 function checkout(c) {
   const j = c.order && jobOf(c.order.job_posting, c.order.job_id), what = c.kind === 'pro' ? ['ATSHack Pro, ' + (c.plan === 'pro_yearly' ? 'yearly' : 'monthly'), c.plan === 'pro_yearly' ? '$99.00' : '$15.00'] : c.kind === 'pack' ? [c.deal ? '9 more resumes' : '10-pack of resumes', c.deal ? '$4.00' : '$5.00'] : [(c.order.job_posting ? 'Tailored resume' + (j.title ? ' for ' + j.title : '') : 'Resume cleanup') + (c.order.include_cover_letter ? ' and cover letter' : ''), c.order.include_cover_letter ? '$1.50' : '$1.00'];
-  return sheet('Checkout', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s payment page.${c.kind === 'tailor' ? ' The finished resume here is a made-up one for Jordan Sample, whatever you pasted or uploaded.' : ''}</p><dl><dt>${esc(what[0])}</dt><dd>${what[1]}</dd></dl><a href="/demo-pay/${c.id}">Continue as if paid</a><button class="l" onclick="history.back()">Go back without paying</button>`);
+  return sheet('Checkout', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s payment page.${c.kind === 'tailor' ? ' The finished resume here is made up. Only the name and the contact line are taken from yours.' : ''}</p><dl><dt>${esc(what[0])}</dt><dd>${what[1]}</dd></dl><a href="/demo-pay/${c.id}">Continue as if paid</a><button class="l" onclick="history.back()">Go back without paying</button>`);
 }
 function pay(c) {
   if (!c.paid) { c.paid = Date.now(); if (c.kind === 'pro') setPro(true, c.plan); if (c.kind === 'pack') { const n = c.deal ? 9 : 10, x = () => randomUUID().slice(0, 4).toUpperCase(); w.t.resumego_packs.push(c.pack = { id: randomUUID(), user_id: me, code: `PACK-${x()}-${x()}`, uses_remaining: n, uses_total: n, created_at: at() }); } }
