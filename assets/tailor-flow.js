@@ -247,7 +247,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     const options = { job, cover: cover.checked, pages: form.querySelector('[name="page_pref"]:checked')?.value,
       email: email.value, promo };
     window.setTailorSubmitting(true);
-    if (!promo) await window.planAnswer?.();
+    if (!promo) { await window.planAnswer?.(); options.promo = window.getPromoCode(); }   // their own 10-pack may have arrived while the plan was read
     let progress;
     let resume;
     let leaving = false;
