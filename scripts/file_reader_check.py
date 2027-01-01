@@ -122,6 +122,15 @@ with sync_playwright() as p:
                 except Exception as e: x = str(e)[:120]
                 ok('reader did not load' in x and 'Choose your resume file first' not in x, f'{t} press {press}: {x[:160]}')
             shot(g, f'missing-{u.strip("/").split(".")[0]}-{w}'); g.click('#graderError >> text=Paste text instead'); ok(g.evaluate("document.activeElement.id==='graderResumeText'"), t + ' paste opens'); done(g, t)
+        # Tailor without file-reader.js: a file opens the paste box at once, with one sentence, and the rest of the page still works
+        for f in ('good.pdf', 'good.docx'):
+            t = f'{a.engine} {w} /tailor/ {f} reader never comes'; g = page('/tailor/', w, ('/assets/file-reader.js',)); g.locator('#generate input[type=file]').first.set_input_files(f'{a.files}/{f}')
+            try:
+                g.wait_for_selector('#go-cv:visible', timeout=9000); g.wait_for_timeout(300); x = g.inner_text('#generate'); ok(x.count('We could not open your file. Paste your resume text here instead.') == 1, t + ' words: ' + x[:200])
+                ok(g.evaluate("document.activeElement.id==='go-cv'") or w < 821, t + ' the cursor is in the box'); shot(g, f'missing-tailor-{w}-{f}'); event(g, f, t, 'tailor')
+                g.fill('#go-cv', 'Alex Example\n' + 'Ran the forklifts and the weekly counts. ' * 5); g.click('[data-save-text]'); g.wait_for_timeout(300); ok(g.locator('[data-edit-text]').is_visible(), t + ' pasted text is taken')
+            except Exception as e: ok(False, t + ' ' + str(e)[:200].replace('\n', ' ')); shot(g, 'x-missing-tailor')
+            done(g, t)
         # mixed-up letters on the paid replacement form: words, and an empty box
         g = page('/success.html?session_id=cs_test_made_up', w); g.wait_for_selector('#needResumeUpload:visible'); g.set_input_files('#needResumeFile', f'{a.files}/jumbled.pdf'); g.wait_for_selector('.need-resume__paste')
         ok('mixed up' in g.inner_text('#needResumeStatus') and g.input_value('#needResumeText') == '', f'{a.engine} {w} jumbled on the order page'); done(g, 'jumbled')

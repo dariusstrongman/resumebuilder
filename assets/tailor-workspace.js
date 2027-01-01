@@ -1,6 +1,6 @@
 import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231read';
 import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231read';
-import { readResume } from './tailor-resume-file.js?v=1231read';
+import { readResume, resumeReader } from './tailor-resume-file.js?v=1231blocked';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
 const form = document.querySelector('#generate');
@@ -282,6 +282,19 @@ async function readFile(picked) {
   const intent = ++editIntent;
   importing = false;
   resumeStatus.textContent = '';
+  if (!window.ATSReader) {
+    resumeStatus.textContent = 'Reading your resume…';
+    try { await resumeReader(); } catch {
+      if (intent !== editIntent) return;
+      resumeStatus.textContent = '';
+      window.reportFile({ file: 'reader' }, picked, 'tailor');
+      pasteInstead();      // nothing on this page can open a file now, so the box is there at once
+      setError('We could not open your file. Paste your resume text here instead.', cv);
+      return;
+    }
+    if (intent !== editIntent) return;
+    resumeStatus.textContent = '';
+  }
   const problem = window.ATSReader.check(picked);
   if (problem) {
     window.ATSReader.report(problem, picked, 'tailor');
