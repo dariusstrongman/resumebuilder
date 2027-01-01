@@ -163,7 +163,7 @@
       z.col = late ? 'needs' : j.stage === 'applied' ? 'sent' : j.stage === 'saved' ? 'saved' : 'talk';
       if (late) { z.line = dueWords(j, d); z.tag = 'wait'; z.due = true; z.act = { words: 'Write it', main: true, press: function () { openMails(j.id); } }; }
       else if (j.stage === 'applied') { z.line = time(j); if (z.line === 'Just now') { z.line = noPro ? 'Just now' : 'Sent just now'; z.tag = 'ok'; } if (late7(j)) { z.chip = ['Follow up', 'due']; z.due = true; } }
-      else if (j.stage === 'saved') z.small = 'Saved ' + low(near(j.created_at));
+      else if (j.stage === 'saved') { z.small = 'Saved ' + low(near(j.created_at)); z.off = { words: 'Remove', press: function () { remove(j.id); } }; }
       else if (j.stage === 'offer') { z.line = 'Offer'; z.offer = true; }
       else { var left_ = j.interview_at ? daysTo(j.interview_at) : null; z.line = [meet(j), clock(j)].filter(Boolean).join(', '); if (!z.line) { z.small = 'No day yet'; z.chip = ['Add the date', 'day']; } else if (left_ > 1) z.chip = ['In ' + left_ + ' days', 'day']; }
       if (noPro) byHand(j, z); z.no = failed(j); return z;

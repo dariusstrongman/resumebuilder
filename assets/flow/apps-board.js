@@ -5,7 +5,7 @@
  * A card is one element for as long as it lives, so it slides when its state changes. Its column grows and shrinks along, a stack fans open from where it lay, a number changes softly. With reduced motion everything is simply there. All text is set as text, never as HTML.
  *
  * ATSAppsBoard.mount(host, null, kept: { get(), set(open) } what is open) -> { draw(items, o), focus(id), on(id): is there a card of it, in a stack or not, rest(): is every stack closed, win(id): a short ring around a card, for good news }
- *   item = { id, col, title, company, line, tag: '' | 'ok' | 'wait' its colour, small, chip: [words, 'due' | 'day'] a small word under the line, step: 0..4 or -1, busy: we work on it right now (the tile gets a turning ring, and without a step the bar just moves), open: press, href, act: { words, main, press, href, out, label }, two: { words, press }, no: { words, ways: [[words, press]] } }
+ *   item = { id, col, title, company, line, tag: '' | 'ok' | 'wait' its colour, small, chip: [words, 'due' | 'day'] a small word under the line, step: 0..4 or -1, busy: we work on it right now (the tile gets a turning ring, and without a step the bar just moves), open: press, href, act: { words, main, press, href, out, label }, two: { words, press }, off: { words, press } takes it off the list, no: { words, ways: [[words, press]] } }
  *   o = { all: every card at once, the long columns scroll (a search), foot: { column: node }, talk: the name of the fourth column, mine: their own list, note: a node between the columns and Saved } */
 (function (root) {
   'use strict';
@@ -29,7 +29,9 @@
       c.li.classList.toggle('is-busy', !!z.busy); c.steps.hidden = !(z.step >= 0) && !z.busy; c.steps.classList.toggle('bc__steps--any', !(z.step >= 0)); c.steps.firstChild.style.width = z.step >= 0 ? [10, 38, 66, 90][z.step] + '%' : '';      // the real step our server is at, never a guess
       var kind = z.act ? (z.act.href ? 'a' : 'b') + !!z.act.out : ''; if (c.kind !== kind) { var had = c.act && c.act === document.activeElement; if (c.act) c.act.remove(); c.act = z.act ? make(z.act) : null; if (c.act) c.do_.prepend(c.act); c.kind = kind; if (had && c.act) c.act.focus({ preventScroll: true }); }
       if (c.act) { put(c.act, z.act.words); c.act.className = 'job-btn' + (z.act.main ? ' bc__go' : ''); if (z.act.href) c.act.href = z.act.href; c.act.setAttribute('aria-label', z.act.words + ': ' + (z.act.label || [z.title, z.company].filter(Boolean).join(' at '))); if (z.act.mail) c.act.dataset.email = '1'; else delete c.act.dataset.email; }
-      if (!z.two !== !c.two) { if (c.two) c.two.remove(); c.two = z.two ? button('job-btn', function () { z.two.press(c.two); }) : null; if (c.two) c.do_.append(c.two); } if (c.two) put(c.two, z.two.words); c.do_.hidden = !c.act && !c.two; c.do_.classList.toggle('bc__do--two', !!c.two);
+      if (!z.two !== !c.two) { if (c.two) c.two.remove(); c.two = z.two ? button('job-btn', function () { z.two.press(c.two); }) : null; if (c.two) c.do_.append(c.two); } if (c.two) put(c.two, z.two.words);
+      if (!z.off !== !c.off) { if (c.off) c.off.remove(); c.off = z.off ? button('job-btn bc__off', function () { z.off.press(c.off); }) : null; if (c.off) c.off.dataset.key = 'off-' + id; } if (c.off) { put(c.off, z.off.words); c.off.setAttribute('aria-label', z.off.words + ': ' + [z.title, z.company].filter(Boolean).join(' at ')); if (c.do_.lastChild !== c.off) c.do_.append(c.off); }
+      c.do_.hidden = !c.act && !c.two && !c.off; c.do_.classList.toggle('bc__do--two', !!c.two);
       var no = z.no ? z.no.words : ''; if (no !== c.noWas) { c.noWas = no; if (c.no) c.no.remove(); c.no = null; if (no) { c.no = el('p', 'bc__no'); c.no.setAttribute('role', 'status'); c.no.append(el('span', '', no + ' ')); z.no.ways.forEach(function (w) { var b = button('jobs-more', w[1]); b.textContent = w[0]; c.no.append(b); }); c.li.append(c.no); } }
     };
     return c;
