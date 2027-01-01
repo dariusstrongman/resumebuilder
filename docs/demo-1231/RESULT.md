@@ -20,6 +20,7 @@ Everything in it is made up. Nothing is live, bought or sent.
 - **Your resume:** a file only, never a text box. Every bad file gets one plain sentence and Choose another file.
 - **Apply:** one press, then it runs while they look at other jobs. A lasting answer is given once. What was sent can be read afterward. Nothing goes out without Send.
 - **Money:** the same words and prices everywhere, never two offers on one screen. Plan has its own Cancel Pro.
+- **Pay estimates:** a job that lists no pay shows ours, in its own color, with the word estimate and where it comes from. A listed pay always wins, and no filter, match or application uses the estimate (`status-pay.md`).
 - **Phone and tablet:** a layout of their own. Slow and offline moments say what is going on.
 - **Fixed while joining:**
   - The match has one color in the list and in the job.
@@ -54,6 +55,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 3. **The offer "10 resumes for $5" in the top bar** is now quiet, and hidden on Jobs and Plan. Calmer, and it may sell less.
 4. **Ask a free person "Did you apply?"** The question exists but shows only with the list, which is part of Pro.
 5. **The first job opens by itself and uses 1 of 3.** Decided, but the critic felt it was taken from them. "Opened for you" could help.
+6. **Show pay estimates?** In its own test 79 of 100 fell in or near the real pay. That also means about 1 in 5 did not. Recommended: show them, as they are marked now.
 
 ## Before any of it goes live
 - The job server needs the new search files, and the changed `job_feed_fit` in `migrations/job_feed.sql`. `own_resumes.sql` is not applied either.
