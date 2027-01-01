@@ -124,10 +124,8 @@
     var menu = document.createElement('div');
     menu.className = 'acct__menu'; menu.id = 'acctMenu'; menu.hidden = true;
     var inside = /^\/account(\.html)?$/.test(location.pathname);
-    menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#answers" data-can="answers" hidden>My answers<span class="acct__n" hidden></span></a><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#search" data-can="search" hidden>Job search</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="#api">API</a><a class="acct__item" href="/help.html">Help</a>' +
-      '<a class="acct__item" href="/">Back to atshack.com</a>' +
+    menu.innerHTML = inside ? '<p class="acct__who" hidden><b></b><span></span></p><a class="acct__item" href="#plan">Plan and billing</a><a class="acct__item" href="#settings">Settings</a><a class="acct__item" href="/help.html">Help</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>' : '<a class="acct__item" href="/account.html">Dashboard</a>' +
-      '<a class="acct__item" href="/account.html#api">API</a>' +
       '<a class="acct__item" href="/account.html#settings">Settings</a>' +
       '<button type="button" class="acct__item acct__item--out" id="logoutBtnNav">Sign out</button>';
     wrap.appendChild(menu);
@@ -144,7 +142,6 @@
     }
     function can() {
       var d = window.ATSDash; if (!d) return; menu.querySelectorAll('[data-can]').forEach(function (a) { a.hidden = !d.can(a.getAttribute('data-can')); });
-      var n = d.missing(), c = menu.querySelector('.acct__n'); c.hidden = !(n > 0); c.textContent = n > 0 ? n : ''; c.parentNode.setAttribute('aria-label', 'My answers' + (n > 0 ? ', ' + n + ' missing' : ''));
     }
     if (inside) { who(); can(); document.addEventListener('atshack:me', who, options); document.addEventListener('atshack:plan', who, options); document.addEventListener('atshack:can', can, options); }
     function opened() { if (inside) { can(); document.dispatchEvent(new CustomEvent('atshack:menu')); } }
