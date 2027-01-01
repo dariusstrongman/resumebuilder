@@ -25,10 +25,10 @@
     <link rel="stylesheet" href="/assets/account.css?v=1231new">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101all"><link rel="stylesheet" href="/assets/apps-board.css?v=0101all">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101c"><link rel="stylesheet" href="/assets/apps-board.css?v=0101c">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101all">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101c">
     <link rel="stylesheet" href="/assets/phone.css?v=1231j0402">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
@@ -44,9 +44,9 @@
     };
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '0101all', 'apply.js': '0101all', 'better-wording.js': '1231dash', 'answers-page.js': '0101all', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '0101all', 'job-search.css': '0101all', 'job-feed.js': '0101mail2', 'job-feed.css': '0101all', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101mail2', 'autopilot-page.css': '0101mail2', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '0101all', 'settings-page.js': '0101all', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '0101all', 'reply-address.css': '0101all', 'reply-mail.js': '0101all', 'good-news.js': '1231dash', 'app-panel.js': '0101all', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'apply-calls.js': '0101c', 'apply.js': '0101c', 'better-wording.js': '1231dash', 'answers-page.js': '0101c', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '0101c', 'job-search.css': '0101c', 'job-feed.js': '0101c', 'job-feed.css': '0101c', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101c', 'autopilot-page.css': '0101c', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '0101c', 'settings-page.js': '0101c', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '0101c', 'reply-address.css': '0101c', 'reply-mail.js': '0101c', 'good-news.js': '1231dash', 'app-panel.js': '0101c', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -515,13 +515,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231j0354"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231j0354"></script><script src="/assets/did-this.js?v=0101all"></script>
-<script src="/assets/jobs.js?v=0101all"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231j0354"></script><script src="/assets/did-this.js?v=0101c"></script>
+<script src="/assets/jobs.js?v=0101c"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/apps-board.js?v=0101all"></script>
-<script src="/assets/plan-page.js?v=0101all"></script><script src="/assets/settings-page.js?v=0101all"></script>
+<script src="/assets/apps-board.js?v=0101c"></script>
+<script src="/assets/plan-page.js?v=0101c"></script><script src="/assets/settings-page.js?v=0101c"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=0101all"></script>
+<script src="/assets/jobs-page.js?v=0101c"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
