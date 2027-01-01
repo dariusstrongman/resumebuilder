@@ -102,7 +102,7 @@ $$;
 
 -- Every open job that fits what one person looks for: the words of the title they typed, or the same kind of work, near enough.
 -- Pay never hides a job that does not list it. The count and the list come from this one place, so they cannot disagree.
--- Fewer than 20: it widens by itself, one step at a time, until there are 20. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
+-- The miles they chose are kept: nothing farther is added while one job is inside them (the page offers a wider area with one press). Only when there is none it widens by itself, one step at a time, to the nearest that has any. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
 -- 3 and 4: the same two farther away, 5 to 8: farther still. The page says so on each job. Pay, "no remote" and "only remote" are never widened.
 -- p_not: the jobs this person applied to (job_feed_applied). They are out before anything is counted, so the widening, the counts, the pages and the free day all agree.
 drop function if exists public.job_feed_fit(uuid);
@@ -116,7 +116,7 @@ begin
   floor_year := case when p.pay_unit = 'hour' then p.pay * 2080 else p.pay end;
   for now_step in 1..8 loop
     if now_step % 2 = 1 then
-      exit when now_step > 1 and (p.remote = 'only' or p.lat is null);
+      exit when now_step > 1 and (got > 0 or p.remote = 'only' or p.lat is null);      -- the miles they chose are kept as long as one job is inside them
       if now_step > 1 then before := reach; end if;
       reach := case now_step when 1 then p.miles when 3 then greatest(p.miles * 2, 60) when 5 then greatest(p.miles * 4, 200) else 600 end;
       dlat := reach / 69.0; dlon := reach / (69.0 * greatest(0.2, cos(radians(coalesce(p.lat, 0)))));
@@ -137,7 +137,7 @@ begin
             and (now_step < 3 or 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) > before)))
         and (floor_year is null or j.pay_unit is null
           or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year);
-    get diagnostics n = row_count; got := got + n; exit when got >= 20;
+    get diagnostics n = row_count; got := got + n; exit when got >= 20;      -- enough exact ones: near titles are not needed
   end loop;
   -- Nothing at all: never an empty page. 9: the same or near work anywhere, remote or not, whatever the pay, the 40 closest. 10: none of that either, so the 20 closest jobs of any work. core.mjs says so above the list.
   if got = 0 then
