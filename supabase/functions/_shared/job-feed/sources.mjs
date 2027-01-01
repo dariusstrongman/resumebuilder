@@ -165,17 +165,27 @@ export function spots(q, half = false) {
   for (let n = 1; n <= 3 && n < words.length; n++) code(words.slice(-n).join(' ')).forEach((st) => both(words.slice(0, -n).join(' '), st));
   return out;
 }
+/** A whole state, as the two fields of "Where?" send it when no city is typed: "Virginia" -> VA. New York and Washington are cities first, so their states are "New York State" and "Washington State". '' for anything else; DC is a city. */
+export const stateWords = (st) => (STATES[st] || '') + (st === 'NY' || st === 'WA' ? ' State' : '');
+export function wholeState(q) { const k = String(q ?? '').replace(/\s+/g, ' ').trim().toLowerCase(); return k ? Object.keys(STATES).find((st) => st !== 'DC' && stateWords(st).toLowerCase() === k) || '' : ''; }
+/** What is typed for a city when the state is known: the names to look for, in order. "st lou" -> "st lou", "St. lou", "Saint lou"; "nyc" in NY -> "New York". */
+export function inState(q, st) {
+  const typed = String(q ?? '').replace(/[,;].*$/, '').trim(), known = SHORT[typed.toLowerCase().replace(/\./g, '')]; if (!typed) return ['']; if (known && known.endsWith(', ' + st)) return [known.slice(0, -4)];
+  return [...new Set(spots(typed + ', ' + st).filter((x) => x.endsWith(', ' + st)).map((x) => x.slice(0, -4)))];
+}
 /** A town typed with a slip, as "Town, ST": "Dalas, TX", "pheonix az", "Huston". '' when no larger town is near enough: nothing is guessed. Asked only after the words as typed found nothing. */
 export function townLike(q) {
   let best = '', top = -1e9; const fine = (x) => x.toLowerCase().replace(/^(?:st\.?|ste\.?) /, 'saint ').replace(/^ft\.? /, 'fort ').replace(/^mt\.? /, 'mount ').replace(/[^a-z ]/g, '').trim();
+  const code = /[\s,]([a-z]{2})\.?$/i.exec(String(q ?? '').trim()), coded = !!(code && STATES[code[1].toUpperCase()]);      // "bend or": the state is there, so a slip never lands in another one
   for (const x of spots(q)) {
-    const [name, state = ''] = x.split(', '), w = fine(name); if (w.length < 4 || /\d/.test(name)) continue;
+    const [name, state = ''] = x.split(', '), w = fine(name); if (w.length < 4 || /\d/.test(name) || coded && !state) continue;
     for (const [town, st, n] of TOWNS) { if (state && st !== state) continue; const t = fine(town), d = apart(w, t, w.length < 6 ? 1 : 2); if (d > 2 || !state && (d > 1 && w.length < 8 && n < 25 || n < 8)) continue; const v = Math.log(n) - d * 2.5 - (t[0] !== w[0] ? 3 : 0) + (state ? 3 : 0); if (v > top) { top = v; best = town + ', ' + st; } }
   }
   return best;
 }
 /** The town a person means: as typed, else a larger town typed with a slip, else, when the state is there, a small one ("Terlinga, TX"). place(q), like(q): the two questions to the list of towns. null when there is none. */
 export async function townOf(typed, place, like) {
+  const whole = wholeState(typed); if (whole) return { name: stateWords(whole), state: whole, lat: null, lon: null, whole: true };
   const all = spots(typed); for (const q of all.slice(0, 8)) { const x = await place(q); if (x) return x; }
   const big = townLike(typed); if (big) return place(big); let best = '', least = 9;
   for (const q of all.slice(0, 8)) { const [name, state] = q.split(', '); if (!state || name.length < 5) continue; for (const t of await like(name.slice(0, 4) + ', ' + state)) { const d = apart(name.toLowerCase(), t.slice(0, -4).toLowerCase(), 2); if (d <= (name.length < 7 ? 1 : 2) && d < least) { least = d; best = t; } } }

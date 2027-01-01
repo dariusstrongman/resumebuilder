@@ -5,7 +5,7 @@
 import { closeness, find, levelTier, mix, nearness, typeOf } from './find.mjs';
 import { alone, like, titlesOf } from './say.mjs';
 import { TITLES } from './titles.mjs';
-import { firm, spots, townOf } from './sources.mjs';
+import { STATES, firm, inState, spots, townLike, townOf, wholeState } from './sources.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
@@ -22,14 +22,14 @@ const money = (p) => '$' + p.pay.toLocaleString('en-US') + (p.pay_unit === 'hour
 const quoted = (looks, prefs) => (looks.titles.length > 2 || looks.broad || prefs.title.length > 44 ? 'jobs like this' : `jobs for "${prefs.title}"`);
 /** Says which part of the search was let go, and nothing more: the pay, "only remote", or how far. jobs: what is shown instead. */
 export function toldClosest(closest, prefs, looks, jobs) {
-  const town = String(prefs.place || '').split(',')[0], what = quoted(looks, prefs);
-  if (closest === 'place') return `We have no ${what} today. These are ${prefs.remote === 'only' || !town ? 'other remote jobs' : 'other jobs near ' + town}.`;
+  const town = String(prefs.place || ''), by = wholeState(town) ? 'in ' : 'near ', what = quoted(looks, prefs);
+  if (closest === 'place') return `We have no ${what} today. These are ${prefs.remote === 'only' || !town ? 'other remote jobs' : 'other jobs ' + by + town}.`;
   const own = jobs.some((j) => wanted(typeOf(looks, j.title), j) >= .6), these = own ? 'These' : 'These are similar jobs. They', floor = prefs.pay ? prefs.pay * YEAR[prefs.pay_unit] : 0;
-  const less = floor ? jobs.filter((j) => j.pay_unit && (j.pay_max || j.pay_min || 0) * YEAR[j.pay_unit] < floor) : [], where = (j) => (j.remote ? prefs.remote !== 'no' : prefs.remote !== 'only' && (miles(prefs, j) ?? 9999) <= 600), only = less.some(where);
+  const less = floor ? jobs.filter((j) => j.pay_unit && (j.pay_max || j.pay_min || 0) * YEAR[j.pay_unit] < floor) : [], where = (j) => (j.remote ? prefs.remote !== 'no' : prefs.remote !== 'only' && (by === 'in ' ? j.state === prefs.state : (miles(prefs, j) ?? 9999) <= 600)), only = less.some(where);
   if (only) return `We have no ${what} that pay ${money(prefs)} today. ${these} pay less.`;
-  if (prefs.remote === 'only') return `We have no remote ${what} today. ${these} are in person${town ? ', the nearest first' : ''}.`;
+  if (prefs.remote === 'only') return `We have no remote ${what} today. ${these} are in person${town && by === 'near ' ? ', the nearest first' : ''}.`;
   const away = jobs.some((j) => !j.remote), home = jobs.some((j) => j.remote);
-  return `We have no ${what} near ${town} today. ${these} are ${away && home ? 'farther away or remote' : home ? 'remote' : 'farther away'}.`;
+  return `We have no ${what} ${by}${town} today. ${these} are ${away && home ? 'farther away or remote' : home ? 'remote' : 'farther away'}.`;
 }
 /** Titles to tap when nothing fits: the near ones of find.mjs first, then known ones with the same word. Never a guess, and never one that was typed. */
 export function offered(looks, prefs, mine) {
@@ -153,6 +153,9 @@ export async function answer(ctx, user, body) {
 
   if (act === 'status') return good({ on: true, pro: who.pro });
 
+  // the two fields of "Where?": the towns of one state, the ones with the most open jobs first; a ZIP code says its own state; a slip finds the larger town of that state
+  if (act === 'places' && typeof body.q === 'string' && /^\d{5}$/.test(body.q.trim())) { const x = await rpc('job_feed_place', { q: body.q.trim() }); return good({ places: x ? [x.name + ', ' + x.state] : [] }); }
+  if (act === 'places' && typeof body.q === 'string' && Object.hasOwn(STATES, String(body.state))) { const st = body.state, l = await firstOf(inState(body.q.slice(0, 80), st), (q) => rpc('job_feed_towns', { q, p_state: st }), (x) => x.length), like = !l && townLike(body.q.slice(0, 80) + ', ' + st); return good({ places: l || (like ? [like] : []) }); }
   if (act === 'places') return good({ places: typeof body.q === 'string' ? await firstOf(spots(body.q, true), (q) => rpc('job_feed_places_like', { q }), (x) => x.length) || [] : [] });
 
   if (act === 'save') {
@@ -163,9 +166,10 @@ export async function answer(ctx, user, body) {
     if (!spot && remote !== 'only') return bad('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);
     if (pay !== null && !(pay > 0 && pay < 10000000)) return bad('pay');
-    await rpc('job_feed_save_prefs', { p_user: user, p: { title, ...sought(title), place: spot ? (/^\d/.test(spot.name) ? spot.name : spot.name + ', ' + spot.state) : '', lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
+    const at = spot ? (spot.whole ? spot.name : spot.name + ', ' + spot.state) : '';      // always with its state, a ZIP code too
+    await rpc('job_feed_save_prefs', { p_user: user, p: { title, ...sought(title), place: at, lat: spot && spot.lat, lon: spot && spot.lon, state: spot ? spot.state : '',
       miles: MILES.includes(+p.miles) ? +p.miles : 25, pay, pay_unit: p.pay_unit === 'hour' ? 'hour' : 'year', remote } });
-    return good({});
+    return good({ place: at });
   }
 
   // Is the job a person has open on another site also on the company's own site? The extension sends what is on their screen; nothing of it is kept.

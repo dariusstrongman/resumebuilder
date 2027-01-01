@@ -77,6 +77,7 @@ export async function swap(db, { log = () => {}, before = async () => {} } = {})
     } catch (e) { await q('rollback'); if (e.code !== '55P03' || go >= 10) throw e; await new Promise((ok) => setTimeout(ok, 2000)); }   // somebody's search is running: they go first
   }
   log(`live after ${took()} s, searches waited ${held} ms`);
+  await q('select job_feed_count_towns()');      // the busiest towns first under "City"
   await q('delete from job_feed_scores s where not exists (select 1 from job_feed_jobs j where j.id = s.job_id)'); await q('delete from job_feed_days where day < current_date - 7');
   // a person not seen for 90 days: their search and scores go
   for (const t of ['job_feed_prefs', 'job_feed_scores']) await q(`delete from ${t} t using job_feed_seen_people p where p.user_id = t.user_id and p.day < current_date - 90`); await q('delete from job_feed_seen_people where day < current_date - 90');

@@ -20,6 +20,8 @@ alter table public.job_feed_settings add column if not exists can_apply int;
 create table if not exists public.job_feed_places (
   name text not null, state text not null, lat real not null, lon real not null, size real not null default 0
 );
+-- (01-01) How many open jobs stand in each town: counted once after each load, so the towns under "City" come with the busiest first and no key press counts anything.
+alter table public.job_feed_places add column if not exists open int not null default 0;
 create index if not exists job_feed_places_name on public.job_feed_places (lower(name) text_pattern_ops);
 
 -- One open job. "needs" is our own short list of what it asks for; the match counts that. "posting" is the employer's text, kept only so a
@@ -100,6 +102,21 @@ create or replace function public.job_feed_places_like(q text) returns jsonb lan
     order by (lower(name) = a.town) desc, size desc limit 6) x
 $$;
 
+-- The towns of one state for the field "City": what begins like that, the exact name first, then the town with the most open jobs. Nothing typed yet: the busiest towns of the state.
+create or replace function public.job_feed_towns(q text, p_state text) returns jsonb language sql stable set search_path = public as $$
+  with a as (select replace(replace(replace(lower(trim(q)), '\', ''), '%', ''), '_', '') as town)
+  select coalesce(jsonb_agg(label order by exact desc, open desc, size desc, label), '[]') from (
+    select name || ', ' || state as label, lower(name) = a.town as exact, max(open) as open, max(size) as size from job_feed_places, a
+    where state = p_state and lower(name) like a.town || '%' and name !~ '^\d'
+    group by 1, 2 order by 2 desc, 3 desc, 4 desc, 1 limit 6) x
+$$;
+create or replace function public.job_feed_count_towns() returns void language sql set search_path = public as $$
+  with j as (select state, regexp_replace(lower(city), '^(st\.?|saint) ', 'saint ') as town, count(*)::int as n from job_feed_jobs where closed_at is null and not remote and city <> '' group by 1, 2),
+    t as (select p.ctid as at, coalesce(j.n, 0) as n from job_feed_places p left join j on j.state = p.state and j.town = regexp_replace(lower(p.name), '^(st\.?|saint) ', 'saint ') where p.name !~ '^\d')
+  update job_feed_places p set open = t.n from t where p.ctid = t.at and p.open <> t.n;
+$$;
+
+-- (01-01) A whole state: the place is "Virginia", the state VA and there is no point (lat is null). Steps 1 and 2 then take every job of that state; nothing is added from farther away.
 -- Every open job that fits what one person looks for: the words of the title they typed, or the same kind of work, near enough.
 -- Pay never hides a job that does not list it. The count and the list come from this one place, so they cannot disagree.
 -- The miles they chose are kept: nothing farther is added while one job is inside them (the page offers a wider area with one press). Only when there is none it widens by itself, one step at a time, to the nearest that has any. step 1: the title, within reach. 2: near titles, within reach (find.mjs names them).
@@ -108,12 +125,13 @@ $$;
 drop function if exists public.job_feed_fit(uuid);
 create or replace function public.job_feed_fit(p_user uuid, p_not bigint[] default '{}') returns table (id bigint, posted date, step int, remote boolean)
 language plpgsql stable set search_path = public set plan_cache_mode = force_custom_plan as $$
-declare p job_feed_prefs; want tsquery; near tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; n int; got int := 0; now_step int; reach real; before real := -1;
+declare p job_feed_prefs; want tsquery; near tsquery; must text; near_fams text[]; near_states text[]; floor_year numeric; dlat real; dlon real; n int; got int := 0; now_step int; reach real; before real := -1; whole text;
 begin
   select * into p from job_feed_prefs where user_id = p_user; if not found then return; end if;
   want := websearch_to_tsquery('english', coalesce(p.find->>'words', regexp_replace(replace(p.title, '"', ' '), '\s*[,;/]\s*', ' or ', 'g'))); must := p.find->>'must';
   near := websearch_to_tsquery('english', coalesce(p.find->>'near', '')); near_fams := array(select jsonb_array_elements_text(coalesce(p.find->'near_families', '[]')));
   floor_year := case when p.pay_unit = 'hour' then p.pay * 2080 else p.pay end;
+  whole := case when p.lat is null and p.remote <> 'only' then nullif(p.state, '') end;
   for now_step in 1..8 loop
     if now_step % 2 = 1 then
       exit when now_step > 1 and (got > 0 or p.remote = 'only' or p.lat is null);      -- the miles they chose are kept as long as one job is inside them
@@ -130,9 +148,9 @@ begin
           else (to_tsvector('english', j.title) @@ near or j.family = any (near_fams))
             and not (((to_tsvector('english', j.title) @@ want or (must is not null and numnode(want) = 0)) and (must is null or j.title ~ must)) or coalesce(j.family = any (p.families), false)) end
         and (to_tsvector('english', j.title) @@ case when now_step % 2 = 1 then want else near end or j.family = any (case when now_step % 2 = 1 then p.families else near_fams end) or must is not null)      -- the same again, plainly: this line is what the index can use
-        and ((now_step < 3 and p.remote <> 'no' and j.remote)
+        and ((now_step < 3 and p.remote <> 'no' and j.remote) or (now_step < 3 and j.state = whole and (p.remote = 'also' or not j.remote))
           or (p.remote <> 'only' and (p.remote = 'also' or not j.remote) and (now_step < 3 or not j.remote) and j.state = any (near_states)
-            and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
+            and p.lat is not null and j.lat between p.lat - dlat and p.lat + dlat and j.lon between p.lon - dlon and p.lon + dlon
             and 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) <= reach
             and (now_step < 3 or 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) > before)))
         and (floor_year is null or j.pay_unit is null
@@ -141,9 +159,14 @@ begin
   end loop;
   -- Nothing at all: never an empty page. 9: the same or near work anywhere, remote or not, whatever the pay, the 40 closest. 10: none of that either, so the 20 closest jobs of any work. core.mjs says so above the list.
   if got = 0 then
-    return query select x.id, x.posted, 9, x.remote from (select j.id, j.posted, j.remote, case when j.remote then 0 when p.lat is null or j.lat is null then 9999 else 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) end as away
+    return query select x.id, x.posted, 9, x.remote from (select j.id, j.posted, j.remote, case when j.remote or j.state = whole then 0 when p.lat is null or j.lat is null then 9999 else 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) end as away
       from job_feed_jobs j where j.closed_at is null and not (j.id = any (p_not)) and (must is null or j.title ~ must)
         and (to_tsvector('english', j.title) @@ want or to_tsvector('english', j.title) @@ near or j.family = any (p.families) or j.family = any (near_fams))) x order by x.away, x.posted desc nulls last, x.id limit 40;
+    get diagnostics got = row_count;
+  end if;
+  if got = 0 and whole is not null then
+    return query select y.id, y.posted, 10, false from (select j.id, j.posted, row_number() over (partition by coalesce(j.family, lower(j.title)) order by j.posted desc nulls last, j.id) as turn
+      from job_feed_jobs j where j.closed_at is null and not (j.id = any (p_not)) and not j.remote and j.state = whole) y order by y.turn, y.posted desc nulls last, y.id limit 20;
     get diagnostics got = row_count;
   end if;
   if got = 0 and p.remote <> 'only' and p.lat is not null then
@@ -251,7 +274,7 @@ $$;
 -- One search, however it is written: the titles in any order, the place as a point; distance and place say nothing when only remote jobs are wanted, the unit says nothing without a pay. With the person in it, so the hash alone tells nobody what was searched.
 create or replace function public.job_feed_search_key(p job_feed_prefs) returns text language sql immutable set search_path = public as $$
   select md5(p.user_id::text || '|' || (select coalesce(string_agg(distinct t, ',' order by t), '') from (select trim(regexp_replace(lower(x), '\s+', ' ', 'g')) as t from unnest(regexp_split_to_array(p.title, '[,;]')) x) y where t <> '')
-    || '|' || p.remote || '|' || case when p.remote = 'only' then '' else coalesce(p.lat::text, '') || '|' || coalesce(p.lon::text, '') || '|' || p.miles end || '|' || case when p.pay is null then '' else trim_scale(p.pay)::text || p.pay_unit end)
+    || '|' || p.remote || '|' || case when p.remote = 'only' then '' else coalesce(p.lat::text, '') || '|' || coalesce(p.lon::text, '') || '|' || case when p.lat is null then coalesce(p.state, '') else p.miles::text end end || '|' || case when p.pay is null then '' else trim_scale(p.pay)::text || p.pay_unit end)
 $$;
 -- One page of the list is about to be sent. False: too many different searches or pages today. A search already counted today goes on working.
 create or replace function public.job_feed_look(p_user uuid) returns boolean language plpgsql set search_path = public as $$
@@ -350,6 +373,7 @@ $$;
 create or replace function public.job_feed_loaded() returns void language sql set search_path = public as $$
   update job_feed_settings set loaded_at = now(), can_apply = (select count(*) from job_feed_jobs where closed_at is null and job_feed_ours(url, apply_url));
   delete from job_feed_days where day < current_date - 7;
+  select job_feed_count_towns();
 $$;
 
 do $$ declare f regprocedure; begin

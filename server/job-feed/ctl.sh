@@ -79,7 +79,7 @@ S
   } | sql feed
   [ "$(sql feed -At -c "select to_regclass('public.job_feed_jobs_next') is not null")" = f ] || echo "note: a half made list is there; the next refresh clears it"
   local s; s=$(mktemp); $HERE/node/bin/node $HERE/app/server/job-feed/schema.mjs > "$s"; { echo 'set role feed_load;'; sed 's/^revoke all on schema public from public; grant usage on schema public to feed_app;$/reset role; revoke all on schema public from public; grant usage on schema public to feed_app; set role feed_load;/' "$s"; } | sql feed; rm -f "$s"
-  if [ "$(sql feed -At -c 'select count(*) from job_feed_places')" -lt 60000 ]; then { echo "begin; truncate job_feed_places; copy job_feed_places from stdin with (format csv, header true);"; sed -e '$a\' $HERE/app/supabase/seed/us_places.csv; printf '\\.\ncommit; analyze job_feed_places;\n'; } | sql feed; fi
+  if [ "$(sql feed -At -c 'select count(*) from job_feed_places')" -lt 60000 ]; then { echo "begin; truncate job_feed_places; copy job_feed_places (name, state, lat, lon, size) from stdin with (format csv, header true);"; sed -e '$a\' $HERE/app/supabase/seed/us_places.csv; printf '\\.\ncommit; analyze job_feed_places;\n'; } | sql feed; fi
   systemctl enable -q job-feed.service; systemctl restart job-feed.service
   for _ in $(seq 30); do health >/dev/null 2>&1 && break; sleep 1; done; health
 }

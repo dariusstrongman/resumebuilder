@@ -11,6 +11,7 @@ import { world } from './dashboard_world.mjs';
 import { applyStub, KINDS, PERMIT, SPONSOR, TRUE } from './job_feed/apply_stub.mjs';
 import { apiStub } from './job_feed/api_stub.mjs';
 import { kindOf, stocker } from './demo_jobs.mjs';
+import { townsOpen } from './demo_town_open.mjs';
 import { paper } from './dash_people.mjs';
 import { docxFor, fileNames, letterText, pdfFor, resumeText } from './demo_engine.mjs';
 import { demoMail } from './demo_mail.mjs';
@@ -67,7 +68,7 @@ async function ownFile(url, q) {
 }
 
 // ---- the person
-const list = await free({ pay: { ...JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')), wages } }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, auto, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
+const list = await free({ pay: { ...JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')), wages } }); await list.d.sql('delete from job_feed_jobs'); await townsOpen(list.d); let w, me, stub, auto, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 /** the copy for one application: the address where companies reply takes the place of their own email at the top */
 const withEmail = (text, to) => { const own = to && (String(text).split('\n').filter((l) => l.trim()).slice(0, 8).join('\n').match(/[\w.+%-]+@[\w-]+(?:\.[\w-]+)+/) || [])[0]; return own ? String(text).replaceAll(own, to) : text; };

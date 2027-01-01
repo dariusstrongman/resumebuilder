@@ -29,7 +29,7 @@ export async function database(o = {}) {
       const { schema } = await import('../../server/job-feed/schema.mjs'); await db.exec('create role feed_app; create role feed_load;'); await db.exec(schema(sqlFile));
       for (const f of ['marks', 'put', 'drop', 'loaded']) await db.exec(new RegExp(`create or replace function public\\.job_feed_${f}\\([\\s\\S]*?\\n\\$\\$;`).exec(sqlFile)[0]);
     } else await db.exec(sqlFile);
-    await db.query("copy public.job_feed_places from '/dev/blob' with (format csv, header true)", [], { blob: new Blob([readFileSync(at('supabase/seed/us_places.csv'))]) });
+    await db.query("copy public.job_feed_places (name, state, lat, lon, size) from '/dev/blob' with (format csv, header true)", [], { blob: new Blob([readFileSync(at('supabase/seed/us_places.csv'))]) });
   }
   const inside = async (name, args) => { const k = Object.keys(args), r = await db.query(`select public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as v`, k.map((x) => args[x])); return r.rows[0].v; };
   const { withSaid } = await import('../../server/job-feed/person.mjs'), saidBy = async (user) => (await sql('select thing from did_this where user_id = $1 order by created_at desc limit 200', [user])).map((r) => r.thing).sort();

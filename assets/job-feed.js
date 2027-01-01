@@ -316,7 +316,7 @@
     function wanted() { return owed || list.prefs; }
     function resume() { if (owed) load(true, true); else if (behind) renew(); }
     var search = root.ATSJobSearch.make({
-      ask: ask, own: o.own, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
+      ask: ask, home: async function () { var r = (o.resumes() || [])[0]; return r && o.text ? root.ATSJobSearch.stateIn(await o.text(r.id)) : ''; }, own: o.own, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
       had: function () { return !!list; }, prefs: wanted, last: function () { return list; },
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; free(); if (!owed) { behind = true; asIt(); } } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
       cancel: function () { editing = false; if (!owed) draw(!!host.querySelector('.jf-side')); resume(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
@@ -329,15 +329,16 @@
       var had = owed, q = Object.assign({}, owed ? owed.filters : list.prefs, change); owed = asGiven(q); body.setAttribute('aria-busy', 'true');
       try { await ask({ action: 'save', prefs: q }); drop(); open = 0; type = null; only = false; if (!editing) load(true, true); } catch (e) { owed = had; body.removeAttribute('aria-busy'); o.say(offline() ? 'You are offline. Your search was not changed.' : 'Your search was not changed. Try again in a minute.'); }
     }
-    function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || !p.place || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
+    function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || !p.place || allOf(p) || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
 
     // ================================================================ the list
     // what they look for, under the number: each part is a way to change it
     var LEVEL = { entry: 'Entry', lead: 'Lead', manager: 'Manager', director: 'Director' }, HOURS = { full: 'Full-time', part: 'Part-time' };
     function some_(l, words) { return (Array.isArray(l) ? l : []).map(function (x) { return words[x] || cap(x); }).join(', '); }
+    function allOf(p) { return !!p.place && !/[\d,]/.test(p.place); }      // a whole state: "Virginia"
     function chips(p) {
       var t = titles(p), first = t[0] || p.title || '', hid = Array.isArray(p.never) ? p.never.length : 0, d = el('div', 'jf-chips'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Your search');
-      [cap(first) + (t.length > 1 ? ' +' + (t.length - 1) : ''), p.remote === 'only' || !p.place ? 'Only remote' : many(+p.miles, 'mile') + ' from ' + String(p.place).split(',')[0] + (p.remote === 'also' ? ', remote too' : ''),
+      [cap(first) + (t.length > 1 ? ' +' + (t.length - 1) : ''), p.remote === 'only' || !p.place ? 'Only remote' : (allOf(p) ? 'In ' + p.place : many(+p.miles, 'mile') + ' from ' + p.place) + (p.remote === 'also' ? ', remote too' : ''),
         p.pay ? money(+p.pay, p.pay_unit) + (p.pay_unit === 'hour' ? ' an hour' : ' a year') + ' or more' : 'Any pay', some_(p.hours, HOURS), some_(p.level, LEVEL), +p.days ? 'Last ' + p.days + ' days' : '', hid ? hid + ' hidden' : '']
         .forEach(function (x) { if (x) d.append(button('jf-pickd', x, function () { form(list ? wanted() : p); })); });
       return d;

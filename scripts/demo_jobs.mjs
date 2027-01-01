@@ -4,7 +4,7 @@ import { counted } from './town_words.mjs';
 import { family } from '../supabase/functions/_shared/job-feed/family.mjs';
 import { find } from '../supabase/functions/_shared/job-feed/find.mjs';
 import { tailOf } from '../supabase/functions/_shared/job-feed/say.mjs';
-import { townOf } from '../supabase/functions/_shared/job-feed/sources.mjs';
+import { townOf, wholeState } from '../supabase/functions/_shared/job-feed/sources.mjs';
 import { TITLES, WORDS } from '../supabase/functions/_shared/job-feed/titles.mjs';
 const KINDS = `
 teacher aide|teacher'?s? assist|paraprof|instructional|Teacher Assistant;Teacher Aide;Paraprofessional;Instructional Aide|Classroom support;Patience;Communication;Child development;CPR|Help children one by one and in small groups;Set up the room and put it back in order;Watch the playground and lunch;Tell the teacher what you noticed|15-21h
@@ -129,6 +129,7 @@ export function stocker(d) {
   const jobs = [], add = (title, at, n, remote, few, mix) => { const key = [title.toLowerCase(), remote || at.name + at.state, mix || ''].join('|');      /* mix: one or two of an everyday title do not count as its real stock */ if (n < 1 || made.has(key)) return; made.add(key); if (remote) return jobs.push(...jobsFor(title, [], { n, remote: true }));
     const near = few ? [] : round(at, 24, towns).filter((t) => t.n && !(t.name === at.name && t.state === at.state)).sort((a, b) => b.n - a.n).slice(0, 12).map((t) => ({ ...t, n: t.n * .5 })); jobs.push(...jobsFor(title, /^\d/.test(at.name) ? near.length ? near : [{ ...at, name: 'Downtown', n: 1 }] : [{ ...at, n: Math.max(1, at.n || 0) }, ...near], { n })); };
   async function stock(p) {
+    let n_ = 0; const all_ = wholeState(p.place); if (all_ && p.remote !== 'only') { for (const t of towns.filter((x) => x.state === all_).sort((a, b) => b.n - a.n).slice(0, 4)) n_ += await stock({ ...p, place: t.name + ', ' + t.state }); return n_; }      // a whole state: its four largest towns and what is around them
     let spot = p.place ? await townOf(p.place, (q) => d.rpc('job_feed_place', { q }), (q) => d.rpc('job_feed_places_like', { q })) : null;
     const said = find(Array.isArray(p.titles) ? p.titles.join(', ') : p.title || ''), titles = [...new Set(said.titles.map((t) => t.replace(/^junior /, '')).flatMap((t) => (common(t) < .1 && tailOf(t) ? [t, tailOf(t)] : [t])))]; spot ||= { name: 'Dallas', state: 'TX', lat: 32.79, lon: -96.77 };      // "underwater welder": a few of those, and the welders
     const own = towns.find((t) => t.name === spot.name && t.state === spot.state && t.n) || towns.filter((t) => t.n && far(t, spot) < 2).sort((a, b) => b.n - a.n)[0], here = { ...spot, n: own ? own.n : 0 }, size = (at) => Math.min(1, round(at, 25, zips).length / 90) ** 1.25;      // the place, and the larger cities around it: the search looks there when the place has too few

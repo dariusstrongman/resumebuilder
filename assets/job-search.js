@@ -4,6 +4,7 @@
  *   had() -> true when a search is saved, prefs() -> the saved search,
  *   open(): the panel is open, the list stays as it is, cancel(): back to the list, saved(prefs): ask for the new list, cleared() -> Promise: start without a search, again(): the old search is back,
  *   close(): the panel over the list was closed and nothing changed; cancel() when it is left out,
+ *   home() -> Promise of the state on their resume, 'VA' or '' (may be left out),
  *   last() -> the server's last answer to "list" (may be left out): its `knows` and `also` }
  * search.form(prefs)     with a saved search: a panel over the list, in #searchHost. Without one: the same form as a page of its own
  *
@@ -15,7 +16,8 @@
 (function (root) {
   'use strict';
   var FAR = [10, 25, 50, 100], WAIT = 300, WRONG = {
-    title: 'Type the job title you want, like "store manager".', titles: 'We look for up to 6 kinds of work. Take one out first.', long: 'Keep each job title under 60 letters.', nowhere: 'Type your city and state, or a ZIP code. For jobs from home, pick "Only remote" below.', place: 'We could not find that place. Type a U.S. city and state, like "Dallas, TX", or a ZIP code.', pay: 'Type the pay as a number, or leave it empty.', miles: 'Type a whole number of miles, from 1 to 250.', never: 'Up to 30 companies or words, each under 60 letters.' };
+    title: 'Type the job title you want, like "store manager".', titles: 'We look for up to 6 kinds of work. Take one out first.', long: 'Keep each job title under 60 letters.', nowhere: 'Pick your state, or type a ZIP code. For jobs from home, pick "Only remote" below.', place: '',      // place: the two fields say it themselves
+    pay: 'Type the pay as a number, or leave it empty.', miles: 'Type a whole number of miles, from 1 to 250.', never: 'Up to 30 companies or words, each under 60 letters.' };
   var HOURS = [['full', 'Full-time'], ['part', 'Part-time']], DAYS = [[null, 'Any time'], [7, 'Last 7 days'], [3, 'Last 3 days']], LEVEL = [['entry', 'Entry'], ['lead', 'Lead'], ['manager', 'Manager'], ['director', 'Director']], SVG = 'http://www.w3.org/2000/svg';
   var still = root.matchMedia('(prefers-reduced-motion:reduce)'), count = 0, knows = null;      // knows: what the server said it can do. null: not asked yet
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -65,6 +67,97 @@
     return { node: node, input: input, value: function () { return now; }, set: function (v) { put(v); }, use: use, ok: ok, bad: say };
   }
 
+  // ================================================================ "Where?": the state, then the city (01-01). Everywhere a town is typed it is these two fields
+  // ATSJobSearch.where(o)   o = { id, value: 'Arlington, VA', '22201, VA', 'Virginia' or '', ask(body) -> the job server's answer, change(value), home() -> Promise of 'VA' or '': only asked when value is empty, button() -> what the lists never cover, off: true }
+  //   -> { node, state, city: the two inputs, bad: the line under them, value() -> what is saved and sent: "City, ST", "22201, VA", or "Virginia" for the whole state; '' while it is not enough, whole() -> true when it is a whole state,
+  //        needs() -> '' or what is missing: 'none', 'state', 'zip', focus(): the field that is missing, off(yes): only remote, words() -> what to say when the server does not find the place }
+  var NAMES = 'AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC District of Columbia,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming,PR Puerto Rico'.split(',').map(function (x) { return [x.slice(0, 2), x.slice(3)]; }), NAME = {}; NAMES.forEach(function (x) { NAME[x[0]] = x[1]; });
+  function allOf(st) { return NAME[st] + (st === 'NY' || st === 'WA' ? ' State' : ''); }      // New York and Washington are cities first (wholeState in sources.mjs)
+  function flat(t) { return String(t === null || t === undefined ? '' : t).replace(/\s+/g, ' ').trim(); }
+  function codeOf(t) { var k = flat(t).replace(/\./g, '').toLowerCase(), x = k && NAMES.filter(function (s) { return s[0].toLowerCase() === k || s[1].toLowerCase() === k; })[0]; return x ? x[0] : ''; }
+  /** "Arlington, VA", "arlington va", "Arlington, Virginia 22201", "22201, VA", "Virginia" -> { city, state }. state '' when none is there. st: a state is chosen already, so "Fort co" is the start of Fort Collins. */
+  function placed(t, st) {
+    t = flat(t).replace(/[\s,]+(?:usa|united states)$/i, ''); var all = NAMES.filter(function (s) { return allOf(s[0]).toLowerCase() === t.toLowerCase(); })[0], z = /^(\d{5})(?:-\d{4})?(?:[\s,]+(.+))?$/.exec(t), m; if (z) return { city: z[1], state: codeOf(z[2]) }; if (all && all[0] !== 'DC') return { city: '', state: all[0] };
+    t = t.replace(/[\s,]+\d{5}(?:-\d{4})?$/, ''); m = /^(.+?)\s*,\s*([^,]+)$/.exec(t); if (m && codeOf(m[2])) return { city: m[1], state: codeOf(m[2]) }; m = /^(.+) ([a-z]{2})$/i.exec(t); return m && codeOf(m[2]) && (!st || m[2] === m[2].toUpperCase()) ? { city: m[1], state: codeOf(m[2]) } : { city: t, state: '' };
+  }
+  /** The state in the lines at the top of a resume, where the address stands: "Arlington, VA 22201 | 555...". '' when it is not there. */
+  function stateIn(text) {
+    var l = String(text || '').replace(/\*\*|__|#/g, '').split('\n').map(flat).filter(Boolean).slice(0, 7), i, m, re; for (i = 0; i < l.length; i++) { if (!i && !/[@\d|]/.test(l[i])) continue; if (/^(?:summary|experience|work|professional|objective|profile|skills|education)\b/i.test(l[i])) break; re = /[A-Za-z.'\u2019-]{2,}\s*,\s*([A-Z]{2}\b|[A-Z][a-z]+(?: [A-Z][a-z]+)?)/g; while ((m = re.exec(l[i]))) { var c = codeOf(m[1]) || codeOf(m[1].split(' ')[0]); if (c) return c; } } return '';
+  }
+  function where(o) {
+    var no = o.id || 'jw' + ++count, node = el('div', 'js-where'), bad = el('p', 'jf-bad'), live = el('p', 'js-sr'), st = '', zip = '', off = false, all = false, touched = false, said = null, seen = {}, turn = 0, S = box('State', 'State'), C = box('City or ZIP code', 'City or ZIP'); live.setAttribute('role', 'status'); bad.hidden = true; bad.id = no + 'bad'; bad.setAttribute('role', 'alert'); S.input.id = no + 'State'; C.input.id = no; C.input.classList.add('js-place'); S.input.classList.add('js-state');
+    add(node, S.node, C.node, bad, live);
+    /** one field with its own list under it. The list lies over what follows, so nothing moves */
+    function box(label, hint) {
+      var b = { node: el('div', 'js-where__f'), input: el('input'), list: el('ul', 'js-where__l'), rows: [], at: -1, hint: hint }, i = b.input; i.type = 'text'; i.placeholder = hint; i.maxLength = 80; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'words'); i.setAttribute('role', 'combobox'); i.setAttribute('aria-label', label); i.setAttribute('aria-autocomplete', 'list'); i.setAttribute('aria-expanded', 'false');
+      b.list.id = no + label.slice(0, 2) + 'l'; b.list.hidden = true; b.list.setAttribute('role', 'listbox'); b.list.setAttribute('aria-label', label); i.setAttribute('aria-controls', b.list.id); add(b.node, i, b.list);
+      b.close = function () { b.rows = []; b.at = -1; b.list.hidden = true; i.setAttribute('aria-expanded', 'false'); i.removeAttribute('aria-activedescendant'); };
+      b.mark = function (at) { b.at = at; [].forEach.call(b.list.children, function (x, k) { x.setAttribute('aria-selected', String(k === at)); }); var on = b.list.children[at]; if (!on) return i.removeAttribute('aria-activedescendant'); i.setAttribute('aria-activedescendant', on.id); var a = on.offsetTop, z = a + on.offsetHeight; if (a < b.list.scrollTop) b.list.scrollTop = a; else if (z > b.list.scrollTop + b.list.clientHeight) b.list.scrollTop = z - b.list.clientHeight; };
+      // rows: [[what is shown, f]]. first: the row that Enter takes, -1 for none. note: one line that can't be pressed
+      b.open = function (rows, first, note) {
+        if (document.activeElement !== i || i.disabled) return b.close(); b.rows = rows; if (!rows.length && !note) return b.close(); b.list.replaceChildren.apply(b.list, note ? [el('li', 'is-note', note)] : rows.map(function (r, k) { var l = el('li', '', r[0]); l.id = b.list.id + k; l.setAttribute('role', 'option'); l.addEventListener('click', function () { b.take(k); }); return l; }));
+        if (note) b.list.firstChild.setAttribute('role', 'presentation'); b.list.hidden = false; b.list.scrollTop = 0; b.fit(); i.setAttribute('aria-expanded', String(!note)); b.mark(note ? -1 : first); var w = note || rows.length + (rows.length === 1 ? ' choice' : ' choices'); if (live.textContent !== w) live.textContent = w;
+      };
+      b.fit = function () { var r = i.getBoundingClientRect(), v = root.visualViewport, end = v ? v.offsetTop + v.height : root.innerHeight, x = o.button && o.button(), t = x && (b === C || st) && x.getClientRects().length ? x.getBoundingClientRect().top : end; if (t > r.bottom) end = Math.min(end, t); b.list.style.maxHeight = Math.max(112, Math.min(266, end - r.bottom - 8)) + 'px'; };      // as long as fits above the button. Only the first choice of a state is longer: without one the button can do nothing yet
+      b.take = function (k) { var r = b.rows[k]; b.close(); if (r) r[1](); };
+      b.list.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') e.preventDefault(); }); b.list.addEventListener('mousedown', function (e) { e.preventDefault(); });      // the cursor stays in the field
+      i.addEventListener('keydown', function (e) {
+        if (e.isComposing) return; var shut = b.list.hidden, n_ = b.rows.length;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (shut) return b.ask(true); if (n_) b.mark(e.key === 'ArrowDown' ? (b.at + 1) % n_ : b.at <= 0 ? n_ - 1 : b.at - 1); }
+        else if (e.key === 'Enter' && !shut && b.at >= 0) { e.preventDefault(); b.take(b.at); } else if (e.key === 'Escape' && !shut) { e.preventDefault(); e.stopPropagation(); b.close(); }
+      });
+      if (root.visualViewport) root.visualViewport.addEventListener('resize', function () { if (!b.list.hidden && i.isConnected) b.fit(); }); return b;
+    }
+    function told() { var v = value(); if (v !== said) { said = v; if (o.change) o.change(v); } }
+    function draw() { S.input.placeholder = 'State'; C.input.placeholder = off ? 'Not needed' : all && st ? 'All of ' + NAME[st] : 'City or ZIP'; C.input.classList.toggle('is-wait', !off && !st); }
+    function zipOf() { var m = /^(\d{5})(?:-\d{4})?$/.exec(flat(C.input.value)); return m ? m[1] : ''; }
+    function read() { var c = flat(C.input.value), p = placed(c, st), z = zipOf(); return z ? { city: z, state: zip === z ? st : '' } : p.state && p.city ? p : { city: c, state: st }; }
+    function value() { if (off) return keep.v; var x = read(); return /^\d{5}$/.test(x.city) ? x.city + (x.state ? ', ' + x.state : '') : !x.state ? '' : x.city ? x.city + ', ' + x.state : allOf(x.state); }
+    function needs() { if (off) return ''; var x = read(); return /^\d/.test(x.city) ? /^\d{5}$/.test(x.city) ? '' : 'zip' : x.state ? '' : x.city ? 'state' : 'none'; }
+    function put(code) { st = code; S.input.value = code ? NAME[code] : ''; if (code === 'DC' && !flat(C.input.value)) C.input.value = 'Washington'; draw(); }
+    /** "Arlington, VA" typed or pasted into the city: both fields are filled */
+    function split() { var x = read(), c = flat(C.input.value); if (zipOf() || !x.state || x.city === c) return false; C.input.value = x.city; put(x.state); return true; }
+    function wrong(words, at) { if (words && !at) at = /^(?:none|state)$/.test(needs()) ? S.input : C.input; bad.textContent = words || ''; bad.hidden = !words; [S.input, C.input].forEach(function (i) { var on = !!words && at === i; if (on) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } }); }
+    async function places(q, state) { var k = (state || '') + '|' + q.toLowerCase(); if (!seen[k]) { var r = await o.ask(state ? { action: 'places', q: q, state: state } : { action: 'places', q: q }); seen[k] = (Array.isArray(r) ? r : r.places || []).filter(function (x) { return !state || x.slice(-4) === ', ' + state; }); } return seen[k]; }
+
+    // ---- the state: found by its name or its two letters
+    S.ask = function (whole) {
+      var q = whole ? '' : flat(S.input.value).toLowerCase().replace(/\./g, ''), l = NAMES.filter(function (x) { return q ? x[0].toLowerCase() === q || (' ' + x[1].toLowerCase()).indexOf(' ' + q) >= 0 : x[0] !== 'PR'; }), rate = function (x) { return x[0].toLowerCase() === q ? 0 : x[1].toLowerCase().indexOf(q) === 0 ? 1 : 2; }; if (q) l = l.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return rate(a[0]) - rate(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+      S.open(l.map(function (x) { return [x[1], function () { chosen(x[0], true); }]; }), q ? 0 : Math.max(-1, l.findIndex(function (x) { return x[0] === st; })), l.length ? '' : 'No state by that name');
+    };
+    async function chosen(code, go) {
+      var was = st, c = flat(C.input.value), mine = ++turn; touched = true; all = false; wrong(''); put(code); live.textContent = NAME[code];
+      if (was !== code && c) { var z = zipOf(), stay = true; try { stay = z ? zip !== z || was === code : (await places(c, code)).some(function (x) { return x.slice(0, -4).toLowerCase() === c.toLowerCase(); }); } catch (e) {} if (mine !== turn) return; if (!stay && flat(C.input.value) === c) { C.input.value = ''; zip = ''; put(code); live.textContent = NAME[code] + '. ' + c + ' is not in it, so the city is empty.'; } else if (z) zipped(); }
+      if (go && !flat(C.input.value) && document.activeElement === S.input) C.input.focus(); told();
+    }
+    S.input.addEventListener('focus', function () { S.input.select(); }); S.input.addEventListener('click', function () { if (S.list.hidden) S.ask(true); }); S.input.addEventListener('input', function () { touched = true; wrong(''); S.ask(!flat(S.input.value)); });
+    S.input.addEventListener('blur', function () {      // left with something typed: the first state of the list. Nothing like it: the one from before
+      var q = flat(S.input.value), first = S.rows[0], known = codeOf(q); S.close(); if (off) return; if (known) { if (known !== st) chosen(known); else put(st); } else if (q && first) first[1](); else if (!q && st) { st = ''; zip = ''; if (/^\d/.test(C.input.value)) C.input.value = ''; draw(); told(); } else if (q) put(st);
+    });
+
+    // ---- the city: only towns of that state, the ones with the most open jobs first. A ZIP code brings its own state
+    var wait; async function zipped() { var z = zipOf(); if (!z || zip === z) return; try { var l = await places(z); if (zipOf() !== z) return; if (l[0]) { zip = z; put(l[0].slice(-2)); live.textContent = NAME[st] || ''; wrong(''); told(); } else wrong('We do not know that ZIP code. Look it over, or type your city.', C.input); } catch (e) {} }
+    C.ask = async function () {
+      var c = flat(C.input.value), x = read(), q = x.city, state = x.state; if (/^\d/.test(c)) return C.close(); if (!state) return C.open([], -1, c ? 'Pick your state first' : ''); var all_ = [['All of ' + NAME[state], function () { all = true; touched = true; C.input.value = ''; draw(); live.textContent = 'All of ' + NAME[state]; told(); }]];
+      try { var l = await places(q, state); if (flat(C.input.value) !== c || read().state !== state) return; if (!q) l = l.slice(0, 5); C.open((q || state === 'DC' ? [] : all_).concat(l.map(function (x_) { return [x_, function () { C.input.value = x_.slice(0, -4); seen[state + '|' + x_.slice(0, -4).toLowerCase()] = [x_]; put(state); touched = true; all = false; wrong(''); live.textContent = x_; told(); }]; })), -1, l.length || !q ? '' : 'No town like that in ' + NAME[state]); } catch (e) { C.close(); }
+    };
+    var long = 0; C.input.addEventListener('focus', function () { long = C.input.value.length; if (!flat(C.input.value)) C.ask(); }); C.input.addEventListener('click', function () { if (C.list.hidden && !flat(C.input.value)) C.ask(); });
+    C.input.addEventListener('input', function (e) {
+      var jump = C.input.value.length - long > 1 || e.inputType === 'insertFromPaste'; touched = true; all = false; turn++; wrong(''); var both = jump && split(); long = C.input.value.length; if (zip && zip !== zipOf()) zip = ''; draw(); clearTimeout(wait); told(); if (zipOf()) { C.close(); return void zipped(); } if (both || jump && document.activeElement !== C.input) return C.close(); wait = setTimeout(C.ask, seen[st + '|' + flat(C.input.value).toLowerCase()] ? 0 : 160);
+    });
+    C.input.addEventListener('blur', function () { clearTimeout(wait); C.close(); if (!off && split()) told(); });
+
+    var keep = { s: '', c: '', v: '' };      // what stood there before "Only remote"
+    function set(v) { var p = placed(v); C.input.value = p.city; zip = /^\d{5}$/.test(p.city) && p.state ? p.city : ''; put(p.state); said = value(); if (!p.state) zipped(); }
+    set(o.value); if (!flat(o.value) && o.home) Promise.resolve().then(o.home).then(function (code) { if (!touched && !st && NAME[code] && !flat(C.input.value)) { put(code); told(); } }, function () {});
+    return { node: node, state: S.input, city: C.input, bad: bad, value: value, needs: needs, wrong: wrong, whole: function () { var x = read(); return !off && !!x.state && !x.city; },
+      /** the place as it is known, ''  while a town is still being typed */
+      known: function () { var x = read(), v = value(), l = x.state && seen[x.state + '|' + x.city.toLowerCase()]; return zip && x.city === zip || document.activeElement !== C.input ? v : l && l.filter(function (y) { return y.toLowerCase() === v.toLowerCase(); })[0] || ''; },
+      focus: function () { var i = needs() === 'zip' || st && needs() !== 'state' ? C.input : S.input; i.focus(); return i; },
+      words: function () { var x = read(), n_ = needs(); return n_ === 'none' ? 'Pick your state, or type a ZIP code.' : n_ === 'state' ? 'Pick the state for ' + x.city + '.' : n_ === 'zip' ? 'A ZIP code has 5 digits.' : /^\d/.test(x.city) ? 'We do not know that ZIP code. Look it over, or type your city.' : 'We could not find ' + x.city + ' in ' + NAME[x.state] + '. Look at the spelling, or type a ZIP code.'; },
+      off: function (yes) { yes = !!yes; if (yes === off) return; if (yes) { keep = { s: S.input.value, c: C.input.value, v: value() }; off = true; S.input.value = C.input.value = ''; S.close(); C.close(); wrong(''); } else { off = false; S.input.value = keep.s; C.input.value = keep.c; } S.input.disabled = C.input.disabled = off; draw(); } };
+  }
+
   // ================================================================ the short words of a job in the panel
   function pay(j) {
     if (!j.pay_unit || !(j.pay_min || j.pay_max)) return 'Pay not listed'; var u = j.pay_unit, a = j.pay_min, b = j.pay_max, y = u === 'year';
@@ -83,9 +176,9 @@
 
       var win = had ? el('dialog', 'js-win') : el('div', 'js-win js-win--page'), box = el('form', 'js-box jf-form'), fields = el('div', 'js-form'), side = el('aside', 'js-side'), foot = el('footer', 'js-foot'), title = el('h2', '', had ? 'Change search' : ''); box.noValidate = true; side.setAttribute('aria-label', 'What this search finds'); title.id = id('h'); title.tabIndex = -1; var live = el('p', 'js-sr'); live.setAttribute('role', 'status');      // its own: what stands behind an open panel is not read out
       function wrong(name, why) {      // name: the field; why: which sentence. Without a name all of them go
-        Object.keys(bad).forEach(function (k) { var i = bad[k].input, on = k === name; bad[k].p.hidden = !on; bad[k].p.textContent = on ? WRONG[why || k] : ''; if (on) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad[k].p.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } });
+        Object.keys(bad).forEach(function (k) { var i = bad[k].input, on = k === name; bad[k].p.hidden = !on; if (k === 'place') return void (on ? at_.wrong(WRONG[why || k] || at_.words(), why ? at_.state : undefined) : at_.wrong('')); bad[k].p.textContent = on ? WRONG[why || k] : ''; if (on) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad[k].p.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } });
       }
-      function stop(name, why) { wrong(name, why); bad[name].input.focus(); bad[name].input.scrollIntoView({ block: 'nearest' }); return false; }
+      function stop(name, why) { wrong(name, why); if (name === 'place') { at_.focus(); wrong(name, why); at_.node.scrollIntoView({ block: 'nearest' }); return false; } bad[name].input.focus(); bad[name].input.scrollIntoView({ block: 'nearest' }); return false; }
       function field(name, input) { var b = el('p', 'jf-bad'); b.hidden = true; b.id = id(name) + 'bad'; input.id = id(name); bad[name] = { p: b, input: input }; return b; }
       function text(ph, max, label) { var i = el('input'); i.type = 'text'; i.placeholder = ph; i.maxLength = max; i.autocomplete = 'off'; if (label) i.setAttribute('aria-label', label); return i; }
       function part(name) { var s = el('section'); if (name) s.append(el('h3', '', name)); fields.append(s); return s; }
@@ -112,30 +205,27 @@
         });
         draw(); return { node: wrap, take: take, draw: draw };
       }
-      var s1 = part(had ? 'What job?' : 'Job title'), wanted = text('', 400, 'Add a job'), ideas = el('p', 'js-ideas'), badTitle = field('title', wanted), jobs = tagged({ name: 'title', whole: function () { return s1; }, label: 'Your job titles', input: wanted, list: function () { return d.titles; }, set: function (l) { d.titles = l; }, most: 6, tooMany: 'titles', tooLong: 'long', first: 'Like store manager', more: 'Add another job', after: drawIdeas, enter: had ? null : function () { if (place.value.trim() || d.remote === 'only') box.requestSubmit(); else place.focus(); } });      // the first search: Enter goes on, to the city or to the jobs
+      var s1 = part(had ? 'What job?' : 'Job title'), wanted = text('', 400, 'Add a job'), ideas = el('p', 'js-ideas'), badTitle = field('title', wanted), jobs = tagged({ name: 'title', whole: function () { return s1; }, label: 'Your job titles', input: wanted, list: function () { return d.titles; }, set: function (l) { d.titles = l; }, most: 6, tooMany: 'titles', tooLong: 'long', first: 'Like store manager', more: 'Add another job', after: drawIdeas, enter: had ? null : function () { if (place.value.trim() || d.remote === 'only') box.requestSubmit(); else at_.focus(); } });      // the first search: Enter goes on, to the city or to the jobs
       add(s1, jobs.node, badTitle, ideas); wanted.addEventListener('input', function () { label(wanted.value.trim() || !shown ? null : shown.total); });      // typed but not yet a tag: the button takes it along
       // a job typed into the jump box (assets/jump.js) takes the place of the one that was there
-      function found_(e) { if (dead) return document.removeEventListener('atshack:find', found_); d.titles = [String(e.detail || '').slice(0, 60)]; glide(s1, jobs.draw); wrong(''); moved(0); place.value.trim() || d.remote === 'only' ? go.focus() : place.focus(); } document.addEventListener('atshack:find', found_);
+      function found_(e) { if (dead) return document.removeEventListener('atshack:find', found_); d.titles = [String(e.detail || '').slice(0, 60)]; glide(s1, jobs.draw); wrong(''); moved(0); place.value.trim() || d.remote === 'only' ? go.focus() : at_.focus(); } document.addEventListener('atshack:find', found_);
       function drawIdeas() {
         var l = also.filter(function (t) { return !d.titles.some(function (x) { return same(x, t); }); }); ideas.hidden = !l.length || d.titles.length > 5; if (ideas.hidden) return; ideas.replaceChildren(el('span', '', 'Your resume also fits:'));
         l.forEach(function (t) { var b = button('js-link', t, function () { d.titles = d.titles.concat(t); glide(s1, jobs.draw); wrong(''); live.textContent = t + ' added.'; var next = ideas.querySelector('button'); (ideas.hidden || !next ? wanted : next).focus({ preventScroll: true }); moved(0); }); b.setAttribute('aria-label', 'Add ' + t); ideas.append(b); });
       }
 
       // ---- where
-      var s2 = part('Where?'), cityHint = had ? 'City or ZIP code' : 'Like Dallas, TX', place = text(cityHint, 80, 'City or ZIP code'), towns = el('datalist'), badPlace = field('place', place), empty = el('p', 'js-amber', 'Add a city or ZIP code to see jobs near you.'), sides = group('js-seg js-seg--wide', 'Near you or remote'), far = el('div', 'js-far'); towns.id = id('towns'); place.setAttribute('list', towns.id); place.value = d.place; place.className = 'js-place';
-      [['no', 'Near me'], ['also', 'Near me and remote'], ['only', 'Only remote']].forEach(function (x) { var b = hit('', x[1], function () { if (d.remote === x[0]) return; d.remote = x[0]; glide(s2, where); wrong(''); moved(0); }); b.dataset.c = x[0]; sides.append(b); });
+      var s2 = part('Where?'), at_ = where({ id: id('place'), value: d.place, ask: h.ask, home: h.home, button: function () { return foot; }, change: placedAt }), place = at_.city, empty = el('p', 'js-amber', 'Pick your state or type a ZIP code to see jobs near you.'), sides = group('js-seg js-seg--wide', 'Near you or remote'), far = el('div', 'js-far'); bad.place = { p: at_.bad, input: place };
+      [['no', 'Near me'], ['also', 'Near me and remote'], ['only', 'Only remote']].forEach(function (x) { var b = hit('', x[1], function () { if (d.remote === x[0]) return; d.remote = x[0]; glide(s2, drawWhere); wrong(''); moved(0); }); b.dataset.c = x[0]; sides.append(b); });
       var miles = dial({ name: 'miles', label: 'How far', value: d.miles, min: 1, max: 250, slide: 150, after: 'miles', change: function (v) { d.miles = v; moved(); } }), four = group('js-chips', 'How far'), fourBox = add(el('div'), el('h3', '', 'How far'), four);
-      add(s2, place, towns, badPlace, empty, sides, had && add(far, miles.node, fourBox)); if (!had) add(far, miles.node, fourBox);
-      function where() {      // only remote: the city and the distance stay where they are, grey and off, so nothing under the finger moves; what was typed comes back when they switch back
-        var only = d.remote === 'only'; place.disabled = far.inert = only; far.classList.toggle('is-off', only); if (only) place.value = ''; else if (!place.value) place.value = d.place; place.placeholder = only ? 'No city needed for remote jobs' : cityHint; if (only) badPlace.hidden = true; empty.hidden = only || !!d.place || !uses('nowhere'); sides.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.remote)); });
+      add(s2, at_.node, empty, sides, had && add(far, miles.node, fourBox)); if (!had) add(far, miles.node, fourBox);
+      function fromWhere() { var t = 'How far' + (at_.known() && !at_.whole() ? ' from ' + at_.known() : ''); if (miles.said !== t) { miles.said = t; miles.use({ label: t }); fourBox.firstChild.textContent = t; } }
+      function drawWhere() {      // only remote: the city and the distance stay where they are, grey and off, so nothing under the finger moves; what was typed comes back when they switch back
+        var only = d.remote === 'only'; at_.off(only); far.inert = only; far.hidden = at_.whole(); fromWhere(); far.classList.toggle('is-off', only); empty.hidden = only || !!d.place || !uses('nowhere'); sides.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.remote)); });
       }
       function choice(g, all, on, press) { g.replaceChildren(); all.forEach(function (x) { var b = hit('', x[1], function () { press(x[0]); g.querySelectorAll('button').forEach(function (e, i) { e.setAttribute('aria-pressed', String(on(all[i][0]))); }); moved(0); }); b.setAttribute('aria-pressed', String(on(x[0]))); g.append(b); }); return g; }
-      var asked, lastTown = ''; place.addEventListener('input', function () {
-        d.place = place.value.trim(); empty.hidden = !!d.place || !uses('nowhere'); if (!badPlace.hidden) wrong(''); moved();
-        clearTimeout(asked); var q = d.place; if (q.length < 2 || /^\d/.test(q) || q === lastTown) return;
-        asked = setTimeout(async function () { lastTown = q; try { var r = await h.ask({ action: 'places', q: q }); if (d.place === q) towns.replaceChildren.apply(towns, r.places.map(function (x) { var i = el('option'); i.value = x; return i; })); } catch (e) {} }, 220);
-      });
-      place.addEventListener('blur', function () { if (lost && d.place && d.remote !== 'only') wrong('place'); });
+      function placedAt(v) { d.place = v; empty.hidden = !!v || d.remote === 'only' || !uses('nowhere'); if (far.hidden !== at_.whole()) glide(s2, function () { far.hidden = at_.whole(); }); fromWhere(); lost = false; moved(); }      // a whole state has no miles
+      at_.node.addEventListener('focusout', function (e) { setTimeout(fromWhere); if (lost && d.place && d.remote !== 'only' && !at_.node.contains(e.relatedTarget)) wrong('place'); });
 
       // ---- pay
       var s3 = part(), units = group('js-seg js-seg--small', 'Paid by the'), HOUR = { max: 400, slide: 100, step: 1, after: 'an hour', parts: true, first: 15 }, YEAR = { max: 900000, slide: 250000, step: 1000, after: 'a year', parts: false, first: 30000 };
@@ -181,11 +271,11 @@
         if (again_) return ask(); if (mine !== rev && (r || why !== 'action')) return;      // something moved meanwhile: this answer is to an older question, and the next one is already on its way
         if (r) { if (!knows) { knows = ['filters', 'count', 'near', 'nowhere', 'miles']; able(); } lost = false; if (r.also && !also.length) { also = r.also; glide(s1, drawIdeas); } settle(); paint(r); if (r.checking && ++asks < 200) timer = setTimeout(ask, 60); return; }
         if (why === 'action' || why === 'off') { if (!knows) { knows = []; able(); } settle(); return; }      // a server from before the count: the form as it was, without it
-        lost = why === 'place'; if (lost) { settle(); if (document.activeElement !== place) wrong('place'); return paint(null, 'We could not find that place yet.'); }
+        lost = why === 'place'; if (lost) { settle(); if (!at_.node.contains(document.activeElement)) wrong('place'); return paint(null, 'We could not find that place yet.'); }
         if (why === 'often' || why === 'busy' || why === 'slow') { paint(null, 'Counting'); side.setAttribute('aria-busy', 'true'); clearTimeout(timer); timer = setTimeout(ask, later); return; }      // the server has its hands full: it is asked again when it said so (e.after, seconds), however often that takes. No error, no zero, no old number
         settle(); paint(null, 'The count is not answering right now. You can still save.');
       }
-      function label(total) { if (total === 0 && wanted.value.trim()) total = null;      // a job is typed but not a tag yet: the button takes it along
+      function label(total) { if (total === 0 && (wanted.value.trim() || !d.titles.length)) total = null;      // a job is typed but not a tag yet: the button takes it along
         go.textContent = saving ? 'Saving' : typeof total === 'number' ? total ? 'Show ' + many(total, 'job') : 'Show the closest jobs' : had && !uses('count') ? 'Save and show jobs' : 'Show my jobs'; go.disabled = saving; }
       function roll(to) {      // the number runs to its new value, once
         var was = shown && typeof shown.total === 'number' ? shown.total : null, t0 = root.performance.now(), my = roll.n = (roll.n || 0) + 1; sum(to); number.textContent = n(to); if (was === null || was === to || still.matches || document.hidden) return; number.textContent = n(was);
@@ -205,11 +295,11 @@
         var un = r.nopay || 0, amount = '$' + n(d.pay || 0) + (d.unit === 'hour' ? ' an hour' : ' a year'), text_ = !d.pay || !r.total || !un ? '' : un < r.total ? n(un) + ' of these ' + (un === 1 ? 'does' : 'do') + ' not list pay.' : 'No job here lists ' + amount + ' or more. ' + (r.total === 1 ? 'This one does' : 'These ' + n(r.total) + ' do') + ' not say what they pay.'; note.hidden = !text_; note.textContent = text_;
         if (r.checking) { if (!was || !top.querySelector('div')) top.replaceChildren(el('p', '', 'Checking them against your resume')); else side.setAttribute('aria-busy', 'true'); return; }
         var j = r.jobs || []; top.replaceChildren(); top.hidden = false; if (j.length) { top.append(el('p', '', r.total > 3 ? 'Best right now' : 'What fits')); j.forEach(function (x) { var tile = el('i', 'js-tile', root.ATSTile ? root.ATSTile.letter(x.company) || '?' : String(x.company || '?').charAt(0)); tile.setAttribute('aria-hidden', 'true'); top.append(add(el('div'), tile, add(el('span'), el('b', '', x.title), x.est && !x.pay_unit ? add(el('small', '', x.company + ', '), el('span', 'js-est', 'about ' + pay({ pay_min: x.est.min, pay_max: x.est.max, pay_unit: x.est.unit }) + ', estimate')) : el('small', '', [x.company, pay(x)].filter(Boolean).join(', '))), typeof x.pct === 'number' && el('em', x.pct >= 60 ? '' : 'is-fair', x.pct + '%'))); }); }
-        else if (!r.total) top.append(el('p', '', !d.titles.length ? 'Add a job to see what fits.' : !d.place && d.remote !== 'only' ? 'Add a city to see jobs near you.' : d.remote === 'only' ? 'No remote jobs like this right now. Try Near me and remote.' : 'Nothing fits all of this right now. We show you the closest jobs.')); else top.hidden = true;
+        else if (!r.total) top.append(el('p', '', !d.titles.length ? 'Add a job to see what fits.' : !d.place && d.remote !== 'only' ? 'Pick your state to see jobs near you.' : d.remote === 'only' ? 'No remote jobs like this right now. Try Near me and remote.' : 'Nothing fits all of this right now. We show you the closest jobs.')); else top.hidden = true;
       }
       function able() {      // what the server can do is known now: only then are the count, the filters and any distance there
         var c = uses('count'); box.classList.toggle('is-plain', !!knows && !c); side.hidden = !!knows && !c; more.hidden = fold.hidden = had && !uses('filters'); parts_.forEach(function (x) { x.hidden = !uses('filters'); }); keep.hidden = !uses('filters'); most.hidden = !knows || uses('filters'); miles.node.hidden = !!knows && !uses('miles'); fourBox.hidden = !miles.node.hidden;
-        if (!fourBox.hidden) { if (FAR.indexOf(d.miles) < 0) d.miles = FAR.reduce(function (a, b) { return Math.abs(b - d.miles) < Math.abs(a - d.miles) ? b : a; }); choice(four, FAR.map(function (x) { return [x, x + ' miles']; }), function (v) { return d.miles === v; }, function (v) { d.miles = v; }); } where(); if (!shown) label(null);
+        if (!fourBox.hidden) { if (FAR.indexOf(d.miles) < 0) d.miles = FAR.reduce(function (a, b) { return Math.abs(b - d.miles) < Math.abs(a - d.miles) ? b : a; }); choice(four, FAR.map(function (x) { return [x, x + ' miles']; }), function (v) { return d.miles === v; }, function (v) { d.miles = v; }); } drawWhere(); if (!shown) label(null);
       }
 
       // ---- the buttons at the bottom
@@ -218,13 +308,13 @@
       }
       box.addEventListener('submit', async function (e) {
         e.preventDefault(); if (go.disabled) return; oops.hidden = true; if (wanted.value.trim() && !jobs.take()) return wanted.focus(); if (hide.value.trim() && !never.take()) return hide.focus();
-        if (!d.titles.length || d.titles.length === 1 && d.titles[0].length < 2) return stop('title'); if (d.remote !== 'only' && !d.place && (d.remote === 'no' || !uses('nowhere'))) return stop('place', 'nowhere'); if (!money.ok()) { money.bad(WRONG.pay); return money.input.focus(); } if (!miles.ok()) { miles.bad(WRONG.miles); return miles.input.focus(); } wrong('');
+        if (!d.titles.length || d.titles.length === 1 && d.titles[0].length < 2) return stop('title'); d.place = at_.value(); if (d.remote !== 'only' && at_.needs() && (at_.needs() !== 'none' || d.remote === 'no' || !uses('nowhere'))) return stop('place', at_.needs() === 'none' ? 'nowhere' : ''); if (!money.ok()) { money.bad(WRONG.pay); return money.input.focus(); } if (!miles.ok()) { miles.bad(WRONG.miles); return miles.input.focus(); } wrong('');
         saving = true; clearTimeout(timer); label(null);
-        var q = prefs(); try { await h.ask({ action: 'save', prefs: q }); if (dead) return; gone(); known_(); h.saved(q); }
+        var q = prefs(); try { var kept_ = await h.ask({ action: 'save', prefs: q }); if (kept_ && kept_.place) q.place = kept_.place; if (dead) return; gone(); known_(); h.saved(q); }
         catch (x) { if (dead) return; saving = false; label(shown ? shown.total : null); if (x.why === 'titles') stop('title', 'titles'); else if (bad[x.why]) stop(x.why); else if (x.why === 'miles') { miles.bad(WRONG.miles); miles.input.focus(); } else { oops.textContent = x.why === 'sign-in' ? 'Not saved: you were signed out. Sign in again in another tab, then press the button again.' : root.navigator.onLine === false ? 'You are offline. Connect to the internet, then press the button again.' : 'That did not work. Try again in a minute.'; oops.hidden = false; if (root.navigator.onLine === false) root.addEventListener('online', function () { oops.hidden = true; }, { once: true }); } }
       });
       function known_() { document.documentElement.removeAttribute('data-first-search'); try { var i = root.ATSMe && root.ATSMe.id; if (i) localStorage.setItem('atsSearch', i); } catch (e) {} }      // from now on the Jobs tab waits for a list
-      function gone() { if (dead) return; dead = true; clearTimeout(timer); clearTimeout(dim); clearTimeout(asked); root.removeEventListener('hashchange', away); if (win.open) win.close(); if (had) { win.remove(); var s = document.getElementById('searchHost'); if (s && !s.firstChild) s.hidden = true; } if (open === me) open = null; }
+      function gone() { if (dead) return; dead = true; clearTimeout(timer); clearTimeout(dim); root.removeEventListener('hashchange', away); if (win.open) win.close(); if (had) { win.remove(); var s = document.getElementById('searchHost'); if (s && !s.firstChild) s.hidden = true; } if (open === me) open = null; }
       function shut() { if (saving || dead) return; gone(); (h.close || h.cancel)(); }
       function away() { if (!/^#?feed(\/|$)/.test(root.location.hash.slice(1)) && root.location.hash) shut(); }      // Back, or a link: the panel does not stay over another page
       async function clear() {      // the server forgets the search; a press on Undo gives it back
@@ -237,7 +327,7 @@
       if (had) {
         var into = document.getElementById('searchHost') || document.body; into.hidden = false; into.append(win); win.addEventListener('cancel', function (e) { e.preventDefault(); shut(); }); var down = null; win.addEventListener('pointerdown', function (e) { down = e.target; }); win.addEventListener('click', function (e) { if (e.target === win && down === win) shut(); });
         win.showModal(); title.focus({ preventScroll: true }); root.addEventListener('hashchange', away);
-      } else { var me_ = root.ATSMe && root.ATSMe.name ? root.ATSMe.name.trim().split(/\s+/)[0] : '', plan_ = root.__atsPlan || {}, other_ = el('p', 'js-else', 'Already have a job posting? '), to_ = el('a', '', 'Tailor your resume to it' + (plan_.pro && plan_.proLeft > 0 || plan_.packCredits > 0 ? '' : ', $1')); to_.href = '/tailor/'; other_.append(to_); head.replaceChildren(el('h1', '', (me_ && me_.length < 16 ? 'Hi ' + me_ + ', find' : 'Find') + ' jobs that fit you'), el('p', '', 'Tell us the job and the city. We show you who is hiring.')); var mine_ = null; if (h.own && !h.own.row()) { mine_ = el('p', 'js-else js-else--own'); var b_ = el('button', 'own-link', 'Add your resume'); b_.type = 'button'; b_.addEventListener('click', async function () { if (await h.own.add()) mine_.textContent = 'Your resume is added.'; }); mine_.append(b_, ' to see how well each job fits you. Optional.'); } body.replaceChildren.apply(body, [win, mine_, other_].filter(Boolean)); }
+      } else { var me_ = root.ATSMe && root.ATSMe.name ? root.ATSMe.name.trim().split(/\s+/)[0] : '', plan_ = root.__atsPlan || {}, other_ = el('p', 'js-else', 'Already have a job posting? '), to_ = el('a', '', 'Tailor your resume to it' + (plan_.pro && plan_.proLeft > 0 || plan_.packCredits > 0 ? '' : ', $1')); to_.href = '/tailor/'; other_.append(to_); head.replaceChildren(el('h1', '', (me_ && me_.length < 16 ? 'Hi ' + me_ + ', find' : 'Find') + ' jobs that fit you'), el('p', '', 'Tell us the job and where. We show you who is hiring.')); var mine_ = null; if (h.own && !h.own.row()) { mine_ = el('p', 'js-else js-else--own'); var b_ = el('button', 'own-link', 'Add your resume'); b_.type = 'button'; b_.addEventListener('click', async function () { if (await h.own.add()) mine_.textContent = 'Your resume is added.'; }); mine_.append(b_, ' to see how well each job fits you. Optional.'); } body.replaceChildren.apply(body, [win, mine_, other_].filter(Boolean)); }
       if (had) known_();
       if (uses('count') || !knows) { if (d.titles.length) ask(); else { settle(); if (knows) paint({ total: 0, types: [], jobs: [] }); else top.replaceChildren(el('p', '', 'Add a job to see what fits.')); } }
     }
@@ -246,5 +336,5 @@
     form.n = 0;
     return { form: form, whole: whole };
   }
-  root.ATSJobSearch = { make: make, dial: dial };
+  root.ATSJobSearch = { make: make, dial: dial, where: where, stateIn: stateIn, placed: placed };
 })(window);
