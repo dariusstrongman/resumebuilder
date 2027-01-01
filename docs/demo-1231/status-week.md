@@ -19,7 +19,7 @@ To see it: `node scripts/demo_all.mjs 4800`, then press **A week later** in the 
 - scripts/dashboard_world.mjs: three application tests could not start since the demo was joined (`w.page is not a function`); they run again.
 - test-dash-plan: 630 of 630. test-dashboard: all but one, "stored text is never written as HTML". It trips over an innerHTML for an icon in assets/jobs-page.js that came with another lane; no stored text is in it.
 - Failing before this lane and after it, the same ones: applications-page (also stops at 300 applications, its browser closes), -stacks, -master. own-resume fails two steps (sign out; delete, then Tailor) on demo/all too. app-panel needs a page that is not in this repository, and webkit is not installed here, so Safari was not checked.
-- After the last join the three application tests were not run again; the week walk, dashboard and dash-plan were.
+- Run again after the last join: the week walk (46 of 46), dashboard, -stacks (3 of 273 fail: a small jump on a phone when Resumes comes in, no longer the 6 on a computer) and -master (5 of 256, as before). Not run again then: applications-page and dash-plan.
 
 ## For the owner
 - Without Pro the list of applications is closed, also for jobs a free person adds. That is the switch at the top of assets/jobs.js, left as it was.
