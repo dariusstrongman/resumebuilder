@@ -30,13 +30,13 @@ Source: <https://www.atshack.com/ats-resume-checker-no-sign-up.html>
 
 Check your resume right here. No account, no email and no card. Upload a PDF or Word file or paste the text, and your score out of 100 and the top problems to fix show up on this page, usually in under 10 seconds.
 
-By ATSHack · Updated December 31, 2026 · How we check
+By ATSHack · Updated January 1, 2027 · How we check
 
 Drop your resume or browse
 
 PDF or Word · Up to 5 MB
 
-We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.
+We don’t keep your resume after grading. If you ask for our tips by email, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.
 
 ### What do you have to give to get a result?
 
@@ -106,7 +106,7 @@ Other checkers work without an account too, and a few read your file without sen
 
 - The text is sent to be scored. It goes to our server and to the provider that does the grading, named in our Privacy Policy.
 
-- We don’t keep it after grading. If a check fails, that run is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
+- We don’t keep it after grading. If a check fails, that run is deleted after about 3 days. If you tick the box for tips by email, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found to write them. We delete them after the second tip, 10 days at most.
 
 If you would rather not send your address or phone number, delete them from the text and use “Paste text”. The rest of the resume still gets a score.
 
@@ -156,11 +156,11 @@ No. You upload your resume, paste the posting, pay $1 once, and get the PDF and 
 
 ##### What happens to my resume if I do not have an account?
 
-After a free check we do not keep it. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. On the $1 path it is kept for 7 days so you can download it again, then deleted.
+After a free check we do not keep it. If you ask for our tips by email, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. On the $1 path it is kept for 7 days so you can download it again, then deleted.
 
 ##### Will you email me if I only use the free check?
 
-No. We only have your email if you type it in to open the rest of the fixes. Then we send you one copy and up to three follow-up tips, and you can unsubscribe anytime.
+No. We only have your email if you type it in to open the rest of the fixes. Then we send you one copy. Up to three tips follow only if you tick the box for them, and you can unsubscribe anytime.
 
 ##### Can I use this if I am applying to US jobs from another country?
 
@@ -7632,7 +7632,7 @@ Drop your resume or browse
 
 PDF or Word · Up to 5 MB
 
-We don’t keep your resume after grading. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.
+We don’t keep your resume after grading. If you ask for our tips by email, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most. A failed grade is deleted after about 3 days.
 
 ### The grader at a glance
 
@@ -7648,9 +7648,9 @@ We don’t keep your resume after grading. If you ask for the emailed report, we
 
 - What you see | A score out of 100, a letter grade, a one-sentence read, one worked fix, and every problem by name
 
-- What email adds | How to fix each of the other problems. It opens on the page right away, and we email you a copy. Up to three follow-up tips come after it, and you can unsubscribe anytime. Signed in? No email needed.
+- What email adds | How to fix each of the other problems. It opens on the page right away, and we email you a copy. Up to three tips follow only if you tick the box for them, and you can unsubscribe anytime. Signed in? No email needed.
 
-- Your resume | Not kept after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most.
+- Your resume | Not kept after grading. A failed grade is deleted after about 3 days. If you tick the box for tips by email, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found to write them. We delete them after the second tip, 10 days at most.
 
 Updated December 31, 2026. Want to see exactly what a check asks from you and where your file goes? Read about the ATS resume checker with no sign-up.
 
@@ -7732,7 +7732,7 @@ No. A high score means the resume is clear and easy to read. It does not know th
 
 ##### Do you keep my resume?
 
-No, not after grading. A failed grade is deleted after about 3 days. If you ask us to email the report, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found for your follow-up tips. We delete them after the second tip, 10 days at most. We keep your email address and score until you ask us to delete them.
+No, not after grading. A failed grade is deleted after about 3 days. If you tick the box for tips by email, we keep one line of your resume, our rewrite of it and up to 4 of the problems we found to write them. We delete them after the second tip, 10 days at most. We keep your email address and score until you ask us to delete them.
 
 Your resume, for this posting.
 
@@ -11026,7 +11026,7 @@ Six of the seven are free from start to finish. The Resume Builder is free to us
 
 ##### Which tools keep my text on my own device?
 
-The Resume-to-Job Check and the Bullet Analyzer run in your browser, so what you paste is not uploaded. The Resume Grader sends the text of your resume to be scored. We do not keep it after grading, and a failed grade is deleted after about 3 days. If you ask for the emailed report, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most.
+The Resume-to-Job Check and the Bullet Analyzer run in your browser, so what you paste is not uploaded. The Resume Grader sends the text of your resume to be scored. We do not keep it after grading, and a failed grade is deleted after about 3 days. If you ask for our tips by email, we keep one line of it, our rewrite of that line and up to 4 of the problems we found, for 10 days at most.
 
 ##### Is there a free ATS checker here?
 
