@@ -683,6 +683,7 @@ async function ownResume() {
   if (at !== editIntent || !free() || !own && !(own === false && text) || own && own.text === text) return;
   if (!own) {   // deleted from the account since: it does not stay here either
     text = displayText = accountText = fileName = cv.value = '';
+    select('[data-resume-paper]').replaceChildren();   // its words are not kept in the page out of sight
     source.hidden = true;
     select('[data-resume-count]').hidden = true;
     setView('upload');
