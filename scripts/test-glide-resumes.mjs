@@ -18,7 +18,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const e = await engine(B, 7 + [1440, 1024, 390].indexOf(W)), phone = W < 600;
 const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', B, W, name, JSON.stringify(seen ?? '').slice(0, 400)); } };
 const LIST = "document.querySelectorAll('.svr-list > .svr-row').length", card = (i) => `.svr-list > .svr-row:nth-child(${i}) `;
-const stays = "Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.";
+const stays = "Your saved resumes stay until you delete them. Without Pro, their PDF and Word files are deleted after 30 days.";
 async function at(id, f, more = {}) {
   if (ONLY && !(id + ' ' + (more.as || '')).includes(ONLY)) return;
   const s = STATES[id], N = (more.as || id) + ': ', w = await world(structuredClone({ ...s, t: more.t ? more.t(structuredClone(s.t)) : s.t, inject, fail: null, delay: null })); w.fail = more.fail || s.fail || null; w.delay = s.delay || null; w.resting = more.resting || ''; const t = await e.tab(W); t.home = w.url + '/account.html#resumes';
@@ -48,7 +48,7 @@ const MENU = ['Download PDF', 'Download Word', 'Edit', 'Rename'];
 const work = [
   () => at('none', async ({ t, N, shot }) => {
     await t.until("!!document.querySelector('.svr-empty')"); const links = await t.js("[...document.querySelectorAll('#resumesView a, #resumesView button')].filter((x) => x.getClientRects().length).map((x) => x.textContent + ' ' + x.getAttribute('href'))");
-    ok(N + 'one button, to the upload', links.length === 1 && links[0] === 'Upload my resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
+    ok(N + 'one button, to the upload, and one link, to the free builder', links.length === 2 && links[0] === 'Upload my resume /tailor/' && links[1] === 'Build one free /builder/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
     await t.click('.svr-empty a'); await t.until("location.pathname === '/tailor/'"); ok(N + 'it leads there', true); await t.go('about:blank'); await t.js('window.__errs = []; window.__cls = 0');
   }),
   () => at('none-pro', async ({ t, N, text }) => { await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'no price for a member', !/\$1/.test(await text('#resumesView'))); }),
@@ -63,7 +63,7 @@ const work = [
     await t.click('.svr-tile button'); await t.until("location.pathname === '/tailor/'"); ok(N + 'the tile leads to the Tailor page', true); await t.go(w.url + '/__blank'); await t.js('window.__errs = []; window.__cls = 0');
   }),
   () => at('three-free', async ({ t, N, shot, list, drawn, text }) => {
-    await list(3); await drawn(); ok(N + 'the words about files', (await text('#retentionNote')) === stays, await text('#retentionNote')); ok(N + 'only the file that goes soon says so', await t.js("[...document.querySelectorAll('.svr-row')].map((r) => +!!r.querySelector('.svr-file')).join('')") === '001' && /^The stored file is deleted after .+\. The resume stays here, and you can still download it\.$/.test(await text('.svr-file'))); await shot('three-free', true);
+    await list(3); await drawn(); ok(N + 'the words about files', (await text('#retentionNote')) === stays, await text('#retentionNote')); ok(N + 'only the file that goes soon says so', await t.js("[...document.querySelectorAll('.svr-row')].map((r) => +!!r.querySelector('.svr-file')).join('')") === '001' && /^Without Pro, its PDF and Word files are deleted after .+\. The resume stays until you delete it\.$/.test(await text('.svr-file'))); await shot('three-free', true);
   }),
   () => at('three-pack', async ({ t, N, shot, list, drawn, text }) => { await list(3); await drawn(); ok(N + 'what it costs', /Uses 1 of your 7 credits/.test(await text('.svr-tile'))); await shot('three-pack', true); }),
   () => at('three-pro', async ({ t, w, N, shot, list, drawn, text }) => {
