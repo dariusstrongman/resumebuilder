@@ -617,7 +617,7 @@
   function fileLine(r, plan) {
     var made = new Date(r.created_at).getTime(); if (!plan || /^pro/i.test(plan) || isNaN(made)) return '';
     var left = made + KEEP_DAYS * DAY - Date.now(); if (left <= 0 || left > SOON_DAYS * DAY) return '';
-    return 'The stored file is deleted after ' + day(made + KEEP_DAYS * DAY) + '. The resume stays here, and you can still download it.';
+    return 'Without Pro, its PDF and Word files are deleted after ' + day(made + KEEP_DAYS * DAY) + '. The resume stays until you delete it.';
   }
 
   /* ---- the words in the look of the file: name and job title centred, ruled headings, black on white, as on the approved page (12-31) ---- */

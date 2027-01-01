@@ -181,3 +181,18 @@ export function hasResumeItemContent(item: object): boolean {
     );
   });
 }
+
+/** Has the person written or added anything? A look, a career stage, a name for the resume or an empty entry is not writing.
+ * The one rule for what is saved and what is listed (src/store.ts, src/supabase-store.ts). */
+export const hasWriting = (data: ResumeData) =>
+  hasResumeItemContent(data.basics) ||
+  hasRichTextContent(data.summary.content) ||
+  Boolean(data.picture?.url?.trim()) ||
+  hasRichTextContent(data.metadata.notes ?? "") ||
+  Object.values(data.sections).some((section) =>
+    section.items.some(hasResumeItemContent),
+  ) ||
+  data.customSections.some(
+    (section) =>
+      Boolean(section.title.trim()) || section.items.some(hasResumeItemContent),
+  );

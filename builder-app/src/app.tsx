@@ -1,5 +1,4 @@
 import { SaveIssueNote } from "./save-issue";
-import { isUntouched } from "./untouched";
 import { ATSFriendlyError } from "./friendly-error";
 import { SiteFooter } from "./site-footer";
 import {
@@ -164,10 +163,8 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
       const resumes = await store.list();
       if (stopped) return;
       const savedLooks: Record<string, string> = {};
-      const untouched: string[] = [];
       for (const item of resumes.filter((r) => !r.editorUrl)) {
         const saved = await store.load(item.id);
-        if (isUntouched(saved)) untouched.push(item.id);
         if (saved)
           savedLooks[item.id] =
             builderTemplates.find(
@@ -175,21 +172,15 @@ function AppBody({ store, notify }: { store: ResumeStore; notify: Notify }) {
             )?.name || "ATSHack";
       }
       if (!stopped) {
-        setList(resumes.filter((r) => !untouched.includes(r.id)));
+        setList(resumes);
         setLooks(savedLooks);
       }
       const match = route.match(/^#\/r\/([a-zA-Z0-9-]{1,80})$/);
       const start = route.match(/^#\/start(?:\/([a-zA-Z0-9-]{1,80}))?$/);
       if (start) {
         // "Build my resume" (#/start) always starts a new one: a saved draft is only opened by its own link, never in its place.
-        const wanted = start[1] ?? untouched[0];
-        const candidate =
-          wanted && resumes.some((r) => !r.editorUrl && r.id === wanted) ? await store.load(wanted) : null;
+        const candidate = start[1] ? await store.load(start[1]) : null;
         const saved: SavedResume | null = candidate?.journey && !candidate.journey.complete ? candidate : null;
-        if (!start[1] && saved) {
-          location.replace(`#/start/${saved.id}`);
-          return;
-        }
         if (!saved) {
           const newId = id();
           await store.save(newId, {
@@ -321,7 +312,7 @@ function Workspace({
   const current = useRef(data);
   const [name, setName] = useState(initial.name);
   const savedChange = useRef(
-    Boolean(
+    store.kept?.(initial.id) !== false && Boolean(
       initial.hasSavedChanges ||
       initial.journey?.experience ||
       initial.journey?.source ||
@@ -541,10 +532,15 @@ function Workspace({
       .save(initial.id, { name, data: current.current, hasSavedChanges: true })
       .then(
         () => {
-          savedChange.current = true;
+          // Nothing written yet: nothing was saved, and nothing says so.
+          savedChange.current = store.kept?.(initial.id) !== false;
           persisted.current = sent;
           if (at === version.current)
-            setSave(store.status?.() || "Saved on this device");
+            setSave(
+              savedChange.current
+                ? store.status?.() || "Saved on this device"
+                : "",
+            );
         },
         (e) => {
           if (at === version.current) {
