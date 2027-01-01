@@ -128,7 +128,7 @@
     function chips(label, list, at, set) { var g = el('div', 'ap__opts'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', label); list.forEach(function (c) { var l = el('label'), i = el('input'); i.type = 'radio'; i.name = 'an-own'; i.value = c[0]; i.checked = at === c[0]; i.addEventListener('change', function () { set(c[0]); }); g.append(add(l, i, el('span', '', c[1]))); }); return g; }
     function keptField(r) {
       var k = r.kept, box = el('div', 'an-one'), i = el('input'), del = button('st-link', 'Delete this answer', async function () { clearTimeout(timer); due = ''; del.disabled = true; try { await o.calls.forget(k.ask); now.kept.splice(now.kept.indexOf(k), 1); openKey = ''; paint(); o.say('Deleted.'); } catch (e) { del.disabled = false; o.say('Not deleted. Check your connection and try again.', null, true); } });
-      i.type = 'text'; i.maxLength = 500; i.value = k.answer; i.setAttribute('aria-label', k.ask); i.addEventListener('input', function () { r.typed = i.value.trim(); touched(r.dataset.r); }); del.setAttribute('aria-label', 'Delete the answer to: ' + k.ask); 
+      i.type = 'text'; i.maxLength = 500; i.value = k.answer; i.setAttribute('aria-label', k.ask); i.addEventListener('input', function () { r.typed = i.value.trim(); touched(r.dataset.r); }); del.setAttribute('aria-label', 'Delete the answer to: ' + k.ask);
       var list = k.options || []; if (list.length > 1 && list.indexOf(k.answer) >= 0 && list.join('').length < 400) { i = chips(k.ask, list.map(function (x) { return [x, x]; }), k.answer, function (v) { r.typed = v; touched(r.dataset.r); }); }      // they were given choices: the same ones here
       return add(box, i, del);
     }
