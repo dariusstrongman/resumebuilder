@@ -97,7 +97,7 @@
 .jf-moretags button{min-height:34px;padding:0 8px;border:0;background:none;color:var(--kick);font:700 15px/1 var(--f-text);cursor:pointer}.jf-moretags button:hover{text-decoration:underline}
 .jf-tags.jf-asks ul{display:block}.jf-asks li{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:3px 0}.jf .jf-did{min-height:44px;padding:0 12px;font-size:14px}.jf-own{min-width:0;color:var(--g-soft);font-size:15.5px;overflow-wrap:anywhere}
 .jf-ask{flex:1 1 100%;padding:14px 16px 16px;border-radius:var(--r-md);background:#F7F9FC}.jf-ask label{display:block;margin-bottom:8px;font-weight:600}.jf-ask__line{display:flex;gap:8px;flex-wrap:wrap}.dash .jf-ask input{flex:1 1 240px;width:auto;min-width:0;min-height:46px;border-radius:var(--r-md);background:#fff}.dash .jf-ask [aria-invalid=true]{border-color:var(--bad)}
-.jf-asks .jf-small{margin-top:10px}
+.jf-which{display:flex;flex-wrap:wrap;gap:8px}.jf-asks .is-mine .jf-own{color:var(--g-ok)}
 .jf-closed{margin-top:2px;padding:16px 18px;border-radius:11px;background:var(--bad-soft)}.jf-closed p{margin:2px 0 12px}
 .jf-part{margin-top:8px}.jf-part p{margin:0 0 14px}
 /* the posting's own words, right under the facts */

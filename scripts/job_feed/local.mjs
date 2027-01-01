@@ -20,7 +20,7 @@ export async function database(o = {}) {
   if (!(await sql("select 1 from pg_tables where tablename = 'job_feed_jobs'")).length) {
     // the parts of the live database this feature reads, by the same names (migrations/subscriptions.sql, profiles_unified.sql)
     await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key);
-      create table public.resumes (id uuid primary key, user_id uuid, tailored_resume_text text, created_at timestamptz default now()); create table public.own_resumes (user_id uuid primary key, id uuid, body text);
+      create table public.resumes (id uuid primary key, user_id uuid, tailored_resume_text text, created_at timestamptz default now()); create table public.own_resumes (user_id uuid primary key, id uuid, body text); create table public.did_this (id uuid default gen_random_uuid(), user_id uuid, thing text, created_at timestamptz default now());
       create table public.subscriptions (id uuid default gen_random_uuid(), user_id uuid, plan text, status text, created_at timestamptz default now());
       create table public.profiles (id uuid primary key, target_role text, target_location text, target_salary_min int);
       create table public.applications (id uuid primary key default gen_random_uuid(), user_id uuid, company text, role text, status text, source_url text, notes text, created_at timestamptz default now());`);
@@ -32,7 +32,8 @@ export async function database(o = {}) {
     await db.query("copy public.job_feed_places from '/dev/blob' with (format csv, header true)", [], { blob: new Blob([readFileSync(at('supabase/seed/us_places.csv'))]) });
   }
   const inside = async (name, args) => { const k = Object.keys(args), r = await db.query(`select public.${name}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as v`, k.map((x) => args[x])); return r.rows[0].v; };
-  let rpc = inside;
+  const { withSaid } = await import('../../server/job-feed/person.mjs'), saidBy = async (user) => (await sql('select thing from did_this where user_id = $1 order by created_at desc limit 200', [user])).map((r) => r.thing).sort();
+  let rpc = async (name, args) => { const r = await inside(name, args); return !r || name !== 'job_feed_person' && name !== 'job_feed_resume' ? r : name === 'job_feed_resume' ? withSaid([r], await saidBy(args.p_user))[0] : r.resumes && r.resumes.length ? { ...r, resumes: withSaid(r.resumes, await saidBy(args.p_user)) } : r; };      // what person.mjs does on our own server
   if (SERVER) {        // person.mjs with a stand-in for Supabase's web address: the three tables above, own rows only
     const { supabase } = await import('../../server/job-feed/person.mjs'), page = async (url, h) => {
       const u = new URL(url), me = h.headers.Authorization.slice(7), t = u.pathname.split('/').pop(), v = (k) => u.searchParams.get(k), id = v('id')?.slice(3), own = t === 'profiles' ? 'id' : 'user_id';

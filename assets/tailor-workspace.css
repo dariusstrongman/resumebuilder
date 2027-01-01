@@ -632,3 +632,9 @@ select { cursor: pointer; }
 @keyframes go-busy { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .go__btn:disabled { opacity: .7; } .go__btn:disabled::after { animation: none; } }
 @media (max-width: 340px) { .go__one { min-height: 68px; } }
+/* ALSO_USING: what they told us they have done, as it goes into this order */
+.also-using { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0; padding: 0 18px; border-top: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); font-size: 14px; }
+.also-using[hidden] { display: none; }
+.also-using span { display: inline-flex; align-items: center; color: var(--field); font-weight: 600; overflow-wrap: anywhere; }
+.also-using button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); cursor: pointer; }
+.also-using button:hover { color: var(--field); }

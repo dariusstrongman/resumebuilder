@@ -601,7 +601,7 @@
       var bar = null, last = el('div', 'jf-last'); if (r.job.state !== 'closed') { var next_ = mainFor(j, r, url, use); put(bar = actions(j, r, url, use)); setMain(one, next_); }
       put(plain_); put(about(j, r, url)); if (bar) put(bar.deed);
       var why = m && pctOf(m) !== null && reasons(m); if (why) part.append(why);
-      if (m && m.total) add(part, tags('You have', m.have, ''), asksFor(m));
+      if (m && m.total) add(part, tags('You have', m.have, ''), asksFor(m, j));
       else if (!m && r.asks && r.asks.length) part.append(tags('What this job asks for', r.asks, 'jf-chip'));
       else part.append(add(el('div', 'jf-tags'), el('h3', '', 'Few details in this posting'), el('p', '', 'It names no skills, licenses or years we can check. Read the posting before you decide.')));
       put(add(part, last)); if (m) last.append(which(one, j, r, use)); else last.remove(); room();
@@ -628,36 +628,46 @@
       rows.forEach(function (x) { var got = r.matches.filter(function (q) { return q.resume === x.id; })[0], q = el('option', '', o.nameOf(x) + (pctOf(got) !== null ? ' (' + pctOf(got) + '%)' : got && got.total ? ' (' + got.have.length + ' of ' + got.total + ')' : '')); q.value = x.id; s.append(q); });
       s.value = use; s.addEventListener('change', function () { swap(one, j, r, s.value); }); return add(w, l, s, el('span', 'jf-count'));
     }
-    // ---- what they also ask for, and the person's own word on it. It is kept in this browser, under this person, and goes nowhere: no resume, no order, no company
-    var OWN = 'atsJobOwn:' + (o.me || ''), own = {};
-    try { Object.keys(root.localStorage).forEach(function (k) { if (/^atsJobOwn:/.test(k) && k !== OWN) root.localStorage.removeItem(k); }); own = JSON.parse(root.localStorage.getItem(OWN) || '{}') || {}; } catch (e) { own = {}; }
-    root.addEventListener('pagehide', function () { try { if (!root.localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')) root.localStorage.removeItem(OWN); } catch (e) {} });      // signed out: it does not stay behind
-    function ownSay(label, text) {
-      var k = low(label), was = own[k]; if (text) own[k] = { text: text, at: Date.now() }; else delete own[k];
-      try { if (Object.keys(own).length) root.localStorage.setItem(OWN, JSON.stringify(own)); else root.localStorage.removeItem(OWN); return true; } catch (e) { if (was) own[k] = was; else delete own[k]; return false; }
+    // ---- what they also ask for, and "I have done this": one tap, kept on their account (assets/did-this.js). The server counts it on every job that asks for it, under any common name, so there it is
+    // green from the start. tapped: said in this visit, so Undo stands beside it. spot: a line stays where it was pressed
+    var tapped = {}, spot = {}, sayings = 0;
+    function mineOf(m) { return m && m.mine || []; }
+    function claim(j, label, thing) {      // label: as it stands on this job. thing: what they said yes to, one of several where the posting says "A or B"
+      var d = jobs[j.id], m = d && d.data && matchOf(d.data, resumeFor(j, d.data)), k = low(thing), near = m && m.near.indexOf(label) >= 0; if (!m) return; spot[j.id][k] = spot[j.id][low(label)]; tapped[k] = { thing: thing, label: label, near: near };
+      [m.near, m.miss].forEach(function (l) { var i = l.indexOf(label); if (i >= 0) l.splice(i, 1); }); m.mine = mineOf(m).concat(thing); reknow(j, thing); live.textContent = 'Added. We use it when you tailor.'; keepSaying(j, function () { return o.did.add(thing); }, function () { back(j, thing); });
     }
-    function asksFor(m) {
-      var all = m.miss.map(function (t) { return [t]; }).concat(m.near.map(function (t) { return [t, true]; })); if (!all.length) return null;
-      var box_ = el('div', 'jf-tags jf-asks'), ul = el('ul'), note = el('p', 'jf-small', 'Your own answers stay in this browser. They are not on your resume, and we never add them by ourselves.');
-      function tell() { note.hidden = !ul.querySelector('.is-said, form'); }
-      function draw_(li, label, near, focus) {
-        var said = own[low(label)]; if (focus) rebar(open); li.className = said ? 'is-said' : ''; var chip = el('span', 'g-chip ' + (said ? 'jf-chip' : near ? 'jf-chip--near' : 'g-chip--no'), cap(label)), b = button('g-btn jf-did', said ? 'Change' : 'I have done this', function () { ask_(li, label, near); }); b.setAttribute('aria-label', (said ? 'Change your answer: ' : 'I have done this: ') + label);
-        li.replaceChildren(chip); add(li, said ? el('span', 'jf-own', 'You said: ' + said.text) : near ? el('span', 'jf-own', 'Not clear on your resume') : null, b); tell(); if (focus) b.focus({ preventScroll: true });
-      }
-      function ask_(li, label, near) {
-        var f = el('form', 'jf-ask'), i = el('input'), l = el('label', '', 'Where and when did you do this?'), bad = el('p', 'jf-bad'), said = own[low(label)], n_ = ++asksFor.n, line = el('div', 'jf-ask__line'), ok = el('button', 'g-btn', 'Keep'); ok.type = 'submit'; f.noValidate = true;
-        i.type = 'text'; i.id = 'jfOwn' + n_; i.maxLength = 160; i.autocomplete = 'off'; i.placeholder = 'Brightline, 2021 to 2023'; i.value = said ? said.text : ''; l.htmlFor = i.id; bad.id = i.id + 'bad'; bad.hidden = true;
-        add(line, i, ok, button('g-btn', 'Cancel', function () { draw_(li, label, near, true); }), said && button('g-btn', 'Remove', function () { if (!ownSay(label, '')) return no(LOST); draw_(li, label, near, true); live.textContent = 'Your answer is removed.'; }));
-        var LOST = 'This browser does not let us keep it.'; function no(words) { bad.textContent = words; bad.hidden = false; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', bad.id); i.focus(); }
-        f.addEventListener('submit', function (e) { e.preventDefault(); var t = i.value.replace(/\s+/g, ' ').trim(); if (t.length < 2) return no('Type where and when, like "Brightline, 2021 to 2023".'); if (!ownSay(label, t)) return no(LOST); draw_(li, label, near, true); live.textContent = 'Kept. It is not on your resume.'; });
-        f.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); draw_(li, label, near, true); } });
-        li.className = 'is-asking'; li.replaceChildren(el('span', 'g-chip ' + (near ? 'jf-chip--near' : 'g-chip--no'), cap(label)), add(f, l, line, bad)); tell(); i.focus({ preventScroll: true });
-      }
-      all.forEach(function (x, i) { var li = el('li'); draw_(li, x[0], x[1]); if (all.length > 8 && i >= 6) li.hidden = true; ul.append(li); }); add(box_, el('h3', '', 'They also ask for'), ul);
-      if (all.length > 8) box_.append(button('jf-plain', 'Show ' + (all.length - 6) + ' more', function () { var first = ul.querySelector('[hidden]'); ul.querySelectorAll('[hidden]').forEach(function (x) { x.hidden = false; }); this.remove(); first.querySelector('button').focus({ preventScroll: true }); }));
-      tell(); return add(box_, note);
+    function unclaim(j, thing) { var t = tapped[low(thing)]; keepSaying(j, function () { return o.did.remove(t.thing); }, function () { tapped[low(thing)] = t; claimBack(j, t); }); back(j, thing); live.textContent = 'Removed.'; }
+    function back(j, thing) { var d = jobs[j.id], m = d && d.data && matchOf(d.data, resumeFor(j, d.data)), t = tapped[low(thing)]; delete tapped[low(thing)]; if (!m || !t || mineOf(m).indexOf(thing) < 0) return; m.mine = m.mine.filter(function (x) { return x !== thing; }); (t.near ? m.near : m.miss).push(t.label); reknow(j, t.label); }
+    function claimBack(j, t) { var d = jobs[j.id], m = d && d.data && matchOf(d.data, resumeFor(j, d.data)); if (!m) return; [m.near, m.miss].forEach(function (l) { var i = l.indexOf(t.label); if (i >= 0) l.splice(i, 1); }); m.mine = mineOf(m).concat(t.thing); reknow(j, t.thing); }
+    async function keepSaying(j, save, undo) {
+      var mine = ++sayings; try { await save(); } catch (e) { undo(); return o.say(offline() ? 'You are offline. Connect to the internet, then try again.' : 'That was not saved. Try again.'); }
+      if (mine !== sayings) return; Object.keys(jobs).forEach(function (id) { if (+id !== j.id) delete jobs[id]; }); drop(); behind = true; renew();      // the other jobs are counted again too, by the server
+      try { var box = {}; await fetchJob(j.id, box); var got = box[j.id] && box[j.id].data, d = jobs[j.id]; if (got && d && d.data && mine === sayings) { d.data.matches = got.matches; reknow(j); } } catch (e) {}
     }
-    asksFor.n = 0;
+    // the match of the open job is another one now: the ring, the strip on top and the two lists. Nothing else on the page moves
+    function reknow(j, focus) {
+      var one = host.querySelector('.jf-one'), d = jobs[j.id]; if (open !== j.id || !one || !d || !d.data) return; var m = matchOf(d.data, resumeFor(j, d.data)), part = one.querySelector('.jf-know'), old = one.querySelector('.jf-score'), held = part && part.contains(document.activeElement) && document.activeElement.dataset.of; if (!m || !part) return;
+      var now = ring(m, true); if (old && now) old.replaceWith(now); var was = part.querySelectorAll('.jf-tags'), to = was.length ? was[was.length - 1].nextSibling : null; was.forEach(function (x) { x.remove(); }); [tags('You have', m.have, ''), asksFor(m, j)].forEach(function (x) { if (x) part.insertBefore(x, to); }); rebar(j.id); again(); var pick = one.querySelector('#jfResume'); if (pick) pick.closest('.jf-resume').replaceWith(which(one, j, d.data, pick.value));
+      var f = focus && low(focus) || held, b = f && [].filter.call(part.querySelectorAll('[data-of]'), function (x) { return x.dataset.of === f; })[0]; if (b) b.focus({ preventScroll: true });
+    }
+    function asksFor(m, j) {
+      var can = o.did && o.did.ok, at = spot[j.id] = spot[j.id] || {}, all = mineOf(m).map(function (t) { return [t, 'mine']; }).concat(m.miss.map(function (t) { return [t, 'miss']; }), m.near.map(function (t) { return [t, 'near']; })); if (!all.length) return null;
+      all.forEach(function (x, i) { if (at[low(x[0])] === undefined) at[low(x[0])] = i; }); all.sort(function (a, b) { return at[low(a[0])] - at[low(b[0])]; });
+      var box_ = el('div', 'jf-tags jf-asks'), ul = el('ul');
+      all.forEach(function (x, i) {
+        var li = el('li', x[1] === 'mine' ? 'is-mine' : ''), t = x[0], k = low(t), some = m.one_of && m.one_of[t], paper = (m.papers || []).indexOf(t) >= 0 || root.ATSDidThis && root.ATSDidThis.paper(t) && !some, b = null, note = '';
+        if (x[1] === 'mine') { note = tapped[k] ? 'Added' : 'Tailoring adds it'; if (tapped[k]) { b = button('g-btn jf-did', 'Undo', function () { unclaim(j, t); }); b.setAttribute('aria-label', 'Undo: ' + t); } }
+        else if (paper) note = x[1] === 'near' ? 'Not clear on your resume' : 'If you have it, add it to your resume';
+        else { if (x[1] === 'near') note = 'Not clear on your resume'; if (can) { b = button('g-btn jf-did', 'I have done this', function () { if (some && some.length > 1) which(); else claim(j, t, some ? some[0] : t); }); b.setAttribute('aria-label', 'I have done this: ' + t); } }
+        function which() {      // "Python or Java": a tap must not claim both
+          var g = el('span', 'jf-which'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Which one have you done?'); some.forEach(function (w) { g.append(button('g-btn jf-did', cap(w), function () { claim(j, t, w); })); }); b.replaceWith(el('span', 'jf-own', 'Which one?'), g); g.firstChild.focus({ preventScroll: true });
+        }
+        if (b) b.dataset.of = k; add(li, el('span', 'g-chip' + (x[1] === 'mine' ? '' : x[1] === 'near' ? ' jf-chip--near' : ' g-chip--no'), cap(t)), note && el('span', 'jf-own', note), b); if (all.length > 8 && i >= 6 && !at.more) li.hidden = true; ul.append(li);
+      });
+      add(box_, el('h3', '', 'They also ask for'), ul);
+      if (all.length > 8 && !at.more) box_.append(button('jf-plain', 'Show ' + (all.length - 6) + ' more', function () { at.more = true; var first = ul.querySelector('[hidden]'); ul.querySelectorAll('[hidden]').forEach(function (x) { x.hidden = false; }); this.remove(); var b = first.querySelector('button') || first; if (b === first) b.tabIndex = -1; b.focus({ preventScroll: true }); }));
+      return box_;
+    }
     async function swap(one, j, r, to) {
       if (!r.matches.some(function (m) { return m.resume === to; })) {
         var s = one.querySelector('#jfResume'), now = one.querySelector('.jf-score'); s.disabled = true; if (now) now.replaceChildren(add(el('span', 'g-ring jf-ring is-wait'), el('span', 'jf-sr', 'Checking this resume')), el('span', 'jf-cap', 'Checking')); one.querySelector('.jf-resume .jf-count').textContent = 'Checking this resume'; one.querySelectorAll('.jf-know .jf-tags, .jf-know .jf-why').forEach(function (x) { x.classList.add('is-old'); });
@@ -734,7 +744,7 @@
     }); }
     function matchOf(r, resume) { return r.matches.filter(function (x) { return x.resume === resume; })[0] || null; }
     // what tailoring can do here, from the match alone. made: this resume is the one made for this job
-    function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length ? 'help' : 'gap'; }
+    function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length || mineOf(m).length ? 'help' : 'gap'; }
     // used up: the month's 50 are gone and there is no pack, so the next one costs money. Then tailoring is off by itself, also where it was turned on while it was still included
     // free: a resume that fits as it is needs no $1, so tailoring is off there and the switch stands beside it
     function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' && c !== 'fit' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : c === 'help' && !d.over; }
@@ -764,17 +774,17 @@
     function names(l, most) { l = l.map(String); if (l.length > most) l = l.slice(0, most - 1).concat(n(l.length - most + 1) + ' more'); return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
     // the offer, honest: tailoring is only called helpful where the resume has something it does not show clearly. The bars count what the resume has: clearly, and clearly plus unclear
     function offerFor(j, r, resume) {
-      var m = matchOf(r, resume), c = caseOf(j, r, resume), t = m ? m.total : 0, h = m ? m.have.length : 0, asks = r.asks ? r.asks.length : 0, near = m ? m.near : [], miss = m ? m.miss : [], said = miss.filter(function (x) { return own[low(x)]; });
+      var m = matchOf(r, resume), c = caseOf(j, r, resume), t = m ? m.total : 0, h = m ? m.have.length : 0, asks = r.asks ? r.asks.length : 0, near = m ? m.near.concat(mineOf(m)) : [], miss = m ? m.miss : [], sure = m ? m.papers || [] : [], open_ = miss.filter(function (x) { return sure.indexOf(x) < 0; });      // near: what tailoring can show, unclear there or told us once
       if (c === 'none') return ['', 'Tailor it to this job', (asks ? 'They ask for ' + many(asks, 'thing') + '. ' : '') + 'Add your resume, and what you have for this job goes up top, in their words.'];
       if (c === 'made') return ['fit', 'Your resume is tailored to this job', t ? 'It shows ' + n(h) + ' of the ' + many(t, 'thing') + ' they ask for.' : 'It is under Resumes too.'];
       if (c === 'few') return ['', 'Their posting gives few details', 'There is little to compare, so you can send your resume as it is.'];
       if (c === 'fit') return ['fit', 'Your resume already shows ' + (t === 1 ? 'the one thing' : 'all ' + n(t) + ' things') + ' they ask for', list.pro ? 'No need to tailor it for this one.' : 'You can send it as it is.'];
       if (c === 'help') return ['help', 'You have ' + n(h + near.length) + ' of the ' + many(t, 'thing') + ' they ask for', h ? 'Your resume only shows ' + n(h) + '. Tailoring can show the other ' + (near.length === 1 ? 'one' : n(near.length)) + '.' : 'Your resume shows none of them clearly. Tailoring can show ' + (near.length === 1 ? 'that one' : 'those ' + n(near.length)) + '.'];
-      return ['', 'They ask for ' + many(miss.length, 'thing') + ' your resume does not show', cap(names(miss, 4)) + '. Tailoring cannot add what you have not done. ' + (said.length ? 'You said you have done ' + names(said, 3) + ', so add it to your resume first.' : 'If you have done ' + (miss.length === 1 ? 'it' : 'any of it') + ', tell us below.')];
+      return ['', 'They ask for ' + many(miss.length, 'thing') + ' your resume does not show', cap(names(miss, 4)) + '. Tailoring cannot add what you have not done. ' + (open_.length && o.did && o.did.ok ? 'If you have done ' + (miss.length === 1 ? 'it' : 'any of it') + ', tell us below.' : 'If you have ' + (miss.length === 1 ? 'it' : 'any of it') + ', add it to your resume first.')];
     }
-    // one block for each thing they ask for. Dark: the resume shows it clearly. Green: our check finds it there, but not clearly (near), so tailoring can show it. Pale: it is not there, and tailoring does not add it
+    // one block for each thing they ask for. Dark: the resume shows it clearly. Green: our check finds it there, but not clearly (near), or they told us once that they have done it (mine), so tailoring can show it. Pale: it is not there, and tailoring does not add it
     function blocks(m) {
-      var d = el('div', 'jf-things'); d.setAttribute('aria-hidden', 'true'); for (var i = 0; i < m.total; i++) { var x = el('i', i < m.have.length ? 'has' : i < m.have.length + m.near.length ? 'add' : ''); x.style.setProperty('--k', i); d.append(x); } return d;
+      var d = el('div', 'jf-things'); d.setAttribute('aria-hidden', 'true'); for (var i = 0; i < m.total; i++) { var x = el('i', i < m.have.length ? 'has' : i < m.have.length + m.near.length + mineOf(m).length ? 'add' : ''); x.style.setProperty('--k', i); d.append(x); } return d;
     }
     // the one number from outside: its words, source and link come from assets/sell-facts.js, never from here
     var factsAsk = null; function needFacts() { return factsAsk = factsAsk || (root.ATSFacts ? Promise.resolve() : new Promise(function (yes) { var s = el('script'); s.src = root.ATSFile ? root.ATSFile('sell-facts.js') : '/assets/sell-facts.js?v=20261230b'; s.onload = yes; s.onerror = function () { factsAsk = null; }; document.head.append(s); })); }      // asked for with the list, so the line does not come after the offer it stands in

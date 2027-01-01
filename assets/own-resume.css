@@ -21,3 +21,5 @@
 .own.is-wait{min-height:141px}.own.is-wait.is-empty{min-height:259px}
 @media (max-width:640px){.own.is-wait{min-height:189px}.own.is-wait.is-empty{min-height:263px}}
 #resumesView .own .g-btn{border-radius:12px}      /* the shape of the other buttons on Resumes */
+/* what they told us they have done (assets/did-this.js) */
+.did-list{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;list-style:none}.did-list li{display:flex;align-items:center;min-width:0;padding-left:14px;border-radius:8px;background:var(--g-okb);color:var(--g-ok);font-weight:600;font-size:15px;overflow-wrap:anywhere}.did-x{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}.did-x:hover{background:#0b1f3a12}

@@ -53,15 +53,18 @@ const EMPTY = /^(?:ai|cloud|software|technology|tooling|data|security|automation
 const HEAD = /\b(cabling|wiring|welding|soldering|plumbing|carpentry|painting|roofing|bookkeeping|payroll|invoicing|phlebotomy|charting|dispatching|forklifts?|scheduling|machining|troubleshooting|drywall|landscaping|tutoring|recruiting|budgeting|forecasting)$/i;
 /** What the posting asks for against one resume. Required counts whole, preferred less than half; "A, B or C" is one thing; years, school and licenses are judged in hard.mjs.
  *  "form" lines (shifts, lifting) are not counted. part and whole: the weighed sum. */
-export function result(check, needs, resume, hard) {
-  const r = check(needs, resume), low = String(resume || '').toLowerCase(), seen = new Map(), out = { have: [], near: [], miss: [], part: 0, whole: 0 };
+export function result(check, needs, resume, hard, said) {
+  const r = check(needs, resume), low = String(resume || '').toLowerCase(), seen = new Map(), out = { have: [], mine: [], near: [], miss: [], papers: [], oneOf: {}, part: 0, whole: 0 }, theirs = own(check, needs, said);
   for (const s of r.skills.concat(r.conds.filter((c) => !c.form && c.kind === 'paper')).filter((c) => c.kind !== 'paper' || !isPaper(c.label, hard && hard.lic))) {
-    if (EMPTY.test(s.label)) continue; const many = / or /.test(s.line) && s.kind !== 'paper', key = many ? s.line : s.label.toLowerCase(), h = HEAD.exec(s.label), status = s.status === 'miss' && h && s.label.includes(' ') && low.includes(h[1].toLowerCase()) ? 'near' : s.status || 'miss', old = seen.get(key);      // "structured cabling" beside "fiber and copper cabling": close, not the same
-    const rank = { miss: 0, near: 1, have: 2 }; if (!old) seen.set(key, { status, label: many && status !== 'have' ? s.line.replace(/^[\s•-]+/, '') : s.label, pref: s.level === 'preferred' }); else if (many && rank[status] > rank[old.status]) Object.assign(old, { status, label: s.label });
+    if (EMPTY.test(s.label)) continue; const many = / or /.test(s.line) && s.kind !== 'paper', key = many ? s.line : s.label.toLowerCase(), h = HEAD.exec(s.label), shown = s.status === 'miss' && h && s.label.includes(' ') && low.includes(h[1].toLowerCase()) ? 'near' : s.status || 'miss', status = shown !== 'have' && theirs.has(s.label) ? 'mine' : shown, old = seen.get(key); if (PAPER.test(s.kind)) out.papers.push(s.label); else if (many) (out.oneOf[s.line.replace(/^[\s•-]+/, '')] ??= []).push(s.label);      // "structured cabling" beside "fiber and copper cabling": close, not the same
+    const rank = { miss: 0, near: 1, mine: 2, have: 3 }; if (!old) seen.set(key, { status, label: many && rank[status] < 2 ? s.line.replace(/^[\s•-]+/, '') : s.label, pref: s.level === 'preferred' }); else if (many && rank[status] > rank[old.status]) Object.assign(old, { status, label: s.label });
   }
-  for (const s of seen.values()) { const w = s.pref ? .4 : 1; out.whole += w; out.part += w * { have: 1, near: .5, miss: 0 }[s.status]; out[s.status].push(s.label); }
+  for (const s of seen.values()) { const w = s.pref ? .4 : 1; out.whole += w; out.part += w * { have: 1, mine: 1, near: .5, miss: 0 }[s.status]; out[s.status].push(s.label); }
   return { ...out, total: seen.size };
 }
+/** What they told us once that they have done (did_this): the asks of this posting it answers, by the same matcher, so another common name for it counts too. Never a license, a certificate, a degree or years: one tap proves none of them. */
+const PAPER = /^(?:paper|school|years)$/, bare = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
+function own(check, needs, said) { if (!said || !said.length) return new Set(); const same = new Set(said.map(bare)); return new Set(check(needs, said.join('\n')).skills.filter((s) => !PAPER.test(s.kind) && (s.status === 'have' || same.has(bare(s.label)))).map((s) => s.label)); }
 const stampOf = (j, r) => ENGINE + j.mark + ((j.hard && Array.isArray(j.hard.lic) && j.hard.lic.join('+')) || '') + r.stamp;      // a license is counted in hard.mjs, so the count depends on it
 /** judge, and one odd job never breaks the list. */
 const number = (j, s, p) => { try { return judge(j, s, p); } catch { return { pct: null, gaps: [], unsure: [], facts: [] }; } };
@@ -69,9 +72,9 @@ const number = (j, s, p) => { try { return judge(j, s, p); } catch { return { pc
 export const REASONS = false;
 /** One job, one resume, everything together: the number for the bar, the reasons and the lists. */
 export function whole(check, job, r, person, reasons = REASONS) {
-  const c = result(check, job.needs, r.text, job.hard), v = number(job, c, person), by = (s) => v.facts.filter((f) => f[0] === s).map((f) => f[1][0].toUpperCase() + f[1].slice(1));
-  if (!reasons) return { have: c.have, near: c.near, miss: c.miss, total: c.total, pct: v.pct, gaps: [], unsure: [] };
-  return { have: by('have').concat(c.have), near: by('near').concat(c.near), miss: by('miss').concat(c.miss), total: c.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over || undefined, low: v.low || undefined };
+  const c = result(check, job.needs, r.text, job.hard, r.said), mine = { mine: c.mine, papers: c.papers, one_of: c.oneOf }, v = number(job, c, person), by = (s) => v.facts.filter((f) => f[0] === s).map((f) => f[1][0].toUpperCase() + f[1].slice(1));
+  if (!reasons) return { have: c.have, near: c.near, miss: c.miss, ...mine, total: c.total, pct: v.pct, gaps: [], unsure: [] };
+  return { have: by('have').concat(c.have), near: by('near').concat(c.near), miss: by('miss').concat(c.miss), ...mine, total: c.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over || undefined, low: v.low || undefined };
 }
 function asks(check, needs) { const r = check(needs, ''); return r.skills.map((s) => s.label).concat(r.conds.filter((c) => !c.form).map((c) => c.label)); }
 
@@ -137,7 +140,7 @@ export async function answer(ctx, user, body) {
       const mine = [];
       for (const r of resumes) {
         const stamp = stampOf(j, r); let s = known.get(j.id + ':' + r.id);
-        if (!s || s.stamp !== stamp) { if (ctx.clock() > end && fresh.length) break; const c = result(ctx.check, j.needs, r.text, j.hard); s = { job: j.id, resume: r.id, stamp, have: c.have.length, total: c.total, part: c.part, whole: c.whole }; fresh.push(s); }
+        if (!s || s.stamp !== stamp) { if (ctx.clock() > end && fresh.length) break; const c = result(ctx.check, j.needs, r.text, j.hard, r.said); s = { job: j.id, resume: r.id, stamp, have: c.have.length + c.mine.length, total: c.total, part: c.part, whole: c.whole }; fresh.push(s); }
         if (looks_) j.want = wanted(typeOf(looks_, j.title), j); const v = number(j, s, person(r)); mine.push(!(ctx.reasons ?? REASONS) ? { ...s, pct: v.pct, gaps: [], unsure: [], low: v.low, miss: v.gaps.length > 0 } : { ...s, have: s.have + v.facts.filter((f) => f[0] === 'have').length, total: s.total + v.facts.length, pct: v.pct, gaps: v.gaps, unsure: v.unsure, over: v.over, low: v.low });
       }
       if (mine.length < resumes.length) left++; else if (mine.length) of.set(j.id, best(mine));
@@ -233,7 +236,7 @@ export async function answer(ctx, user, body) {
     // is it still open? The employer's page is asked once, then the answer is good for 6 hours, for everybody
     let state = j.closed_at ? 'closed' : 'open';
     if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { const seen = await ctx.stillOpen(j.url, j.title); state = seen.state || seen; if (seen.apply) j.apply_url = seen.apply; if (state !== 'unknown' || seen.apply) await rpc('job_feed_seen', { p_id: id, p_open: state === 'unknown' ? null : state === 'open', p_apply: seen.apply || null }); }
-    if (looks_) j.want = wanted(typeOf(looks_, j.title), j); const matches = resumes.map((r) => ({ resume: r.id, ...whole(ctx.check, j, r, person(r), ctx.reasons ?? REASONS) })), top = best(matches.map((m) => ({ resume: m.resume, pct: m.pct, have: m.have.length, total: m.total })));
+    if (looks_) j.want = wanted(typeOf(looks_, j.title), j); const matches = resumes.map((r) => ({ resume: r.id, ...whole(ctx.check, j, r, person(r), ctx.reasons ?? REASONS) })), top = best(matches.map((m) => ({ resume: m.resume, pct: m.pct, have: m.have.length + m.mine.length, total: m.total })));
     return good({ job: { ...row(j, null), est: guesser(ctx.pay)(j), original: j.title, url: j.apply_url || j.url, system: (j.apply_url && systemAt(j.apply_url)) || j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
   }
   return bad('action');
