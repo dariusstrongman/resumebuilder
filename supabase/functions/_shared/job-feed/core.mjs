@@ -27,7 +27,7 @@ export function toldClosest(closest, prefs, looks, jobs) {
   const own = jobs.some((j) => wanted(typeOf(looks, j.title), j) >= .6), these = own ? 'These' : 'These are similar jobs. They', floor = prefs.pay ? prefs.pay * YEAR[prefs.pay_unit] : 0;
   const less = floor ? jobs.filter((j) => j.pay_unit && (j.pay_max || j.pay_min || 0) * YEAR[j.pay_unit] < floor) : [], where = (j) => (j.remote ? prefs.remote !== 'no' : prefs.remote !== 'only' && (miles(prefs, j) ?? 9999) <= 600), only = less.some(where);
   if (only) return `We have no ${what} that pay ${money(prefs)} today. ${these} pay less.`;
-  if (prefs.remote === 'only') return `We have no remote ${what} today. ${these} are not remote${town ? ', the nearest first' : ''}.`;
+  if (prefs.remote === 'only') return `We have no remote ${what} today. ${these} are in person${town ? ', the nearest first' : ''}.`;
   const away = jobs.some((j) => !j.remote), home = jobs.some((j) => j.remote);
   return `We have no ${what} near ${town} today. ${these} are ${away && home ? 'farther away or remote' : home ? 'remote' : 'farther away'}.`;
 }
