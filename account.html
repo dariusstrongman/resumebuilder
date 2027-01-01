@@ -989,6 +989,19 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var canUse = ATSJobs.canUse(isPro) && !(planFailed && !isPro && !ATSJobs.canUse(false));
     var jobStore = ATSJobs.createStore({ sb: sb, user: user, rows: jobsR && jobsR.rows, error: jobsR && jobsR.error });
     function lastResume() { return store.rows[0] || null; }
+    // APPLY: which resume goes along when nobody chose one. The one they brought counts like the ones we made (12-31)
+    function toSend() { return own.ok && own.row() ? own.row().id : lastResume() ? lastResume().id : ''; }
+    function sendable() { return (own.ok && own.row() ? [{ id: own.row().id, name: 'Your resume' }] : []).concat(store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; })); }
+    // "Tailor and apply" (assets/apply.js): the tailoring runs in this page while they look at other jobs. Only when it is included in their plan: it never opens a checkout. -> Promise of the id of the new resume
+    async function tailorQuietly(x) {      // x: { job: id in My jobs, from: id of the resume it starts from, posting }
+        await jobStore.reload().catch(function() {}); var j = jobStore.get(x.job); if (j && x.again && j.resumeId && j.resumeId !== x.from && store.find(j.resumeId)) return j.resumeId;      // a reload or a lost answer in between: it is made already
+        var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read');
+        var body = flow.buildTailorBody({ resume: text.slice(0, 50000), job: x.posting, cover: false, pages: '1', email: user.email }); Object.assign(body, { user_id: user.id, job_id: x.job, access_token: await packToken() });
+        window.WEBHOOK_URL = WEBHOOK; window.isProUnderCap = function() { return isPro && proLeft > 0; }; if (!window.isProUnderCap()) throw new Error('none left');
+        var r = await flow.requestTailoring(body); if (!r || !r.resume_text) throw new Error(r && r.payment_url ? 'none left' : 'tailor');
+        proLeft = Math.max(0, proLeft - 1); if (window.__atsPlan) { window.__atsPlan.proLeft = proLeft; document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan })); }
+        await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); return id;
+    }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
     var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed), applySoon = applyOn;
     jobsPage = ATSJobsPage.mount({
@@ -1001,7 +1014,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
         price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
         files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
-        applyFor: { can: function(j) { return !!applying && !!lastResume() && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || lastResume().id }); } }
+        applyFor: { can: function(j) { return !!applying && !!(j.resumeId || toSend()) && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || toSend() }); } }
     });
     jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
 
@@ -1025,13 +1038,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 ATSApplySetupScreen.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: window.ATSApplySetup.resumes }));
             } };
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
-                resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
+                me: user.id, resumes: sendable, best: toSend, tailor: tailorQuietly,
                 file: async function(id) {
                     var d = await getFiles(id), names = ATSFileNames.forOrder(d).resume;
                     if (d.resume_pdf_base64) return { name: names.pdf, type: 'application/pdf', base64: d.resume_pdf_base64 };
                     return d.resume_docx_base64 ? { name: names.docx, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', base64: d.resume_docx_base64 } : null;
                 },
-                text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
+                text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             applying.look().then(function() { jobsPage.live(applying); }); document.dispatchEvent(new CustomEvent('atshack:can'));
             part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
@@ -1039,7 +1052,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 autoTab(true); ATSAutopilotPage.mount({ calls: calls, quiet: function(f) { quiet_.then(f); }, row: document.createElement('div'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,
                     texts: async function() { await readTexts(store.rows.map(function(r) { return r.id; })); return store.rows.map(function(r) { return { name: resumeName(r).main, at: r.created_at, text: words[r.id] || '' }; }); },
                     jobs: function() { var all = jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; return { all: 0, known: all, send: all.filter(function(j) { return j.url && applying.takes(j.url); }) }; },
-                    resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); }, best: function() { return lastResume() ? lastResume().id : ''; },
+                    resumes: sendable, best: toSend,
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
                     kit: applying.kit, setup: applying.setUp, field: applying.field, rows: applying.rows, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } });
@@ -1097,7 +1110,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one', until: isPro ? newOnes() : '', pack: priceAt('#packSell') }; },
-            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }
+            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }, prices: function() { var x = document.querySelector('#proSell .buy__price'), all = x && x.textContent.match(/\$\d+/g) || []; return [all[0] || '$15', all[1] || '$99']; }
         });
         jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); own.onChange(function() { feed.stale(true); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();
