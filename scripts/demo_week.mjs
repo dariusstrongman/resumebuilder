@@ -28,7 +28,7 @@ export const ME = { profile: { firstName: 'Jordan', lastName: 'Sample', email: '
 const STORY = [
   { as: 'talk', want: /^Store Manager$/, day: -6, h: 11, r: 1, l: 1, server: 1 },
   { as: 'asked', want: /^Retail Store Manager$/, day: -5, h: 9, r: 1, server: 1 },
-  { as: 'no', want: /^Store Manager$/, day: -6, h: 15, r: 1 },
+  { as: 'no', want: /^Store Manager$/, day: -6, h: 15, r: 1, server: 1 },
   { as: 'late', want: /^Store Team Manager$/, day: -7, h: 13, r: 1 },
   { as: 'sent', want: /^Store Manager, Evenings$/, day: -4, h: 18, server: 1 },
   { as: 'sent', want: /^Assistant Store Manager$/, day: -3, h: 8, m: 40, server: 1 },

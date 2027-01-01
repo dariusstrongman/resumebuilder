@@ -24,9 +24,9 @@ export function demoAutopilot(S, d, o) {
     ask: (y, n) => [...(me && me.facts && me.facts.workUS ? [] : [PERMIT]), ...(n === 2 ? [WEEKEND] : [])],      // the second company asks the one thing nobody but the person can know
     sent(y) { const to = S.mail ? S.mail.at() : ''; if (to) S.mail.sent({ id: y.id, title: y.title, company: y.company, place: y.place, at: Date.now(), address: to }); const x = { ...o.made(y, to), to }; sent.set(y.id, { ...y, ...x }); },
     copy(id) { const x = sent.get(id), p = me && me.profile || {}, f = me && me.facts || {}; return { at: Date.now(), link: x.url, files: [x.file], answers: [['First name', p.firstName || ''], ['Last name', p.lastName || ''], ['Email', x.to || p.email || ''], ['Phone', p.phone || ''], ['City', [p.city, p.state].filter(Boolean).join(', ')], [PERMIT.ask, f.workUS === 'no' ? 'No' : 'Yes'], ...Object.entries(x.said && x.said.answers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)]), ['Resume', x.file]] }; },
-    resume: (id) => o.pdf(sent.get(id).text),
+    resume: (id) => o.pdf(sent.get(id).text), month: o.month,
   };
-  const A = autopilotStub(S, { real, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 3 } }), inner = S.answer;
+  const A = autopilotStub(S, { real, speed: 2, maxDay: 10, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 5 } }), inner = S.answer;
   S.answer = async (method, path, body) => { const a = await inner(method, path, body); if (/^me$/.test(path.split('?')[0])) me = method === 'GET' ? a.body.me : body && body.me || null; return a; };
   if (o.rules) S.answer('GET', 'me').then(() => real.first(A.rules)).then((q) => { A.queue = q; A.drive(); }).catch((e) => console.error('autopilot', e.message));
   return A;
