@@ -22,10 +22,10 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=1231critic">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=1231new">
+    <link rel="stylesheet" href="/assets/account.css?v=0101only">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101c"><link rel="stylesheet" href="/assets/apps-board.css?v=0101link">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101c"><link rel="stylesheet" href="/assets/apps-board.css?v=0101only">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101c">
@@ -44,8 +44,8 @@
     };
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '0101link', 'apply.js': '0101link', 'apply-plan.js': '0101link', 'apply-plan.css': '0101link', 'better-wording.js': '1231dash', 'answers-page.js': '0101c', 'apply.css': '0101link', 'apply-setup.js': '0101link', 'apply-setup.css': '0101link', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '0101c', 'job-search.css': '0101c', 'job-feed.js': '0101link', 'job-feed.css': '0101c', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101c', 'autopilot-page.css': '0101c', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'apply-calls.js': '0101link', 'apply.js': '0101only', 'apply-plan.js': '0101only', 'apply-plan.css': '0101only', 'better-wording.js': '1231dash', 'answers-page.js': '0101only', 'apply.css': '0101only', 'apply-setup.js': '0101link', 'apply-setup.css': '0101link', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '0101c', 'job-search.css': '0101c', 'job-feed.js': '0101only', 'job-feed.css': '0101c', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101c', 'autopilot-page.css': '0101c', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '0101c', 'settings-page.js': '0101c', 'jump.js': '0101link', 'jump.css': '1231dash', 'reply-address.js': '0101c', 'reply-address.css': '0101c', 'reply-mail.js': '0101c', 'good-news.js': '1231dash', 'app-panel.js': '0101link', 'app-panel.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
@@ -249,20 +249,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
                 <div class="jobs-home" id="jobsHome">
                 <header class="page-h g-head apps-h"><h1>Applications</h1><button type="button" class="job-btn" id="addOpen" aria-expanded="false" aria-controls="addPart" onclick="var p=document.getElementById('addPart');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)document.getElementById('addText').focus()">Add a job</button><p id="appsSay">What you applied to and what you saved.</p></header>
-                <section class="account-section part add" id="addPart" data-part="add" aria-labelledby="addTitle" hidden>
-                    <form id="addForm" autocomplete="off" onsubmit="if(!window.ATSAddReady){event.preventDefault();window.ATSAddEarly=true;var b=document.getElementById('addGo');b.setAttribute('aria-disabled','true');b.textContent='One moment'}">
-                        <h2 id="addTitle"><label for="addText">Add a job</label></h2>
-                        <textarea id="addText" rows="1" placeholder="Paste the posting or its link" aria-describedby="addHint"></textarea>
-                        <div id="addMore" hidden>
-                            <p class="add__hint" id="addHint" role="status"></p>
-                            <div id="addFields">
-                                <div class="add__two"><div class="field"><label class="field-label" for="addTitle_">Job title</label><input type="text" id="addTitle_" maxlength="200"></div><div class="field"><label class="field-label" for="addCompany">Company</label><input type="text" id="addCompany" maxlength="200"></div></div>
-                                <fieldset class="add__sent"><legend class="visually-hidden">Have you applied?</legend><label><input type="radio" name="sent" value="no" checked><span>Not applied yet</span></label><label><input type="radio" name="sent" value="yes"><span>Already applied</span></label></fieldset>
-                            </div>
-                            <p class="add__msg" id="addMsg" role="alert"></p>
-                            <div class="add__do"><button type="submit" class="btn btn--main" id="addGo">Save this job</button><button type="button" class="jobs-more" id="addClear">Clear</button></div>
-                        </div>
-                    </form>
+                <section class="part add--side" id="addPart" data-part="add" role="dialog" aria-modal="true" aria-labelledby="addTitle" hidden><!-- assets/add-job.js -->
+                    <div class="add-h"><div><b id="addTitle">Add a job</b></div><button type="button" class="x-close" id="addClose" aria-label="Close"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button></div>
+                    <form id="addForm" class="aj" autocomplete="off" novalidate onsubmit="event.preventDefault()"><label for="addText">Paste the job link</label><input type="text" id="addText" inputmode="url" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="addHint"><p class="aj-say" id="addHint" role="status"></p><button type="button" class="aj-text" id="addType" data-key="type">No link? Type it in</button></form>
+                    <div class="aj" id="addCard" hidden></div>
                 </section>
                 <section class="part board" id="listPart" data-part="list" aria-label="Your applications"><div class="sk-in bd-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                     <div class="part__real">
@@ -511,14 +501,15 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
-<script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231j0354"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
+<script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=0101only"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231j0354"></script><script src="/assets/did-this.js?v=0101c"></script>
-<script src="/assets/jobs.js?v=0101c"></script>
+<script src="/assets/jobs.js?v=0101only"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=0101c"></script>
 <script src="/assets/plan-page.js?v=0101c"></script><script src="/assets/settings-page.js?v=0101c"></script>
 <script src="/assets/read-link.js?v=0101link"></script>
-<script src="/assets/jobs-page.js?v=0101link"></script>
+<script src="/assets/add-job.js?v=0101only"></script>
+<script src="/assets/jobs-page.js?v=0101only"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=0101link"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -1078,17 +1069,39 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })).then(function() { document.dispatchEvent(new CustomEvent('atshack:made')); if (jobsPage) jobsPage.draw(); if (window.ATSReplyMail) window.ATSReplyMail.look(); });
     });
     var applying = null, applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && isPro && canUse && !jobStore.failed), applySoon = applyOn;
-    var asked_ = null;
+    var asked_ = null, counts_ = {};
+    // One number everywhere: the job server counts every resume of theirs against this job, the same way as for the cards of Jobs for you (action match_posting, server/job-feed/score_text.mjs). Without that server there is no number, and nothing is said about one
+    async function matchFor(j) {
+        if (feedKnown) await feedKnown; if (!askSearch) return null; var key = [j.url, j.title, j.posting.length, sendable().map(function(r) { return r.id; }).join(), nameNow].join('|');
+        if (!counts_[key]) { counts_[key] = askSearch({ action: 'match_posting', job: { title: j.title, company: j.company || '', text: j.posting } }).then(function(r) {
+            if (!r || !r.ok) throw new Error('no count'); var seen = jobFeed && jobFeed.numbers && jobFeed.numbers(j.url) || {};      // what stands on the card of this job on the Jobs page wins, so it is the same number there and here
+            return { matches: r.scores.filter(function(s) { return typeof s.pct === 'number'; }).map(function(s) { return Object.assign({ resume: s.resume, pct: s.pct }, seen[s.resume]); }) };
+        }); counts_[key].catch(function() { delete counts_[key]; }); } return counts_[key];
+    }
+    function befores() { try { var v = JSON.parse(localStorage.getItem('atsBefore') || 'null'); return v && v.user === user.id && v.jobs || {}; } catch (e) { return {}; } }      // the percent of the resume a new one was made from: a number for each job, nothing else
+    function beforeOf(id) { return befores()[id]; }
+    function keepBefore(id, pct) { var b = befores(); b[id] = pct; Object.keys(b).slice(0, -80).forEach(function(k) { delete b[k]; }); try { localStorage.setItem('atsBefore', JSON.stringify({ user: user.id, jobs: b })); } catch (e) {} }
+    async function gainOf(id, rid, asItIs) { var j = jobStore.get(id), a = j && await matchFor(j).catch(function() { return null; }), m = a && a.matches.filter(function(x) { return x.resume === rid; })[0]; return m && typeof m.pct === 'number' && window.ATSApplyPlan ? ATSApplyPlan.gain(asItIs ? undefined : beforeOf(id), Math.round(m.pct)) : ''; }
+    function packOf(x) { var j = x.job; return { id: j.id, title: j.title, company: j.company, place: '', pay: '', url: j.url, resume: x.tailor || x.own || !x.made ? x.from : x.made, own: x.own, tailor: x.tailor, posting: j.posting, letter: x.letter, paper: x.letter && !x.tailor ? x.made : '', say: x.say }; }
+    /** A first draft for a written question: lines of their own resumes, word for word (server/job-feed/draft_answer.mjs). Nothing for a company that wants no AI help, and never from a resume in another name. */
+    async function draftFor(x) {
+        if (feedKnown) await feedKnown; if (!askSearch) return ''; await wording_; var j = jobStore.get(x.job); if (!window.ATSBetterWording || ATSBetterWording.noAi(j && j.posting || '', x.ask)) return '';
+        var all = sendable().map(function(r) { return r.id; }); await readTexts(all.filter(function(id) { return !own.is(id); })); nameNow = await myName();
+        var ids = all.filter(function(id) { return own.is(id) || isMine(words[id] || ''); }).sort(function(a, b) { return own.is(b) - own.is(a) || (b === x.resume) - (a === x.resume); }).slice(0, 10); if (!ids.length) return '';
+        var r = await askSearch({ action: 'draft_answer', ask: x.ask, resumes: ids }); return r && r.ok && r.draft || '';
+    }
+    var wording_ = null;
     jobsPage = ATSJobsPage.mount({
         // what assets/apply-plan.js gets ready in the panel of a saved job
         prep: {
-            resumes: function() { var l = {}; store.rows.forEach(function(r) { l[r.id] = r; }); return sendable().map(function(r) { var x = l[r.id] || {}; return { id: r.id, name: r.name, own: own.is(r.id), role: x.target_role || '', company: x.target_company || '' }; }); },
+            match: matchFor, known: function() { return myName().then(function(n) { nameNow = n; }); }, before: beforeOf, keepBefore: keepBefore,
+            resumes: function() { var l = {}; store.rows.forEach(function(r) { l[r.id] = r; }); return sendable().map(function(r) { var x = l[r.id] || {}; return { id: r.id, name: r.name, own: own.is(r.id), day: (own.is(r.id) ? own.row() && own.row().created_at : x.created_at) ? fmtDate(own.is(r.id) ? own.row().created_at : x.created_at) : '', role: x.target_role || '', company: x.target_company || '' }; }); },
             text: async function(id) { if (own.is(id)) return own.text(); await readTexts([id]); return words[id] || ''; }, mine: isMine, matcher: null, paper: function(node, x) { return ATSPaper.pages(node, x); }, saveLetter: saveLetter, addResume: function() { return own.add(); },
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one' }; },
             fills: function(j) { return !!applying && applying.takes(j.url); }, waits: function() { return applySoon; }, read: function(url) { return window.ATSReadLink && ATSReadLink.read ? ATSReadLink.read(url) : null; },
             look: function(url) { asked_ = asked_ || {}; return asked_[url] = asked_[url] || applyCalls.look(url); },
             write: tailorQuietly, buy: buyForJob, writing: function(id) { var v = readPaid(); return v && v.job === id && v.session ? { letter: v.letter } : null; }, no: function(id) { return paidNo[id] || ''; },
-            apply: function(x) { var j = x.job; return applying.press({ id: j.id, title: j.title, company: j.company, place: '', pay: '', url: j.url, resume: x.tailor || x.own || !x.made ? x.from : x.made, own: x.own, tailor: x.tailor, posting: j.posting, letter: x.letter, paper: x.letter && !x.tailor ? x.made : '', show: true }); }
+            apply: function(x) { return applying.press(packOf(x)); }, go: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: '', pay: '', url: j.url, posting: j.posting, decide: true }); }      // go: pressed before anything was chosen, apply.js asks decide() on the way
         },
         applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; }, spent: function() { return applying && applying.spent ? applying.spent() : ''; },
         later: function(tabs, f) { when(tabs).then(f); },
@@ -1133,13 +1146,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 return ATSReplyMailStart({ calls: calls, user: user.id, email: user.email || '', name: function() { return profile.display_name || ''; }, store: jobStore, say: say, host: document.getElementById('replyHost'), autopilot: function() { return on.autopilot === true && on.mail_auto !== true; }, draw: function() { if (applying) jobsPage.draw(); } });
             }).catch(function() {})]);      // the card stands before the answers under it are drawn, so they do not move. A slow mailbox holds nothing up
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
-                me: user.id, resumes: function() { return sendable().map(function(r) { return Object.assign(r, { own: own.is(r.id) }); }); }, best: toSend, tailor: tailorQuietly, files: getFiles, edit: editResume, saveLetter: saveLetter, letterWords: function(id) { return letterWords[id] || ''; },
+                me: user.id, resumes: function() { return sendable().map(function(r) { return Object.assign(r, { own: own.is(r.id) }); }); }, best: toSend, tailor: tailorQuietly, files: getFiles, edit: editResume, saveLetter: saveLetter, letterWords: function(id) { return letterWords[id] || ''; }, mine: isMine, gain: gainOf, draft: draftFor, decide: async function(id) { var j = jobStore.get(id), x = j && await jobsPage.decide(j); return x ? packOf(x) : null; },
                 letterFile: async function(id, contact) { var d = await getFiles(id, contact || undefined); return d.cover_pdf_base64 ? { name: ATSFileNames.forOrder(d).cover_letter.pdf, type: 'application/pdf', base64: d.cover_pdf_base64 } : null; },
                 file: async function(id) { return fileOf(await getFiles(id)); }, copy: async function(id, contact) { var d = await getFiles(id, contact); return { file: fileOf(d), text: d.resume_text || d.tailored_resume_text || '' }; },
                 text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             window.ATSApplySetup.run = function(next) { return applying.reread().catch(function() {}).then(function() { return applying.setUp(toSend(), next); }); };      // the whole list of answers at once, for who wants it: Autopilot asks for it, Apply does not (12-31)
             applying.look().then(function() { jobsPage.live(applying); }); document.dispatchEvent(new CustomEvent('atshack:can'));
-            part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
+            wording_ = part('script', ATSFile('better-wording.js')).catch(function() {});      // only offers other words for a typed answer: it comes after what the page needs first
             // Autopilot (assets/autopilot-page.js): only when the apply server says so
             if (on.autopilot === true) Promise.all([part('script', ATSFile('autopilot-page.js')), document.querySelector('link[rel="stylesheet"][href*="autopilot-page.css"]') ? null : part('link', ATSFile('autopilot-page.css'))]).then(function() {
                 autoTab(true); ATSAutopilotPage.mount({ calls: calls, quiet: function(f) { quiet_.then(f); }, row: document.createElement('div'), me: user.id, say: say, plan: function() { return planFailed ? null : { kind: isPro ? 'pro' : totalCredits > 0 ? 'pack' : 'free', left: totalCredits, price: priceAt('#proSell') || '$15' }; }, reread: applying.reread,

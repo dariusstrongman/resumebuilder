@@ -93,95 +93,24 @@
       if (d.kind === 'thank') return 'Send a thank-you note';
       return d.days ? 'Follow up, ' + (d.days === -1 ? '1 day' : -d.days + ' days') + ' late' : 'Follow up today';
     }
-    // ================================================================ Add a job. The box works before the account is in; this gives it its meaning.
-    var box = $('addText'), more = $('addMore'), tIn = $('addTitle_'), cIn = $('addCompany'), hint = $('addHint'), msg = $('addMsg'), go = $('addGo'), form = $('addForm'), DRAFT = 'atsAddJob', mine = { title: false, company: false }, read = M.readPaste(''), adding = false, quit = false, reader = null, got = null;      // reader: assets/read-link.js, null while it is off; got: what it read from the link that stands in the box
-    function fits() { return !!got && got.url === read.url && root.ATSReadLink.starts(box.value, got.title); }      // is the text in the box still the one that was read?
-    function keepDraft() {
-      if (quit) return;
-      try { if (box.value.trim() || tIn.value || cIn.value) sessionStorage.setItem(DRAFT, JSON.stringify({ user: uid, text: box.value, title: tIn.value, company: cIn.value, mine: mine, sent: form.elements.sent.value, place: got ? got.place : '' })); else sessionStorage.removeItem(DRAFT); } catch (e) {}
-    }
-    function grow() {
-      if (reader && (read.kind === 'link' || fits())) { box.style.height = '260px'; return; }      // room for the posting from the first moment: nothing moves when it arrives
-      box.style.height = ''; if (box.value) box.style.height = Math.min(260, box.scrollHeight + 4) + 'px';
-    }
-    function readBox() {
-      read = M.readPaste(box.value); msg.textContent = '';
-      // another text under the same link: only what that text says counts, not what the link or the posting before it said
-      var own = got && got.url === read.url && read.kind === 'posting' && !fits() ? M.readPaste(read.posting) : read, known = fits() ? got : own;
-      if (!mine.title) tIn.value = known.title || own.title;
-      if (!mine.company) cIn.value = known.company || own.company;
-      var some = !!read.kind, link = read.kind === 'link';
-      more.hidden = !some && !o.open; $('addClear').hidden = o.open && !some; $('addFields').hidden = !o.open;
-      if (!o.open) {
-        go.textContent = 'Tailor my resume' + o.price();
-        hint.textContent = !some ? '' : link ? 'We can\u2019t open links from here. Open the posting, copy its text and paste it here.' : read.kind === 'title' ? 'Paste the posting itself, so your resume can use its words.' : own.title ? 'We read this as ' + M.nameOf(own) + '.' : 'Got it. We bring this posting along.';
-      } else {
-        go.textContent = 'Add it';
-        hint.textContent = !some ? '' : read.cut ? 'This is very long, so we keep the first 20,000 characters.' : link ? 'Now paste the posting\u2019s text under the link, so we can write your resume for it.'
-          : read.kind === 'title' ? 'Add its link or its text if you have it. We need it to apply.' : own.title && own.company ? 'We read these from the posting. Correct them if they are off.' : own.title ? 'We could not find the company. Add it if you know it.' : own.company ? 'We could not find the job title. Add it here.' : 'We could not find the title or the company. Add them here.';
+    // ================================================================ Add a job: one field for the link, then a card with the three choices (assets/add-job.js). This opens and closes its panel, keeps the job and goes on from there
+    var addPart = $('addPart'), add = root.ATSAddJob.mount({
+      user: uid, jobs: function () { return store.jobs(); }, why: trouble, open: function (on) { openAdd(on); }, there: function (j) { openAdd(false); lastKey = 'open-' + j.id; openPanel(j.id); o.say('You already have this job. Here it is.'); },
+      save: async function (fields) { var id = store.newId(); if (fields.stage === 'applied') fields.applied = today(); fresh[id] = Date.now(); await store.add(id, fields); return id; },
+      plan: function (f) { return planned(f); },
+      done: function (kind, id) {
+        query = findIn.value = ''; draw(); openAdd(false); if (kind === 'apply') { lastKey = 'open-' + id; var pl = plan(), j_ = store.get(id); if (pl && pl.ready(j_)) { o.prep.go(j_); return focusOn(id); } return openPanel(id); }      // it starts at once and they stay here. Only what has to be paid or is missing opens its panel
+        focusOn(id); if (kind === 'saved') return o.say('Saved for later.', [['Open it', function () { openPanel(id); }]]);
+        o.say('Saved as applied today.', [['Change the day', function () { openPanel(id); setTimeout(function () { var s = panel.querySelector('[data-key=more-stage]'); if (s) { s.parentNode.open = true; s.scrollIntoView({ block: 'nearest' }); s.focus({ preventScroll: true }); } }, 400); }], !noPro && ['Follow up in a week', function () { set(id, { follow_up: inAWeek() }, function () { o.say('Follow-up set for ' + sayDay(store.get(id).follow_up) + '.'); }); }]].filter(Boolean));
       }
-      if (reader) { var told = !!(readSays && (link || fits())); hint.classList.toggle('rl-say', told); if (told) readSays(); }
-      var where = fits() && got.place || ''; placeP.textContent = where; placeP.hidden = !where; grow(); keepDraft();
-    }
-    // The page can be typed in before this file is ready, most of all after a reload. What was typed or chosen until now stays, and a press on Save waits for us (the form's own onsubmit in account.html keeps it) and is done at the end of this part
-    var early = (function () { var s = $('addWhen'), was = s && ([].filter.call(s.options, function (x) { return x.defaultSelected; })[0] || s.options[0]), e = { press: !!root.ATSAddEarly, title: tIn.value !== tIn.defaultValue, company: cIn.value !== cIn.defaultValue, when: s && s.value !== was.value ? s.value : '' }; e.plain = !s && (e.press || e.title || e.company || box.value !== box.defaultValue); return e; })();      // plain: typed into the form as it stands in the page's HTML, where they were asked "Have you applied?"
-    // for the people who have the list the form stands in a panel at the side, with a head and a way out like the others
-    // A reload starts from the picture of the last visit (assets/so-attrib.js): what this file had built into it goes first, or it would stand there twice
-    [].forEach.call(document.querySelectorAll('#addPart .add-h, #addForm .add__when, #addForm .add__more, #addForm .add__did, #addForm .add__place'), function (n) { n.remove(); }); [].forEach.call(document.querySelectorAll('#addForm .add__paste'), function (n) { n.replaceWith.apply(n, [].slice.call(n.childNodes)); });
-    var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); backToAdd(); }), whenIn = el('select'), whenBox = el('div', 'field add__when'), did = el('input'), didBox = el('label', 'ap__keep add__did'), placeP = el('p', 'add__place'); placeP.hidden = true;
-    if (o.open) { $('addTitle').firstChild.textContent = 'Link to the job'; box.placeholder = 'Paste the link here'; var t_ = el('div'); t_.append(el('b', '', 'Add a job'), el('span', '', reader_() ? 'Paste its link. We read the rest.' : 'Paste its link, then its text.')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
-      var wl = el('label', 'field-label', 'When did you apply?'); wl.htmlFor = whenIn.id = 'addWhen'; [['Today', 0], ['Yesterday', 1], ['2 days ago', 2], ['A week ago or more', 7]].forEach(function (x) { whenIn.append(new Option(x[0], x[1])); }); whenBox.append(wl, whenIn); did.type = 'checkbox'; did.id = 'addDid'; didBox.append(did, el('span', '', 'I already applied')); form.querySelector('.add__two').after(placeP); form.querySelector('.add__sent').after(didBox, whenBox); form.querySelector('.add__sent').hidden = true; did.addEventListener('change', function () { form.elements.sent.value = did.checked ? 'yes' : 'no'; showWhen(); keepDraft(); }); tIn.placeholder = 'Like store manager'; }
-    function showWhen() { did.checked = form.elements.sent.value === 'yes'; whenBox.hidden = !did.checked; }
-    function reader_() { return !!(root.ATSReadLink && root.ATSReadLink.on); }
-    function daysAgo(n) { var d = root.ATSDate.parse(today()); d.setDate(d.getDate() - n); return root.ATSDate.format(d); }
-    function addSide(on) { if (!o.open) return; [$('listPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); showWhen(); if (on) setTimeout(function () { if (!addPart.hidden && !addPart.contains(document.activeElement)) box.focus({ preventScroll: true }); }); }
-    function backToAdd() { var b = $('addOpen'); (getComputedStyle(b).visibility === 'hidden' ? $('emptyFind') : b).focus({ preventScroll: true }); }
-    function openAdd(on) { $('addPart').hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); }
-    function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = 'no'; whenIn.value = '0'; showWhen(); got = null; readBox(); }
-    box.addEventListener('input', readBox);
-    // A link alone: the reader opens it. While that is off, the next line is ready for the text, right after the paste.
-    var readSays = null; reader = root.ATSReadLink ? root.ATSReadLink.mount(box, {
-      say: function (words, state, again) { if (!words) { readSays = null; hint.removeAttribute('data-state'); hint.classList.remove('rl-say'); return; } readSays = function () { root.ATSReadLink.write(hint, words, state, again); }; hint.classList.add('rl-say'); readSays(); },
-      fill: function (link, job, text) { got = { url: M.readPaste(link).url, title: job.title, company: job.company, place: String(job.place || '').replace(/\s+/g, ' ').trim().slice(0, 120) }; return link + '\n' + text; }
-    }) : null;
-    box.addEventListener('paste', function () { setTimeout(function () {
-      if (reader || read.kind !== 'link' || /\n$/.test(box.value)) return;
-      box.value = box.value.trim() + '\n'; readBox(); box.style.height = '104px'; box.focus(); box.setSelectionRange(box.value.length, box.value.length);
-    }); });
-    [[tIn, 'title'], [cIn, 'company']].forEach(function (x) { x[0].addEventListener('input', function () { mine[x[1]] = !!x[0].value.trim(); msg.textContent = ''; keepDraft(); }); });
-    form.addEventListener('change', keepDraft);
-    $('addClear').addEventListener('click', function () { clearBox(); box.focus(); });
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault(); if (adding) return;
-      if (!o.open) {
-        if (read.kind !== 'posting' || read.posting.length < 50) { msg.textContent = reader && reader.words() || 'Paste the posting\u2019s text first, at least a paragraph.'; box.focus(); return; }
-        adding = true; go.disabled = true; try { await o.tailor({ posting: read.posting }); } finally { adding = false; go.disabled = false; } return;
-      }
-      var title = tIn.value.trim(), company = cIn.value.trim();
-      if (box.getAttribute('aria-busy') === 'true') { msg.textContent = reader.words(); return; }
-      if (!title) { msg.textContent = 'Add the job title first.'; tIn.focus(); return; }
-      var twin = store.jobs().filter(function (j) { return (read.url && j.url === read.url) || (title && company && M.plain(j.title) === M.plain(title) && M.plain(j.company) === M.plain(company)); })[0];
-      if (twin && form.dataset.twin !== twin.id) {
-        form.dataset.twin = twin.id; var a = el('a', '', 'Open it'); a.href = hash(twin.id);
-        msg.replaceChildren('You already have ' + M.nameOf(twin) + '. ', a, '. Press Add it again to add it a second time.'); return;
-      }
-      adding = true; go.textContent = 'Saving'; go.setAttribute('aria-disabled', 'true'); msg.textContent = '';
-      var sent = form.elements.sent.value === 'yes', fields = { title: title, company: company, stage: sent ? 'applied' : 'saved', url: read.url, posting: read.posting }, id = form.dataset.id = form.dataset.id || store.newId();
-      if (sent) fields.applied = daysAgo(+whenIn.value || 0);
-      try {
-        fresh[id] = Date.now(); await store.add(id, fields); delete form.dataset.id; delete form.dataset.twin; clearBox(); query = findIn.value = ''; draw(); openAdd(false);
-        if (!sent) { lastKey = 'open-' + id; openPanel(id); }      // what comes next stands there: the resume, the letter, Apply
-        else { o.say('Saved as applied.', [!noPro ? ['Follow up in a week', function () { set(id, { follow_up: inAWeek() }, function () { o.say('Follow-up set for ' + sayDay(store.get(id).follow_up) + '.'); }); }] : ['Open it', function () { location.hash = hash(id); }]]); focusOn(id); }
-      } catch (er) { msg.textContent = 'The job was not saved. ' + trouble(er) + ' Nothing you typed is lost.'; }
-      adding = false; go.removeAttribute('aria-disabled'); go.textContent = 'Add it';
     });
-    (function () {
-      var d = null; try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); if (d && d.user !== uid) { sessionStorage.removeItem(DRAFT); d = null; } } catch (e) {}
-      if (d && (!box.value || box.value === box.defaultValue)) { box.value = d.text; if (!early.title) tIn.value = d.title; if (!early.company) cIn.value = d.company; mine = d.mine || mine; if (d.sent && !early.plain) form.elements.sent.value = d.sent; if (d.place && d.title) got = { url: M.readPaste(d.text).url, title: d.title, company: d.company, place: d.place }; }
-      if (early.title) mine.title = !!tIn.value.trim(); if (early.company) mine.company = !!cIn.value.trim(); if (early.when) { whenIn.value = early.when; form.elements.sent.value = 'yes'; } showWhen();
-      readBox(); if (!o.open) { openAdd(true); $('addOpen').hidden = true; } else if (box.value || tIn.value || cIn.value || !addPart.hidden) openAdd(true);
-      root.ATSAddReady = true; root.ATSAddEarly = false; go.removeAttribute('aria-disabled'); if (early.press) setTimeout(function () { go.click(); });
-    })();
+    /* what Apply will do with a job that is not kept yet */
+    function planned(f) { var pl = plan(), j = Object.assign({ id: '', resumeId: '' }, f); return pl && pl.ready(j) ? pl.preview(j) : null; }
+    function addSide(on) { [$('listPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); if (on) setTimeout(function () { if (!addPart.hidden && !addPart.contains(document.activeElement)) $('addText').focus({ preventScroll: true }); }); }
+    function backToAdd() { var b = $('addOpen'); (getComputedStyle(b).visibility === 'hidden' ? $('emptyFind') : b).focus({ preventScroll: true }); }
+    function openAdd(on) { var was = !addPart.hidden; addPart.hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); if (!on && was) add.reset(); }      // closed without a choice: nothing is kept
+    $('addOpen').addEventListener('click', function () { openAdd(!addPart.hidden); }); $('addClose').addEventListener('click', function () { openAdd(false); backToAdd(); });      // the button's own onclick (account.html) has opened it already, also before this file was there
+    if (!addPart.hidden) openAdd(true); add.start(); root.ATSAddReady = true;
 
     var SAID_LINE = /^(They asked a question|You answered them) on .+$/gm;
     // ================================================================ the board
@@ -345,7 +274,7 @@
     function plan() {
       if (plan_ || !root.ATSApplyPlan || !o.prep) return plan_;
       return plan_ = root.ATSApplyPlan.make(Object.assign({ pro: o.pro, edit: o.edit, download: o.download, files: o.files, letter: o.letter, has: o.hasLetter, say: o.say, get: function (id) { return store.get(id); }, save: function (id, c) { fresh[id] = Date.now(); return store.save(id, c); }, matcher: function () { return need(MATCH); }, went: wentTo, applied: applied_,
-        feed: function () { location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }, seePro: function () { location.hash = '#plan'; } }, o.prep, { apply: async function (x) { await o.prep.apply(x); location.replace('#apply/' + encodeURIComponent(x.job.id)); } }));
+        feed: function () { location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }, seePro: function () { location.hash = '#plan'; } }, o.prep, { apply: async function (x) { lastKey = 'open-' + x.job.id; await o.prep.apply(x); if (shownId === x.job.id) leavePanel(); } }));
     }
     function sideHost() { return wide.matches ? overHost() : null; }
     function overHost() { var v = html.getAttribute('data-view'), t = html.getAttribute('data-tab'); if (t === 'feed' && v === 'apply') return $('applyHost'); if (t !== 'jobs') return null; return v === 'panel' ? panel : v === 'apply' ? $('applyHost') : v === 'autopilot' && html.hasAttribute('data-do') ? $('autopilotHost') : null; }
@@ -384,7 +313,7 @@
         if (!j) { words.textContent = o.trouble || store.failed ? 'We could not load it. It is still saved.' : 'It may have been removed.'; var r_ = el('div', 'pn-acts'); r_.append(go_('All applications', leavePanel, 'all', true)); box_.append(r_); return; }
         need(PANEL).then(function () { panel.dataset.was = ''; drawPanel(); }, function () { if (panel.dataset.was !== key) return; words.textContent = 'This did not load. Check your connection.'; var r2 = el('div', 'pn-acts'); r2.append(go_('Try again', function () { panel.dataset.was = ''; drawPanel(); }, 'again', true)); box_.append(r2); }); return;
       }
-      var x = applying && applying.card && applying.card(j.id), ours = x && /^(sent|not confirmed)$/.test(x.state) ? x : null, gave = sentWords(j), res = j.resumeId && o.resumes().filter(function (r) { return r.id === j.resumeId; })[0], C = ours && applying.calls || {}; if (!drawnBy) { panel.replaceChildren(); drawnBy = true; } panel.dataset.was = ''; panel.setAttribute('aria-label', M.nameOf(j));
+      var x = applying && applying.card && applying.card(j.id), ours = x && /^(sent|not confirmed)$/.test(x.state) ? x : null, gave = sentWords(j), res = j.resumeId && o.resumes().filter(function (r) { return r.id === j.resumeId; })[0], C = ours && applying.calls || {}; if (!drawnBy) { panel.replaceChildren(); drawnBy = true; } panel.dataset.was = ''; panel.classList.toggle('is-first', j.stage === 'saved'); panel.setAttribute('aria-label', M.nameOf(j));
       P.open(Object.assign({ link: M.webLink(j.url) || '' }, ours, { id: j.id, title: titleOf(j), company: j.title ? j.company : '', job: j }), {
         host: panel, close: leavePanel, words: noPro && !ours && !gave ? { sent: 'Applied', used: 'What you used' } : null, byHand: noPro, save: function (id, c) { fresh[id] = Date.now(); return store.save(id, c); }, told: function (what, day, words) { news(store.get(j.id) || j, what, day, words); },
         copy: C.copy, resume: C.resume, picture: C.picture, paper: ours && applying.paper, kept: gave && !(ours && ours.copy) ? gave.rows : null, resumeOf: res && !(j.stage === 'saved' && askSent !== j.id) ? {      /* a saved one shows both in assets/apply-plan.js */
@@ -423,7 +352,7 @@
       var t = j.notes.replace(SAID_LINE, ''), i = t.search(/^What was sent on /m); return { mine: plainNotes(i < 0 ? t : t.slice(0, i)), ours: [(j.notes.match(SAID_LINE) || []).join('\n\n'), i < 0 ? '' : t.slice(i).trim()].filter(Boolean).join('\n\n') };
     }
     function endOf(j, node) { var e = ends[j.id] = ends[j.id] || makeEnd(j.id); e.draw(j); node.append(e.node); if (e.want) unfold(e); }
-    function unfold(e) { e.want = false; e.mails.open = true; setTimeout(function () { if (!e.mails.isConnected) return; e.mails.scrollIntoView({ block: 'start', behavior: 'instant' }); e.mails.firstChild.focus({ preventScroll: true }); }, 60); }
+    function unfold(e) { e.want = false; e.open = true; e.node.classList.remove('is-fold'); e.mails.open = true; setTimeout(function () { if (!e.mails.isConnected) return; e.mails.scrollIntoView({ block: 'start', behavior: 'instant' }); e.mails.firstChild.focus({ preventScroll: true }); }, 60); }
     function openMails(id) { var e = ends[id] = ends[id] || makeEnd(id); if (e.node.isConnected) return unfold(e); e.want = true; openPanel(id); }
     function makeEnd(id) {
       var n = el('div', 'pn-more'), clock = 0, due = null, box = null, match = null, E = { node: n }, acts = el('div', 'pn-acts');
@@ -443,11 +372,11 @@
       function change(c) { saveFrom(id, c).then(function () { if (shownId === id) o.say('Saved.'); }, function () { var j = job(); if (j) E.draw(j); }); }
       stage.addEventListener('change', function () { var c = { stage: stage.value, reason: '' }, j = job(); if (stage.value !== 'saved' && !j.applied) c.applied = today(); change(c); }); why.addEventListener('change', function () { change({ stage: 'closed', reason: why.value }); });
       day.addEventListener('change', function () { if (day.value) change({ applied: day.value }); }); again.addEventListener('change', function () { if (!again.validity.badInput) change({ follow_up: again.value }); });
-      var see = el('a', 'g-btn pn-plain', 'See the posting'), pen = go_('Edit details', function () { details(id); }, 'details'), out_ = go_('Remove', function () { remove(id); }, 'remove'); see.target = '_blank'; see.rel = 'noopener noreferrer'; see.dataset.key = 'out'; pen.className = out_.className = 'g-btn pn-plain'; acts.append(see, pen, out_); n.append(acts);
+      var see = el('a', 'g-btn pn-plain', 'See the posting'), pen = go_('Edit details', function () { details(id); }, 'details'), out_ = go_('Remove', function () { remove(id); }, 'remove'), did_ = go_('I already applied', function () { var j = job(); if (j) applied_(j); }, 'did'), more_ = go_('More', function () { E.open = !E.open; E.draw(job()); }, 'more'); more_.className = 'g-btn pn-plain pn-more__go'; did_.className = 'g-btn pn-plain'; see.target = '_blank'; see.rel = 'noopener noreferrer'; see.dataset.key = 'out'; pen.className = out_.className = 'g-btn pn-plain'; acts.append(did_, see, pen, out_); n.append(acts); n.prepend(more_);
       function value(i, v) { if (i !== document.activeElement && i.value !== v) i.value = v; }
       E.dirty = function () { return due !== null; }; E.flush = put;
       E.draw = function (j) {
-        if (!j) return; var mine = parted(j).mine, url = M.webLink(j.url); if (due === null) value(area, mine); noteD.say(mine && !noteD.open ? mine.split('\n')[0].slice(0, 32) + (mine.length > 32 ? '\u2026' : '') : '');
+        if (!j) return; var fold = j.stage === 'saved' && !E.open; n.classList.toggle('is-fold', fold); more_.hidden = j.stage !== 'saved'; more_.textContent = fold ? 'More' : 'Less'; more_.setAttribute('aria-expanded', String(!fold)); did_.hidden = j.stage !== 'saved'; var mine = parted(j).mine, url = M.webLink(j.url); if (due === null) value(area, mine); noteD.say(mine && !noteD.open ? mine.split('\n')[0].slice(0, 32) + (mine.length > 32 ? '\u2026' : '') : '');
         fit.hidden = j.posting.trim().length < 100; post.hidden = !j.posting.trim(); if (post.text && post.text.textContent !== j.posting) post.text.textContent = j.posting; E.mails.hidden = j.stage === 'closed' && j.reason !== 'rejected';
         value(stage, j.stage); value(why, j.reason); value(day, j.applied); value(again, j.follow_up); if (whyF) { whyF.forEach(function (x) { x.hidden = j.stage !== 'closed'; }); dayF.forEach(function (x) { x.hidden = j.stage === 'saved'; }); againF.forEach(function (x) { x.hidden = j.stage === 'closed'; }); }
         if (url) see.href = url; see.hidden = !url; if (box) box.update(matchJob(j)); if (match) match.update(matchJob(j), { resumeText: latest() });
@@ -496,7 +425,7 @@
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }
-    $('emptyFind').addEventListener('click', function () { if (document.documentElement.hasAttribute('data-feed')) { location.hash = '#feed'; return; } openAdd(true); if (!o.open) box.focus(); });
+    $('emptyFind').addEventListener('click', function () { if (document.documentElement.hasAttribute('data-feed')) { location.hash = '#feed'; return; } openAdd(true); });
     function draw() {
       drawList(); drawPanel(); drawFind();
     }
@@ -567,13 +496,13 @@
         if (root.navigator.onLine === false) return Promise.resolve();
         return Promise.race([(async function () { await Promise.all(Object.keys(ends).map(function (id) { return ends[id] && !store.conflict(id) ? ends[id].flush() : null; })); await store.settle(); })().catch(function () {}), new Promise(function (ok) { setTimeout(ok, 5000); })]);
       },
-      quit: function () { quit = true; went = []; try { localStorage.removeItem(WENT); localStorage.removeItem(CHEERED); } catch (e) {} store.quit(); }
+      quit: function () { add.quit(); went = []; try { localStorage.removeItem(WENT); localStorage.removeItem(CHEERED); } catch (e) {} store.quit(); }
     };
 
     need(['app-panel.css']).catch(function () {}); (o.later || function (t, f) { f(); })(['jobs', 'job', 'feed'], function () { need(PANEL).catch(function () {}); });      // the panel of assets/apply.js needs its look too, and the first card pressed finds the panel there
     store.onChange(function () { draw(); });
     draw();
-    return { draw: draw, second: second, went: function (id) { return noPro && went.filter(function (x) { return x.id === String(id); })[0] || null; }, answer: answerWent, live: live, route: function () { route(); routePanel(); }, changed: function () { draw(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); } };
+    return { decide: function (j) { var p = plan(); return p ? p.decide(j) : null; }, draw: draw, second: second, went: function (id) { return noPro && went.filter(function (x) { return x.id === String(id); })[0] || null; }, answer: answerWent, live: live, route: function () { route(); routePanel(); }, changed: function () { draw(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); } };
   }
   root.ATSJobsPage = { mount: mount };
 })(window);

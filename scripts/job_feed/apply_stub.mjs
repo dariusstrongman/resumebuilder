@@ -3,7 +3,7 @@
 //   S.kindOf(application) -> a name of KINDS for this one, or nothing: then the next of kinds     S.look(url) -> what the form of a job has, before anything is made: { letter: 'file' | '', closed }
 //   quick: everything is ready at once (tests)     kinds: how one application after the other goes, names of KINDS     S.hold keeps everything where it is
 //   S.fail(method, path) -> 401 | 500     S.refuse(application) -> reason     S.change: the form changed at Send
-const YES = 'Tick this standard box for me on every application: that my information is true and complete. I see it each time before I press Send.';
+const YES_EACH = 'Tick this standard box for me on every application: that my information is true and complete. I see it each time before I press Send.';
 export const TRUE = { text: 'I certify that the information in this application is true and complete to the best of my knowledge. I understand that a false statement or an omission may be a reason not to hire me.', kind: 'tick', standing: true };
 const TEXTS = { text: 'By applying you agree that we may contact you by phone, email and text message about this and similar jobs. Message and data rates may apply.', kind: 'tick', links: [{ text: 'Read the privacy notice', url: 'https://jobs.example.com/privacy' }] };
 export const PERMIT = { ask: 'Are you authorized to work in the United States?', kind: 'yesno', options: ['Yes', 'No'], group: 'facts', input: 'tap' }, SPONSOR = { ask: 'Will you now or in the future require sponsorship for a work visa?', kind: 'yesno', options: ['Yes', 'No'], group: 'facts', input: 'tap' };
@@ -18,7 +18,7 @@ export const KINDS = {
   unsure: { asks: [], agrees: [], end: { state: 'not confirmed', why: 'We pressed Submit, but the page showed no confirmation.' } },
   signin: { stop: { state: 'needs you', code: 'signin', why: 'The company asks you to sign in to its own site first.' } }, broken: { stop: { state: 'failed', code: 'page', why: 'The company\u2019s page did not load.' } }
 };
-export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'code', 'unsure'], me = null, practice = false, anyCode = false, limit = 0 } = {}) {
+export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'code', 'unsure'], me = null, yes: YES = YES_EACH, practice = false, anyCode = false, limit = 0 } = {}) {
   const jobs = new Map(), kept = new Map(), S = { log: [], jobs, kept, hold: false, change: false, taken: 0, get me() { return me; } }; let count = 0;
   // as our server does it since apply-line-2: the yes taken back stops what is on its way, and one more call (again) fills it in for a look
   // limit: so many a day, counted like the server does: sent today, plus what is on its way or waits for the person
@@ -68,6 +68,7 @@ export function applyStub({ quick = false, kinds = ['full', 'one', 'plain', 'cod
     if (part === 'copy') return ok({ answers: j.rows, leftEmpty: ['Do you need an accommodation for the interview?'], files: [], link: j.link, at: j.at });
     if (part === 'answer') {
       if (body.agree !== undefined) { const a = j.agrees.find((x) => x.id === body.agree); if (a) { j.agrees = j.agrees.filter((x) => x !== a); j.rows.push([a.text, text(body.value)]); } }
+      else if (body.skip === true) { j.asks = j.asks.filter((x) => x.ask !== body.ask); j.rows = j.rows.filter((r) => r[0] !== body.ask).concat([[body.ask, '']]); }      // not needed by their form, and left empty by the person
       else if (body.answer === '') { const q = [...KINDS[j.kind].asks, ...(j.more || [])].find((x) => x.ask === body.ask); if (!q) return ok({ ok: false, reason: 'fields' }); j.rows = j.rows.filter((r) => r[0] !== body.ask); if (!j.asks.includes(q)) j.asks = [...j.asks, q]; if (body.remember) kept.delete(body.ask); again(j); return ok({ ok: true, emptied: true, job: card(j) }); }      // emptied: open again
       else { const q = j.asks.find((x) => x.ask === body.ask); j.asks = j.asks.filter((x) => x !== q); j.rows = j.rows.filter((r) => r[0] !== body.ask).concat([[body.ask, text(body.answer)]]); if (body.remember) kept.set(body.ask, { ask: body.ask, answer: body.answer, options: q?.options || [], kind: q?.kind }); }
       if (body.facts) me = { profile: {}, yes: null, ...me, facts: { ...me?.facts, ...body.facts } }; again(j); return ok({ ok: true, job: card(j) });

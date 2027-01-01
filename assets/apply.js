@@ -51,7 +51,8 @@
     // a number from abroad stays whole: without its "+63" or "0063" it is somebody else's here. And then "Berlin, DE" is no town in Delaware
     if ((far = /(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/.exec(top))) p.phone = far[0]; else if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
     if (!far && (m = /(\p{Lu}[\p{L}.' -]{1,40}), ?([A-Z]{2})(?!\p{L})( \d{5})?/u.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); }
-    if ((m = /(https?:\/\/)?(www\.)?linkedin\.com\/in\/[\w%-]+/i.exec(top))) p.linkedin = m[0]; return p;
+    if ((m = /(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i.exec(String(text || '')))) p.linkedin = m[0]; if ((m = /(https?:\/\/)?(www\.)?github\.com\/[\w-]+(?![\w\/-])/i.exec(top))) p.github = m[0];
+    if ((m = (top.match(/\b(?:https?:\/\/|www\.)[^\s|,)]+/gi) || []).filter(function (u) { return !/linkedin\.com|github\.com/i.test(u); })[0])) p.website = m; return p;
   }
 
   function mount(o) {
@@ -99,7 +100,7 @@
     }
     // what only this page knows yet (the tailoring, the handing over) is noted in this tab, so a reload goes on with it. Names and numbers of the job only, never an answer or a word of the resume
     var GOING = 'atshack:going', wokenUp = false;
-    function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, letter: !!j.letter, own: !!j.own, paper: j.paper || '', posting: j.tailor ? String(j.posting || '').slice(0, 50000) : '', at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
+    function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, decide: !!j.decide, letter: !!j.letter, own: !!j.own, paper: j.paper || '', posting: j.tailor || j.decide ? String(j.posting || '').slice(0, 50000) : '', at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
     // the moment between the press and the row of the job in Applications: a refresh right there may not lose it either (12-31)
     var PRESSED = 'atshack:pressed', pressedNow = [];
     function notePressed() { try { if (pressedNow.length) root.sessionStorage.setItem(PRESSED, JSON.stringify({ me: o.me || '', jobs: pressedNow })); else root.sessionStorage.removeItem(PRESSED); } catch (e) {} }
@@ -117,6 +118,23 @@
     // which saved resume and which letter went along with an application: numbers only, so they can be opened and changed in the last look
     var WITH = 'atshack:with', with_ = {}; try { var w0 = JSON.parse(root.localStorage.getItem(WITH) || 'null'); if (w0 && w0.me === (o.me || '')) with_ = w0.jobs || {}; } catch (e) {}
     function noteWith(id, x) { with_[id] = x; try { var k = Object.keys(with_).slice(-60), j = {}; k.forEach(function (i) { j[i] = with_[i]; }); root.localStorage.setItem(WITH, JSON.stringify({ me: o.me || '', jobs: j })); } catch (e) {} }
+    // ================================================================ sent without a last look
+    // The press on Apply was the go-ahead. When every answer is known it goes out by itself: only where the page says so (window.ATS_APPLY_GO, one switch for everybody), never the first application of a person,
+    // never for who asked to see each one, and never twice by itself. HOLD seconds are for Undo. What only they know, and every text they agree to, is asked first as always
+    var HOLD = 5000, holds = {}, EACH = 'atshack:each', FIRST = 'atshack:first';
+    function byKey(k) { try { return root.localStorage.getItem(k) === (o.me || '1'); } catch (e) { return false; } }
+    function setKey(k, on) { try { if (on) root.localStorage.setItem(k, o.me || '1'); else root.localStorage.removeItem(k); } catch (e) {} }
+    function sentBefore() { if (byKey(FIRST)) return true; var yes = jobs.some(function (x) { return x.state === 'sent' && !x.practice; }) || o.store.jobs().some(function (j) { return j.stage !== 'saved' && /^(What was sent on |Sent by Autopilot)/m.test(j.notes || ''); }); if (yes) setKey(FIRST, true); return yes; }
+    function goes(x) { var w = with_[x.id], sh = sheets[x.id]; return root.ATS_APPLY_GO === true && !!w && w.go === 1 && !busy[x.id] && !notes[x.id] && state(x) === 'check' && !x.practice && !x.fileOut && !todo(x).length && !(sh && !sh.over) && !unsaved() && !byKey(EACH) && sentBefore(); }
+    // "Use this for all my applications" was ticked with words that promise a look before each Send: then there is a look
+    function promised() { return !!(me && me.yes && /before I press Send/i.test(me.yes.words || '')); }
+    function letGoOut() { var l = jobs.filter(goes); if (!l.length) return; if (meState !== 'ok') return void readMe().then(function () { shown = ''; paint(); }, function () {}); if (!promised()) l.forEach(function (x) { sendNow(x, undefined, true); }); }
+    function hold(x) {      // -> true when it may go
+      return new Promise(function (ok) {
+        function over(yes) { if (holds[x.id] !== h) return; clearTimeout(h.t); delete holds[x.id]; var w = Object.assign({}, with_[x.id], { go: yes ? 2 : 0 }); noteWith(x.id, w); ok(yes); } var h = holds[x.id] = { no: function () { over(false); }, t: setTimeout(function () { over(true); }, HOLD) };
+        o.say('Every answer is there. It goes to ' + (x.company || 'the company') + ' now.', [['Undo', h.no]]);
+      });
+    }
     function look() { if (asking) return asking; asking = ask().then(function () { asking = null; }); return asking; }
     async function ask() {
       clearTimeout(timer); var asked_ = Date.now();
@@ -138,7 +156,7 @@
     function reopen(x, all) { var d = draft(x); (x.asks || []).forEach(function (q) { var v = d.answers[q.ask], list = q.options || [], fits = v && v.length && (!list.length || [].concat(v).every(function (z) { return list.indexOf(z) >= 0; })); if (all || !fits) delete d.done[q.ask]; if (!fits) delete d.answers[q.ask]; }); if (all) (x.agrees || []).forEach(function (a) { delete d.done[a.id + a.text]; }); }
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
-      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure, !!p.tailoring]; }), trouble, day, allow, unsaved()]); noteGoing(); tellSteps(); if (s === shown) return; shown = s;
+      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure, !!p.tailoring]; }), trouble, day, allow, unsaved()]); noteGoing(); tellSteps(); if (s === shown) return; shown = s; letGoOut();
       line(); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
     }
     function hint() { var w = o.view.querySelector('.ap-wait'); if (w && w.textContent !== keepWords()) w.textContent = keepWords(); var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
@@ -192,7 +210,7 @@
     // It is added and runs by itself: the person stays where they are. Undo takes it out again
     function added(p) {
       var tell = 'Notification' in root && root.Notification.permission === 'default' && !asked();
-      o.say('Added: ' + name(p) + '.' + (tell ? ' Should we tell you when it needs you?' : ''), [['Undo', function () { undo(p); }]].concat(tell ? [['Yes, tell me', function () { try { root.Notification.requestPermission(); } catch (e) {} }]] : []));
+      o.say('We\u2019re on it: ' + name(p) + '.' + (p.job.say ? ' ' + p.job.say : '') + (tell ? ' Should we tell you when it needs you?' : ''), [['Undo', function () { undo(p); }]].concat(tell ? [['Yes, tell me', function () { try { root.Notification.requestPermission(); } catch (e) {} }]] : []));
       if (tell) try { root.localStorage.setItem('atshack:notice', 'asked'); } catch (e) {}      // once, never again
     }
     function asked() { try { return !!root.localStorage.getItem('atshack:notice'); } catch (e) { return true; } }
@@ -227,15 +245,18 @@
       try { id = job.id || await job.row(); } catch (e) { noted(); return o.say('That did not work. Nothing was sent. Try again.', null, true); }
       if (mines[id] && mines[id].clearing && !mines[id].why || openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) { noted(); return true; }      // pressed twice: it already runs
       delete wantOut[id];
-      var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id]; noteGoing(); noted();
+      var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), all: !!(allow && allow.all), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id]; noteWith(id, { go: 1 }); noteGoing(); noted();
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: p.consent.version, words: job.agree && job.agree.all || allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
-      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show) added(p); p.going = run(p); return true;
+      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); p.going = run(p); return true;
     }
     async function run(p) {
       var id = p.id, job = p.job;
       try {
         if (!String(job.title || '').trim()) throw new Error('title');      // never handed over without its name
         if (card(id)) { p.posted = p.clearing = true; var was = await o.calls.remove(id); p.posted = p.clearing = false; cleared[id] = Date.now(); if (was.sent === 'yes' || was.sent === 'maybe') { await wentOut(id, was); if (mines[id] === p) delete mines[id]; paint(); return o.say(was.sent === 'yes' ? WENT : 'It may have gone out already, so we did not start it again. Check your email.', null, true); } jobs = jobs.filter(function (x) { return x.id !== id; }); }
+        if (job.decide) {      // pressed with one tap: which resume and whether a letter goes along is ours to choose, counted now
+          var c_ = null; try { c_ = o.decide && await o.decide(id); } catch (e) {} if (mines[id] !== p || p.out) return; if (!c_) throw new Error('resume'); job.decide = false; Object.assign(job, c_); p.tailoring = !!(job.tailor && o.tailor); paint(); if (!job.still) added(p);
+        }
         if (p.tailoring) {      // the resume for this job first. What fails here says so, and they choose: once more, or as it is
           p.from = job.resume; try { var made_ = await o.tailor({ job: id, from: p.from, posting: job.posting || '', letter: !!job.letter, again: !!job.retry }); job.paper = job.letter ? made_ : ''; if (!job.own) job.resume = made_; } catch (e) { if (mines[id] !== p || p.out) return; p.tailoring = false; p.untailored = true; p.reason = /none left/.test(e.message) ? 'none-left' : 'tailor'; p.why = /none left/.test(e.message) ? 'You used all your tailored resumes for this month. Nothing was sent.' : lost(e) ? 'No connection. Nothing was sent.' : 'We could not tailor your resume this time. Nothing was sent.'; return paint(); }
           if (mines[id] !== p || p.out) return; p.tailoring = false; job.tailor = false; p.from = ''; paint();
@@ -243,11 +264,23 @@
         var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p || p.out) return;
         // the address where companies reply, when they use one (assets/reply-mail.js): the copy of the resume that goes out carries it, so form and resume say the same
         var R_ = root.ATSReplyMail, at_ = R_ && R_.use() && o.copy ? await R_.next() : null; if (at_ && at_.address && at_.tracked) { var c_ = await o.copy(job.resume, at_.address); if (c_.file && c_.text) got = [c_.file, c_.text]; if (mines[id] !== p || p.out) return; }
-        p.letter = null; if (job.letter && o.letterFile) { try { p.letter = await o.letterFile(job.paper || job.resume, at_ && at_.tracked ? at_.address : ''); } catch (e) { throw new Error('letter'); } if (mines[id] !== p || p.out) return; } noteWith(id, { resume: job.resume, own: !!job.own, letter: p.letter ? job.paper || job.resume : '' });
+        p.letter = null; if (job.letter && o.letterFile) { try { p.letter = await o.letterFile(job.paper || job.resume, at_ && at_.tracked ? at_.address : ''); } catch (e) { throw new Error('letter'); } if (mines[id] !== p || p.out) return; } noteWith(id, { resume: job.resume, own: !!job.own, letter: p.letter ? job.paper || job.resume : '', go: 1 });
         p.file = got[0]; p.text = String(got[1]).slice(0, 50000);      // of a very long resume the first pages are enough to read from. The file goes whole
-        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
+        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); await fromOthers(p.profile, job.resume); if (mines[id] !== p || p.out) return; if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
         p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
       } catch (e) { fell(p, e); }
+    }
+    /** What this resume does not say about how to reach them stands on another one of theirs: their own upload first, then the newest. Never from a resume in another name, and never over what is there. */
+    async function fromOthers(p, sent) {
+      var want = ['linkedin', 'phone', 'github', 'website'], left = function () { return want.some(function (k) { return !p[k]; }) || !p.city && !p.abroad; }; if (!left()) return;
+      var list = o.resumes().filter(function (r) { return r.id !== sent; }).sort(function (a, b) { return !!b.own - !!a.own; }).slice(0, 30), texts = await Promise.all(list.map(function (r) { return Promise.resolve(o.text(r.id)).catch(function () { return ''; }); }));
+      for (var i = 0; i < list.length && left(); i++) { if (!list[i].own && o.mine && !o.mine(texts[i])) continue; var g = fromResume(texts[i]); want.forEach(function (k) { if (!p[k] && g[k]) p[k] = g[k]; }); if (!p.city && !p.abroad && g.city) { p.city = g.city; p.state = g.state; if (g.zip) p.zip = g.zip; } }
+    }
+    // asked for once: a link of theirs goes to their saved answers, so no later form asks for it again
+    var LINKS = [[/^(your |my )?linked ?in\b/i, 'linkedin', /linkedin\.com\/in\//i], [/^(your |my )?git ?hub\b/i, 'github', /github\.com\//i], [/^(your |my )?(personal |portfolio )?(web ?site|portfolio)\b/i, 'website', /\.\w{2,}/]];
+    function keepLink(what) {
+      var k = what.ask && typeof what.answer === 'string' && LINKS.filter(function (l) { return l[0].test(what.ask.trim()) && l[2].test(what.answer); })[0]; if (!k || me && me.profile && me.profile[k[1]]) return;
+      me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[k[1]] = what.answer.trim(); o.calls.saveMe(me).catch(function () {});
     }
     // the email and the phone that go into the form are the ones on the resume that goes with it
     function onPaper(text) { var g = fromResume(text), r = {}; if (g.email) r.email = g.email; if (g.phone) r.phone = g.phone; return r; }
@@ -270,7 +303,7 @@
     async function handOver(p) {
       try {
         var job = p.job, no, r; if (p.out) return; if (root.navigator.onLine === false) throw new TypeError('offline'); for (var i = 0; ; i++) {
-        p.posted = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, letter: p.letter || undefined, answers: job.answers && job.answers.length ? job.answers : undefined, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: allow && allow.all ? p.consent.kind : 'job' }), look: !p.consent || undefined, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
+        p.posted = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, letter: p.letter || undefined, answers: job.answers && job.answers.length ? job.answers : undefined, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: p.all && allow && allow.all ? p.consent.kind : 'job' }), look: !p.consent || undefined, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
         if (mines[p.id] !== p || p.out) return; no = (r.refused || [])[0] || (r.ok ? null : r);
         if (no) p.posted = no.reason === 'busy' || no.reason === 'closing'; if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mines[p.id] !== p || p.out) return;         // it has this one already, or is still closing the last try
         if (i >= 6) { p.reason = 'closing'; p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mines[p.id] !== p || p.out) return; }
@@ -285,7 +318,7 @@
     function facts() { var f = Object.assign({}, me && me.facts); if (!(me && me.picked === true)) PRIVATE.forEach(function (k) { if (f[k] === 'decline') delete f[k]; }); return f; }      // nothing is chosen for them: a private question without a choice stays empty
     function about(text) { var w = o.who(), g = fromResume(text), same = flat([w.name, w.email, g.email].join(' ')).replace(/[^\p{L}]+/gu, ' '), parts = String(w.name || '').trim().split(/\s+/).filter(Boolean); if (g.lastName && ![g.firstName].concat(g.lastName.split(' ')).some(function (z) { z = z.toLowerCase().replace(/[^\p{L}]/gu, ''); return z.length > 2 && same.indexOf(z) >= 0; })) { delete g.firstName; delete g.lastName; } parts = named(parts.join(' ')); if (parts && !g.lastName) { g.firstName = parts[0]; g.lastName = parts[1]; } g.email = g.email || w.email || ''; return g; }
     async function stop(b, one) {
-      var home = !one; b.disabled = true; b.textContent = 'Stopping'; ownStop[one || now] = 1; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_, p = mines[id];
+      if (holds[one || now]) return holds[one || now].no(); var home = !one; b.disabled = true; b.textContent = 'Stopping'; ownStop[one || now] = 1; var id = one || now, was = card(id), late = !!was && state(was) === 'sending' && !inLine(was), y_, p = mines[id];
       if (p && !was) { atOnce(p); try { var end = await ended(id); shown = ''; paint(); o.say(end.say.replace(/^Taken out\./, 'Stopped.')); if (home && !end.kept) leave(); else if (!home) b.disabled = false; } catch (e) { held(p); b.disabled = false; b.textContent = 'Stop'; shown = ''; paint(); o.say(/^closing$/.test(e.message) ? 'We are still closing this one. Try again in a minute, from the list.' : 'We could not reach our server. Check this job in the list.', null, true); } return; }
       try { var a = was ? await o.calls.stopOne(id) : { ok: true }; if (!a.ok && a.reason !== 'closed') throw new Error('server'); if (asking) await asking; await look(); y_ = card(id); if (late || y_ && ['sending', 'checking', 'sent', 'not confirmed', 'confirm with employer'].indexOf(y_.state) >= 0) o.say(home ? 'Stop came after Send. This page shows how it ended.' : 'Stop came after Send. The list shows how it ends.'); else if (!y_ || stopped(y_)) { delete busy[id]; o.say('Stopped. ' + stopWords(y_)); if (!y_ && home) leave(); } shown = ''; o.view.dataset.key = ''; paint(); }
       catch (e) { b.disabled = false; b.textContent = 'Stop'; o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
@@ -413,15 +446,43 @@
       var t = String(q.ask); return !(q.options || []).length && /^(text|long)?$/.test(q.kind || '') && /\byour (?:(?:general|full|weekly|overall|work) )?availability\b|\bdays and (?:hours|times|shifts)\b.*\b(?:available|can you)\b/i.test(t) &&
         !/\b(unavailab\w*|not|cannot|never|no|off|without|except|limit\w*|restrict\w*|conflict\w*|interview\w*|calls?|notice|now|current\w*|today|did|was|were|last|previous\w*|before|past|start\w*|begin\w*|dates?|change\w*|var(?:y|ies)|overtime|weekends?|weekdays?|nights?|evenings?|mornings?|holidays?|travel|training|orientation|if|other than|why|explain)\b|n['\u2019]t\b/i.test(t);
     }
+    /** Quick taps for a question whose usual answers are known: when to start, shifts, travel, pay, years, yes or no. The form's own choices always win, and nothing is chosen for anybody: they are only shorter than typing. [] when there are none. */
+    function picksFor(q, x) {
+      if ((q.options || []).length || q.kind === 'many' || q.kind === 'long') return []; if ((q.picks || []).length) return q.picks; var t = String(q.ask || '').replace(/\s+/g, ' '), r = q.number || {};
+      if (/\b(salary|pay|compensation|wage|hourly rate)\b/i.test(t) && /\b(expect\w*|desired?|require\w*|looking for|want|target|range|minimum|seek\w*)\b/i.test(t)) return payPicks(x, q.input === 'number', r);
+      if (q.input === 'number') { if (!/\byears?\b/i.test(t)) return []; return ['1', '2', '3', '5', '10'].filter(function (n_) { return (r.min === undefined || +n_ >= r.min) && (r.max === undefined || +n_ <= r.max); }).slice(0, 4); }
+      if (t.length > 160 || /\b(explain|describe|if (yes|so|no|not)|which|why|tell us|list|date of)\b/i.test(t)) return [];
+      if (/\bnotice( period)?\b/i.test(t)) return ['None', 'One week', 'Two weeks', 'One month'];
+      if (/\b(when|how soon|what date|earliest)\b.*\b(start|begin|join|available)\b|\bstart date\b/i.test(t)) return ['Right away', 'In two weeks', 'In a month'];
+      if (/\b(which|what) shifts?\b|\bshifts? (can|could|would|are|do) you\b|\bpreferred shift\b/i.test(t)) return ['Any shift', 'Mornings', 'Afternoons', 'Nights'];
+      if (/\btravel\b/i.test(t) && /\b(how much|how often|percent\w*|%)/i.test(t)) return ['None', 'Up to 25%', 'Up to 50%', 'Any amount'];
+      if (/^how many years\b/i.test(t)) return ['1 year', '2 years', '3 years', '5 years'];
+      if (/\b(how|where) did you (first )?(hear|learn|find)\b/i.test(t)) return ['A job site', 'Your website', 'Someone I know'];
+      return /^(are|do|does|did|have|has|can|could|will|would|is) (you|your)\b/i.test(t) && !/\bor\b(?! (older|more|future|in the future))|\bhow\b|\bwhat\b|\bwhen\b/i.test(t) ? ['Yes', 'No'] : [];
+    }
+    /** Three amounts near the pay of this posting, in its own unit. A posting without one gives no taps. */
+    function payPicks(x, bare, r) {
+      var j = o.store.get(x.id), m = /\$\s?(\d{1,3}(?:,\d{3})+|\d{2,3}(?:\.\d\d)?)(k)?\s*(?:-|\u2013|\u2014|to)\s*\$?\s?(\d{1,3}(?:,\d{3})+|\d{2,3}(?:\.\d\d)?)(k)?/i.exec([x.pay, j && j.posting].filter(Boolean).join('\n')); if (!m) return [];
+      function amount(v, k) { v = +v.replace(/,/g, ''); return k ? v * 1000 : v; } var b = amount(m[3], m[4]), a = amount(m[1], m[2] || m[4] && +m[1] < 1000 && m[4]), step = b > 1000 ? 1000 : .5, mid = Math.round((a + b) / 2 / step) * step; if (!(b > a)) return [];
+      function say_(v) { return bare ? String(v) : '$' + v.toLocaleString('en-US', v % 1 ? { minimumFractionDigits: 2 } : {}) + (b > 1000 ? '' : ' an hour'); } return [a, mid, b].filter(function (v, i, l) { return l.indexOf(v) === i && (!bare || (r.min === undefined || v >= r.min) && (r.max === undefined || v <= r.max)); }).map(say_);
+    }
+    /** A written question opens with lines of their own resume when it says something about it (o.draft). Theirs to change or to say yes to; what they typed is never touched. Nothing found: it is just asked. */
+    var drafted_ = {};
+    function drafted(f, q, x, node, put) {
+      if (q.kind !== 'long' || !o.draft || f.value.trim()) return; var k = x.id + q.ask, tag = el('p', 'ap-draft', 'Looking in your resume'); tag.setAttribute('role', 'status'); f.before(tag);
+      (drafted_[k] = drafted_[k] || Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume })).catch(function () { return ''; })).then(function (t) {
+        if (!t || f.value.trim()) { tag.remove(); return; } f.value = q.max ? t.slice(0, q.max) : t; f.classList.add('is-draft'); f.rows = Math.min(9, 2 + Math.ceil(f.value.length / 60)); put(f.value); tag.textContent = 'From your resume'; f.setAttribute('aria-describedby', tag.id = 'apDraft' + Object.keys(drafted_).indexOf(k));
+      });
+    }
     function question(c, h, q, take) {      // take(answer, remember)
-      var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', own_ = ownWords(q), keep = (keeps(q) || own_) && !q.local ? tickBox(own_ ? 'Remember these words for the next company' : 'Remember my answer', true) : null, hold = q.hold || {}, value = hold[q.ask] || q.value || q.now || (own_ && me && me.facts && me.facts.avail) || '', f, next;
+      var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', own_ = ownWords(q), keep = (keeps(q) || own_) && !q.local ? tickBox(own_ ? 'Remember these words for the next company' : 'Remember my answer', true) : null, hold = q.hold || {}, value = hold[q.ask] || q.value || q.now || (own_ && me && me.facts && me.facts.avail) || '', picks = q.of && !options.length ? picksFor(q, q.of) : [], f, next;
       h.textContent = String(q.ask); h.className = 'ap-ask'; h.id = 'apAsk'; function go_(v) { take(v, !!(keep && keep.box.checked)); } if (q.now && !q.value) c.append(el('p', 'ck__empty', 'The company\u2019s page filled this in. Is it right?'));
       if (!many && options.length && options.length <= 8) c.append(big(options, value, go_));
       else {
         if (many) c.append(el('p', 'ck__empty', 'Choose all that fit.')); f = el('form', 'ap-type'); var now_ = value, box = field('ckq', q, value, function (v) { now_ = hold[q.ask] = v; next.disabled = !(v || '').length; }); next = el('button', 'submit-btn', 'Next'); next.type = 'submit'; next.disabled = !(value || '').length; if (q.type) { box.type = q.type; box.autocomplete = q.auto; }
-        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); c.append(add(f, box, next)); if (q.of && !many && !options.length) { var under = el('div'); box.after(under); wording(box, q, q.of, under, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); }
+        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); if (picks.length) { var mine_ = button('jf-plain ap-mine', 'Type my own', function () { f.hidden = false; mine_.hidden = true; box.focus(); }); f.hidden = !value || picks.indexOf(value) >= 0; mine_.hidden = !f.hidden; c.append(big(picks, value, go_), mine_); } if (q.number && q.input === 'number') box.inputMode = 'decimal'; c.append(add(f, box, next)); if (q.of && !many && !options.length) drafted(box, q, q.of, f, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); if (q.of && !many && !options.length) { var under = el('div'); box.after(under); wording(box, q, q.of, under, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); }
       }
-      if (keep) c.append(keep);
+      if (q.optional === true && q.skip) c.append(button('jf-plain ap-skip', 'Skip, they do not need it', q.skip)); if (keep) c.append(keep);
     }
     function promise(c, h, x, a, take) {      // take(value, forAll)
       h.textContent = (x.company || 'The company') + ' asks you to agree'; h.className = 'ap-ask'; var text = el('p', 'ck__text', String(a.text)), all = a.standing && yesWords ? tickBox('Use this for all my applications', false) : null, hold = draft(x).typing, said = a.kind === 'sign' && hold[a.text] || '', ok; text.id = 'apText'; c.append(text);
@@ -436,7 +497,7 @@
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
       if (!stays && !todo(x).length && state(x) !== 'check') onward(x.id);
       if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); d.was = d.was || {}; Object.keys(f_).forEach(function (k) { if (!(k in d.was)) d.was[k] = me.facts && me.facts[k]; }); me.facts = Object.assign({}, me.facts, f_); } }
-      hand_(x, what, key); if (what.remember && what.ask) others(x, what);
+      keepLink(what); hand_(x, what, key); if (what.remember && what.ask) others(x, what);
     }
     // the same lasting question, word for word with the same choices, that other companies wait for right now: answered once is answered. Never one about a company, their health or their past (keeps)
     function others(x, what) {
@@ -473,7 +534,7 @@
     function onward(id) { var l = nextUp(id); if (view !== 'apply' || now !== id || !l.length) return; root.history.replaceState(root.history.state, '', '#apply/' + l[0].id); route(); }
     function askNow(x, c, h) {
       var t = todo(x)[0], d = draft(x);
-      if (t.q) question(c, h, Object.assign({}, t.q, { value: d.answers[t.q.ask], hold: d.typing, of: x }), function (v, remember) { d.answers[t.q.ask] = v; answered(x, { ask: t.q.ask, answer: v, remember: remember, kind: t.q.kind, options: t.q.options }, t.q.ask); });
+      if (t.q) question(c, h, Object.assign({}, t.q, { value: d.answers[t.q.ask], hold: d.typing, of: x, skip: function () { d.answers[t.q.ask] = ''; answered(x, { ask: t.q.ask, answer: '', skip: true }, t.q.ask); } }), function (v, remember) { d.answers[t.q.ask] = v; answered(x, { ask: t.q.ask, answer: v, remember: remember, kind: t.q.kind, options: t.q.options }, t.q.ask); });
       else promise(c, h, x, t.a, function (v, all) { d.agreed[t.a.id] = v; answered(x, { agree: t.a.id, value: v }, t.a.id + t.a.text); if (all) forAll(); });
     }
     // a plainer way to say what they typed (assets/better-wording.js, in this browser only). An offer: their words stay until they press "Use this"
@@ -502,13 +563,13 @@
       v = d.typing[q.ask] !== undefined ? d.typing[q.ask] : d.answers[q.ask]; if (v === undefined || (q.kind === 'many') !== Array.isArray(v) || (q.options || []).length && ![].concat(v).every(function (z) { return q.options.indexOf(z) >= 0; })) { delete d.typing[q.ask]; delete d.answers[q.ask]; delete d.done[q.ask]; }
     }
     function sheet(x, sh, c, h) {
-      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', 'Next', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [], parts = [], pages = 1, FEW = 3;      // FEW: so many questions at a time. What they agree to stands together, at the end
+      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', 'Next', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [], parts = [], pages = 1, FEW = root.ATS_ASK_FEW || 1;      // FEW: one question at a time (the page tests put all of them on one screen). What they agree to stands together, at the end
       h.textContent = 'What ' + co + ' still asks'; count.setAttribute('role', 'status');
       function kept(q) { return keeps(q) || ownWords(q) || q.remember === true; }
       function val(it) { var v = it.q ? d.typing[it.q.ask] : it.v; return it.q && v === undefined ? d.answers[it.q.ask] : v; }
-      function wrong(it) { var v = val(it), r = it.q && it.q.input === 'number' && it.q.number, m; if (it.a) return it.a.kind === 'tick' || !it.a.kind ? v !== true : !v; if (!v || !v.length) return true; if (it.q.input !== 'number') return false; m = /^\d+(\.\d+)?$/.test(String(v)); return !m || r && (r.min !== undefined && +v < r.min || r.max !== undefined && +v > r.max); }
+      function wrong(it) { if (it.skip) return false; var v = val(it), r = it.q && it.q.input === 'number' && it.q.number, m; if (it.a) return it.a.kind === 'tick' || !it.a.kind ? v !== true : !v; if (!v || !v.length) return true; if (it.q.input !== 'number') return false; m = /^\d+(\.\d+)?$/.test(String(v)); return !m || r && (r.min !== undefined && +v < r.min || r.max !== undefined && +v > r.max); }
       function save(it) {      // one answer, kept on our server; the same one is not sent twice
-        var q = it.q, v = val(it), said = JSON.stringify(v) + (kept(q) && sh.keep); if (wrong(it)) return it.sent === undefined ? undefined : emptied(it); if (it.sent === said) return; var first = it.sent === undefined; it.sent = said; spent.of = x.id; spent.step = 'ask'; d.answers[q.ask] = v; answered(x, { ask: q.ask, answer: v, remember: kept(q) && sh.keep, kind: q.kind, options: q.options }, q.ask, true);
+        if (it.skip) { if (it.sent !== 'skip') { it.sent = 'skip'; d.answers[it.q.ask] = ''; answered(x, { ask: it.q.ask, answer: '', skip: true }, it.q.ask, true); } return; } var q = it.q, v = val(it), said = JSON.stringify(v) + (kept(q) && sh.keep); if (wrong(it)) return it.sent === undefined ? undefined : emptied(it); if (it.sent === said) return; var first = it.sent === undefined; it.sent = said; spent.of = x.id; spent.step = 'ask'; d.answers[q.ask] = v; answered(x, { ask: q.ask, answer: v, remember: kept(q) && sh.keep, kind: q.kind, options: q.options }, q.ask, true);
         if (first) report((q.picks || []).indexOf(v) >= 0 ? 'tap' : q.input || ((q.options || []).length || q.kind === 'yesno' ? 'tap' : q.kind === 'long' ? 'long' : 'text'));
       }
       // emptied again, or no number any more: our server opens the question again and lets go of what it had
@@ -516,18 +577,19 @@
         var q = it.q, had = { ask: q.ask, answer: d.answers[q.ask], options: q.options, kind: q.kind }; it.sent = undefined; delete d.answers[q.ask]; delete d.done[q.ask];
         hand_(x, { ask: q.ask, answer: '', remember: kept(q) && sh.keep }, q.ask); if (known(had)) chain = chain.then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); });
       }
-      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
+      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : root.ATS_APPLY_GO === true && sentBefore() && !byKey(EACH) ? 'That is everything. It goes out when you press Next.' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', pages > 1 ? nodes.some(function (z) { return z.page === (sh.at || 0) && wrong(z.it); }) : !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
       function ask_(it, node, id) {
-        var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), f;
+        var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), picks = options.length ? [] : picksFor(q, x), f;
         if (v === undefined) { v = q.now || (ownWords(q) && me && me.facts && me.facts.avail) || (many ? [] : ''); if (v.length) d.typing[q.ask] = v; }
         if (q.now) node.append(el('p', 'ck__empty', 'The company\u2019s page filled this in. Is it right?')); if (many) node.append(el('p', 'ck__empty', 'Choose all that fit.'));
-        function set(w) { d.typing[q.ask] = w; tell(); } function tap(w) { set(w); save(it); }
+        function set(w) { d.typing[q.ask] = w; if (w && w.length) it.skip = false; tell(); } function tap(w) { set(w); save(it); } function tapOn(w) { tap(w); onward_(); } function onward_() { var at_ = sh.at; clearTimeout(sh.next); sh.next = setTimeout(function () { if (sh.at === at_ && sheets[x.id] === sh && view === 'apply' && now === x.id && node.isConnected) done(); }, 260); }      // one tap answers and the next one comes. Back is there
         function typed(k) { f = field(id + 'f', k, typeof v === 'string' ? v : '', set); f.dataset.key = id + 'f'; f.addEventListener('change', function () { save(it); tell(); }); if (q.input !== 'number') setTimeout(function () { wording(f, q, x, node, tap); }); return f; }
-        if (!many && options.length && options.length <= 8) node.append(big(options, v, tap, id));
+        if (!many && options.length && options.length <= 8) node.append(big(options, v, tapOn, id));
         else if (many || options.length) { f = field(id + 'f', q, v, tap); node.append(f); }
-        else if (q.input === 'number') { typed({ ask: q.ask, type: 'text', max: 6 }); f.inputMode = 'decimal'; node.append(add(el('div', 'ap-num'), f, q.number && q.number.unit && el('span', '', q.number.unit))); }
-        else if ((q.picks || []).length) { var own = add(el('div', 'ap-own'), typed(q)), b = big(q.picks, v, function (w) { f.value = ''; tap(w); }, id), show = button('jf-plain', 'Type an answer instead', function () { own.hidden = false; show.hidden = true; f.focus(); }); own.hidden = !v || q.picks.indexOf(v) >= 0; show.hidden = !own.hidden; f.addEventListener('input', function () { [].forEach.call(b.children, function (z) { z.classList.remove('is-on'); }); }); node.append(b, show, own); }
-        else node.append(typed(q));
+        else if (q.input === 'number' && !(picks = picksFor(q, x)).length) { typed({ ask: q.ask, type: 'text', max: 6 }); f.inputMode = 'decimal'; node.append(add(el('div', 'ap-num'), f, q.number && q.number.unit && el('span', '', q.number.unit))); }
+        else if (picks.length) { var own = add(el('div', 'ap-own'), typed(q)), b = big(picks, v, function (w) { f.value = ''; tapOn(w); }, id), show = button('jf-plain ap-mine', 'Type my own', function () { own.hidden = false; show.hidden = true; f.focus(); }); own.hidden = !v || picks.indexOf(v) >= 0; show.hidden = !own.hidden; f.addEventListener('input', function () { [].forEach.call(b.children, function (z) { z.classList.remove('is-on'); }); }); node.append(b, show, own); }
+        else { node.append(typed(q)); drafted(f, q, x, node, function (t) { set(t); }); }
+        if (q.optional === true) { var sk = button('jf-plain ap-skip', it.skip ? 'Skipped. Undo' : 'Skip, they do not need it', function () { it.skip = !it.skip; if (it.skip) { d.typing[q.ask] = ''; if (f) f.value = ''; } sk.textContent = it.skip ? 'Skipped. Undo' : 'Skip, they do not need it'; tell(); if (it.skip) onward_(); }, id + 'skip'); node.append(sk); }
         if (q.remember === true) node.append(el('small', 'ap-mind', 'We remember this for the next company.'));
       }
       function agree_(it, node, id) {
@@ -540,7 +602,7 @@
       function last() { return sh.at >= pages - 1; }
       function turn(k, quiet_) {      // one page of the questions. Nothing is asked or lost by turning it
         sh.at = Math.max(0, Math.min(k, pages - 1)); nodes.forEach(function (z) { z.node.hidden = z.page !== sh.at; }); parts.forEach(function (x) { x.node.hidden = !x.of.some(function (z) { return !z.node.hidden; }); }); [].forEach.call(c.querySelectorAll('[data-last]'), function (z) { z.hidden = !last(); });
-        if (back_) back_.hidden = !sh.at; if (step_) step_.textContent = 'Part ' + (sh.at + 1) + ' of ' + pages; tell(); if (!quiet_) { roll(0); h.focus({ preventScroll: true }); }
+        if (back_) back_.hidden = !sh.at; if (step_) step_.textContent = (sh.at + 1) + ' of ' + pages; tell(); if (!quiet_) { roll(0); h.focus({ preventScroll: true }); }
       }
       function done() {
         var open_ = nodes.filter(function (z) { return wrong(z.it) && (last() || z.page === sh.at); }); nodes.forEach(function (z) { var on = open_.indexOf(z) >= 0; z.node.classList.toggle('is-open', on); z.bad.hidden = !on; });
@@ -558,9 +620,10 @@
       });
       if (sh.items.some(function (it) { return it.q && kept(it.q); })) { var keep = tickBox('Remember my answers for the next company', sh.keep); keep.box.addEventListener('change', function () { sh.keep = keep.box.checked; sh.items.forEach(function (it) { if (!it.q || !kept(it.q) || it.sent === undefined) return; if (sh.keep) save(it); else { it.sent = JSON.stringify(val(it)) + false; var had = { ask: it.q.ask, answer: val(it), options: it.q.options, kind: it.q.kind }; if ((d.open || {})[had.ask]) hand_(x, Object.assign({}, had, { remember: false }), had.ask);      // not taken yet: it goes without the word to remember it
         chain = chain.then(function () { return o.calls.forget(had.ask); }).then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); }); } }); }); keep.title = 'Answers about ' + co + ' itself are never kept.'; keep.dataset.last = ''; add(c, keep); }
-      var asks_ = nodes.filter(function (z) { return z.it.q; }), few = asks_.length > FEW + 1, step_ = null, back_ = null; asks_.forEach(function (z, i) { z.page = few ? Math.floor(i / FEW) : 0; }); pages = few ? Math.ceil(asks_.length / FEW) : 1; nodes.forEach(function (z) { if (z.it.a) z.page = pages - 1; });
+      var asks_ = nodes.filter(function (z) { return z.it.q; }), few = FEW < 9 && asks_.length + (nodes.length > asks_.length ? 1 : 0) > 1, step_ = null, back_ = null; asks_.forEach(function (z, i) { z.page = few ? Math.floor(i / FEW) : 0; }); pages = few ? Math.ceil(asks_.length / FEW) + (nodes.length > asks_.length ? 1 : 0) : 1; nodes.forEach(function (z) { if (z.it.a) z.page = pages - 1; });
       if (few) { step_ = el('p', 'ap-count'); h.before(step_); back_ = button('jf-plain', 'Back', function () { turn(sh.at - 1); }, 'before'); }
-      turn(sh.at || 0, true); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, back_, button('jf-second ap-later', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
+      if (few) parts.forEach(function (z) { var g_ = z.node.querySelector('h2'); if (g_ && !z.of.some(function (y) { return y.it.a; })) g_.remove(); });      // one at a time needs no heading over each
+      c.one = few; turn(sh.at || 0, true); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, back_, button('jf-second ap-later', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
     }
     function forAll() { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); }
     // the steps in the order our server takes them for this application, and the one it is at: progress() below, the same as in the circle on the Jobs page and on the card of the board
@@ -568,7 +631,6 @@
     function steps(x) { var p = progress(x.id), l = el('ol', 'ap-steps'), i = p ? p.order.indexOf(p.step) : -1; if (x.tailoring) { var t_ = el('li', 'is-now', 'Tailoring your resume' + (x.job && x.job.letter ? ' and writing your letter' : '')); t_.setAttribute('aria-current', 'step'); l.append(t_); } (p ? p.order : ['opening', 'answers', 'resume', 'sending']).forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', STEP_OF[s]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
-    function wayOf(j, s) { var P = root.ATSApplyPlan, w = with_[j.id] || {}, m = mines[j.id] && mines[j.id].job, at = { ask: 'answers', who: 'answers', queued: 'answers', working: 'answers', check: 'look', sending: 'send', checking: 'send', code: 'send', sent: 'sent' }[s]; if (!P || !at || j.practice) return null; if (m && mines[j.id].tailoring) at = 'resume'; return P.way(at, { letter: j.letterPlace === false ? false : !!(m ? m.letter : j.letter || w.letter) }); }
     /** the button that solves a refusal, and the small ones beside it */
     function solve(p, url) {
       var w = WAY[p.reason] || WAY.server, id = p.id, did = w[1];
@@ -593,7 +655,7 @@
           tell_(k[0], v); });
         if (k[0] === 'state') c.append(button('jf-plain', 'I live outside the US', function () { tell_('abroad', true); }));      // no state is made up for them, and no "United States"
         function tell_(key, v) { p.profile[key] = v; p.need = p.need.slice(1); me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile); me.profile[key] = v; o.calls.saveMe(me).catch(function () {}); paint(); if (!p.need.length) p.going = handOver(p); }
-      } else if (sh) { if (x.consentStop) note = note || 'We did not send it by itself, because the company asks for something only you can decide: ' + x.consentStop; if (note) c.append(el('p', 'ln__why', note)); foot = sheet(x, sh, c, h);
+      } else if (sh) { if (note) c.append(el('p', 'ln__why', note)); foot = sheet(x, sh, c, h);
       } else if (s === 'ask') {
         add(c, note ? el('p', 'ln__why', note) : null, facts, el('p', 'ap-count', n(left.length, 'question') + ' left'), h); askNow(x, c, h); add(c, more(x.id), el('p', 'ck__empty ap-wait', keepWords()));
       } else if (s === 'queued' || s === 'working' || s === 'sending') {
@@ -623,30 +685,35 @@
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
       if (x && x.practice && s !== 'sent') c.prepend(el('p', 'ln__why', 'Test: this goes to our own practice form. ' + (x.company || 'The company') + ' gets nothing.'));
-      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); if (passed && passed.to === now) { var ps_ = el('p', 'ap-passed', passed.words); ps_.setAttribute('role', 'status'); ck.append(ps_); } var chip_ = add(el('div', 'pn-top'), chipOf(j, s), c.clock), way_ = wayOf(j, s); ck.append(chip_); if (way_) ck.append(way_); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.classList.add('pn', 'pn--in'); o.view.replaceChildren(headOf(j), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
+      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); if (passed && passed.to === now) { var ps_ = el('p', 'ap-passed', passed.words); ps_.setAttribute('role', 'status'); ck.append(ps_); } if (!c.one) ck.append(add(el('div', 'pn-top'), chipOf(j, s), c.clock)); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.classList.add('pn', 'pn--in'); o.view.replaceChildren(headOf(j), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
     }
     function rowOf(r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; }
+    var gains = {}, unfolded = {};      // gains: what tailoring did to the match, in real numbers (account.html counts it with the Jobs page's own count)
+    function gainOf(x) { var w = with_[x.id]; if (!o.gain || !w || !w.resume || gains[x.id] !== undefined) return; gains[x.id] = ''; Promise.resolve(o.gain(x.id, w.resume, w.own)).then(function (t) { if (!t) return; gains[x.id] = t; if (view === 'apply' && now === x.id && card(x.id) && state(card(x.id)) === 'check') { shown = ''; paint(); } }, function () {}); }
     // the resume, then every line of the form
-    function allOf(x, c, rows) {
+    function allOf(x, c, rows, new_) {      // new_(row): said or agreed to for this job. Those stand open, what they told us before is folded, and all of it can be read before Send
       var P = root.ATSApplyPlan, w = with_[x.id] || {}, saved_ = w.resume && !w.own && o.resumes().filter(function (r) { return r.id === w.resume && !r.own; })[0];
-      if (P && x.resume && /\.pdf$/i.test(x.resume)) c.append(P.papers({ kind: 'resume', id: w.resume, title: 'Your resume', name: saved_ ? saved_.name : x.resume, files: async function () { return { resume_pdf_base64: (await o.calls.resume(x.id)).pdf }; }, paper: o.paper, edit: saved_ && o.edit, say: o.say }));
+      if (P && x.resume && /\.pdf$/i.test(x.resume)) c.append(P.papers({ kind: 'resume', id: w.resume, title: 'Your resume', name: (saved_ ? saved_.name : x.resume) + (gains[x.id] ? '. ' + gains[x.id] : ''), files: async function () { return { resume_pdf_base64: (await o.calls.resume(x.id)).pdf }; }, paper: o.paper, edit: saved_ && o.edit, say: o.say }));
       else if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Open', function (b) { showResume(b, x); })));
       if (P && w.letter && x.letter && o.files) c.append(P.papers({ kind: 'letter', id: w.letter, title: 'Your cover letter', name: x.letter, files: function () { return o.files(w.letter); }, letter: function () { return o.letterWords(w.letter); }, paper: o.paper, saveLetter: o.saveLetter, say: o.say })); else if (x.letterPlace === false) c.append(el('p', 'ck__empty', 'Their form has no place for a cover letter, so none goes along.'));
-      differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); c.append(table(rows));
+      differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); var fresh_ = new_ ? rows.filter(new_) : rows, old_ = new_ ? rows.filter(function (r) { return !new_(r); }) : []; if (fresh_.length) c.append(table(fresh_));
+      if (old_.length) { var fold = add(el('details', 'ap-saved'), el('summary', '', 'Contact details and saved answers'), table(old_)); fold.open = !!unfolded[x.id]; fold.firstChild.dataset.key = 'saved-rows'; fold.addEventListener('toggle', function () { unfolded[x.id] = fold.open; }); c.append(fold); }
       (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
     }
     function check(x, c, h, note) {
       var d = draft(x), foot = el('div', 'ck__foot'), send = button('submit-btn', 'Send', function () { sendNow(x); }, 'send'), co = x.company || 'the company', given = (x.asks || []).map(function (q) { return [q.ask, d.answers[q.ask]]; }), rows = (x.rows || []).filter(function (r) { return !given.some(function (g) { return g[0] === r[0]; }); }).concat(given).map(rowOf);
-      (x.agrees || []).forEach(function (g) { var v = d.agreed[g.id]; if (v) rows.push([String(g.text), v === true ? 'I agree' : String(v)]); });      // what they agreed to goes along, so it stands here too
+      gainOf(x); (x.agrees || []).forEach(function (g) { var v = d.agreed[g.id]; if (v && !rows.some(function (r) { return r[0] === String(g.text); })) rows.push([String(g.text), v === true ? 'I agree' : String(v)]); });      // what they agreed to goes along, so it stands here too
       if (x.consentStop) note = note || 'We did not send it by itself, because the company asks for something only you can decide: ' + x.consentStop; h.textContent = 'Ready to send'; send.setAttribute('aria-describedby', 'ckGoes');
       add(c, note || x.fileOut && x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
-      allOf(x, c, rows); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
+      allOf(x, c, rows, function (r) { return r[1] && Object.keys(d.done).some(function (k) { return k === r[0] || k.slice(-r[0].length) === r[0] && /^\d+$/.test(k.slice(0, -r[0].length)); }); }); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
       c.append(add(el('p', 'ck__empty'), document.createTextNode('Something not right? '), button('jf-plain', 'Change it in My answers', function () { go('#answers'); }), document.createTextNode(', then '), button('jf-plain', 'fill it in again', function () { again(x); }), document.createTextNode('.')));
+      if (root.ATS_APPLY_GO === true && !x.practice) { var each = tickBox('Show me each one before it goes', byKey(EACH)); each.box.dataset.key = 'each'; each.box.addEventListener('change', function () { setKey(EACH, each.box.checked); }); c.append(add(el('div', 'ap-each'), each, el('p', 'ck__empty', 'Off: from the next one on, an application goes out as soon as every answer is known.'))); }
       var goes = el('p', 'ap-goes', x.practice ? 'This is a test. When you press Send, it goes to our own practice form.' : x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.'); goes.id = 'ckGoes';
       return add(foot, more(x.id), goes, add(el('div', 'jf-acts'), send, button('jf-second', 'Later', leave), button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
     }
-    async function sendNow(x, tomorrow) {
+    async function sendNow(x, tomorrow, self) {
       if (busy[x.id]) return;      // one press is enough
+      if (self) { busy[x.id] = 'send'; shown = ''; paint(); if (!(await hold(x))) { delete busy[x.id]; shown = ''; paint(); return o.say('Not sent. Look it over and press Send when it is right.', view === 'apply' && now === x.id ? null : [['Open it', function () { open(x.id); }]]); } x = card(x.id) || x; if (x.state !== 'check') { delete busy[x.id]; return; } }
       var d = draft(x), answers = {}, agreed = {}, a, why;
       (x.asks || []).forEach(function (q) { answers[q.ask] = d.answers[q.ask]; }); (x.agrees || []).forEach(function (g) { agreed[g.id] = d.agreed[g.id]; }); report(); busy[x.id] = 'send'; paint(); if (nextUp(x.id).length) { passed = { to: nextUp(x.id)[0].id, words: 'Sending to ' + (x.company || 'the company') + '. Here is the next one.' }; onward(x.id); } await chain; var seen_ = d.seen || x.seen, left_ = root.navigator.onLine !== false;
       try { a = await o.calls.send(x.id, { seen: seen_, answers: answers, agreed: agreed, tomorrow: tomorrow || undefined }); } catch (e) { a = /signed-out/.test(e.message) ? { why: NO.link } : root.navigator.onLine === false && e.message === 'Failed to fetch' && e.name === 'TypeError' && !left_ ? { why: 'No connection. It was not sent.' } : { ok: true }; }
@@ -731,7 +798,7 @@
     setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); if (o.tick) o.tick(); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: assets/answers-page.js draws them, what they are stays here
-    var answers = root.ATSAnswersPage.make({ o: o, bar: bar, choice: choice, facts: facts, about: about, forSetup: forSetup, readMe: readMe, paint: paint, leave: leave, look: look, lookFirst: lookFirst, gently: gently, signedOut: NO.link, CONTACT: CONTACT, STATES: STATES, PRIVATE: PRIVATE,
+    var answers = root.ATSAnswersPage.make({ o: o, bar: bar, choice: choice, facts: facts, about: about, forSetup: forSetup, readMe: readMe, paint: paint, leave: leave, look: look, lookFirst: lookFirst, gently: gently, each: function (v) { if (v !== undefined) setKey(EACH, v); return byKey(EACH); }, signedOut: NO.link, CONTACT: CONTACT, STATES: STATES, PRIVATE: PRIVATE,
       now: { get me() { return me; }, set me(v) { me = v; }, get kept() { return kept; }, set kept(v) { kept = v; }, get form() { return form; }, set form(v) { form = v; }, get meState() { return meState; }, set meState(v) { meState = v; }, get jobs() { return jobs; }, set jobs(v) { jobs = v; }, set shown(v) { shown = v; },
         get meAsk() { return meAsk; }, get allow() { return allow; }, get view() { return view; }, get yesWords() { return yesWords; } } });
 
@@ -777,7 +844,7 @@
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
     new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { tailors: !!o.tailor, edited: edited, card: card, calls: o.calls, reread: readMe, paper: o.paper, look: look, press: press, stand: stand, progress: progress, known: function () { return loaded ? 'yes' : trouble ? 'lost' : ''; }, open: open, takes: takes, answers: function () { go('#answers'); }, kit: kit, guess: guess, setUp: setUp, field: field, rows: rows, cards: cards, stopAll: stopAll, today: today, spent: function () { return day && day.used >= day.limit ? full() : ''; }, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+    return { each: function (v) { if (v !== undefined) setKey(EACH, v); return byKey(EACH); }, tailors: !!o.tailor, edited: edited, card: card, calls: o.calls, reread: readMe, paper: o.paper, look: look, press: press, stand: stand, progress: progress, known: function () { return loaded ? 'yes' : trouble ? 'lost' : ''; }, open: open, takes: takes, answers: function () { go('#answers'); }, kit: kit, guess: guess, setUp: setUp, field: field, rows: rows, cards: cards, stopAll: stopAll, today: today, spent: function () { return day && day.used >= day.limit ? full() : ''; }, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }

@@ -185,6 +185,7 @@
       }
       if (now.kept.length) out.push(now.kept.reduce(function (c, k, i) { c.append(row('kept' + i, k.ask, k)); return c; }, add(el('div', 'an-grp g-card'), el('h2', 'g-h2', 'Answers you gave before'))));
       if (now.allow && now.allow.all) out.push(add(el('div', 'st-card g-card'), el('h2', 'g-h2', 'Sending without asking you'), add(el('div', 'st-ln st-ln--stack'), add(el('div'), el('p', '', 'On for all your jobs since ' + new Date(now.allow.all).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '. Jobs with a question we cannot answer still wait for you.')), button('g-btn', 'Turn it off', off))));
+      if (root.ATS_APPLY_GO === true) { var tk = el('label', 'ap__keep'), tb = el('input'); tb.type = 'checkbox'; tb.checked = h_.each(); tb.id = 'meEach'; tb.addEventListener('change', function () { h_.each(tb.checked); o.say(tb.checked ? 'On. We show you each application before it goes.' : 'Off. An application goes out as soon as every answer is known.'); }); add(tk, tb, el('span', '', 'Show me each one before it goes')); out.push(add(el('div', 'st-card g-card'), el('h2', 'g-h2', 'Before it goes'), tk)); }
       if (now.me || now.kept.length) out.push(forget());
       host.replaceChildren.apply(host, out); top(); if (was) { var r = find(was); if (r) toggle(r, true); } root.scrollTo(0, y);
     }

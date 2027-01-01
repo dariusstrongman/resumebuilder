@@ -2,14 +2,14 @@
 // week({ jobs, uid, id }) -> { t, me, cards, gone }: what stands in their account, what they told us in My answers, and what the apply server has in hand.
 //   jobs: made-up jobs of their own search (job_feed_jobs), so Jobs, Applications and Resumes talk about the same ones
 import { resumeText, letterText } from './demo_engine.mjs';
-const CONTACT = 'Dallas, TX | 214-555-0142 | sample.person@example.com';
+const CONTACT = 'Dallas, TX | 214-555-0142 | sample.person@example.com | linkedin.com/in/jordan-sample-demo';
 const DAY = 864e5, MIN = 6e4, pad = (n) => String(n).padStart(2, '0');
 const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, word = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 /** a moment n days from now at this hour, never in the future for a day that is over or today */
 const moment = (n, h = 10, m = 0) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return n <= 0 && +d > Date.now() ? new Date(Date.now() - 90 * MIN) : d; };
 const workday = (n) => { const d = moment(n, 10, 30); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; };
 export const SEARCH = { title: 'store manager', place: 'Dallas, TX', miles: 25, remote: 'also' };
-export const OWN = ['Jordan Sample', 'Store Manager', 'Dallas, TX | 214-555-0142 | sample.person@example.com', '', 'PROFESSIONAL SUMMARY', 'Store manager with 6 years in retail. Runs a team of 12, the weekly schedule and the stock room.', '', 'PROFESSIONAL EXPERIENCE',
+export const OWN = ['Jordan Sample', 'Store Manager', CONTACT, '', 'PROFESSIONAL SUMMARY', 'Store manager with 6 years in retail. Runs a team of 12, the weekly schedule and the stock room.', '', 'PROFESSIONAL EXPERIENCE',
   'Store Manager, Sample Street Group, Dallas, TX | Apr 2022 - Present', '- Lead a team of 12 and plan the weekly schedule.', '- Train 4 new people a year on cash handling and customer service.', '- Cut repeat errors by 18% with a short daily checklist.', '- Count stock every month and order what runs low.',
   'Assistant Store Manager, Made-Up Partners, Irving, TX | Jun 2020 - Mar 2022', '- Opened and closed the store.', '- Helped customers and handled returns.', '- Built displays for each season.', '', 'SKILLS', 'Scheduling, cash handling, customer service, inventory management, Microsoft Excel', 'Languages: Spanish (conversational)', '', 'EDUCATION', 'Associate degree, Made-Up Community College, Dallas, TX, 2020'].join('\n');
 /** the resume made for one job: the same two jobs, dates and numbers as in their own, never another past title; only the order and the words follow the posting */

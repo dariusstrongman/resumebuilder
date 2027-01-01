@@ -349,7 +349,7 @@
     function away(j) { if (j.remote) return ''; if (typeof j.miles === 'number' && j.miles >= 0) return j.miles < 1 ? 'under a mile away' : many(Math.round(j.miles), 'mile') + ' away'; return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
     // the match number, when the server gives one: words, number and a thin bar, so it reads without the colour too. Without it the count stands there as before
     function pctOf(x) { return x && typeof x.pct === 'number' && x.pct >= 0 && x.pct <= 100 ? Math.round(x.pct) : null; }
-    function step(p) { return p >= 70 ? ['strong', 'Strong match'] : p >= 40 ? ['fair', 'Fair match'] : ['low', 'Low match']; }
+    function step(p) { return p >= root.ATSJobs.model.GOOD ? ['strong', 'Strong match'] : p >= 40 ? ['fair', 'Fair match'] : ['low', 'Low match']; }
     // the ring: the number the server gives, or the plain count when it gives none. The words are there for everybody who does not see the colour
     function ring(x, big) {
       var p = pctOf(x), have = Array.isArray(x.have) ? x.have.length : x.have, e, words; if (p === null && !(x.total > 0 && typeof have === 'number')) return null;
@@ -628,11 +628,12 @@
     // ================================================================ save, tailor, open the company's page
     function saved(url) { return o.store && o.store.jobs().filter(function (x) { return x.url && link(x.url) === url; })[0]; }
     function needs(j) { var d = jobs[j.id] || {}, e = d.early; d.early = null; return d.words ? Promise.resolve(d.words) : (e || Promise.resolve(null)).then(function (a) { return a || ask({ action: 'needs', id: j.id }); }).then(function (a) { return d.words = a; }); }
-    async function keep(j, url, resume) {        // one row in Applications, made once
+    async function keep(j, url, resume, whole) {      // whole: with the employer's own text, a resume will be written from it
+       // one row in Applications, made once
       var have = saved(url), d = jobs[j.id] || {}; if (have) return have.id;      // d: held on to. The list may be read anew meanwhile (a resume was just added), and the job must not get lost between two presses (12-31)
       if (d.row && o.store.get(d.row)) return d.row;      // taken out again (Undo, or in Applications): a new row
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
-      await o.store.add(id, { title: d.data && d.data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: owns(resume) ? '' : resume || '' }); d.row = id; if (jobs[j.id]) jobs[j.id].row = id; return id;
+      await o.store.add(id, { title: d.data && d.data.job.original || j.title, company: j.company, url: url, posting: whole && words.posting || words.needs, stage: 'saved', resumeId: owns(resume) ? '' : resume || '' }); d.row = id; if (jobs[j.id]) jobs[j.id].row = id; return id;
     }
     // ================================================================ the main button, up by the title: one button that says what happens next, and turns into the circle
     // The circle knows nothing itself. It draws what apply.progress() says (assets/apply.js), and that is what our server said last. No clock, no percent, no guess.
@@ -689,14 +690,14 @@
     function applies(j, r, url, have, tailor_) { return works('', async function () {
       var ap = o.apply(), bar = host.querySelector('.jf-bar'), agree = bar && bar.agree, id = j.id, resume = resumeFor(j, r), posting = ''; if (!resume) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; if (!resume) return; }
       address(id); starting[id] = 1; again();      // the address: a reload in the middle comes back to this job
-      try { if (tailor_) posting = (await needs(j)).posting; await ap.press({ agree: agree, fresh: !have, feed: id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, posting: posting, tailor: !!tailor_, row: function () { return keep(j, url, resume); } }); } finally { delete starting[id]; marks(); if (open === id) rebar(id); }
+      try { if (tailor_) posting = (await needs(j)).posting; await ap.press({ agree: agree, fresh: !have, feed: id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, posting: posting, tailor: !!tailor_, letter: !!tailor_, row: function () { return keep(j, url, resume); } }); } finally { delete starting[id]; marks(); if (open === id) rebar(id); }
     }); }
     function matchOf(r, resume) { return r.matches.filter(function (x) { return x.resume === resume; })[0] || null; }
     // what tailoring can do here, from the match alone. made: this resume is the one made for this job
     function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length || mineOf(m).length ? 'help' : 'gap'; }
     // used up: the month's 50 are gone and there is no pack, so the next one costs money. Then tailoring is off by itself, also where it was turned on while it was still included
     // free: tailoring is the button on every job. Only a resume already made for this very job has it off, with a switch
-    function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : c === 'help' && !d.over; }
+    function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : !d.over && c !== 'made' && !root.ATSJobs.model.fits(matchOf(r, resume)); }      // the same rule as in the panel of a saved job (assets/apply-plan.js)
     function mainFor(j, r, url, resume) {
       var have = url && saved(url), p = slowly(j), ap = o.apply && o.apply(), soon = o.applySoon && o.applySoon(), known = ap && ap.known ? ap.known() : 'yes';
       if (p) return stepLook(p); if (starting[j.id]) return { kind: 'run is-line', words: 'Applying', name: 'Starting', say: 'Starting', done: 0, now: -1 };
@@ -705,12 +706,15 @@
       if (have && have.stage !== 'saved') return { kind: 'end', words: 'See it in Applications', press: function () { root.location.hash = '#jobs/' + encodeURIComponent(have.id); } };
       var can = canApply(url, resume, have), on = wants(j, r, resume, url), d = deal(), made = caseOf(j, r, resume) === 'made';
       if (asksFirst(url, resume, have)) return { words: 'Apply', press: applies(j, r, url, have) };
+      if (on && !list.pro && url && o.store) { var fit_ = root.ATSJobs.model.fits(matchOf(r, resume)); return { side: url, words: fit_ ? 'Apply' : (made ? 'Tailor it again' : 'Tailor my resume') + costs(), press: works('Opening', function () { return toPanel(j, url, resume); }) }; }
       if (on && !list.pro) return { side: url, words: (made ? 'Tailor it again' : 'Tailor my resume') + costs(), press: works('Opening', function () { return resumeFirst(j, url, resume); }) };      // free: one button that says what it does and what it costs; the company's page is the quiet one under it
       if (on && can && !d.price && ap.tailors) return { words: 'Tailor and apply', press: applies(j, r, url, have, true) };      // included: nothing to pay, so nothing to go to
       if (on) return { words: !made && can && d.price ? 'Tailor for ' + d.price + ' and apply' : (made ? 'Tailor again' : can ? 'Tailor and apply' : 'Tailor my resume') + (d.price ? ', ' + d.price : ''), side: can ? '' : url, press: works('Opening', function () { return toTailor(j, url, resume); }) };
       if (!can) return { words: 'Apply on their site', url: url };
       return { words: 'Apply', press: applies(j, r, url, have) };
     }
+    // the panel of this job, where the resume is chosen and made (assets/apply-plan.js). Nobody is sent to another page for it
+    async function toPanel(j, url, resume) { if (!resume && o.own) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; } root.location.hash = '#jobs/' + encodeURIComponent(await keep(j, url, resume, true)); }
     // no resume yet: the file is asked for right here, then the same press goes on to Tailor with this job and that resume
     async function resumeFirst(j, url, resume) { if (!resume && o.own) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; } return toTailor(j, url, resume); }
     // to the Tailor page with this job; its way back leads to this very job (assets/from-dash.js takes the address of the page they left)
@@ -833,7 +837,10 @@
     document.addEventListener('atshack:apply', function (e) { going = Array.isArray(e.detail) ? e.detail : []; }); if (root.ResizeObserver) new root.ResizeObserver(function () { root.requestAnimationFrame(function () { if (phone()) room(); }); }).observe(host);
     out_ = past(); wide.addEventListener('change', function () { if (!editing) draw(); });
 
+    /** The numbers that stand on the card of this very job, for its panel (account.html): resume -> what the server counted. null: this job was not opened here. */
+    function numbers(url) { var u = link(url), d = u && Object.keys(jobs).map(function (k) { return jobs[k] && jobs[k].data; }).filter(function (x) { return x && x.job && link(x.job.url) === u; })[0], by = {}; if (!d) return null; d.matches.forEach(function (m) { if (pctOf(m) !== null) by[m.resume] = { pct: pctOf(m), have: m.have.slice(), total: m.total }; }); return by; }
     return {
+      numbers: numbers,
       show: function (id) {
         id = +id || 0; var was = open; for (var hop = 0; list && id && !has(list, id) && instead[id] !== undefined && hop < 50; hop++) id = instead[id];
         if (/^#feed\/\d/.test(root.location.hash) && root.location.hash !== '#feed/' + id && instead[+root.location.hash.slice(6)] !== undefined) root.history.replaceState(root.history.state, '', id ? '#feed/' + id : '#feed'); setTimeout(tell); if (behind && !list && !body.hasAttribute('aria-busy')) seen = false; if (seen && behind) renew(); else if (seen) ahead();

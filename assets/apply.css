@@ -73,3 +73,8 @@ html[data-applying] body{padding-bottom:calc(var(--ap-h,120px) + env(safe-area-i
 .pn--in .ap-last{margin-top:14px}
 .dash .pn--in .ap-code,.dash .pn--in .ap-code__in{max-width:none;width:100%}.pn--in .ap-next{display:none}
 .pn--in .ck>.ap-passed.ap-passed{margin:0 0 16px;padding:10px 14px;border-radius:var(--r-md);background:#E7F5EC;color:#14532D;font-size:15px;font-weight:600;line-height:1.45}      /* one is on its way, here is the next (assets/apply.js, passed) */
+/* one question at a time, from their resume, and the last look (assets/apply.js) */
+.ap-draft{display:flex;align-items:center;min-height:28px;margin:8px 0 4px;color:var(--g-ok,#1D7A46);font-weight:600;font-size:14px}.ap-draft+textarea.is-draft{min-height:120px}
+.dash .pn--in .ap-skip,.dash .pn--in .ap-mine{min-height:44px;margin-top:8px;padding-left:0}.ap-type[hidden]{display:none}
+.ap-saved{margin-top:14px;border-top:1px solid var(--g-line);border-bottom:1px solid var(--g-line)}.ap-saved summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;list-style:none;font-weight:600;cursor:pointer}.ap-saved summary::-webkit-details-marker{display:none}.ap-saved summary::after{content:"";flex:none;width:7px;height:7px;margin:0 5px 3px 0;border:solid var(--g-soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.ap-saved[open]>summary::after{transform:rotate(225deg)}
+.ap-each{margin-top:16px;padding-top:6px}.ap-each .ck__empty{margin:2px 0 0 32px}

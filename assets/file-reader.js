@@ -112,6 +112,15 @@
     if (line.trim()) lines.push(line.trim());
     return lines.join('\n').trim();
   }
+  /** A link that stands only behind a word or a picture ("LinkedIn") is not in the text of a file: the words alone would lose it. Their own profile, GitHub and site are put where the word stands, else behind the line with the email. */
+  function withLinks(text, urls) {
+    var lines = text.split('\n'), top = Math.min(lines.length, 12);
+    [[/^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s?#]+/i, /linked ?in(?!\.com)/i], [/^https?:\/\/(www\.)?github\.com\/[\w-]+\/?$/i, /git ?hub(?!\.com)/i], [/^https?:\/\/(?!([\w-]+\.)*(linkedin|github|google|facebook|instagram|twitter|x|youtube|credly)\.com)[^\s]+$/i, /\b(portfolio|personal (web)?site|website)\b/i, true]].forEach(function (k) {
+      var u = (urls || []).filter(function (x) { return k[0].test(x); })[0], m, i; if (!u) return; var bare = k[0].exec(u)[0].replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); if (text.toLowerCase().indexOf(bare.toLowerCase()) >= 0) return;
+      for (i = 0; i < top; i++) if ((m = k[1].exec(lines[i])) && lines[i].length < 200) { lines[i] = lines[i].slice(0, m.index) + bare + lines[i].slice(m.index + m[0].length); return; }
+      if (k[2]) return; for (i = 0; i < top; i++) if (/\S@\S+\.\w/.test(lines[i])) { lines[i] += ' | ' + bare; return; }
+    }); return lines.join('\n');
+  }
   var CONTROL = /[\x00-\x08\x0B\x0C\x0E-\x1F]/g;
   // Design tools can place every letter on its own ("B P - C E O"), which nothing can use. What is NOT that, and used to be refused (12-31):
   // a name or headings with spaced letters (J O H N  D O E) over a normal page, tabs and empty lines in a Word file, a few bullets that come
@@ -154,14 +163,14 @@
       var lib = await load('pdf', go), task = null;
       try {
         task = lib.getDocument({ data: new Uint8Array(await bytes(file)), isEvalSupported: false });
-        var pdf = await answered(task.promise), pages = [], flat = [];
+        var pdf = await answered(task.promise), pages = [], flat = [], urls = [];
         for (var n = 1; n <= pdf.numPages; n++) {
           var items = [];
-          try { items = (await (await pdf.getPage(n)).getTextContent()).items; } catch (e) { if (pdf.numPages === 1) throw e; }   // one bad page does not lose the others
+          try { var page = await pdf.getPage(n); items = (await page.getTextContent()).items; if (n < 3) try { (await page.getAnnotations()).forEach(function (a) { var u = a.url || a.unsafeUrl; if (u) urls.push(String(u)); }); } catch (_) {} } catch (e) { if (pdf.numPages === 1) throw e; }   // one bad page does not lose the others
           pages.push(pageText(items));
           flat.push(items.map(function (i) { return i.str || ''; }).join(' '));
         }
-        return finish(pages.join('\n\n').trim(), flat.join('\n\n'));
+        return finish(withLinks(pages.join('\n\n').trim(), urls), flat.join('\n\n'));
       } catch (e) {
         var is = pdfError(e);
         // the worker did not start: a fresh reader from the next copy. pdf.js itself remembers that failure for as long as the page is open.
@@ -176,7 +185,8 @@
     if (starts(b, [0xD0, 0xCF, 0x11, 0xE0])) throw error('oldword');
     var lib = await load('word'), got;
     try { got = await lib.extractRawText({ arrayBuffer: b }); } catch (e) { throw error('broken'); }
-    return finish((got.value || '').trim());
+    var urls = []; try { var html = (await lib.convertToHtml({ arrayBuffer: b }, { ignoreEmptyParagraphs: true })).value || ''; html.replace(/<a [^>]*href="([^"]+)"/g, function (_, u) { urls.push(u.replace(/&amp;/g, '&')); }); } catch (_) {}
+    return finish(withLinks((got.value || '').trim(), urls));
   }
   async function read(file) {
     var no = check(file);
