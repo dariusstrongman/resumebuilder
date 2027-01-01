@@ -872,7 +872,9 @@ function graderIssue(it) {
     var real = !/^Fix this part in your resume/.test(step); // false = we have no fix to give, so nothing is held back
     if (body === title) body = '';
     step = step.charAt(0).toUpperCase() + step.slice(1);
-    return { title: title, level: o ? displayText(o.severity).toLowerCase() : '', problem: body, real: real, step: /[.!?]["\u201d\u2019]?$/.test(step) ? step : step + '.' };
+    // the line of their resume the problem is about, when the grader says which (grader_quote_patch.py)
+    var quote = o && typeof o.quote === 'string' ? o.quote.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+    return { title: title, quote: quote, level: o ? displayText(o.severity).toLowerCase() : '', problem: body, real: real, step: /[.!?]["\u201d\u2019]?$/.test(step) ? step : step + '.' };
 }
 var GRADER_TAG = { high: 'Fix first', medium: 'Worth fixing', low: 'Small fix' };
 function graderRows(issues) { // worst first
@@ -885,6 +887,7 @@ function graderRowHtml(i, n, open) {
     var name = i.title || (i.problem ? '' : 'Problem ' + n), shut = !open && i.real;
     return (name ? '<p class="grader-issue-head"><strong>' + escapeHtml(name) + '</strong>'
             + (Object.hasOwn(GRADER_TAG, i.level) ? ' <span class="grader-issue-tag is-' + i.level + '">' + GRADER_TAG[i.level] + '</span>' : '') + '</p>' : '')
+        + (i.quote ? '<p class="grader-issue-line">Your line: \u201c' + escapeHtml(i.quote) + '\u201d</p>' : '')
         + (i.problem ? '<p>' + escapeHtml(i.problem) + '</p>' : '')
         + (shut ? '<button type="button" class="grader-how" aria-label="How to fix it: ' + escapeHtml(name || i.problem) + '. Closed.">How to fix it</button>'
                 : '<p class="grader-issue-step"><b>How to fix it:</b> ' + escapeHtml(i.step) + '</p>');
