@@ -22,13 +22,13 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=1231critic">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=0101yes">
+    <link rel="stylesheet" href="/assets/account.css?v=0101dadz">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101c"><link rel="stylesheet" href="/assets/apps-board.css?v=0101free">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101dadz"><link rel="stylesheet" href="/assets/apps-board.css?v=0101dadz">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101c">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101dadz">
     <link rel="stylesheet" href="/assets/phone.css?v=1231j0402">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
@@ -42,11 +42,13 @@
         // offered once, calmly: after "Not now" or a look at it, nothing brings it up again by itself
         told: function(yes) { try { if (yes) localStorage.setItem('atsAutoTold', '1'); return localStorage.getItem('atsAutoTold') === '1'; } catch (e) { return false; } }
     };
+    // The second press of a double press belongs to the button that was pressed, never to what came up in its place (01-01): "Turned down", pressed twice, landed on "Open it again" and undid itself. Two presses on the same button go through as before.
+    if (window.ATS_ONE_YES === true) (function () { var first = null; document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button,a,summary,[role=button]'); if (e.detail > 1 && e.detail % 2 === 0 && b && b !== first) { e.preventDefault(); e.stopImmediatePropagation(); return; } first = b; }, true); })();
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '0101link', 'apply.js': '0101dadp', 'apply-plan.js': '0101dadp', 'apply-plan.css': '0101free', 'better-wording.js': '0101yes', 'answers-page.js': '0101one', 'apply.css': '0101yes', 'apply-setup.js': '0101link', 'apply-setup.css': '0101link', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '0101dadp', 'job-search.css': '0101c', 'job-feed.js': '0101dadp', 'job-feed.css': '0101free', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101dadp', 'autopilot-page.css': '0101dadp', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '0101c', 'settings-page.js': '0101c', 'jump.js': '0101link', 'jump.css': '1231dash', 'reply-address.js': '0101c', 'reply-address.css': '0101c', 'reply-mail.js': '0101c', 'good-news.js': '1231dash', 'app-panel.js': '0101free', 'app-panel.css': '0101free'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'apply-calls.js': '0101dadz', 'apply.js': '0101dadz', 'apply-plan.js': '0101dadz', 'apply-plan.css': '0101dadz', 'better-wording.js': '0101dadz', 'answers-page.js': '0101dadz', 'apply.css': '0101dadz', 'apply-setup.js': '0101dadz', 'apply-setup.css': '0101dadz', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '0101dadz', 'job-search.css': '0101dadz', 'job-feed.js': '0101dadz', 'job-feed.css': '0101dadz', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101dadz', 'autopilot-page.css': '0101dadz', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '0101dadz', 'settings-page.js': '0101dadz', 'jump.js': '0101dadz', 'jump.css': '1231dash', 'reply-address.js': '0101dadz', 'reply-address.css': '0101dadz', 'reply-mail.js': '0101dadz', 'good-news.js': '1231dash', 'app-panel.js': '0101dadz', 'app-panel.css': '0101dadz'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -501,16 +503,16 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
-<script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=0101yes"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=0101dadp"></script><script src="/assets/did-this.js?v=0101c"></script>
-<script src="/assets/jobs.js?v=0101yes"></script>
+<script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=0101dadz"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=0101dadz"></script><script src="/assets/did-this.js?v=0101dadz"></script>
+<script src="/assets/jobs.js?v=0101dadz"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/apps-board.js?v=0101c"></script>
-<script src="/assets/plan-page.js?v=0101c"></script><script src="/assets/settings-page.js?v=0101c"></script>
-<script src="/assets/read-link.js?v=0101link"></script>
-<script src="/assets/add-job.js?v=0101free"></script>
-<script src="/assets/jobs-page.js?v=0101dadp"></script>
-<script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=0101link"></script>
+<script src="/assets/apps-board.js?v=0101dadz"></script>
+<script src="/assets/plan-page.js?v=0101dadz"></script><script src="/assets/settings-page.js?v=0101dadz"></script>
+<script src="/assets/read-link.js?v=0101dadz"></script>
+<script src="/assets/add-job.js?v=0101dadz"></script>
+<script src="/assets/jobs-page.js?v=0101dadz"></script>
+<script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=0101dadz"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
 (async function() {
@@ -779,7 +781,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     document.getElementById('dashboard').classList.toggle('plan-failed', planFailed);
     var toldPro = false; try { toldPro = !!pendingUpgradeSession && sessionStorage.getItem('atshack:pro-told') === pendingUpgradeSession; sessionStorage.setItem('atshack:pro-told', pendingUpgradeSession || ''); } catch (e) {}
     if (upgradeJustDone && isPro && !toldPro) {
-        document.getElementById('upgradeOkText').textContent = (window.ATS_JOB_FEED && (user.app_metadata || {}).job_feed === true ? 'Every job is open, and you have ' : 'You have ') + proLeft + ' resumes this month. Cancel anytime under Plan and billing.';
+        document.getElementById('upgradeOkText').textContent = (window.ATS_JOB_FEED && (user.app_metadata || {}).job_feed === true ? (window.ATS_ONE_YES === true ? 'From now on we can apply for you, and you have ' : 'Every job is open, and you have ') : 'You have ') + proLeft + ' resumes this month. Cancel anytime under Plan and billing.';
         document.getElementById('upgradeOkBanner').hidden = false;
         window.addEventListener('hashchange', function() { document.getElementById('upgradeOkBanner').hidden = true; }, { once: true });      // said once, on the page they land on
     }
@@ -1073,7 +1075,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // One number everywhere: the job server counts every resume of theirs against this job, the same way as for the cards of Jobs for you (action match_posting, server/job-feed/score_text.mjs). Without that server there is no number, and nothing is said about one
     async function matchFor(j) {
         if (feedKnown) await feedKnown; if (!askSearch) return null; var key = [j.url, j.title, j.posting.length, sendable().map(function(r) { return r.id; }).join(), nameNow].join('|');
-        if (!counts_[key]) { counts_[key] = askSearch({ action: 'match_posting', job: { title: j.title, company: j.company || '', text: j.posting } }).then(function(r) {
+        if (!counts_[key]) { counts_[key] = askSearch({ action: 'match_posting', job: Object.assign({ title: j.title, company: j.company || '', text: j.posting }, window.ATS_ONE_YES === true && j.url ? { url: j.url } : {}) }).then(function(r) {
             if (!r || !r.ok) throw new Error('no count'); var seen = jobFeed && jobFeed.numbers && jobFeed.numbers(j.url) || {};      // what stands on the card of this job on the Jobs page wins, so it is the same number there and here
             return { matches: r.scores.filter(function(s) { return typeof s.pct === 'number'; }).map(function(s) { return Object.assign({ resume: s.resume, pct: s.pct }, seen[s.resume]); }) };
         }); counts_[key].catch(function() { delete counts_[key]; }); } return counts_[key];

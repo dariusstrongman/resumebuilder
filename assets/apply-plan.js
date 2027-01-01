@@ -16,7 +16,7 @@
  * Every stored text goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var LEAST = 50, ONE = '$1', BOTH = '$1.50';      // the prices of today, as on /tailor/ and Plan
+  var NEW = root.ATS_ONE_YES === true, LEAST = 50, ONE = '$1', BOTH = '$1.50';      // the prices of today, as on /tailor/ and Plan
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined && x !== null) e.textContent = x; return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.append(arguments[i]); return p; }
   function button(cls, words, key, f) { var b = el('button', cls, words); b.type = 'button'; if (key) b.dataset.key = key; b.addEventListener('click', function () { if (!b.getAttribute('aria-disabled')) f(b); }); return b; }
@@ -42,8 +42,9 @@
       }), bad = el('p', 'pn-bad'); bad.hidden = true; bad.setAttribute('role', 'alert'); open = 'edit'; t.rows = 14; t.maxLength = 6000; t.value = x.letter(); t.dataset.key = 'letter-words'; t.setAttribute('aria-label', 'Your cover letter'); see.textContent = 'Cancel'; pen.hidden = true; box.hidden = false; box.replaceChildren(t, bad, add(el('div', 'pn-acts'), ok)); t.focus({ preventScroll: true }); });
     else if (x.kind !== 'letter' && x.edit) pen = button('g-btn pn-plain', 'Edit', 'edit-resume', function () { x.edit(x.id); });
     if (pen) pen.setAttribute('aria-label', 'Edit the ' + what);
-    var get = x.download && button('g-btn pn-plain', 'PDF', 'pdf-' + what, async function (b) { b.setAttribute('aria-disabled', 'true'); try { await x.download(x.id, x.kind === 'letter' ? 'letter-pdf' : 'pdf'); } catch (e) { if (x.say) x.say('The PDF did not come. Try again.'); } b.removeAttribute('aria-disabled'); }); if (get) get.setAttribute('aria-label', 'Download the ' + what + ' as PDF');
-    add(row, add(el('div'), el('b', '', x.title), x.name && el('small', '', x.name)), add(el('span', 'apl-paper__b'), see, pen, get)); return add(w, row, box);
+    function load(words, format) { var g = button('g-btn pn-plain', words, format + '-' + what, async function (b) { b.setAttribute('aria-disabled', 'true'); try { await x.download(x.id, (x.kind === 'letter' ? 'letter-' : '') + format); } catch (e) { if (x.say) x.say('The ' + words + (NEW ? ' file' : '') + ' did not come. Try again.'); } b.removeAttribute('aria-disabled'); }); g.setAttribute('aria-label', 'Download the ' + what + ' as ' + words); return g; }
+    var get = x.download && load('PDF', 'pdf'), doc = NEW && x.download && load('Word', 'docx');      // some company pages take only one of the two
+    add(row, add(el('div'), el('b', '', x.title), x.name && el('small', '', x.name)), add(el('span', 'apl-paper__b'), see, pen, get, doc)); return add(w, row, box);
   }
 
   function make(o) {
@@ -110,6 +111,7 @@
       var held = n.contains(document.activeElement) && document.activeElement.dataset.key; n.replaceChildren(); n.dataset.state = making ? 'making' : 'ready';
       function back() { if (!held) return; var f = n.querySelector('[data-key="' + held + '"]'); if (f) f.focus({ preventScroll: true }); }
 
+      function did() { return NEW && byHand && o.applied ? button('g-btn pn-plain apl-did', 'I already applied', 'did', function () { o.applied(o.get(s.id) || j); }) : ''; }      // also before there is a resume or a posting: somebody may only keep track
       if (s.reading) { add(n, el('b', 'apl-h', 'Reading the posting'), el('p', 'pn-soft', 'A few seconds.')); return; }
       if (!j.title) { var t = field('Job title', 'title', typed(s, 'title', '')), c = field('Company', 'company', typed(s, 'company', j.company)); n.append(ask(s, 'What is this job called?', url ? 'We could not read it from the link.' : '', [t, c], 'Save', function () { var v = t.i.value.trim(); return v ? { title: v, company: c.i.value.trim() } : 'Type the job title first.'; })); return back(); }
       if (s.closed) { add(n, el('b', 'apl-h', 'This job has closed'), el('p', 'pn-soft', named(j) + ' does not take applications for it any more.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'See other jobs', 'feed', o.feed))); return; }
@@ -118,10 +120,10 @@
         var wants = s.making ? s.wants : { tailor: true, letter: paid.letter }, l = el('ol', 'pn-steps'); [wants.tailor ? 'Writing your resume for this job' : 'Getting ready', wants.letter && 'Writing your cover letter'].filter(Boolean).forEach(function (w, i) { var li = el('li', i ? '' : 'is-now', w); if (!i) li.setAttribute('aria-current', 'step'); l.append(li); });
         add(n, l, el('p', 'pn-soft', '' + (paid ? 'It is paid. About a minute. It is kept in Resumes too, also when you leave.' : 'About a minute. Keep this page open until then. You can look at other jobs.'))); return;
       }
-      if (!have.length) { add(n, el('b', 'apl-h', 'First, your resume'), el('p', 'pn-soft', 'We write the one for this job from it. Only what is true in it goes in.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'Add my resume', 'add-resume', async function (b) { b.setAttribute('aria-disabled', 'true'); try { await o.addResume(); } catch (e) {} b.removeAttribute('aria-disabled'); s.drawn = ''; draw(s); }))); return back(); }
+      if (!have.length) { add(n, el('b', 'apl-h', 'First, your resume'), el('p', 'pn-soft', 'We write the one for this job from it. Only what is true in it goes in.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'Add my resume', 'add-resume', async function (b) { b.setAttribute('aria-disabled', 'true'); try { await o.addResume(); } catch (e) {} b.removeAttribute('aria-disabled'); s.drawn = ''; draw(s); }), NEW && byHand && url ? site(s, url, 'site') : null), did()); return back(); }
       if (need && !posting && s.paste !== 'skip') {
         var p = field('Text of the posting', 'posting', typed(s, 'posting', j.posting), 'textarea'); n.append(ask(s, 'Paste the text of the posting', 'We write your resume for it, so we need what they ask for.', [p], 'Save it', function () { var v = p.i.value.trim(); return v.length >= LEAST ? { posting: v.slice(0, 20000) } : 'That is too short. Copy the whole posting.'; }));
-        n.append(add(el('div', 'pn-acts'), url && out('Open the posting', url, 'see'), button('g-btn pn-plain', 'Use my resume as it is', 'asis', function () { s.own = true; s.letter = false; s.paste = 'skip'; draw(s); }))); return back();
+        n.append(add(el('div', 'pn-acts'), url && out('Open the posting', url, 'see'), button('g-btn pn-plain', 'Use my resume as it is', 'asis', function () { s.own = true; s.letter = false; s.paste = 'skip'; draw(s); })), did()); return back();
       }
 
       // ---- one line for the resume, one for the letter, one for the plan, one button. Everything else waits behind Change
@@ -133,7 +135,7 @@
       else { say.append('We\u2019ll send ' + spoken(s, from) + '.'); if (best !== undefined) say.append(' ', el('b', 'apl-pct', best + '% match'), '.'); }
       if (!wait && far(s)) say.prepend(FAR + ' ');
       if (!wait) { var ch = button('g-btn pn-plain apl-ch', s.change ? 'Close' : 'Change', 'change', function () { s.change = !s.change; draw(s); }); ch.setAttribute('aria-expanded', String(!!s.change)); ch.setAttribute('aria-label', s.change ? 'Close the choices' : 'Change the resume or the letter'); head.append(ch); }
-      var what = el('div', 'apl-what'), few = s.letter ? 'With a cover letter.' : s.place === '' ? 'Their form has no place for a cover letter.' : 'Without a cover letter.' + (need && !included && !x.unknown ? ' With one it is ' + BOTH + '.' : ''); add(n, head);
+      var what = el('div', 'apl-what'), few = s.letter ? need && !included && !x.unknown && NEW && tailored && made ? 'The letter comes with a newly written resume, ' + BOTH + ' for both.' : 'With a cover letter.' : s.place === '' ? 'Their form has no place for a cover letter.' : 'Without a cover letter.' + (need && !included && !x.unknown ? ' With one it is ' + BOTH + '.' : ''); add(n, head);
       if (s.change && !wait) n.append(choices(s, made, tailored, letterHere));
       if (!wait) { add(what, el('p', '', few), byHand && !x.unknown ? null : cost(s, need, x)); n.append(what); } else n.append(add(what, el('p', '', '\u00a0'), el('p', '', '\u00a0')));
       // what is ready can be opened here, and taken along where they apply on the company's own page
@@ -144,13 +146,13 @@
 
       var acts = el('div', 'pn-acts apl-go'), main, keepB = function () { if (need && tailored && best !== undefined) o.keepBefore(j.id, best); };
       if (waits || wait) { main = button('g-btn g-btn--main is-pay', waits ? 'One moment' : ours ? 'Apply' : 'Tailor my resume', 'go', function () {}); main.setAttribute('aria-disabled', 'true'); }
-      else if (need && !included) main = button('g-btn g-btn--main is-pay', (tailored && !made ? 'Tailor my resume' : 'Write the letter') + (x.unknown ? '' : ', ' + (s.letter ? BOTH : ONE)), 'go', function (b) { s.no = ''; keepB(); hold(b, 'Opening', function () { return o.buy({ job: o.get(s.id) || j, from: s.from, letter: s.letter }); }); });
+      else if (need && !included) main = button('g-btn g-btn--main is-pay', (tailored && !made ? 'Tailor my resume' : NEW && tailored && made ? 'Write both again' : 'Write the letter') + (x.unknown ? '' : ', ' + (s.letter ? BOTH : ONE)), 'go', function (b) { s.no = ''; keepB(); hold(b, 'Opening', function () { return o.buy({ job: o.get(s.id) || j, from: s.from, letter: s.letter }); }); });
       else if (ours) main = button('g-btn g-btn--main is-pay', 'Apply', 'go', function (b) { s.no = ''; keepB(); hold(b, 'Starting', function () { return o.apply({ job: o.get(s.id) || j, from: s.from, tailor: need, own: s.own, made: made && made.id, letter: s.letter }); }); });
       else if (need) main = button('g-btn g-btn--main is-pay', (tailored && !made ? 'Tailor my resume' : 'Write the letter') + (byHand ? price(x) : ''), 'go', function () { keepB(); write(s); });
       else if (url) main = site(s, url, 'go', true);
       else { var u = field('Link to the job', 'url', typed(s, 'url', '')); n.append(ask(s, 'Where do you apply?', 'Add the link and we open their page from here.', [u], 'Save the link', function () { var v = root.ATSJobs.model.webLink(u.i.value); return v ? { url: v } : 'That link does not look right. Copy it from the address bar.'; })); }
       add(acts, main, need && !ours && !wait && !waits && url ? site(s, url, 'site') : null); acts.classList.toggle('apl-go--two', acts.children.length > 1);
-      add(n, acts, !wait && !ours && !waits && url ? el('p', 'pn-soft apl-then', need ? 'Their site opens in a new tab, and we ask if you applied.' : 'Their page opens in a new tab. Tell us after if you applied.') : null);
+      add(n, acts, !wait && !ours && !waits && url ? el('p', 'pn-soft apl-then', need || NEW ? 'Their site opens in a new tab, and we ask if you applied.' : 'Their page opens in a new tab. Tell us after if you applied.') : null);
       if (!wait && o.applied) n.append(button('g-btn pn-plain apl-did', 'I already applied', 'did', function () { o.applied(o.get(s.id) || j); }));
       if (!wait && byHand && proCan(j)) n.append(proLine());
       if (main && main.dataset.key === 'go' && held === 'go') main.focus({ preventScroll: true }); back();

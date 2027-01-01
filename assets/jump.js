@@ -10,6 +10,8 @@
 (function (root) {
   'use strict';
   var PAGES = [['feed', 'Jobs', '', '#feed'], ['jobs', 'Applications', '', '#jobs'], ['auto', 'Autopilot', '', '#autopilot'], ['resumes', 'Resumes', '', '#resumes'], ['plan', 'Plan and billing', '', '#plan'], ['answers', 'My answers', 'What we fill in for you', '#answers'], ['api', 'API', '', '#api'], ['settings', 'Settings', '', '#settings']];
+  // what people type when they mean a page (01-01): "cancel" started a search for cancel jobs in place of their own search
+  var ALSO = { feed: 'find openings', jobs: 'track tracking applied saved interview offer', auto: 'automatic', resumes: 'cv cover letter pdf download upload', plan: 'cancel price pricing cost billing payment receipt invoice subscription upgrade refund pack', answers: 'agreement agree permission allowed visa', settings: 'password email picture photo account privacy delete profile' };
   var STAGE = { saved: 'Saved', applied: 'Applied', interview: 'Interview', offer: 'Offer', closed: 'Past' };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function flat(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -18,7 +20,7 @@
     var box = null, input, list, said, found = [], at = 0, came = null;
 
     function all(q) {
-      var out = PAGES.filter(function (p) { return o.can(p[0]); }).map(function (p) { return { group: 'Go to', name: p[1], note: p[2], press: function () { o.go(p[3]); } }; });
+      var out = PAGES.filter(function (p) { return o.can(p[0]); }).map(function (p) { return { group: 'Go to', name: p[1], note: p[2], also: ALSO[p[0]] || '', press: function () { o.go(p[3]); } }; });
       if (o.can('search')) out.push({ group: 'Do', name: 'Change search', note: '', press: o.search });
       var jobs = o.can('feed') ? o.jobs() : [], total = Math.max(jobs.length, o.total() || 0), word = q && total > jobs.length ? 'Jobs, the first ' + jobs.length + ' of ' + total.toLocaleString('en-US') : 'Jobs';
       (q ? jobs : jobs.slice(0, 4)).forEach(function (j) { out.push({ group: word, name: j.title || 'Job', note: [j.company, j.pct > 0 ? Math.round(j.pct) + '%' : ''].filter(Boolean).join(', '), press: function () { o.go('#feed/' + j.id); } }); });
@@ -31,7 +33,8 @@
     function draw() {
       var q = flat(input.value).split(/\s+/).filter(Boolean), group = '', part = null;
       found = all(q.length > 0).filter(function (x) { var s = flat(x.name + ' ' + x.note); return q.every(function (w) { return s.indexOf(w) >= 0; }); });
-      var word_ = input.value.replace(/\s+/g, ' ').trim(); if (!found.length && word_.length > 1 && o.find && o.can('feed')) found = [{ group: 'Jobs', name: 'Find ' + word_ + ' jobs', note: '', press: function () { o.find(word_); } }];      // a job title is a search, not a dead end
+      var meant = root.ATS_ONE_YES !== true || !q.length || found.length ? [] : all(true).filter(function (x) { return x.also && q.every(function (w) { return w.length > 2 && x.also.split(' ').some(function (a) { return a.indexOf(w) === 0; }); }); });
+      var word_ = input.value.replace(/\s+/g, ' ').trim(); if (!found.length && word_.length > 1 && o.find && o.can('feed')) found = [{ group: 'Jobs', name: 'Find ' + word_ + ' jobs', note: '', press: function () { o.find(word_); } }]; found = meant.concat(found);      // a job title is a search, not a dead end
       list.replaceChildren(); at = 0;
       found.forEach(function (x, i) {
         if (x.group !== group) { group = x.group; part = el('div'); part.setAttribute('role', 'group'); var h = el('p', '', group); h.id = 'jumpGroup' + i; part.setAttribute('aria-labelledby', h.id); part.append(h); list.append(part); }
