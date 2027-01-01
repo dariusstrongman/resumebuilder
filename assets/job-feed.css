@@ -33,7 +33,9 @@
 .jf-tile{background:linear-gradient(#fff,#F3F5F8);box-shadow:0 0 0 1px #10182814,0 1px 2px #1018280d;color:#3A4661}.jf-job .jf-tile{width:38px;height:38px;border-radius:8px;font-size:15px;font-weight:700}
 .jf-job__w{flex:1;min-width:0}.jf-job__w>*{display:block;overflow-wrap:anywhere}.jf-job b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
 .jf-new{display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:var(--g-blue);vertical-align:2px}
-.jf-job__w>.jf-who{display:flex;color:var(--g-soft)}.jf-firm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jf-firm.has-town::after{content:","}.jf-town{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:pre}.jf-paid,.jf-when{color:var(--g-soft)}.jf-job__w>.jf-sr{position:absolute}
+.jf-job__w>.jf-who{display:flex;color:var(--g-soft)}.jf-firm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jf-firm.has-town::after{content:","}.jf-town{flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:pre}.jf-paid,.jf-when{color:var(--g-soft)}
+/* our estimate of the pay, never the company's number: its own quiet plum (5.9 to 1 on white, 5.3 on the chosen row), and always with the word estimate */
+.jf-paid.jf-est,.jf-facts .jf-est{color:#6D5A96}.jf-facts .jf-est small{display:block;margin-top:2px;font-size:13px;line-height:18px;font-weight:400;text-wrap:pretty}.jf-job__w>.jf-sr{position:absolute}
 .jf-rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;max-width:46%;text-align:right}.jf-far{color:var(--g-soft);font-size:13px;line-height:19.5px;white-space:nowrap}
 .jf-mine{padding:0 7px;border-radius:6px;background:var(--g-okb);color:var(--g-ok);font:600 12.5px/19px var(--f-text)}.jf-mine--you,.jf-mine--ask{background:#FFF1D2;color:var(--g-warn)}.jf-mine--bad{background:#FBE9E7;color:#8C2B20}
 .jf-ring{color:var(--ink);--c:#7A849C}.jf-ring--strong{--c:var(--g-ok)}.jf-ring--fair{--c:#C98216}.jf-ring.is-wait{opacity:.6}

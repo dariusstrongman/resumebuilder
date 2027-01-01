@@ -34,6 +34,8 @@
     var a = +j.pay_min || 0, b = +j.pay_max || 0; if (j.pay_unit !== 'year' || [a, b].some(function (v) { return v && (v < 10000 || v % 100); })) return pay(j);
     return pay(j).replace(/\$([\d,]+)/g, function (_, v) { return '$' + +v.replace(/,/g, '') / 1000 + 'k'; }).replace(/ a year$/, '');
   }
+  // our estimate where the company lists no pay (the server's est): never in pay(), so nothing that saves, tailors or applies can take it for the company's own number
+  function guessed(j, short) { var e = !pay(j) && j.est; return e && e.min && e.max ? 'About ' + (short ? payShort : pay)({ pay_min: e.min, pay_max: e.max, pay_unit: e.unit }) : ''; }
   function ago(v) {
     var p = v.split('-'), d = new Date(+p[0], p[1] - 1, +p[2]), t = new Date(), days = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - d) / 86400000);
     return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 30 ? days + ' days ago' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -363,14 +365,14 @@
     function reasons(m) { var l = [].concat(Array.isArray(m.gaps) ? m.gaps.map(function (g) { return g && g.text; }) : [], Array.isArray(m.unsure) ? m.unsure : []).filter(function (t) { return typeof t === 'string' && /^From the posting: \S/.test(t); }).slice(0, 3); if (!l.length) return null; var u = el('ul', 'jf-why'); l.forEach(function (t) { u.append(el('li', '', t)); }); return u; }
     // three short lines: the title, the company and its town, the pay. On the right the match and how far. What only a screen reader needs (the state, the full pay, the day) is there too
     function rowOf(j) {
-      var b = button('jf-job', null, function () { choose(j.id); }), w = el('span', 'jf-job__w'), at = [where(j), away(j)].filter(Boolean).join(', '), full = pay(j) || 'Pay not listed', short = payShort(j) || full, day = j.posted ? ago(j.posted) : '';
+      var b = button('jf-job', null, function () { choose(j.id); }), w = el('span', 'jf-job__w'), at = [where(j), away(j)].filter(Boolean).join(', '), guess = guessed(j), full = guess ? guess + ', our estimate' : pay(j) || 'Pay not listed', short = guess ? guessed(j, true).replace('About ', '') + ', estimate' : payShort(j) || full, day = j.posted ? ago(j.posted) : '';
       b.addEventListener('pointerdown', function (e) { if (!phone() && !e.button && e.pointerType === 'mouse' && !shut(list, j.id)) choose(j.id); });      // a mouse: chosen as soon as it goes down
       b.dataset.id = j.id; if (!phone()) b.setAttribute('aria-current', j.id === open ? 'true' : 'false');
       function eye(cls, t) { var e = el('span', cls, t); e.setAttribute('aria-hidden', 'true'); return e; }
       var title = el('b', '', j.title), town = j.remote ? '' : String(j.place || '').split(',')[0], miles = milesOf(j), gaps_ = Array.isArray(j.unlisted) ? j.unlisted : [], notes = [gaps_.indexOf('hours') >= 0 && 'Hours not listed', gaps_.indexOf('level') >= 0 && 'Level not listed', j.few && 'Few details in this posting', j.near === true && 'Similar job', j.level && (j.level === 'lower' ? 'Below' : 'Above') + ' the level you look for', j.other && 'From your earlier search today'].filter(Boolean).slice(j.other ? -1 : 0).join('. ');
       b.classList.toggle('is-opened', !!(rationed() && j.opened)); if (day === 'Today' && !(rationed() && j.opened)) { var dot = eye('jf-new'); dot.title = 'New today'; title.append(dot); }
       add(w, title, add(el('span', 'jf-who'), el('span', 'jf-firm' + (town ? ' has-town' : ''), j.company), town && eye('jf-town', ' ' + town)), at && el('span', 'jf-at jf-sr', at),
-        short === full ? el('span', 'jf-paid', full) : add(el('span', 'jf-paid'), eye('', short), el('span', 'jf-sr', full)), add(el('span', 'jf-when'), el('span', 'jf-sr', posted(j.posted)), notes && el('span', '', notes)));
+        short === full ? el('span', 'jf-paid', full) : add(el('span', 'jf-paid' + (guess ? ' jf-est' : '')), eye('', short), el('span', 'jf-sr', full)), add(el('span', 'jf-when'), el('span', 'jf-sr', posted(j.posted)), notes && el('span', '', notes)));
       return add(b, tile(j.company), w, add(el('span', 'jf-rt'), ring(j), (j.remote || miles !== null) && eye('jf-far', j.remote ? 'Remote' : miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')), markOf(j)));
     }
     function milesOf(j) { var m = [j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0]; return m === undefined ? null : m; }
@@ -619,9 +621,9 @@
     function facts(j, r, m) {
       var q = r ? r.job : j, all = m ? m.have.concat(m.near, m.miss) : r && r.asks, years = all && all.filter(function (x) { return /\b(year|yr)s?\b/i.test(x); })[0], paper = all && all.filter(function (x) { return /licen[sc]e|certifi/i.test(x); })[0], NONE = 'Not listed', WAIT = {}, said = yearsIn(jobs[j.id] && jobs[j.id].words), d = el('dl', 'jf-facts');
       var miles = [q.miles, j.miles, j.far > 0 ? j.far : null].filter(function (x) { return typeof x === 'number' && x >= 0; })[0];
-      [['Pay', pay(j) ? payShort(j) : NONE], ['Hours', r ? 'kind' in q && (q.kind ? String(q.kind).replace(/^(full|part) time$/i, '$1-time') : NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r && 'years' in q ? q.years || NONE : r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
+      [['Pay', pay(j) ? payShort(j) : j.est && guessed(j) ? j.est : NONE], ['Hours', r ? 'kind' in q && (q.kind ? String(q.kind).replace(/^(full|part) time$/i, '$1-time') : NONE) : tells.kind && WAIT], ['Shift', r ? 'shift' in q && (q.shift || NONE) : tells.shift && WAIT], ['Experience', r && 'years' in q ? q.years || NONE : r ? all && (years ? cap(years) : said === null ? false : said || NONE) : WAIT],
         ['Distance', j.remote ? 'Remote' : miles !== undefined ? (miles < 1 ? 'Under a mile' : many(Math.round(miles), 'mile')) : j.place ? '' : NONE], ['Posted', j.posted ? ago(j.posted) : NONE], ['License', q.license || paper]]
-        .forEach(function (x) { if (x[1]) d.append(add(el('div'), termOf(x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
+        .forEach(function (x) { if (x[1]) d.append(add(el('div'), termOf(x[0]), x[1] === WAIT ? add(el('dd'), el('i', 'jf-b')) : x[1] === j.est ? add(el('dd', 'jf-est'), el('span', '', guessed(j, true)), el('small', '', 'Our estimate, from similar jobs ' + j.est.from)) : el('dd', x[1] === NONE ? 'jf-nl' : '', String(x[1])))); });
       return d;
     }
     function which(one, j, r, use) {      // which resume this is checked against, and another one instead

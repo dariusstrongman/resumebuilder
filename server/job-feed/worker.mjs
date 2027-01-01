@@ -9,6 +9,7 @@ import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
 import { look } from '../../supabase/functions/_shared/job-feed/open.mjs';
 import { supabase } from './person.mjs';
 import { search } from './inside.mjs';
+import { payTable } from './pay.mjs';
 import { serve } from '../../scripts/job_feed/fast.mjs';
 vm.runInThisContext(serve(readFileSync(fileURLToPath(new URL('../../assets/posting-match.js', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')));
 const check = globalThis.ATSPosting.check; delete globalThis.document;
@@ -42,11 +43,13 @@ async function rpcFor(user, token) {
     return { ...who, pro, start, resumes };
   };
 }
+// our pay estimates: read once and again every 10 minutes, beside the questions, never in front of one. Not handed to inside.mjs: Autopilot only knows what a company lists
+let pay = null; const readPay = async () => { pay = await payTable(db); }; readPay(); setInterval(readPay, 600000).unref();
 parentPort.on('message', async ({ n, user, token, body, inside }) => {
   let r; try {
     if (inside) r = await ruled(inside);
     else if (body?.action === 'forget') { await call('job_feed_forget', { p_user: user }); r = { status: 200, body: { ok: true } }; }
-    else r = await answer({ rpc: await rpcFor(user, token), check, stillOpen: (url, title) => look(url, title), clock: () => performance.now(), turn, breathe }, user, body);
+    else r = await answer({ rpc: await rpcFor(user, token), check, stillOpen: (url, title) => look(url, title), pay, clock: () => performance.now(), turn, breathe }, user, body);
   } catch (e) { r = e.code === 'sign-in' ? { status: 401, body: { ok: false, why: 'sign-in' } } : { status: 500, body: { ok: false, why: 'server' }, code: String(e.code || e.name).slice(0, 40) }; }   // the code only: a message can hold what a person typed
   globalThis.ATSForgetResumes(); parentPort.postMessage({ n, ...r });
 });
