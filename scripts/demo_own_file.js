@@ -10,12 +10,21 @@
   function base64(u) { var s = ''; for (var i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
   // a font this device does not have: the nearest kind, never the browser's own default
   function fonts(css) { return css.replace(/(font-family|--docx-[\w-]+-font)\s*:\s*([^;}]+)/g, function (all, k, v) { return /serif\b/.test(v) ? all : k + ': ' + v.trim() + (/times|georgia|garamond|cambria|book|palatino|roman/i.test(v) ? ', Georgia, serif' : ', Carlito, Arial, Helvetica, sans-serif'); }); }
+  // Word's bullets are letters of Symbol and Wingdings, which phones and many computers do not have
+  var SIGNS = { '\uf0b7': '\u2022', '\uf0a7': '\u25aa', '\uf06f': '\u25cb', '\uf0d8': '\u27a2', '\uf0fc': '\u2713', '\uf076': '\u2756', '\uf0e0': '\u2192', '\uf02d': '\u2013', '\uf0be': '\u2013', '\uf028': '\u260e', '\uf02a': '\u2709' };
+  function signs(t) { return t.replace(/[\uf000-\uf0ff]/g, function (c) { return SIGNS[c] || '\u2022'; }); }
   async function word(host, blob) {
     await script('jszip.min.js'); await script('docx-preview.min.js');
     var out = document.createElement('div'), css = document.createElement('div'), all = document.createElement('div');
     await window.docx.renderAsync(blob, out, css, { inWrapper: false, renderAltChunks: false, renderComments: false, useBase64URL: true });
     if (!out.querySelector('section') || !out.textContent.trim()) return false;
-    [].forEach.call(css.querySelectorAll('style'), function (s) { s.textContent = fonts(s.textContent); });
+    [].forEach.call(css.querySelectorAll('style'), function (s) { s.textContent = signs(fonts(s.textContent)).replace(/font-family: (Symbol|Wingdings)[^;]*;/g, 'font-family: Arial, sans-serif;');
+      // the space between a bullet and its words is a tab, which has no width in a page: as wide as the hanging indent
+      var hang = '', rule = /p\.(docx-num-[\w-]+) \{[^}]*?text-indent: -([\d.]+)pt/g, m; while ((m = rule.exec(s.textContent))) hang += 'p.' + m[1] + ':before{display:inline-block;min-width:' + m[2] + 'pt;text-indent:0}'; s.textContent += hang;
+      // what a file says about plain paragraphs and plain tables stands under a name that those do not carry
+      (s.textContent.match(/\.docx (p|table), \1\.[\w-]+/g) || []).forEach(function (x) { var tag = /docx (\w+)/.exec(x)[1], name = x.split(tag + '.')[1]; [].forEach.call(out.querySelectorAll(tag + ':not([class*="docx_"])'), function (e) { e.classList.add(name); }); });
+    });
+    var walk = document.createTreeWalker(out, 4), t; while ((t = walk.nextNode())) if (/[\uf000-\uf0ff]/.test(t.data)) t.data = signs(t.data);
     [].forEach.call(out.querySelectorAll('[style*="font-family"]'), function (e) { e.setAttribute('style', fonts(e.getAttribute('style'))); });
     [].forEach.call(out.querySelectorAll('a[href]'), function (a) { if (/^(https?:|mailto:|tel:)/i.test(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('href'); });
     // its own styles stay in there and ours stay out
