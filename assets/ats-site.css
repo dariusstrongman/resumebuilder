@@ -1,9 +1,22 @@
-@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
-@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
+@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:fallback}
+@font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:fallback}
+/* FIRST_VISIT (01-01): until the real fonts are in, the stand-in takes the same room, so the lines break the same and nothing jumps when they
+   arrive. "fallback" shows the real font as soon as it is in; "optional" kept the stand-in for the whole first visit. Georgia and Arial: Windows,
+   Mac, iPhone. Noto Serif and Roboto: Android. Sizes measured from the font files. */
+@font-face{font-family:"Newsreader Fit";src:local("Georgia");font-weight:300 500;size-adjust:93.9%;ascent-override:78.3%;descent-override:28.2%;line-gap-override:0%}
+@font-face{font-family:"Newsreader Fit";src:local("Georgia Bold"),local("Georgia-Bold");font-weight:600 800;size-adjust:83.8%;ascent-override:87.7%;descent-override:31.6%;line-gap-override:0%}
+@font-face{font-family:"Newsreader Fit Big";src:local("Georgia Bold"),local("Georgia-Bold");font-weight:600 800;size-adjust:90.3%;ascent-override:81.4%;descent-override:29.3%;line-gap-override:0%}
+@font-face{font-family:"Newsreader Fit 2";src:local("Noto Serif"),local("NotoSerif");font-weight:300 500;size-adjust:86.7%;ascent-override:84.8%;descent-override:30.6%;line-gap-override:0%}
+@font-face{font-family:"Newsreader Fit 2";src:local("Noto Serif Bold"),local("NotoSerif-Bold");font-weight:600 800;size-adjust:85.6%;ascent-override:85.9%;descent-override:31.0%;line-gap-override:0%}
+@media (min-width:981px){@font-face{font-family:"Newsreader Fit";src:local("Georgia Bold"),local("Georgia-Bold");font-weight:600 800;size-adjust:87.2%;ascent-override:84.3%;descent-override:30.4%;line-gap-override:0%}@font-face{font-family:"Newsreader Fit 2";src:local("Noto Serif Bold"),local("NotoSerif-Bold");font-weight:600 800;size-adjust:87.9%;ascent-override:83.6%;descent-override:30.1%;line-gap-override:0%}} /* headings are bigger there, and bigger letters are set wider */
+@font-face{font-family:"Figtree Fit";src:local("Arial"),local("ArialMT");font-weight:300 500;size-adjust:100%;ascent-override:95.0%;descent-override:25.0%;line-gap-override:0%}
+@font-face{font-family:"Figtree Fit";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:600 900;size-adjust:95.5%;ascent-override:99.5%;descent-override:26.2%;line-gap-override:0%}
+@font-face{font-family:"Figtree Fit 2";src:local("Roboto"),local("Roboto-Regular");font-weight:300 500;size-adjust:100.7%;ascent-override:94.3%;descent-override:24.8%;line-gap-override:0%}
+@font-face{font-family:"Figtree Fit 2";src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 900;size-adjust:102%;ascent-override:93.1%;descent-override:24.5%;line-gap-override:0%}
 @font-face{font-family:"Bricolage";src:url(/assets/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Instrument";src:url(/assets/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:optional}
 :root{--paper:#F6F7FB;--ink:#141A2C;--line:#E3E7F0;--nav-bg:#fff;--nav-ink:#141A2C;--field:#0B1F3A;--field2:#132B4F;
---act:#FFB547;--act-ink:#0B1F3A;--sel:#8FB8FF;--hi:#FFE3A8;--focus:#FFB547;--f-text:"Figtree",system-ui,sans-serif;--f-disp:"Newsreader",Georgia,serif;--f-logo:"Newsreader",Georgia,serif}
+--act:#FFB547;--act-ink:#0B1F3A;--sel:#8FB8FF;--hi:#FFE3A8;--focus:#FFB547;--f-text:"Figtree","Figtree Fit","Figtree Fit 2",system-ui,sans-serif;--f-disp:"Newsreader","Newsreader Fit","Newsreader Fit 2",Georgia,serif;--f-logo:"Newsreader","Newsreader Fit","Newsreader Fit 2",Georgia,serif}
 .btn--main{background:var(--act);color:var(--act-ink);box-shadow:0 10px 24px -10px rgba(255,181,71,.7)}
 .btn--main:hover{box-shadow:0 16px 30px -12px rgba(255,181,71,.85)}
 .btn--ghost{color:#fff;border:2px solid rgba(255,255,255,.7)}.btn--ghost:hover{background:rgba(255,255,255,.08);border-color:#fff}
@@ -515,11 +528,11 @@ a[data-hero-cta].inner-link,.prose a[data-hero-cta]{display:inline-flex;align-it
 .prose ol>li:has(>span:first-child)>h3{margin:2px 0 6px}
 .prose ol>li>span:first-child{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ink);font:800 13px/1 var(--f-text)}
 .prose ol>li:has(>span:first-child)>p{margin:0}
-.rz{background:#fff;color:#1A1B1D;border-radius:6px;padding:34px 36px;font:13.5px/1.45 "Figtree",system-ui,sans-serif;box-shadow:0 40px 80px -30px rgba(0,0,0,.55);position:relative;text-align:left}
+.rz{background:#fff;color:#1A1B1D;border-radius:6px;padding:34px 36px;font:13.5px/1.45 "Figtree","Figtree Fit","Figtree Fit 2",system-ui,sans-serif;box-shadow:0 40px 80px -30px rgba(0,0,0,.55);position:relative;text-align:left}
 .rz .tag{position:absolute;top:-12px;left:16px}
 .rz .tag~.tag{display:none}
 .rz p{margin:0 0 6px}
-.rz-name{font:700 24px/1.1 "Newsreader",Georgia,serif!important;margin:0 0 4px!important;letter-spacing:-.01em}
+.rz-name{font:700 24px/1.1 "Newsreader","Newsreader Fit","Newsreader Fit 2",Georgia,serif!important;margin:0 0 4px!important;letter-spacing:-.01em}
 .rz-contact{display:flex;flex-wrap:wrap;gap:4px;color:#4A4D52;font-size:12px}
 .rz-h{font:800 11px/1 "Figtree",sans-serif!important;letter-spacing:.09em;text-transform:uppercase;color:#0B1F3A;border-bottom:1.5px solid #0B1F3A;padding:0 0 5px;margin:16px 0 8px!important}
 .rz-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.rz-row>*{min-width:0}.rz-row>span{color:#4A4D52;white-space:nowrap;font-size:12px}
@@ -1094,6 +1107,9 @@ html.pm-open{overflow:hidden}
    links never move; "Sign in" and "Account" are the same box. The scrolled bar gives back what it shrinks, so the page does not move either.
    Checked by scripts/header_check.py. Same block in ats-site.css and menubar.css. */
 html{overflow-y:scroll}
+/* JUMP (01-01): every place a link can jump to stops below the menu bar. :where keeps it weaker than any rule of its own. Check: scripts/jump_check.py */
+:where(main [id]){scroll-margin-top:88px}
+@media (min-width:981px){h1{--f-disp:"Newsreader","Newsreader Fit Big","Newsreader Fit 2",Georgia,serif}}
 .nav2{--shrink:12px;border-bottom:1px solid transparent}
 .nav2:not([data-live]):not([data-scrolled]){box-shadow:none;border-bottom-color:transparent}
 .nav2 .nav2__in{box-sizing:border-box}
