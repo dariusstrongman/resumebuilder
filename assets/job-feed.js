@@ -329,7 +329,7 @@
     function form(p) { search.form(p); }
     async function widen(change) {      // one press on "50 miles" or "remote too"
       var had = owed, q = Object.assign({}, owed ? owed.filters : list.prefs, change); owed = asGiven(q); body.setAttribute('aria-busy', 'true');
-      try { await ask({ action: 'save', prefs: q }); drop(); open = 0; type = null; if (!editing) load(true, true); } catch (e) { owed = had; body.removeAttribute('aria-busy'); o.say('Your search was not changed. Try again in a minute.'); }
+      try { await ask({ action: 'save', prefs: q }); drop(); open = 0; type = null; if (!editing) load(true, true); } catch (e) { owed = had; body.removeAttribute('aria-busy'); o.say(offline() ? 'You are offline. Your search was not changed.' : 'Your search was not changed. Try again in a minute.'); }
     }
     function wider(p, cls) { var to = p.miles < 25 ? 25 : p.miles < 50 ? 50 : 100; return p.remote === 'only' || !p.place || p.miles >= 100 ? null : button(cls, 'Look within ' + to + ' miles', function () { widen({ miles: to }); }); }
 

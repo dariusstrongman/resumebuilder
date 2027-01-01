@@ -28,14 +28,14 @@
     <link rel="stylesheet" href="/assets/dash-bar.css?v=1231new"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231walk">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231walk"><link rel="stylesheet" href="/assets/phone.css?v=1231phone">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231own3', 'job-search.css': '1231new', 'job-feed.js': '1231walk3', 'job-feed.css': '1231walk3', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'job-search.js': '1231phone', 'job-search.css': '1231new', 'job-feed.js': '1231phone', 'job-feed.css': '1231walk3', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '1231walk', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231week', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
@@ -172,7 +172,12 @@
                     if (!/^#(api|search|privacy)$/.test(location.hash) && (list.contains(document.activeElement) || document.activeElement === document.body)) { var on_ = list.querySelector('[aria-selected="true"]') || document.querySelector('#' + fromHash() + 'View h1'); if (on_) { if (!on_.hasAttribute('role')) on_.tabIndex = -1; if (Date.now() - keyed > 1500) root.setAttribute('data-moved', ''); on_.focus({ preventScroll: true }); } }
                   });
                   // Data that never comes: say so, keep the skeleton, never show made-up numbers.
-                  window.ATSDashSlow = setTimeout(function () { document.getElementById('dashboard').classList.add('is-stuck'); }, 12000);
+                  window.ATSDashStuck = function () { clearTimeout(window.ATSDashSlow); var d = document.getElementById('dashboard'), off = navigator.onLine === false; if (!d.classList.contains('is-loading')) return; d.classList.add('is-stuck'); document.getElementById('loadProblemWords').innerHTML = off ? '<strong>You are offline.</strong> Your account opens by itself when the internet is back.' : '<strong>Your account is taking too long to load.</strong> Check your connection and try again.'; };
+                  window.ATSDashSlow = setTimeout(window.ATSDashStuck, 12000);
+                  // Slow: after 4 seconds one line says that it is still coming. Offline: the bar says so, on every page and width, and it goes away by itself. What could not open at all opens when the line is back.
+                  setTimeout(function () { var d = document.getElementById('dashboard'), s = document.getElementById('loadingState'); if (!d.classList.contains('is-loading')) return; s.textContent = 'Still loading. This can take a few seconds.'; root.setAttribute('data-slow', ''); }, 4000);
+                  function line() { var off = navigator.onLine === false, tag = document.getElementById('offTag'); root.toggleAttribute('data-offline', off); tag.textContent = off ? 'You are offline' : ''; if (document.getElementById('dashboard').classList.contains('is-stuck') && !off) location.reload(); else if (off && document.getElementById('dashboard').classList.contains('is-loading')) window.ATSDashStuck(); }
+                  window.addEventListener('offline', line); window.addEventListener('online', line); document.addEventListener('DOMContentLoaded', function () { if (navigator.onLine === false) line(); });
                 })();
                 </script>
 <div class="bar__facts" id="barFacts"></div>
@@ -183,7 +188,7 @@ document.getElementById('jumpPlace').addEventListener('click',open);
 document.addEventListener('keydown',function(e){if(e.defaultPrevented||e.isComposing||e.repeat)return;var k=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k',s=e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey;if(!k&&!s)return;
 var t=e.target,other=document.querySelector('dialog[open]:not(.jump)')||[].some.call(document.querySelectorAll('.modal,[aria-modal=true]'),function(m){return m.getClientRects().length;});      // another window is open: it goes first
 if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false]),iframe')))return;e.preventDefault();if(!other)open();});})();</script>
-<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||(u.user_metadata||{}).display_name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
+<div class="nav__act bar__act"><span class="off-tag" id="offTag" role="status"></span><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||(u.user_metadata||{}).display_name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
 <div id="searchHost" hidden></div><div id="jumpHost" hidden></div><div id="newsHost" aria-hidden="true" hidden></div>
@@ -208,7 +213,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             </section>
 
             <div class="acc-body">
-            <div class="acc-stuck" id="loadProblem" role="alert"><p><strong>Your account is taking too long to load.</strong> Check your connection and try again.</p><button type="button" class="submit-btn submit-btn--inline submit-btn--light" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
+            <div class="acc-stuck" id="loadProblem" role="alert"><p id="loadProblemWords"><strong>Your account is taking too long to load.</strong> Check your connection and try again.</p><button type="button" class="submit-btn submit-btn--inline submit-btn--light" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
 
             <!-- payment banners sit above every tab -->
             <div id="upgradeOkBanner" class="upgrade-ok" role="status" hidden><strong>You have Pro.</strong> <span id="upgradeOkText"></span></div>
@@ -228,7 +233,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             </div>
 
             <!-- JOBS FOR YOU (assets/job-feed.js): hidden unless the server's switch is on -->
-            <div class="acc-panel" id="feedView" role="tabpanel" aria-labelledby="tabFeed" tabindex="-1"></div>
+            <div class="acc-panel" id="feedView" role="tabpanel" aria-labelledby="tabFeed" tabindex="-1"><div class="feed-sk" aria-hidden="true"><div class="feed-sk__h"><i></i><i></i></div><div class="feed-sk__l"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div></div></div>
 
             <!-- JOBS TAB (assets/jobs-page.js): Add a job, the board (or the empty page); the panel of one card; or the page of one job -->
             <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
@@ -518,15 +523,14 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     try { var saved = await sb.auth.getSession(); savedUser = saved && saved.data && saved.data.session && saved.data.session.user || null; } catch (e) {}
     ATSMemberFetch.who(savedUser && savedUser.id);
     var early = savedUser && !localStorage.getItem('resumegoPendingUpgrade') && !window.__atshackSid ? { id: savedUser.id, reads: startReads(savedUser.id) } : null;
-    var userRes = await sb.auth.getUser();
+    var userRes; try { userRes = await sb.auth.getUser(); } catch (e) { return window.ATSDashStuck(); }      // no answer at all is not "signed out" either
     var user = userRes && userRes.data ? userRes.data.user : null;
     // The API section's address is ?view=api: sign-in and email links use the #hash for themselves. On the page it becomes the API part of Settings.
     var viewParams = new URLSearchParams(window.location.search);
     var wantsApi = window.location.hash === '#api' || viewParams.get('view') === 'api';
     var wantsCancel = viewParams.get('view') === 'cancel';   // the link in the yearly renewal notice: straight to the cancel step
     if (!user && userRes && userRes.error && userRes.error.name === 'AuthRetryableFetchError') {  // no connection is not "signed out"
-        clearTimeout(window.ATSDashSlow);
-        document.getElementById('dashboard').classList.add('is-stuck');
+        window.ATSDashStuck();
         return;
     }
     if (!user) {
@@ -1160,7 +1164,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     document.addEventListener('atshack:tab', keepHeights);
 
     // somebody new with the Jobs tab starts there: the page waits a moment for our server's word about that tab, so Applications is not seen first
-    if (startsHere && !window.location.hash && !document.documentElement.hasAttribute('data-feed')) await Promise.race([feedKnown, new Promise(function(go) { setTimeout(go, 2500); })]);
+    if (startsHere && !window.location.hash && !document.documentElement.hasAttribute('data-feed')) await Promise.race([feedKnown, new Promise(function(go) { setTimeout(go, 8500); })]);
     revealDashboard();
     document.dispatchEvent(new Event('atshack:up'));
     jobsPage.route();
