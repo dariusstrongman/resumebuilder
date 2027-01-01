@@ -526,7 +526,7 @@
       function shut(own) { if (ask_box) { ask_box.remove(); ask_box = null; } f.hidden = false; if (own) { D.tap = null; clean(); f.focus(); } }
       function clean() { tag.remove(); other.remove(); f.classList.remove('is-draft'); }
       function asks() {
-        var t = D.tap, words = el('p', 'ap-tap__q', t.ask), more = el('form', 'ap-tap__more'), what = el('input'), go = el('button', 'jf-second', 'Go on'), said = ''; if (ask_box) ask_box.remove(); tag.textContent = 'One quick question, then we suggest an answer'; f.hidden = true; words.id = f.id || 'apTap' + Object.keys(drafted_).indexOf(k);
+        var t = D.tap, words = el('p', 'ap-tap__q', t.ask), more = el('form', 'ap-tap__more'), what = el('input'), go = el('button', 'submit-btn', 'Go on'), said = ''; if (ask_box) ask_box.remove(); tag.textContent = D.taps.length ? 'One more, then we suggest an answer' : 'One quick question, then we suggest an answer'; f.hidden = true; words.id = f.id || 'apTap' + Object.keys(drafted_).indexOf(k);
         ask_box = el('div', 'ap-tap'); more.hidden = true; what.type = 'text'; what.maxLength = t.more && t.more.max || 60; what.placeholder = t.more && t.more.hint || ''; what.autocomplete = 'off'; go.type = 'submit'; words.id += 'q'; var l = el('label', '', (t.more && t.more.ask || 'On what?') + ' You can leave this empty.'); l.append(what); add(more, l, go);
         more.addEventListener('submit', function (e) { e.preventDefault(); tell(said, what.value.trim()); });
         var end = el('div', 'ap-tap__end'); if (t.skip) end.append(button('jf-plain', 'Skip, just suggest one', function () { tell(t.skip, ''); })); end.append(button('jf-plain', 'Write my own', function () { shut(true); }));
