@@ -171,3 +171,10 @@ export function townLike(q) {
   }
   return best;
 }
+/** The town a person means: as typed, else a larger town typed with a slip, else, when the state is there, a small one ("Terlinga, TX"). place(q), like(q): the two questions to the list of towns. null when there is none. */
+export async function townOf(typed, place, like) {
+  const all = spots(typed); for (const q of all.slice(0, 8)) { const x = await place(q); if (x) return x; }
+  const big = townLike(typed); if (big) return place(big); let best = '', least = 9;
+  for (const q of all.slice(0, 8)) { const [name, state] = q.split(', '); if (!state || name.length < 5) continue; for (const t of await like(name.slice(0, 4) + ', ' + state)) { const d = apart(name.toLowerCase(), t.slice(0, -4).toLowerCase(), 2); if (d <= (name.length < 7 ? 1 : 2) && d < least) { least = d; best = t; } } }
+  return best ? place(best) : null;
+}

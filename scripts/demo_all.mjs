@@ -9,8 +9,7 @@ import { free } from './job_feed/free_world.mjs';
 import { world } from './dashboard_world.mjs';
 import { applyStub } from './job_feed/apply_stub.mjs';
 import { apiStub } from './job_feed/api_stub.mjs';
-import { jobsFor, kindOf, real } from './demo_jobs.mjs';
-import { spots } from '../supabase/functions/_shared/job-feed/sources.mjs';
+import { kindOf, stocker } from './demo_jobs.mjs';
 import { paper } from './dash_people.mjs';
 import { pdfOf } from './invented_pdf.mjs';
 const PORT = +process.argv[2] || 4800, ORIGIN = 'http://127.0.0.1:' + PORT, DAY = 864e5, at = (n = 0) => new Date(Date.now() + n * DAY).toISOString();
@@ -49,7 +48,7 @@ const b64 = (x) => Buffer.from(x).toString('base64');
 const files = (r) => ({ id: r.id, title: r.title, target_role: r.target_role, target_company: r.target_company, resume_text: r.tailored_resume_text, tailored_resume_text: r.tailored_resume_text, resume_pdf_base64: b64(paper(r.tailored_resume_text)), resume_docx_base64: b64(docx(r.tailored_resume_text)), ...(r.cover_letter_text ? { cover_letter_text: r.cover_letter_text, cover_pdf_base64: b64(pdfOf(r.cover_letter_text)), cover_docx_base64: b64(docx(r.cover_letter_text)) } : {}) });
 
 // ---- the person
-const list = await free(), made = new Set(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets;
+const list = await free(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets;
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 function fresh() {
   const id = randomUUID(); me = id; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ['full', 'plain', 'one'] }); api = apiStub({ key: false }); stub.pdf = paper(resumeOf({ title: 'Store Manager', company: '', needs: [] }));
@@ -63,21 +62,12 @@ async function sync() {
 }
 let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, run));
 
-/** Any job title near any US city: its made-up jobs are put in the list the moment it is searched, and the search is told that they belong to it. */
-const familyOf = (t) => 'demo:' + t.toLowerCase().trim(), titlesIn = (p) => (Array.isArray(p.titles) ? p.titles : String(p.title || '').split(/[,;/\n]+/)).map((t) => String(t).trim()).filter((t) => t && real(t)).slice(0, 6);
-async function stock(prefs) {
-  let spot = null; for (const q of spots(prefs.place || '')) { spot = await list.d.rpc('job_feed_place', { q }); if (spot) break; }
-  if (!spot) spot = { name: 'Dallas', state: 'TX', lat: 32.79, lon: -96.77 }; const a = spot.lat, b = spot.lon;
-  const near = (await list.d.sql("select name, state, lat, lon from job_feed_places where name !~ '^\\d' and lat between $1::real - 0.32 and $1::real + 0.32 and lon between $2::real - 0.38 and $2::real + 0.38 order by size desc limit 9", [a, b])).filter((x) => x.name !== spot.name), zip = /^\d/.test(spot.name), towns = zip ? near.length ? near : [{ ...spot, name: 'Downtown' }] : [spot, ...near];
-  for (const t of titlesIn(prefs)) { const key = t.toLowerCase() + '|' + towns[0].name + towns[0].state; if (made.has(key)) continue; made.add(key); const jobs = jobsFor(t, towns, familyOf(t)).map((j) => ({ ...j, id: j.id + (made.size % 1000) * 4e9 })); for (let i = 0; i < jobs.length; i += 200) await list.d.rpc('job_feed_put', { p: jobs.slice(i, i + 200) }); }
-  await list.d.rpc('job_feed_loaded', {});
-}
-const withFamily = async (name, args) => { if (args && args.p && Array.isArray(args.p.families)) args = { ...args, p: { ...args.p, families: [...args.p.families, ...titlesIn({ title: args.p.title || args.p_title || prefsTitle }).map(familyOf)] } }; return list.d.rpc(name, args); };
-let prefsTitle = '';
+/** Any job near any US city: its made-up jobs are put in the list the moment it is searched (demo_jobs.mjs), and the site's own search finds them. */
+const stock = stocker(list.d);
 async function feed(b) {
   await sync();
-  if (b.action === 'save' && b.prefs) { const p = b.prefs; prefsTitle = Array.isArray(p.titles) ? p.titles.join(', ') : p.title || ''; await stock(p); await list.d.sql("update job_feed_days set searches = '{}', job_ids = opened, slots = opened where user_id = $1", [me]); }      // the site stops at 3 different searches a day; the demo does not, so every title can be looked at
-  const r = await list.d.ask(me, b, { rpc: withFamily }); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
+  if (b.action === 'save' && b.prefs) { await stock(b.prefs); await list.d.sql("update job_feed_days set searches = '{}', job_ids = opened, slots = opened where user_id = $1", [me]); }      // the site stops at 3 different searches a day; the demo does not, so every title can be looked at
+  const r = await list.d.ask(me, b); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
 }
 
 // ---- the order server
