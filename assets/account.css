@@ -267,6 +267,4 @@ html[data-view] .account-main:has(.is-loading.is-stuck){display:block!important}
 @media (max-width:760px){.view{height:calc(100vh - 104px);height:calc(100dvh - 104px)}.view__bar{width:calc(100% - 32px)}}
 
 /* Applications (12-30): its own title, the small "Add a job", groups instead of one list. The number on the tab hangs over it, so the tabs never move */
-.apps-none{text-align:center;padding:44px 24px 48px!important}.dash .apps-none h2{margin:0;font:600 26px/1.25 var(--f-disp)}.apps-none p{margin:8px auto 20px;color:var(--ink-2);font-size:17px}.apps-none .btn{min-width:220px;min-height:54px;font-size:18px}
 .acc-body>.find,html[data-feed] .jobs-home .find{display:none}html[data-tab=feed]:not([data-view]):not([data-job]) .acc-body>.find:not([hidden]){display:block}.is-loading #resumesView .last{display:none}
-@media (max-width:640px){.apps-none .btn{width:100%}}

@@ -114,3 +114,8 @@ html[data-applying] body.dash--account{padding-bottom:calc(var(--tabs-h,0px) + v
 .dash :is(.jf-job,.bd-past__go,.acct__menu a,.acct__menu button):active{background:var(--g-tint);transition-duration:.05s}
 @media (hover:hover){.dash :is(.btn,.job-btn,.submit-btn,.jf-second):not(:disabled,[aria-disabled=true],:active):hover{transform:translateY(-1px)}}
 @media (prefers-reduced-motion:reduce){.dash :is(.btn,.job-btn,.submit-btn,.jf-second,.view__back,.bd-tab){transform:none!important}}
+/* 10 resumes for $5 makes sense after the first one: not before (html[data-day], account.html). On a phone everything stands in one row */
+html[data-day] .bar .plan-tag--free{display:none!important}
+@media(max-width:480px){.dash .bar .bar__in{column-gap:10px}.dash .bar .bar__act{gap:8px}.dash .bar__act a.plan-tag--free{padding:0 9px;font-size:13.5px}}
+/* nobody saved a search here yet: while the Jobs tab is on its way, no outline of a list that will not come */
+html[data-first-search] #feedView:has(>[aria-busy=true]):not(:has(.js-win--page))>*{visibility:hidden}

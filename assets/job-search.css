@@ -64,3 +64,12 @@ dialog.js-win::backdrop{background:#11182780}dialog.js-win[open]{animation:js-po
 @media(max-width:900px){.dash .js-box input[type=text]{font-size:16px!important}}
 @media(prefers-reduced-motion:reduce){.js-win *,.js-dial *,dialog.js-win[open]{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.js-side,.js-tags,.js-dial__b,.js-face,.js-tile,.js-switch>i{border:1px solid}.js-bars em{background:Highlight}.js-chips [aria-pressed=true] .js-face,.js-seg [aria-pressed=true] .js-face{outline:2px solid Highlight}}
+
+/* the first search of a new person: one narrow block in the middle of the page, in the upper half of the free height. Title, two boxes, one button; the rest under More choices */
+html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page){display:block;width:min(480px,100%);margin-inline:auto;padding-top:clamp(0px,11vh,130px)}
+html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf-head{display:block;padding:0;margin-bottom:20px}html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf-head h1{font-size:30px}html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf-head p{margin:6px 0 0;font-size:16px}
+.js-win--page .js-box{max-width:none;overflow:visible}.js-win--page .js-mid{display:block}.js-win--page .js-form{overflow:visible;padding:6px 24px 0}.js-win--page .js-form>section{padding:16px 0 0;border:0}.js-win--page .js-more{margin-top:10px;border:0;color:var(--ink-2);font-weight:600}
+.dash .js-win--page .js-tags,.dash .js-win--page input.js-place{min-height:48px}.dash .js-win--page :is(.js-tags input[type=text],input.js-place){font-size:16px}
+.js-win--page .js-foot{min-height:0;padding:8px 24px 24px;border:0}.js-win--page .js-foot .g-btn{flex:1;min-height:50px;font-size:16px}.js-win--page .js-box>.jf-bad{border:0;padding:0 24px 12px}
+.js-else{margin:18px 0 0;color:var(--ink-2);font-size:15px;line-height:1.5;text-align:center}.dash .js-else a{display:inline-block;padding:10px 0;margin:-10px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+@media(max-width:900px){html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page){padding-top:clamp(0px,4vh,40px)}html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf-head h1{font-size:26px}.js-win--page .js-form{padding:4px 18px 0}.js-win--page .js-foot{padding:8px 18px 18px}}

@@ -112,7 +112,7 @@
         });
         draw(); return { node: wrap, take: take, draw: draw };
       }
-      var s1 = part('What job?'), wanted = text('', 400, 'Add a job'), ideas = el('p', 'js-ideas'), badTitle = field('title', wanted), jobs = tagged({ name: 'title', whole: function () { return s1; }, label: 'Your job titles', input: wanted, list: function () { return d.titles; }, set: function (l) { d.titles = l; }, most: 6, tooMany: 'titles', tooLong: 'long', first: 'Like store manager', more: 'Add another job', after: drawIdeas });
+      var s1 = part(had ? 'What job?' : 'Job title'), wanted = text('', 400, 'Add a job'), ideas = el('p', 'js-ideas'), badTitle = field('title', wanted), jobs = tagged({ name: 'title', whole: function () { return s1; }, label: 'Your job titles', input: wanted, list: function () { return d.titles; }, set: function (l) { d.titles = l; }, most: 6, tooMany: 'titles', tooLong: 'long', first: 'Like store manager', more: 'Add another job', after: drawIdeas });
       add(s1, jobs.node, badTitle, ideas); wanted.addEventListener('input', function () { label(wanted.value.trim() || !shown ? null : shown.total); });      // typed but not yet a tag: the button takes it along
       function drawIdeas() {
         var l = also.filter(function (t) { return !d.titles.some(function (x) { return same(x, t); }); }); ideas.hidden = !l.length || d.titles.length > 5; if (ideas.hidden) return; ideas.replaceChildren(el('span', '', 'Your resume also fits:'));
@@ -120,12 +120,12 @@
       }
 
       // ---- where
-      var s2 = part('Where?'), place = text('City or ZIP code', 80, 'City or ZIP code'), towns = el('datalist'), badPlace = field('place', place), empty = el('p', 'js-amber', 'Add a city or ZIP code to see jobs near you.'), sides = group('js-seg js-seg--wide', 'Near you or remote'), far = el('div', 'js-far'); towns.id = id('towns'); place.setAttribute('list', towns.id); place.value = d.place; place.className = 'js-place';
+      var s2 = part(had ? 'Where?' : 'City or ZIP code'), place = text(had ? 'City or ZIP code' : 'Like Dallas, TX', 80, 'City or ZIP code'), towns = el('datalist'), badPlace = field('place', place), empty = el('p', 'js-amber', 'Add a city or ZIP code to see jobs near you.'), sides = group('js-seg js-seg--wide', 'Near you or remote'), far = el('div', 'js-far'); towns.id = id('towns'); place.setAttribute('list', towns.id); place.value = d.place; place.className = 'js-place';
       [['no', 'Near me'], ['also', 'Near me and remote'], ['only', 'Only remote']].forEach(function (x) { var b = hit('', x[1], function () { if (d.remote === x[0]) return; d.remote = x[0]; glide(s2, where); wrong(''); moved(0); }); b.dataset.c = x[0]; sides.append(b); });
       var miles = dial({ name: 'miles', label: 'How far', value: d.miles, min: 1, max: 250, slide: 150, after: 'miles', change: function (v) { d.miles = v; moved(); } }), four = group('js-chips', 'How far'), fourBox = add(el('div'), el('h3', '', 'How far'), four);
-      add(s2, place, towns, badPlace, empty, sides, add(far, miles.node, fourBox));
+      add(s2, place, towns, badPlace, empty, had && sides, had && add(far, miles.node, fourBox)); if (!had) add(far, miles.node, fourBox);
       function where() {      // only remote: the city and the distance are not shown at all, and what was typed comes back when they switch back
-        var only = d.remote === 'only'; place.hidden = far.hidden = only; if (only) badPlace.hidden = true; empty.hidden = only || !!d.place || !uses('nowhere'); sides.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.remote)); });
+        var only = d.remote === 'only'; if (!had) s2.hidden = only; place.hidden = far.hidden = only; if (only) badPlace.hidden = true; empty.hidden = only || !!d.place || !uses('nowhere'); sides.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.remote)); });
       }
       function choice(g, all, on, press) { g.replaceChildren(); all.forEach(function (x) { var b = hit('', x[1], function () { press(x[0]); g.querySelectorAll('button').forEach(function (e, i) { e.setAttribute('aria-pressed', String(on(all[i][0]))); }); moved(0); }); b.setAttribute('aria-pressed', String(on(x[0]))); g.append(b); }); return g; }
       var asked, lastTown = ''; place.addEventListener('input', function () {
@@ -145,21 +145,23 @@
 
       // ---- more filters
       var more = button('js-more', null, function () { var on = more.getAttribute('aria-expanded') !== 'true'; unfold(on); if (on) setTimeout(function () { if (win.isConnected && !extra.hidden) fold.scrollIntoView({ block: fold.offsetHeight > fields.clientHeight ? 'start' : 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); }, still.matches ? 0 : 280); }), moreWord = el('span'), moreN = el('span', 'js-n'), fold = el('div', 'js-fold'), extra = el('div', 'js-extra'), hide = text('A company or a word in the job title', 200, 'Hide a company or a word in the job title'), badHide = field('never', hide); more.append(moreWord, moreN, arrow()); extra.id = id('more'); more.setAttribute('aria-controls', extra.id); fields.append(more, fold); fold.append(extra);
+      var parts_ = [];
       function set() { return [d.hours, d.level, d.never].filter(function (x) { return x.length; }).length + (d.days ? 1 : 0); }
-      function unfold(on) { more.setAttribute('aria-expanded', String(on)); moreWord.textContent = (on ? 'Fewer' : 'More') + ' filters'; glide(fold, function () { extra.hidden = !on; }); }
+      function unfold(on) { more.setAttribute('aria-expanded', String(on)); moreWord.textContent = (on ? 'Fewer' : 'More') + (had ? ' filters' : ' choices'); glide(fold, function () { extra.hidden = !on; }); }
       function flip(l, v) { var i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); }
       var hoursG = group('js-chips', 'Hours'), daysG = group('js-chips', 'Posted'), levelG = group('js-chips', 'Level'), never = tagged({ name: 'never', label: 'What we never show', input: hide, cls: 'js-no', list: function () { return d.never; }, set: function (l) { d.never = l; }, most: 30, tooMany: 'never', tooLong: 'never', first: 'A company or a word in the job title' });
       function filters() {
         choice(hoursG, HOURS, function (v) { return d.hours.indexOf(v) >= 0; }, function (v) { flip(d.hours, v); }); choice(daysG, DAYS, function (v) { return d.days === v; }, function (v) { d.days = v; }); choice(levelG, LEVEL, function (v) { return d.level.indexOf(v) >= 0; }, function (v) { flip(d.level, v); }); never.draw();
       }
-      [['Hours', hoursG], ['Posted', daysG], ['Level', levelG], ['Never show me', never.node, badHide]].forEach(function (x, i) { extra.append(add(el('section', i > 2 ? 'is-whole' : ''), el('h3', '', x[0]), x[1], x[2])); }); filters();
+      [['Hours', hoursG], ['Posted', daysG], ['Level', levelG], ['Never show me', never.node, badHide]].forEach(function (x, i) { parts_[i] = add(el('section', i > 2 ? 'is-whole' : ''), el('h3', '', x[0]), x[1], x[2]); extra.append(parts_[i]); }); filters();
 
       // ---- what it finds, live
       var number = el('strong', 'js-side__n'), sum = function (v) { number.dataset.n = v; }, bars = el('div', 'js-bars'), tip = el('div', 'js-tip'), note = el('p', 'js-note'), top = el('div', 'js-top'), oops = el('p', 'jf-bad'), go = el('button', 'g-btn g-btn--main', ''), over = button('js-link', 'Start over', again), kept = el('p', 'js-kept'), keptToo = null; go.type = 'submit'; oops.hidden = true; oops.setAttribute('role', 'alert');
       [bars, tip, note].forEach(function (x) { x.hidden = true; }); add(side, el('p', '', 'Jobs that fit'), number, bars, tip, note, top);
       kept.append(had ? 'We keep this search for next time. ' : 'We keep your search for your next visit. You can change or clear it here at any time.'); if (had) keptToo = add(el('p', 'js-kept--low'), button('js-link', 'Clear my search', clear));      // a phone has no room for it beside the button: there it stands at the end
-      add(foot, over, kept, go); var x_ = had && hit('js-x', '\u00D7', function () { shut(); }); if (x_) x_.setAttribute('aria-label', 'Close');
-      add(box, had && add(el('header'), title, x_), add(el('div', 'js-mid'), add(fields, keptToo), side), oops, foot, live); win.append(box); if (had) win.setAttribute('aria-labelledby', title.id);
+      if (had) add(foot, over, kept); add(foot, go); if (!had) { extra.prepend(add(el('section', 'is-whole'), el('h3', '', 'Near you or remote'), sides, far), add(s3, null)); s3.className = 'is-whole'; }      // the first search asks for two things. Everything else waits under More choices
+       var x_ = had && hit('js-x', '\u00D7', function () { shut(); }); if (x_) x_.setAttribute('aria-label', 'Close');
+      add(box, had && add(el('header'), title, x_), add(el('div', 'js-mid'), add(fields, keptToo), had && side), oops, foot, live); win.append(box); if (had) win.setAttribute('aria-labelledby', title.id);
 
       var shown = null, lost = false, asking = false, again_ = false, timer = 0, dim = 0, dead = false, saving = false, asks = 0, rev = 0;      // shown: the last answer on the page. lost: the server does not find the place
       function prefs() {
@@ -204,7 +206,7 @@
         else if (!r.total) top.append(el('p', '', !d.titles.length ? 'Add a job to see what fits.' : !d.place && d.remote !== 'only' ? 'Add a city to see jobs near you.' : d.remote === 'only' ? 'No remote jobs like this right now. Try Near me and remote.' : 'Nothing fits this right now. Try a wider search.')); else top.hidden = true;
       }
       function able() {      // what the server can do is known now: only then are the count, the filters and any distance there
-        var c = uses('count'); box.classList.toggle('is-plain', !!knows && !c); side.hidden = !!knows && !c; more.hidden = fold.hidden = !uses('filters'); keep.hidden = !uses('filters'); most.hidden = !knows || uses('filters'); miles.node.hidden = !!knows && !uses('miles'); fourBox.hidden = !miles.node.hidden;
+        var c = uses('count'); box.classList.toggle('is-plain', !!knows && !c); side.hidden = !!knows && !c; more.hidden = fold.hidden = had && !uses('filters'); parts_.forEach(function (x) { x.hidden = !uses('filters'); }); keep.hidden = !uses('filters'); most.hidden = !knows || uses('filters'); miles.node.hidden = !!knows && !uses('miles'); fourBox.hidden = !miles.node.hidden;
         if (!fourBox.hidden) { if (FAR.indexOf(d.miles) < 0) d.miles = FAR.reduce(function (a, b) { return Math.abs(b - d.miles) < Math.abs(a - d.miles) ? b : a; }); choice(four, FAR.map(function (x) { return [x, x + ' miles']; }), function (v) { return d.miles === v; }, function (v) { d.miles = v; }); } where(); if (!shown) label(null);
       }
 
@@ -216,9 +218,10 @@
         e.preventDefault(); if (go.disabled) return; oops.hidden = true; if (wanted.value.trim() && !jobs.take()) return wanted.focus(); if (hide.value.trim() && !never.take()) return hide.focus();
         if (!d.titles.length || d.titles.length === 1 && d.titles[0].length < 2) return stop('title'); if (d.remote !== 'only' && !d.place && (d.remote === 'no' || !uses('nowhere'))) return stop('place', 'nowhere'); if (!money.ok()) { money.bad(WRONG.pay); return money.input.focus(); } if (!miles.ok()) { miles.bad(WRONG.miles); return miles.input.focus(); } wrong('');
         saving = true; clearTimeout(timer); label(null);
-        var q = prefs(); try { await h.ask({ action: 'save', prefs: q }); if (dead) return; gone(); h.saved(q); }
+        var q = prefs(); try { await h.ask({ action: 'save', prefs: q }); if (dead) return; gone(); known_(); h.saved(q); }
         catch (x) { if (dead) return; saving = false; label(shown ? shown.total : null); if (x.why === 'titles') stop('title', 'titles'); else if (bad[x.why]) stop(x.why); else if (x.why === 'miles') { miles.bad(WRONG.miles); miles.input.focus(); } else { oops.textContent = x.why === 'sign-in' ? 'Not saved: you were signed out. Sign in again in another tab, then press the button again.' : 'Not saved. Try again in a minute.'; oops.hidden = false; } }
       });
+      function known_() { document.documentElement.removeAttribute('data-first-search'); try { var i = root.ATSMe && root.ATSMe.id; if (i) localStorage.setItem('atsSearch', i); } catch (e) {} }      // from now on the Jobs tab waits for a list
       function gone() { if (dead) return; dead = true; clearTimeout(timer); clearTimeout(dim); clearTimeout(asked); root.removeEventListener('hashchange', away); if (win.open) win.close(); if (had) { win.remove(); var s = document.getElementById('searchHost'); if (s && !s.firstChild) s.hidden = true; } if (open === me) open = null; }
       function shut() { if (saving || dead) return; gone(); (h.close || h.cancel)(); }
       function away() { if (!/^#?feed(\/|$)/.test(root.location.hash.slice(1)) && root.location.hash) shut(); }      // Back, or a link: the panel does not stay over another page
@@ -232,7 +235,8 @@
       if (had) {
         var into = document.getElementById('searchHost') || document.body; into.hidden = false; into.append(win); win.addEventListener('cancel', function (e) { e.preventDefault(); shut(); }); var down = null; win.addEventListener('pointerdown', function (e) { down = e.target; }); win.addEventListener('click', function (e) { if (e.target === win && down === win) shut(); });
         win.showModal(); title.focus({ preventScroll: true }); root.addEventListener('hashchange', away);
-      } else { head.replaceChildren(el('h1', '', 'Find jobs that fit you'), el('p', '', 'Tell us once. We find open jobs and check each one against your resume.')); body.replaceChildren(win); }
+      } else { var me_ = root.ATSMe && root.ATSMe.name ? root.ATSMe.name.trim().split(/\s+/)[0] : '', plan_ = root.__atsPlan || {}, other_ = el('p', 'js-else', 'Already have a job posting? '), to_ = el('a', '', 'Tailor your resume to it' + (plan_.pro && plan_.proLeft > 0 || plan_.packCredits > 0 ? '' : ', $1')); to_.href = '/tailor/'; other_.append(to_); head.replaceChildren(el('h1', '', (me_ && me_.length < 16 ? 'Hi ' + me_ + ', find' : 'Find') + ' jobs that fit you'), el('p', '', 'Tell us the job and the city. We show you who is hiring.')); body.replaceChildren(win, other_); }
+      if (had) known_();
       if (uses('count') || !knows) { if (d.titles.length) ask(); else { settle(); if (knows) paint({ total: 0, types: [], jobs: [] }); else top.replaceChildren(el('p', '', 'Add a job to see what fits.')); } }
     }
     // a saved search as the server takes it: its filters stand beside the rest, not in a part of their own

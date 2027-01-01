@@ -694,8 +694,7 @@ function chooseIncoming(checked, graded, saved) {
     .map(normalize).some((resume) => resume && (incomingText || fileOnly) && resume !== incomingText);
   const hasDifferentPosting = posting && normalize(job.value) && normalize(job.value) !== normalize(posting);
   let returnFocus;
-  // whole: the person just gave both, the job and the resume, and pressed the button (assets/first-day.js). There is nothing to ask
-  if (!incoming.whole && (hasDifferentResume || hasDifferentPosting)) {
+  if (hasDifferentResume || hasDifferentPosting) {
     returnFocus = document.activeElement === document.body
       ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
       : document.activeElement;
@@ -712,12 +711,6 @@ function chooseIncoming(checked, graded, saved) {
     applyMode();
   }
   if (fileOnly) {
-    if (posting) {      // a file and its posting: both come over
-      jobLink = null;
-      job.value = posting;
-      job.dispatchEvent(new Event('input', { bubbles: true }));
-      saveDraft();
-    }
     returnFocus?.focus({ preventScroll: true });
     readFile(incoming.file).catch(() => {});
     return;

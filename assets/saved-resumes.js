@@ -814,10 +814,7 @@
     }
     function show(name, make) { if (state === name) return; state = name; body.replaceChildren(make()); }
     function firstStep() {
-      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Upload my resume'); go.href = '/tailor/';
-      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Upload your resume and add the job posting. You get a PDF and a Word file made for that job.'), go);
-      if (str(o.plan) && !/^pro/i.test(str(o.plan))) words.append(el('p', 'svr-empty__note', '$1 resumes arrive by email. Pro saves them here too.'));
-      e.append(words, picture('', true)); return e;
+      var e = el('div', 'svr-empty svr-empty--none'), go = el('a', 'svr-btn svr-btn--main', 'Make a resume'); go.href = '/tailor/'; e.append(el('h3', '', 'No resumes yet'), go); return e;
     }
     function draw() {
       if (dead) return;
