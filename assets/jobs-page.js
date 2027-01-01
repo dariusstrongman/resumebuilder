@@ -265,7 +265,19 @@
     // nothing applied, saved or sent yet: the same page with its columns at 0 and one line over them (#jobsEmpty). Without the list (no Pro) the line stands under Add a job
     var emptyBox = $('jobsEmpty'); if (o.open) $('boardOver').append(emptyBox); else { emptyBox.classList.add('apps-none--alone'); $('emptyTitle').textContent = 'Keep every job in one list.'; var toPlan = el('a', '', 'See your plan'); toPlan.href = '#plan'; $('emptySay').replaceChildren((root.ATS_APPLY_LAUNCHED && root.ATSAuto ? root.ATSAuto.lead + ' ' + root.ATSAuto.scope() + ' Each job stands here with its resume, its stage and a day to follow up.' : 'Automatic tracking and reminders: each job with its resume, its stage and a day to follow up.') + ' It is part of Pro. ', toPlan);      /* never "No applications yet": somebody who applied on a company's own page would read that we lost it */ $('addPart').after(emptyBox); }
     var none_ = false, still_ = false, askedKept = false; function bare(none) { none_ = none; still_ = still_ || none; emptyBox.hidden = !none; $('boardOver').classList.toggle('is-none', none); sayAuto.classList.toggle('is-quiet', (none || still_ && matchMedia('(max-width:900px)').matches) && sayAuto.textContent === SAID); if (none || !$('jobsReal').hidden || !$('jobsTrouble').hidden) { document.documentElement.removeAttribute('data-bare'); try { localStorage.setItem('atsBare', none ? '1' : '0'); } catch (e) {} } $('emptyFind').textContent = document.documentElement.hasAttribute('data-feed') ? 'Find a job' : 'Add a job'; }
-    function drawList() {
+    // what companies wrote (assets/reply-mail.js), over the board: who, what for, the first lines. Only while the person uses an address where replies are tracked
+    var mails_ = document.createElement('section'), mailsAll = false, mailsWas = ''; mails_.className = 'g-card rm'; mails_.hidden = true; mails_.setAttribute('aria-labelledby', 'rmH'); $('boardOver').prepend(mails_); document.addEventListener('atshack:reply', function () { drawMails(); });
+    function drawMails() {
+      var R = root.ATSReplyMail, all = R ? R.list() : [], on = !!R && (all.length || R.use() && R.sent()), k = JSON.stringify([all, mailsAll, on && R.address()]); mails_.hidden = !on; if (!on || k === mailsWas) return; mailsWas = k;
+      function e(t, c, w) { var x = document.createElement(t); if (c) x.className = c; if (w) x.textContent = w; return x; }
+      var h = e('h2', 'g-h2', 'Replies'), top = e('div', 'rm__h'), ul = e('ul'); h.id = 'rmH'; h.tabIndex = -1; top.append(h, e('span', '', all.length ? 'Also sent to ' + R.home(R.address()) : '')); mails_.replaceChildren(top); if (!all.length) return void mails_.append(e('p', 'rm__no', 'No company has written yet. Replies show here, and we send them on to ' + R.home(R.address()) + '.'));
+      all.slice(0, mailsAll ? 99 : 2).forEach(function (m) {
+        var li = e('li'), a = e('a', 'rm__t', m.company), logo = e('span', 'bc__logo', root.ATSTile.letter(m.company)), w = e('div'), l1 = e('div', 'rm__1'); logo.setAttribute('aria-hidden', 'true'); a.href = '#jobs/' + m.id; a.dataset.key = 'mail-' + m.id + m.kind; a.setAttribute('aria-label', m.company + ', ' + m.title + ': open the application');
+        l1.append(a, e('span', 'rm__k rm__k--' + m.kind, { received: 'Got it', question: 'Question', interview: 'Interview', offer: 'Offer', no: 'Not selected' }[m.kind] || 'Email'), e('span', 'rm__w', stamp(new Date(m.at)))); w.append(l1, e('p', 'rm__s', m.title), e('p', 'rm__b', m.subject)); if (m.first) w.append(e('p', 'rm__f', m.first)); w.append(e('p', 'rm__s', [m.name, m.domain].filter(Boolean).join(', '))); li.append(logo, w); ul.append(li);
+      });
+      mails_.append(ul); if (all.length > 2) { var b = e('button', 'jobs-more rm__m', mailsAll ? 'Show fewer' : 'Show all ' + all.length); b.type = 'button'; b.addEventListener('click', function () { mailsAll = !mailsAll; drawMails(); mails_.querySelector('.rm__m').focus({ preventScroll: true }); }); mails_.append(b); }
+    }
+    function drawList() { drawMails();
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
       var jobs = o.open && !bad ? store.jobs().filter(function (j) { return !have[j.id]; }) : [], past = jobs.filter(function (j) { return j.stage === 'closed' || quiet(j); }), open_ = jobs.filter(function (j) { return past.indexOf(j) < 0; }), on = o.open && !bad && !waiting, none = on && !(jobs.length + flying.length + asks.length + (noPro ? went.length : 0)); bare(none || !o.open && !bad && !o.resumes().length);
       listPart.hidden = !on && !bad && !waiting; listPart.classList.toggle('is-behind', !!picture); listPart.classList.toggle('is-wait', waiting && !bad && !picture); $('jobsTrouble').hidden = !bad; $('jobsReal').hidden = !on; if (!on) { if (!waiting || bad) count(0); if (!picture) { facts([]); saying([], false); } }      // still waiting: the number of the last visit stays
@@ -354,7 +366,7 @@
       P.open(Object.assign({ link: M.webLink(j.url) || '' }, ours, { id: j.id, title: titleOf(j), company: j.title ? j.company : '', job: j }), {
         host: panel, close: leavePanel, words: noPro && !ours && !gave ? { sent: 'Applied', used: 'What you used' } : null, save: function (id, c) { fresh[id] = Date.now(); return store.save(id, c); }, told: function (what, day, words) { news(store.get(j.id) || j, what, day, words); },
         copy: C.copy, resume: C.resume, picture: C.picture, paper: ours && applying.paper, kept: gave && !(ours && ours.copy) ? gave.rows : null, resumeOf: res ? { name: o.nameOf(res).main, letter: o.hasLetter(res.id), open: function () { o.show(res.id); } } : null,
-        facts: function () { return JSON.stringify([askSent, today(), matchOn, res && res.id, late7(j), !!applying, note_ === j.id]); }, top: function (node) { topOf(j, node); }, end: function (node) { endOf(j, node, gave); }
+        facts: function () { return JSON.stringify([askSent, today(), matchOn, res && res.id, late7(j), !!applying, note_ === j.id, wrote_(j)]); }, top: function (node) { topOf(j, node); }, end: function (node) { endOf(j, node, gave); }
       });
     }
     function go_(words, press, key, main) { var x = button('job-btn' + (main ? ' bc__go' : ''), words, function () { press(x); }); x.dataset.key = key; return x; }
@@ -362,12 +374,14 @@
     function off_(words, url, main) { var a = to_(words, url, 'out', main); a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
     function acts_(list) { var r = el('div', 'pn-acts'); list.forEach(function (n) { if (n) r.append(n); }); return r; }
     function boxOf(node, name, words, list) { var b = el('div', 'pn-box pn-box--top'); if (name) b.append(el('b', '', name)); if (words) b.append(el('p', '', words)); if (list) b.append(acts_(list)); node.append(b); return b; }
+    function wrote_(j) { return root.ATSReplyMail ? root.ATSReplyMail.said(j.id) : null; }      // what the company's email said (assets/reply-mail.js)
     // what stands right under the chip
     function topOf(j, node) {
+      var wrote = wrote_(j); if (wrote) boxOf(node, wrote.head, wrote.who + ', ' + new Date(wrote.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + (wrote.subject ? ': \u201c' + wrote.subject + '\u201d' : '') + '. The email is in your inbox, ' + wrote.inbox + '.' + (wrote.first ? ' It starts: \u201c' + wrote.first + '\u201d' : ''));
       var d = M.dueOf(j, today()), k = doFor(j), url = M.webLink(j.url);
       if (asked(j)) boxOf(node, 'They asked a question', 'Answer it where they asked, in your email or on their page. Then tell us.', [go_('I answered', function () { answered(j); }, 'answered', true)]);
       else if (d && d.kind !== 'interview') boxOf(node, dueWords(j, d), '', [(function () { var a = to_('Write it', hash(j.id), 'write', true); a.dataset.email = '1'; return a; })(), go_('Done', function () { doneWith({ job: j, due: d }); }, 'done')]);
-      else if (late7(j)) followUp(j, node);
+      else if (late7(j) && !(wrote && wrote.kind !== 'received')) followUp(j, node);
       else if (j.follow_up && j.stage !== 'closed') { var p = el('p', 'pn-soft', 'We remind you here on ' + sayDay(j.follow_up) + '.'); p.style.marginTop = '12px'; node.append(p); }
       if (j.stage !== 'saved') return;
       if (askSent === j.id) boxOf(node, 'Did you apply?', '', [go_('Yes', function () { told(j, { stage: 'applied', applied: today() }, noPro ? 'Moved to Applied.' : 'Moved to Sent.'); }, 'yes', true), go_('Not yet', function () { askSent = ''; drawPanel(); }, 'no')]);

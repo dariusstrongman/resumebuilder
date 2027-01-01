@@ -232,6 +232,8 @@
           if (mines[id] !== p || p.out) return; p.tailoring = false; job.tailor = false; p.from = ''; paint();
         }
         var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p || p.out) return;
+        // the address where companies reply, when they use one (assets/reply-mail.js): the copy of the resume that goes out carries it, so form and resume say the same
+        var R_ = root.ATSReplyMail, at_ = R_ && R_.use() && o.copy ? await R_.next() : null; if (at_ && at_.address && at_.tracked) { var c_ = await o.copy(job.resume, at_.address); if (c_.file && c_.text) got = [c_.file, c_.text]; if (mines[id] !== p || p.out) return; }
         p.file = got[0]; p.text = String(got[1]).slice(0, 50000);      // of a very long resume the first pages are enough to read from. The file goes whole
         p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
         p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
@@ -241,7 +243,7 @@
     function onPaper(text) { var g = fromResume(text), r = {}; if (g.email) r.email = g.email; if (g.phone) r.phone = g.phone; return r; }
     function differs(rows) {
       return [['email', /^e-?mail\b/i, function (v) { return flat(v); }], ['phone', /^(mobile |cell )?phone\b/i, function (v) { return String(v).replace(/\D/g, '').slice(-10); }]].map(function (k) {
-        var own = me && me.profile && me.profile[k[0]], row = rows.filter(function (r) { return k[1].test(r[0]) && r[1]; })[0]; return own && row && k[2](own) !== k[2](row[1]) ? 'This resume says ' + row[1] + '. Your setup says ' + own + '. We send the one on the resume.' : ''; }).filter(Boolean);
+        var own = me && me.profile && me.profile[k[0]], row = rows.filter(function (r) { return k[1].test(r[0]) && r[1]; })[0]; return own && row && k[2](own) !== k[2](row[1]) && !(k[0] === 'email' && root.ATSReplyMail && root.ATSReplyMail.mine(row[1])) ? 'This resume says ' + row[1] + '. Your setup says ' + own + '. We send the one on the resume.' : ''; }).filter(Boolean);
     }
     // one word where they asked for more: a hint, never a stop, and never written for them
     function thin(r) { var a = String(r[1]).trim(), when = /\b(availab\w*|days|shifts?|schedule)\b/i.test(r[0]); return /^[\p{L}'\u2019-]{2,20}[.!]?$/u.test(a) && !/^(yes|no|none|n\/?a|decline|never)[.!]?$/i.test(a) && (when && /\b(what|which|describe|tell|list|please|your)\b/i.test(r[0]) || /\b(describe|explain|tell us|why|in detail)\b/i.test(r[0])) ? when ? 'They asked for days and shifts. Add more?' : 'They asked for a description. Add more?' : ''; }

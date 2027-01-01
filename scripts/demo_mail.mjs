@@ -41,20 +41,23 @@ iframe{display:block;width:100%;height:520px;border:0}
 </style></head><body><main><header><h1>Their emails</h1>
 <fieldset><legend>Shown on</legend><label><input type="radio" name="on" value="computer"><span>Computer</span></label><label><input type="radio" name="on" value="phone"><span>Phone</span></label></fieldset>
 <fieldset><legend>Colors</legend><label><input type="radio" name="look" value="light"><span>Light</span></label><label><input type="radio" name="look" value="dark"><span>Dark</span></label></fieldset></header>
-<nav aria-label="Emails">${LIST.map((m) => `<a href="?mail=${m.id}" data-id="${m.id}"><b>${esc(m.subject(p))}</b><small>${m.when}</small></a>`).join('')}</nav>
-<div id="stage"><div id="scale"><div id="win"><div id="top"><img src="/assets/brand/icon.svg" alt=""><div><b id="sub"></b><small>ATSHack, to ${esc(p.email)}</small></div></div><iframe id="mail" title="The email"></iframe></div></div></div>
+<nav aria-label="Emails">${(p.more || []).map((m) => `<a href="?mail=${m.id}" data-id="${m.id}" data-from="${esc(m.from)}"><b>${esc(m.subject)}</b><small>${esc(m.from)}</small></a>`).join('')}${LIST.map((m) => `<a href="?mail=${m.id}" data-id="${m.id}"><b>${esc(m.subject(p))}</b><small>${m.when}</small></a>`).join('')}</nav>
+<div id="stage"><div id="scale"><div id="win"><div id="top"><img src="/assets/brand/icon.svg" alt=""><div><b id="sub"></b><small><span id="from">ATSHack</span>, to ${esc(p.email)}</small></div></div><iframe id="mail" title="The email"></iframe></div></div></div>
 <p id="not"><span id="same">We have no dark version of this email, so it is shown as it is.<br></span>Nothing is sent. Receipts, sign-up checks and code emails are not shown: their words are kept elsewhere.</p></main>
 <script>(function(){var q=new URLSearchParams(location.search),st=document.getElementById('stage'),sc=document.getElementById('scale'),win=document.getElementById('win'),fr=document.getElementById('mail'),links=[].slice.call(document.querySelectorAll('nav a')),mem={};
 try{mem=JSON.parse(sessionStorage.getItem('demo:mail')||'{}')}catch(e){}
-var has=function(v,all,or){return all.indexOf(v)<0?or:v},now={mail:has(q.get('mail')||mem.mail,links.map(function(a){return a.dataset.id}),'welcome'),on:has(q.get('on')||mem.on,['computer','phone'],innerWidth<700?'phone':'computer'),look:has(q.get('look')||mem.look,['light','dark'],'light')},was='';
+var has=function(v,all,or){return all.indexOf(v)<0?or:v},now={mail:has(q.get('mail')||mem.mail,links.map(function(a){return a.dataset.id}),links[0].dataset.id),on:has(q.get('on')||mem.on,['computer','phone'],innerWidth<700?'phone':'computer'),look:has(q.get('look')||mem.look,['light','dark'],'light')},was='';
 function fit(){try{var d=fr.contentDocument;if(d&&d.body&&d.body.firstElementChild){fr.style.height='0';fr.style.height=d.documentElement.scrollHeight+'px'}}catch(e){}var k=Math.min(1,st.clientWidth/win.offsetWidth);sc.style.transform=k<1?'scale('+k+')':'';st.style.height=k<1?win.offsetHeight*k+'px':'';st.style.justifyContent=k<1?'flex-start':''}
-function draw(){links.forEach(function(a){var on=a.dataset.id===now.mail;if(on){a.setAttribute('aria-current','true');document.getElementById('sub').textContent=a.querySelector('b').textContent}else a.removeAttribute('aria-current');a.href='?mail='+a.dataset.id+'&on='+now.on+'&look='+now.look});
+function draw(){links.forEach(function(a){var on=a.dataset.id===now.mail;if(on){a.setAttribute('aria-current','true');document.getElementById('sub').textContent=a.querySelector('b').textContent;document.getElementById('from').textContent=a.dataset.from||'ATSHack'}else a.removeAttribute('aria-current');a.href='?mail='+a.dataset.id+'&on='+now.on+'&look='+now.look});
 ['on','look'].forEach(function(n){document.querySelector('input[name='+n+'][value='+now[n]+']').checked=true});win.className=now.on+' '+now.look;document.getElementById('same').hidden=now.mail==='welcome'||now.look==='light';var to='/demo-mail/'+now.mail+'?look='+now.look;if(to!==was){was=to;fr.contentWindow.location.replace(to)}fit();history.replaceState(null,'','?mail='+now.mail+'&on='+now.on+'&look='+now.look);try{sessionStorage.setItem('demo:mail',JSON.stringify(now))}catch(e){}}
 links.forEach(function(a){a.addEventListener('click',function(e){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();now.mail=a.dataset.id;draw();if(innerWidth<700)st.scrollIntoView({block:'start'})})});
 document.addEventListener('change',function(e){if(e.target.name in now){now[e.target.name]=e.target.value;draw()}});fr.addEventListener('load',fit);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);draw()})()</script></body></html>`;
 
 /** the demo's answer for its email pages, or null: p = { email, first, role } */
+const letter = (x, dark) => `<!doctype html><meta charset="utf-8"><body style="margin:0;padding:26px 24px;font:16px/1.6 system-ui,sans-serif;background:${dark ? '#10151F' : '#fff'};color:${dark ? '#F2F4F8' : '#0D1526'}"><div style="white-space:pre-line;overflow-wrap:anywhere">${esc(x.text)}</div></body>`;
+/** p.more: what the demo's mailbox passed on or sent (demo_replies.mjs): { id, from, subject, text, when } */
 export function demoMail(path, look, p) {
+  const own = (p.more || []).find((x) => path === '/demo-mail/' + x.id); if (own) return { body: letter(own, look === 'dark') };
   if (path === '/demo-mail') return { body: page(p) };
   const m = /^\/demo-mail\/(\w+)$/.exec(path); return m && LIST.some((x) => x.id === m[1]) ? { body: mail(m[1], p, look === 'dark') } : null;
 }

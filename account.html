@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/assets/account.css?v=1231new">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231walk2"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231walk2"><link rel="stylesheet" href="/assets/apps-board.css?v=0101mail">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=0101did">
@@ -44,9 +44,9 @@
     };
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1231dash', 'apply.js': '0101auto', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '0101remote', 'job-search.css': '0101remote', 'job-feed.js': '0101did2', 'job-feed.css': '0101did2', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101auto', 'autopilot-page.css': '0101auto', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '0101auto', 'settings-page.js': '0101auto', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231critic', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'apply-calls.js': '0101mail', 'apply.js': '0101mail', 'better-wording.js': '1231dash', 'answers-page.js': '0101mail', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '0101remote', 'job-search.css': '0101remote', 'job-feed.js': '0101did2', 'job-feed.css': '0101did2', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101mail', 'autopilot-page.css': '0101mail', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '0101auto', 'settings-page.js': '0101mail', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '0101mail', 'reply-address.css': '0101mail', 'reply-mail.js': '0101mail', 'good-news.js': '1231dash', 'app-panel.js': '1231critic', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -517,12 +517,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231j0354"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231j0354"></script><script src="/assets/did-this.js?v=0101a"></script>
-<script src="/assets/jobs.js?v=1231j0354"></script>
+<script src="/assets/jobs.js?v=0101mail"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/apps-board.js?v=1231week"></script>
-<script src="/assets/plan-page.js?v=0101auto"></script><script src="/assets/settings-page.js?v=0101auto"></script>
+<script src="/assets/apps-board.js?v=0101mail"></script>
+<script src="/assets/plan-page.js?v=0101auto"></script><script src="/assets/settings-page.js?v=0101mail"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=0101auto"></script>
+<script src="/assets/jobs-page.js?v=0101mail"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -833,18 +833,22 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // them. They are only ever in this page's memory: no file is written to the browser's storage, so nobody finds one after sign-out (12-30). The small pictures
     // of the first pages are remembered until the sign-in ends (12-31, assets/resume-pictures.js).
     var filesOf = {};
-    function getFiles(id) {
-        return filesOf[id] = filesOf[id] || makeFiles(id).catch(function(e) { delete filesOf[id]; throw e; });
+    // contact: the address where companies reply, for one application only (assets/reply-mail.js). Those copies are kept beside the others: whatever the person opens or downloads carries their own email
+    function getFiles(id, contact) {
+        var key = contact ? id + ' ' + contact : id;
+        return filesOf[key] = filesOf[key] || makeFiles(id, contact, key).catch(function(e) { delete filesOf[key]; throw e; });
     }
-    async function makeFiles(id) {
-        var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, access_token: await packToken() }) });
+    async function makeFiles(id, contact, key) {
+        var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, contact_email: contact || undefined, access_token: await packToken() }) });
         var d = await r.json();
+        if (contact && d && d.code === 'no_contact') throw new Error('no-contact');
         if (!d || d.error) throw d && d.error || new Error('no file');
+        if (contact && String(d.contact_email || '').toLowerCase() !== contact.toLowerCase()) throw new Error('no-copy');      // made with the other email: it must not go out
         // an answer that comes after sign-out, or for somebody else, is thrown away
         var now = await sb.auth.getSession(), who = now && now.data && now.data.session && now.data.session.user;
         if (!who || who.id !== user.id) throw new Error('signed out');
         // only a whole set is remembered: with a letter, its two files too. Anything less is asked for again at the next press.
-        if (!(d.resume_pdf_base64 && d.resume_docx_base64 && (!(d.cover_letter_text || '').trim() || (d.cover_pdf_base64 && d.cover_docx_base64)))) delete filesOf[id];
+        if (!(d.resume_pdf_base64 && d.resume_docx_base64 && (!(d.cover_letter_text || '').trim() || (d.cover_pdf_base64 && d.cover_docx_base64)))) delete filesOf[key];
         return d;
     }
     async function downloadFile(id, format) {
@@ -870,7 +874,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 
     // saved in the editor: its words and files are read anew, everywhere it is shown
     async function resumeEdited(id) {
-        delete filesOf[id]; delete words[id]; delete letterWords[id];
+        Object.keys(filesOf).forEach(function(k) { if (k.split(' ')[0] === id) delete filesOf[k]; }); delete words[id]; delete letterWords[id];
         try { await readTexts([id]); if (id in words && ATSSavedResumes.learned(id)) ATSSavedResumes.learn([{ id: id, tailored_resume_text: words[id] }]); } catch (e) {}
         if (jobsPage) jobsPage.changed(id); if (resumeList) resumeList.update({ edited: id }); paintResumes();
     }
@@ -898,7 +902,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
-                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, none: own.ok ? 'No tailored resumes yet' : '', cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: getFiles, pictures: pictures, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
+                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, none: own.ok ? 'No tailored resumes yet' : '', cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: function(id) { return getFiles(id); }, pictures: pictures, open: function(id) { return getFiles(id); }, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
                 rename: async function(id, name) {
                     var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
                     if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
@@ -1029,6 +1033,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); return id;
     }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
+    // Autopilot works on our server: when one more went out, its resume, its job and the number of resumes left are read again, on whatever page they are
+    var wentOut_ = null; document.addEventListener('atshack:apply', function(e) {
+        var n = (e.detail || []).filter(function(x) { return x.step === 'confirmed'; }).length, was = wentOut_; wentOut_ = n; if (was === null ? !(e.detail || []).some(function(x) { return x.step === 'confirmed' && jobStore && !jobStore.get(x.id); }) : n <= was) return;
+        Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })).then(function() { document.dispatchEvent(new CustomEvent('atshack:made')); if (jobsPage) jobsPage.draw(); if (window.ATSReplyMail) window.ATSReplyMail.look(); });
+    });
     var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed), applySoon = applyOn;
     jobsPage = ATSJobsPage.mount({
         applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; }, spent: function() { return applying && applying.spent ? applying.spent() : ''; },
@@ -1039,7 +1048,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
         price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', uses 1 of ' + totalCredits : ', $1'; },
-        files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
+        files: function(id) { return getFiles(id); }, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
         applyFor: { can: function(j) { return !!applying && !!(j.resumeId || toSend()) && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || toSend() }); } }
     });
     jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
@@ -1063,13 +1072,17 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 try { if (!window.ATSApplySetupScreen) await loadSetup(); } catch (e) { return x.next ? x.next() : say('That did not load. Check your connection and try again.', null, true); }
                 ATSApplySetupScreen.open(Object.assign({}, x, { who: { name: profile.display_name || '', email: user.email || '' }, resumes: window.ATSApplySetup.resumes }));
             } };
+            function fileOf(d) {
+                var names = ATSFileNames.forOrder(d).resume; if (d.resume_pdf_base64) return { name: names.pdf, type: 'application/pdf', base64: d.resume_pdf_base64 };
+                return d.resume_docx_base64 ? { name: names.docx, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', base64: d.resume_docx_base64 } : null;
+            }
+            // Where companies reply (assets/reply-mail.js): only for a person whose apply server says it has it. Nobody else's page loads or asks anything. It is there before the first application can start
+            if (on.mail === true) await Promise.race([new Promise(function(yes) { setTimeout(yes, 4000); }), Promise.all([part('link', ATSFile('reply-address.css')), part('script', ATSFile('reply-address.js')), part('script', ATSFile('reply-mail.js'))]).then(function() {
+                return ATSReplyMailStart({ calls: calls, user: user.id, email: user.email || '', name: function() { return profile.display_name || ''; }, store: jobStore, say: say, host: document.getElementById('replyHost'), autopilot: function() { return on.autopilot === true; }, draw: function() { if (applying) jobsPage.draw(); } });
+            }).catch(function() {})]);      // the card stands before the answers under it are drawn, so they do not move. A slow mailbox holds nothing up
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
                 me: user.id, resumes: sendable, best: toSend, tailor: tailorQuietly,
-                file: async function(id) {
-                    var d = await getFiles(id), names = ATSFileNames.forOrder(d).resume;
-                    if (d.resume_pdf_base64) return { name: names.pdf, type: 'application/pdf', base64: d.resume_pdf_base64 };
-                    return d.resume_docx_base64 ? { name: names.docx, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', base64: d.resume_docx_base64 } : null;
-                },
+                file: async function(id) { return fileOf(await getFiles(id)); }, copy: async function(id, contact) { var d = await getFiles(id, contact); return { file: fileOf(d), text: d.resume_text || d.tailored_resume_text || '' }; },
                 text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             window.ATSApplySetup.run = function(next) { return applying.reread().catch(function() {}).then(function() { return applying.setUp(toSend(), next); }); };      // the whole list of answers at once, for who wants it: Autopilot asks for it, Apply does not (12-31)
             applying.look().then(function() { jobsPage.live(applying); }); document.dispatchEvent(new CustomEvent('atshack:can'));
@@ -1085,7 +1098,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                     kit: applying.kit, guess: applying.guess, look: applying.look, setup: applying.setUp, field: applying.field, rows: applying.rows, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } }); jobsPage.draw();
             }).catch(function() { autoFailed(); });
             applyWaits.forEach(function(w) { if (w[0].isConnected) applying.slot(w[0], w[1]); }); applyWaits = []; if (jobFeed && jobFeed.paint) jobFeed.paint();
-        } catch (e) { applying = null; autoFailed(); jobsPage.live(null); } finally { applySoon = false; if (jobFeed && jobFeed.paint) jobFeed.paint(); }
+        } catch (e) { applying = null; autoFailed(); jobsPage.live(null); } finally { if (!window.ATSReplyMail) { document.getElementById('replyHost').hidden = true; try { localStorage.removeItem('atsReplyCard'); } catch (e) {} } applySoon = false; if (jobFeed && jobFeed.paint) jobFeed.paint(); }
     })();
 
     // A price as it stands on Plan and billing, and the day the 50 of the month come back (never later than the end of the period that is paid).

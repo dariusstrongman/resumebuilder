@@ -60,9 +60,11 @@
     function done(key) { var ids = OF[key] || [key], all = S.items(f).filter(function (i) { return ids.indexOf(i.key) >= 0; }); return all.length ? all.every(function (i) { return i.done; }) : null; }      // null: nobody counts it
     function options(id, v) { var q = S.setting(id), l = [].concat(v).map(function (k) { return q.options[k]; }).filter(Boolean); return l.map(function (t, i) { return i ? t.charAt(0).toLowerCase() + t.slice(1) : t; }).join(', '); }
     function own() { var F = f.facts, P = h_.PRIVATE; return P.some(function (k) { return F[k] === 'ask'; }) ? 'ask' : P.some(function (k) { return F[k] === 'decline'; }) ? 'decline' : ''; }
+    function replyAt() { return root.ATSReplyMail ? root.ATSReplyMail.address() : ''; }      // the address where companies reply, chosen in the card above (assets/reply-mail.js)
+    document.addEventListener('atshack:reply', function () { var r = f && now.view === 'answers' && find('email'); if (r) line(r); });
     function value(key) {
       var p = f.profile, F = f.facts, v = F[key];
-      if (key === 'name') return [p.firstName, p.lastName].filter(Boolean).join(' '); if (key === 'email' || key === 'phone' || key === 'linkedin') return p[key] || '';
+      if (key === 'name') return [p.firstName, p.lastName].filter(Boolean).join(' '); if (key === 'email' && replyAt()) return replyAt(); if (key === 'email' || key === 'phone' || key === 'linkedin') return p[key] || '';
       if (key === 'address') return [p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') || (p.abroad ? 'Outside the US' : '');
       if (key === 'own') return { ask: 'Ask me each time', decline: 'I do not want to answer', '': 'Left empty' }[own()]; if (key === 'yes') return f.yes ? 'We tick them for you' : 'You tick them each time';
       if (key === 'work') return got.jobs.length ? n(got.jobs.length, 'job') : '';
@@ -74,6 +76,7 @@
     }
     function small(key) {
       var p = f.profile, F = got.found, mine = value(key), same = false; if (!mine) return '';
+      if (key === 'email' && replyAt()) return 'Where companies reply';
       if (key === 'work') return got.jobs.slice(0, 3).map(function (j) { return String(j.title || '').split(/, | \| /)[0]; }).filter(Boolean).join(', ');
       if (key === 'skills') { var l = f.skills.filter(function (x) { return x.years !== '' && x.years >= 0; }); return l.slice(0, 3).map(function (x, i) { return (i ? x.name : cap(x.name)) + ' ' + n(+x.years, 'year'); }).join(', ') + (l.length > 3 ? ' and ' + (l.length - 3) + ' more' : ''); }
       if (key === 'shifts' && f.facts.avail) return f.facts.avail; if (key === 'own' && !own()) return 'You answer them yourself for a job that asks'; if (key === 'yes') return f.yes ? 'You agreed to these words' : '';
@@ -96,6 +99,7 @@
 
     // ---------------------------------------------------------------- one row open: the fields themselves
     function toggle(r, quiet) {
+      if (r.dataset.r === 'email' && replyAt()) return root.ATSReplyMail.show();
       var was = r.querySelector('.an-edit'); [].forEach.call(host.querySelectorAll('.an-edit'), function (x) { if (x !== was) shut(x.parentNode); }); if (was) return shut(r);
       flush(); openKey = r.dataset.r; var e = el('div', 'an-edit'), said = el('p', 'an-said'); said.setAttribute('role', 'status'); add(e, r.kept ? keptField(r) : fieldsOf(r), said); if (r.dataset.r === 'work') said.remove();
       glides(r, function () { r.append(e); r.classList.add('is-open'); r.firstChild.setAttribute('aria-expanded', 'true'); });
