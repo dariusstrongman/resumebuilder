@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/flow/account.css?v=0101sm">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101sm">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101kp">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231rest">
@@ -36,7 +36,7 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '0101ai', 'answers-page.js': '0101s', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '1231flash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '0101sort', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '1231rest', 'settings-page.js': '1231rest', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
@@ -63,7 +63,7 @@
       };
     })();
     window.ATS_FLOW_FILES = { 'apply.js': 1, 'apply.css': 1, 'apply-plan.js': 1, 'apply-plan.css': 1, 'apply-calls.js': 1, 'apply-setup.js': 1, 'apply-setup.css': 1, 'jobs-page.js': 1, 'app-panel.js': 1, 'app-panel.css': 1, 'apps-board.js': 1, 'apps-board.css': 1, 'account.css': 1, 'jump.js': 1, 'read-link.js': 1, 'dash-view.js': 1 };      // this page's own copies, in assets/flow/. Everything else is the file of today's page
-    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101gp' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
+    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101kp' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
@@ -489,11 +489,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231pic2"></script>
 <script src="/assets/flow/jobs.js?v=0101gp"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/flow/apps-board.js?v=0101sm"></script>
+<script src="/assets/flow/apps-board.js?v=0101kp"></script>
 <script src="/assets/plan-page.js?v=1231rest"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/flow/read-link.js?v=0101gp"></script>
 <script src="/assets/flow/add-job.js?v=0101gp"></script>
-<script src="/assets/flow/jobs-page.js?v=0101sm"></script>
+<script src="/assets/flow/jobs-page.js?v=0101kp"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/flow/dash-view.js?v=0101gp"></script>
 <script src="/auth-config.js"></script><script>if (!window.ATSFlow()) { try { sessionStorage.setItem('atsFlowNo', '1'); } catch (e) {} window.location.replace('/account.html' + window.location.search + window.location.hash); }</script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -803,10 +803,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     function getFiles(id) {
         return filesOf[id] = filesOf[id] || makeFiles(id).catch(function(e) { delete filesOf[id]; throw e; });
     }
-    async function makeFiles(id) {
+    async function makeFiles(id, again) {
         var r = await fetch(WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'get_resume', user_id: user.id, resume_id: id, with_files: true, access_token: await packToken() }) });
         var d = await r.json();
-        if (!d || d.error) throw d && d.error || new Error('no file');
+        if (d && /not found/i.test(d.error || '') && !(again > 3)) { await new Promise(function(ok) { setTimeout(ok, 2500); }); return makeFiles(id, (again || 0) + 1); }      // just made: it can take a moment until it is there
+        if (!d || d.error) throw d && d.error && !/not found/i.test(d.error) && d.error || new Error('no file');
         // an answer that comes after sign-out, or for somebody else, is thrown away
         var now = await sb.auth.getSession(), who = now && now.data && now.data.session && now.data.session.user;
         if (!who || who.id !== user.id) throw new Error('signed out');
@@ -988,6 +989,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     async function withSaid(text, posting) {      // what they told us they have done, where this posting asks for it. The matcher comes only for somebody who told us something
         if (!did.all().length) return text; if (!window.ATSPosting) await new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('posting-match.js'); x.onload = yes; x.onerror = no; document.head.append(x); }); return ATSDidThis.put(text, ATSDidThis.asked(ATSPosting.check, posting, did.all(), text));
     }
+    async function isKept(id) {
+        for (var end = Date.now() + 90000; Date.now() < end;) { var a = await quietly(sb.from('resumes').select('id').eq('id', id).eq('user_id', user.id).maybeSingle()); if (a && a.data) return true; await new Promise(function(ok) { setTimeout(ok, 1200); }); }
+        return false;
+    }
     async function tailorQuietly(x) {      // x: { job: id in My jobs, from: id of the resume it starts from, posting, letter: write the cover letter too }
         await jobStore.reload().catch(function() {}); var j = jobStore.get(x.job); if (j && x.again && j.resumeId && j.resumeId !== x.from && store.find(j.resumeId) && (!x.letter || letters[j.resumeId])) return j.resumeId;      // a reload or a lost answer in between: it is made already
         var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.posting);
@@ -996,6 +1001,8 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         window.WEBHOOK_URL = WEBHOOK; window.isProUnderCap = function() { return inPro; }; if (!inPro && !pack) throw new Error('none left');
         var r = await flow.requestTailoring(body); if (!r || !r.resume_text) throw new Error(r && r.payment_url ? 'none left' : 'tailor');
         if (pack) { pack.uses_remaining--; totalCredits = Math.max(0, totalCredits - 1); } else proLeft = Math.max(0, proLeft - 1); document.dispatchEvent(new CustomEvent('atshack:made'));
+        // the answer comes some seconds before the resume is kept (01-01: 4 seconds, and the file was asked for in between). Nothing goes on with it until it can be read
+        if (r.resume_id) await isKept(r.resume_id);
         await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); await readTexts([id]).catch(function() {}); return id;
     }
     // Bought one at a time, from the panel of a job: the checkout, and from there back to that panel, where it is written. What was ordered is noted on this device, so a closed page goes on with it
