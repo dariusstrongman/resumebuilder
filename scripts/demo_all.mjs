@@ -2,6 +2,7 @@
 //   node scripts/demo_all.mjs [port]      http://127.0.0.1:4800/
 // The real pages and the real job server code (a Postgres inside this process). The order server, the apply server, the sign-in and the checkout are stand-ins: nothing leaves this
 // computer, nothing is bought or sent, and what is typed or uploaded stays in memory and is gone with "Start over as a new person" or when this process ends.
+import { connect, createServer as door } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { free } from './job_feed/free_world.mjs';
@@ -150,7 +151,9 @@ async function page(path, q) {
   if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the month'}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
   return null;
 }
-w = {}; w = await world({ ...fresh(), port: PORT, columns: true, mail: true, inject: GUARD, ids: randomUUID, order, page, api: null,
+w = {}; w = await world({ ...fresh(), port: 0, columns: true, mail: true, inject: GUARD, ids: randomUUID, order, page, api: null,
   apply: async (...a) => (w.user.app_metadata.apply ? stub.answer(...a) : { status: 403, body: { ok: false } }), feed: (b) => oneByOne(() => feed(b)) });
 w.api = (...a) => api.answer(...a); setInterval(() => { w.log.length = 0; if (w.asked) w.asked.length = 0; stub.log.length = 0; api.log.length = 0; }, 5000);
-console.log('ready ' + ORIGIN + '/ pid ' + process.pid);
+// the address is taken last and as soon as it is free, so a new copy can be warmed up and given the person before the old one goes: nobody sees a gap
+const inner = +w.url.split(':').pop(), front = door((a) => { const b = connect(inner, '127.0.0.1'); a.on('error', () => b.destroy()); b.on('error', () => a.destroy()); a.pipe(b); b.pipe(a); });
+console.log('warm ' + inner); front.on('error', () => setTimeout(take, 30)); front.on('listening', () => console.log('ready ' + ORIGIN + '/ pid ' + process.pid)); function take() { front.listen(PORT, '127.0.0.1'); } take();
