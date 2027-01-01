@@ -80,7 +80,7 @@
       var list = jobs.filter(function (x) { return x.state !== 'sent' && !(x.state === 'not confirmed' && (o.store.get(x.id) || {}).stage === 'applied') && busy[x.id] !== 'out'; }).concat(locals()), of = function (x) { return wants(x) ? 0 : { you: 1, ask: 2, bad: 3, wait: 4, run: 5, later: 6 }[wordOf(x)[1]]; };
       return list.map(function (x, i) { return [x, of(x), wants(x) ? x.codeTill || 0 : x.line || 0, i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }).map(function (a) { return a[0]; });
     }
-    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.tailoring && !x.why ? ['Tailoring your resume', 'run'] : x.maybe ? ['Not sure yet', 'ask'] : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : x.unsure ? ['Checking', 'run'] : WORDS.queued; }
+    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.tailoring && !x.why ? ['Tailoring', 'run'] : x.maybe ? ['Not sure yet', 'ask'] : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : x.unsure ? ['Checking', 'run'] : WORDS.queued; }
     // the next one the person can finish without waiting: a code, open questions, or ready to send
     function nextUp(not) { return openOnes().filter(function (x) { return x.id !== not && wordOf(x)[1] === 'you'; }); }
 
@@ -94,10 +94,10 @@
     }
     // what only this page knows yet (the tailoring, the handing over) is noted in this tab, so a reload goes on with it. Names and numbers of the job only, never an answer or a word of the resume
     var GOING = 'atshack:going', wokenUp = false;
-    function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
+    function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, posting: j.tailor ? String(j.posting || '').slice(0, 50000) : '', at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
     function wakeUp() {
       if (wokenUp) return; wokenUp = true; var k = null; try { k = JSON.parse(root.sessionStorage.getItem(GOING) || 'null'); } catch (e) {}
-      if (!k || k.me !== (o.me || '') || !Array.isArray(k.jobs)) return; k.jobs.forEach(function (j) { var mine = j && o.store.get(j.id); if (!mine || mine.stage !== 'saved' || card(j.id) || mines[j.id] || Date.now() - j.at > 15 * 60000) return; start(Object.assign({}, j, { posting: mine.posting || '', retry: true, still: true })); });
+      if (!k || k.me !== (o.me || '') || !Array.isArray(k.jobs)) return; k.jobs.forEach(function (j) { var mine = j && o.store.get(j.id); if (!mine || mine.stage !== 'saved' || card(j.id) || mines[j.id] || Date.now() - j.at > 15 * 60000) return; start(Object.assign({}, j, { posting: j.posting || mine.posting || '', retry: true, still: true })); });
     }
     function look() { if (asking) return asking; asking = ask().then(function () { asking = null; }); return asking; }
     async function ask() {
@@ -332,7 +332,7 @@
       var P = root.ATSAutopilotPage; return openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).map(function (x) {
         var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
         return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_,
-          word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? w[0] : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Waiting its turn' : w[0],
+          word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? 'Tailoring your resume' : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Waiting its turn' : w[0],
           go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
       });
     }
@@ -554,8 +554,8 @@
       else if (s === 'sent' && x.practice) {
         words('Test, nothing was sent'); add(c, h, facts, el('p', '', 'This was a test with our own practice form. ' + co + ' did not get anything.'), add(acts, button('submit-btn', 'Done', leave)));
       } else if (s === 'sent') {
-        words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
-        add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + heard(x.proof) + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'You find it under Sent, with what we sent.'), said);
+        words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, el('h2', 'ap-left', 'What was sent'), x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
+        add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + heard(x.proof) + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'It stays in Applications, with everything we sent.'), said); if (x.copy) see.click();      // what was sent stands there at once; the button is only left when it did not load
       } else if (s === 'not confirmed') {
         words('We are not sure it went through'); add(c, h, facts, el('p', '', x.why || 'We pressed Submit, but the company\u2019s page showed no confirmation.'), el('p', '', 'Look in your email for a message from ' + co + '. We will not send it a second time.'), add(acts, button('submit-btn', 'It went through', function () { settle(x, true); }), x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); }), url && out('jf-second', 'Open the job', url)));
       } else if (s === 'code') typeCode(x, c, h, facts, co);
