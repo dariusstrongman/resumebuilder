@@ -15,7 +15,7 @@ const WATCH = `(() => { const F = window.__frames = []; let on = true; window.__
     F.push([Math.round(performance.now()), seen.join(' + '), seen.length]); requestAnimationFrame(look); };
   requestAnimationFrame(look); })()`;
 for (const width of arg('--width') ? [+arg('--width')] : [1440, 390]) for (const ms of arg('--ms') ? [+arg('--ms')] : [0, 400]) for (const who of arg('--who') ? [arg('--who')] : ['free-new', 'pro']) {
-  const w = FLOW ? await world({ ...STATES[who === 'pro' ? 'chosen' : 'free-new'], user: STATES.chosen.user }) : who === 'pro' ? await person('pro') : await world(structuredClone({ ...STATES[who], fail: null, feed: null, apply: null })), late = (f) => f && (async (...a) => { await wait(ms); return f(...a); });      // pro: with Jobs and Autopilot
+  const w = who === 'pro' ? await person('pro', { world }) : await world(structuredClone({ ...STATES[who], ...(FLOW ? { user: STATES.chosen.user } : {}), fail: null, feed: null, apply: null })), late = (f) => f && (async (...a) => { await wait(ms); return f(...a); });      // pro: with Jobs and Autopilot
   w.feed = late(w.feed); w.apply = late(w.apply); w.delay = () => ms;
   const t = await e.tab(width); await t.go(w.url + PAGE + '#jobs'); await t.ready(); if ((await t.js('location.pathname')) !== PAGE) { bad++; console.log('FAIL not on', PAGE); }
   const tabs = who === 'pro' ? ['feed', 'jobs', 'autopilot', 'resumes', 'plan', 'settings', 'feed', 'resumes', 'autopilot', 'jobs'] : ['resumes', 'jobs', 'plan', 'settings', 'resumes', 'plan', 'jobs'];
