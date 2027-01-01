@@ -9,7 +9,7 @@
 <meta name="description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required.">
 <meta property="og:title" content="Tailor Your Resume to a Job Posting for $1 | ATSHack"><meta property="og:description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required."><meta property="og:url" content="https://www.atshack.com/"><meta property="og:site_name" content="ATSHack"><meta property="og:image" content="https://www.atshack.com/assets/brand/og.png"><meta name="twitter:image" content="https://www.atshack.com/assets/brand/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tailor Your Resume to a Job Posting for $1 | ATSHack"><meta name="twitter:description" content="Tailor your resume to a job posting for $1. Get a PDF and an editable Word file by email in about 60 seconds. No account required."><link rel="canonical" href="https://www.atshack.com/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/grader-embed.css?v=20261231h"><link rel="preload" href="/assets/grader-embed.js?v=20261230b" as="script">
+<link rel="stylesheet" href="/assets/grader-embed.css?v=20261231h"><link rel="preload" href="/assets/grader-embed.js?v=1231read" as="script">
 <link rel="stylesheet" href="/assets/home-steps.css?v=20261230p">
 <style>@font-face{font-family:"Newsreader";src:url(/assets/fonts/newsreader.woff2) format("woff2");font-weight:300 800;font-display:optional}
 @font-face{font-family:"Figtree";src:url(/assets/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:optional}
@@ -1364,7 +1364,7 @@ html[data-again] .rv{opacity:1!important;translate:none!important}
             </div>
 
             <!-- Result (populated by JS) -->
-            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=20261230b"></script><noscript><p class="grader-note"><a href="/resume-grader.html">Open the free resume grader</a></p></noscript></div>
+            <div class="grader-result" id="graderResult" style="display:none;"></div><!--grader:end--></div><script src="/assets/grader-embed.js?v=1231read"></script><noscript><p class="grader-note"><a href="/resume-grader.html">Open the free resume grader</a></p></noscript></div>
 </div></section>
 <section class="gal" id="samples" data-hl="on" aria-labelledby="g-h"><div class="wrap">
 <h2 id="g-h">Eight people, eight postings, one clean format.</h2>
@@ -1497,15 +1497,13 @@ var els=[].filter.call(document.querySelectorAll(sel),function(e){return !e.clos
 els.forEach(function(e){var i=[].indexOf.call(e.parentNode.children,e)%4;e.style.setProperty('--rvd',(i*60)+'ms');e.classList.add('rv')});
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;var e=x.target;e.classList.add('in');io.unobserve(e);
 setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--rvd')},800)})},{rootMargin:'0px 0px -6% 0px'});
-els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/paper.js?v=1231dash"></script><script src="/assets/fail.js?v=20261230zz5"></script><script src="/assets/need.js?v=20261230zz5"></script><script src="app.js?v=1231new"></script>
+els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script><script src="/assets/need.js?v=20261230zz5"></script><script src="app.js?v=1231new"></script>
 <script>
 (function() {
     // The homepage links to the full tools. Load the shared app's file libraries only when called.
     const urls = {
         jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
         html2canvas: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-        pdfjsLib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-        mammoth: 'https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js',
     };
     const pending = new Map();
 
@@ -1531,13 +1529,6 @@ els.forEach(function(e){io.observe(e)});})();</script><script src="/assets/frien
         document.head.appendChild(script);
         return ready;
     }
-
-    const extractTextFromFile = window.extractTextFromFile;
-    window.extractTextFromFile = function(file) {
-        const name = /\.pdf$/i.test(file.name) ? 'pdfjsLib' : /\.docx$/i.test(file.name) ? 'mammoth' : '';
-        if (!name || window[name]) return extractTextFromFile(file);
-        return loadLibrary(name).then(function() { return extractTextFromFile(file); });
-    };
 
     const printResume = window.printResume;
     window.printResume = function() {

@@ -1,6 +1,6 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231pages';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231pages';
-import { readResume } from './tailor-resume-file.js?v=20261224u';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231read';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231read';
+import { readResume } from './tailor-resume-file.js?v=1231read';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
 const form = document.querySelector('#generate');
@@ -147,7 +147,7 @@ function paneError(pane, message, paste, focus) {
     host.className = 'pane-fail';
     pane.querySelector('.pane-heading').after(host);
   }
-  const act = paste && !pane.querySelector('[data-cv-swap]')?.getClientRects().length ? () => { setError(''); paste(); } : undefined;
+  const act = paste && (message.file || !pane.querySelector('[data-cv-swap]')?.getClientRects().length) ? () => { setError(''); paste(); } : undefined;
   window.ATSFail.show(host, message ? window.ATSFail.read(message, { paste: !!act }) : null, { paste: act }, { slim: true, focus });
 }
 function setError(message, field, paste) {
@@ -282,16 +282,10 @@ async function readFile(picked) {
   const intent = ++editIntent;
   importing = false;
   resumeStatus.textContent = '';
-  if (!/\.(pdf|docx?)$/i.test(picked.name)) {
-    setError('Choose a PDF or Word file for your resume.', null, () => pasteInstead());
-    return;
-  }
-  if (picked.size > 5 * 1024 * 1024) {
-    setError('That file is over 5 MB. Choose a smaller file.', null, () => pasteInstead());
-    return;
-  }
-  if (/\.doc$/i.test(picked.name)) {
-    setError('Save this Word file as .docx or PDF.', null, () => pasteInstead());
+  const problem = window.ATSReader.check(picked);
+  if (problem) {
+    window.ATSReader.report(problem, picked, 'tailor');
+    setError(problem, null, () => pasteInstead());
     return;
   }
   importing = true;
@@ -300,12 +294,6 @@ async function readFile(picked) {
   try {
     const extracted = await readResume(picked);
     if (intent !== editIntent) return;
-    if (extracted.text.length < 50) {
-      resumeStatus.textContent = '';
-      setError('We could not read enough text from your file.', null,
-        () => pasteInstead(extracted.display || displayText));
-      return;
-    }
     if (extracted.text.length > window.MAX_RESUME_CHARS) {
       resumeStatus.textContent = '';
       setError('That resume is over 50,000 characters. Paste a shorter version.', null,
@@ -328,10 +316,9 @@ async function readFile(picked) {
   } catch (error) {
     if (intent === editIntent) {
       resumeStatus.textContent = '';
-      setError(error?.readerUnavailable
-        ? 'The file reader did not load. Check your connection, or paste your resume text.'
-        : 'We could not read that file. Try a text-based PDF or .docx.', null,
-        () => pasteInstead(error.resumeText || displayText));
+      const failed = window.ATSReader.known(error);
+      window.ATSReader.report(failed, picked, 'tailor');
+      setError(failed, null, () => pasteInstead(error.resumeText || displayText));
     }
   } finally {
     if (intent === editIntent) importing = false;
