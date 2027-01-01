@@ -90,7 +90,7 @@ let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, r
 const stock = stocker(list.d);
 async function feed(b) {
   await sync();
-  if (b.action === 'save' && b.prefs) await stock(b.prefs);      // the server's own limit holds here too: without Pro, 3 different searches a day. "New person" starts over
+  if (b.action === 'save' && b.prefs) await stock(b.prefs);      // the server's own limit holds here too: without Pro, 30 different searches and 100 opened jobs a day. "New person" starts over
   const r = await list.d.ask(me, b); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
 }
 

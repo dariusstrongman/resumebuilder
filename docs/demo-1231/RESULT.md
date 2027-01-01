@@ -6,7 +6,7 @@ Everything in it is made up. Nothing is live, bought or sent.
 
 ## Look at this first
 1. **Jobs, as a new person.** Type a job and a city, slips and all ("nurce", "Dalas, TX"). The first job opens by itself and counts as 1 of 3.
-2. **Press a locked job.** The price and when new free jobs come stand right there.
+2. **Open any job.** Every job is open on a free account now, with the $1 Tailor button ready.
 3. **Resumes: add a PDF or Word file, then View.** It shows the person's own layout. Jobs then shows a match %, and Tailor is filled in.
 4. **"See it as Pro" in the strip, then Apply** on a few jobs in a row. What needs an answer waits under Needs you in Applications.
 5. **"A week later" in the strip:** applications moving, an interview, a question, a no, a closed job.

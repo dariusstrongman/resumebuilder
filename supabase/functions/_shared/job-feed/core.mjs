@@ -1,6 +1,6 @@
 // core.mjs (12-30): what the "Jobs for you" tab may ask, and what it gets. The same file runs in the Supabase function and in the local preview.
 //   answer(ctx, user_id, body) -> { status, body }      ctx: { rpc(name, args), check(posting, resume), stillOpen(url, title), clock(), pay (optional: the table of pay_guess.mjs) }
-// LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
+// A free account sees and opens every job, like Pro. Two things differ, here and in the database, never on the page: a row carries its link only once the job was opened, and high daily caps (job_feed_look, job_feed_open) keep the whole list from being copied.
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { closeness, find, levelTier, mix, nearness, typeOf } from './find.mjs';
 import { alone, like, titlesOf } from './say.mjs';
@@ -10,7 +10,6 @@ import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
 import { easy, lift } from './easy.mjs';
-import { LOCKED, locked } from './locked.mjs';
 import { guesser } from './pay_guess.mjs';
 import { isPaper, judge, personOf, rung } from './hard.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230i', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
@@ -107,6 +106,8 @@ export function turns(list, close = 3) {
     while (a < near.length || b < far.length) { const take = a >= near.length ? 1 : b >= far.length ? 0 : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) <= close && !near[a][3] !== !far[b][3] ? (near[a][3] ? 1 : 0) : Math.abs((near[a][4] ?? near[a][1]) - (far[b][4] ?? far[b][1])) > close || last === null ? (far[b][1] > near[a][1] ? 1 : 0) : 1 - last; out.push(take ? far[b++] : near[a++]); last = take; } }
   return out;
 }
+/** Our own server can apply to this one for a Pro member (job_feed_ours in job_feed.sql says the same). */
+const ours = (j) => /^https:\/\/(job-boards|boards)\.greenhouse\.io\/[\w-]+\/jobs\/\d+\/?(?:[?#]|$)/.test(j.apply_url || j.url || '') || undefined;
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
   have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: (j.step % 2 === 0 && j.step < 9) || undefined, easy: easy(j) || undefined, ...extra });
 
@@ -171,7 +172,7 @@ export async function answer(ctx, user, body) {
     if (seen.title.length < 3 || key.length < 2) return bad('job');
     const spot = seen.place ? await rpc('job_feed_place', { q: seen.place.split(',').slice(0, 2).join(',') }) : null, firms = [key]; for (let n = key.length - 1; n >= 6; n--) firms.push(key.slice(0, n));
     const r = sameJob(seen, await rpc('job_feed_firm', { p_firms: firms, p_state: spot ? spot.state : '', p_title: seen.title })), show = (j) => ({ ...row(j, null), url: j.url, system: j.system });
-    if (!who.pro) return good({ answer: r.answer === 'found' || r.answer === 'maybe' ? r.answer : 'only' });      // free: yes or no. The link and the number would be a way to a locked job by guessing its company
+    if (!who.pro) return good({ answer: r.answer === 'found' || r.answer === 'maybe' ? r.answer : 'only' });      // free: yes or no. The job itself is found and opened on the page, where opening is counted
     return good(r.answer === 'found' ? { answer: 'found', job: show(r.best) } : r.answer === 'maybe' ? { answer: 'maybe', jobs: r.options.map(show) } : { answer: 'only' });
   }
 
@@ -181,50 +182,45 @@ export async function answer(ctx, user, body) {
     const mine = resumes.length ? titlesOf(resumes[0].text) : [], looks = find(who.prefs.title, { mine }), again = sought(who.prefs.title, mine); if (flat(who.prefs.find) !== flat(again.find)) await rpc('job_feed_find_again', { p_user: user, p_title: who.prefs.title, p: again });      // a search saved before find.mjs knew more
     const { find: _, ...prefs } = who.prefs, types = looks.types && !looks.broad && looks.types.length > 1 ? looks.types : null; prefs.titles = types ? types.map((t) => shown(t.title)) : [who.prefs.title];
     // where: all, or only the jobs near the place, or only the remote ones. A side without jobs, or a search that is one-sided anyway, answers as all
-    const sort = body.sort === 'new' ? 'new' : 'best', side = who.prefs.remote === 'also' && ['near', 'remote'].includes(body.where) ? body.where : 'all', which = (w) => ({ p_where: w, p_mix: w === 'all' && !(who.pro && sort === 'new'), p_not: out });
-    let kinds = types ? await byKind(types, { sort, side, type: Number.isInteger(body.type) && types[body.type] ? body.type : null, out }) : null;
+    const sort = body.sort === 'new' ? 'new' : 'best', side = who.prefs.remote === 'also' && ['near', 'remote'].includes(body.where) ? body.where : 'all', can = who.pro && ['mark', 'only'].includes(body.can) ? body.can : '', which = (w) => ({ p_where: w, p_mix: w === 'all' && sort !== 'new', p_not: out, ...(can && { p_apply: can === 'only' }) });      // can: Pro only. mark: say which jobs we can apply to. only: nothing but those
+    let kinds = types ? await byKind(types, { sort, side, type: Number.isInteger(body.type) && types[body.type] ? body.type : null, out, can }) : null;
     if (kinds && kinds.pool.jobs.length && closestOf(kinds.pool.jobs)) kinds = null;      // the closest jobs are of no kind they asked for
-    let pool = kinds ? kinds.pool : await rpc('job_feed_pool', { p_user: user, p_max: POOL, ...which(who.pro ? side : 'all') }); const where = kinds ? kinds.where : pool.counts[side] ? side : 'all', from_ = who.pro ? where : 'all';      // free: the day's jobs are picked from the whole list, the side only chooses among them
-    if (!kinds && who.pro && where !== side) pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL, ...which('all') });
+    let pool = kinds ? kinds.pool : await rpc('job_feed_pool', { p_user: user, p_max: POOL, ...which(side) }); const where = kinds ? kinds.where : pool.counts[side] ? side : 'all';
+    if (!kinds && where !== side) pool = await rpc('job_feed_pool', { p_user: user, p_max: POOL, ...which('all') });
     const s = await scores(pool.jobs), levels = (j) => levelsOf(looks.types ? typeOf(looks, j.title).title : looks.titles.join(', ')), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0));
     const away = (j) => { const m = j.remote ? null : miles(who.prefs, j); return { miles: m, far: j.step > 2 ? m : undefined }; }, est = guesser(ctx.pay, pool.jobs);      // est: our estimate where the company lists no pay. Only shown: no filter, order, match or application reads it
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
-    const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, closest = closestOf(pool.jobs), text = closest ? toldClosest(closest, who.prefs, looks, pool.jobs) : [told(looks, { ...pool, same }, who.prefs.miles), who.prefs.pay && pool.jobs.length && !pool.jobs.some((j) => j.pay_unit) && (pool.jobs.length > 1 ? 'None of these jobs lists its pay.' : 'This job does not list its pay.')].filter(Boolean).join(' '), base = { prefs, note: text || undefined, closest, offer: pool.total - pool.near - pool.far > 0 && closest !== 'place' || closest === 'work' ? undefined : offered(looks, who.prefs, mine), wider: !closest && (pool.near || pool.far) ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
-    const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks, since), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks, since)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = kinds ? kinds.inTurn(sorted, (list) => (from_ === 'all' ? turns(list) : list)).map((x) => x[0]) : (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]), tag = (j) => (kinds ? { type: kinds.of(j) } : {});
+    const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, closest = closestOf(pool.jobs), text = closest ? toldClosest(closest, who.prefs, looks, pool.jobs) : [told(looks, { ...pool, same }, who.prefs.miles), who.prefs.pay && pool.jobs.length && !pool.jobs.some((j) => j.pay_unit) && (pool.jobs.length > 1 ? 'None of these jobs lists its pay.' : 'This job does not list its pay.')].filter(Boolean).join(' '), base = { prefs, note: text || undefined, closest, offer: pool.total - pool.near - pool.far > 0 && closest !== 'place' || closest === 'work' ? undefined : offered(looks, who.prefs, mine), wider: !closest && (pool.near || pool.far) ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, apply: can ? pool.apply : undefined, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
+    const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks, since), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks, since)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = kinds ? kinds.inTurn(sorted, (list) => (where === 'all' ? turns(list) : list)).map((x) => x[0]) : (where === 'all' ? turns(mixed) : mixed).map((x) => x[0]), tag = (j) => (kinds ? { type: kinds.of(j) } : {});
     if (kinds) { base.types = types.map((t, key) => ({ key, title: shown(t.title), counts: kinds.counts[key], ...(resumes.length && kinds.weak(key, s.of) && { noResume: true }) })); if (kinds.type !== null) base.type = kinds.type; }
-    if (who.pro) {
-      // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
-      const PAGE_ = ctx.page || PAGE, from = page * PAGE_, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE_), of = s.of;
-      if (jobs.length < PAGE_ && pool.total > pool.jobs.length) { const skip = Math.max(from, pool.jobs.length), older = kinds ? await kinds.rows(skip, skip + PAGE_ - jobs.length) : (await rpc('job_feed_pool', { p_user: user, p_max: PAGE_ - jobs.length, p_skip: skip, ...which(where) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
-      return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { ...tag(j), est: est(j), url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
-    }
-    // free: the first of the same order. Which ones, and how many of the day are left, is said by the database (job_feed_day). Until a job is opened its link stays here; the page opens it with { action: 'job' }
-    const day = await rpc('job_feed_day', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day, p_not: out, p_at: who.prefs.updated_at }); if (!day) return good({ checking: 1 });      // another search was saved meanwhile: the page asks again
-    const here = (j) => (where === 'all' || j.remote === (where === 'remote')) && (!kinds || kinds.type === null || kinds.of(j) === kinds.type), opened = new Set(day.opened), mine_ = new Set(day.ids);
-    const today = (await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: day.ids, p_not: out })).filter(here).sort((a, b) => day.ids.indexOf(a.id) - day.ids.indexOf(b.id)), theirs = await scores(today);
-    const rest = locked(order.filter((j) => here(j) && !mine_.has(j.id)), LOCKED).map((j) => ({ title: readable(j.title), remote: j.remote, miles: j.remote ? null : miles(who.prefs, j), pct: s.of.get(j.id)?.pct ?? null }));      // these four words and nothing else ever leave for a locked job
-    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { ...tag(j), est: est(j), ...(opened.has(j.id) ? { opened: true, url: j.apply_url || j.url } : {}), ...away(j), level: levelSays(levels(j), j.title) || undefined, other: j.fits ? undefined : true })), locked: rest, more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day, day: { opened: day.used, searches: day.left, late: day.late || undefined } });
+    if (!who.pro && !await rpc('job_feed_look', { p_user: user })) return bad('day', 403);
+    const seen = who.pro ? null : new Set(await rpc('job_feed_opened', { p_user: user })), url = (j) => (!seen || seen.has(j.id) ? j.apply_url || j.url : undefined);
+    // The newest 400 are sorted by match; anything older follows by date, so every job that fits can be reached page by page.
+    const PAGE_ = ctx.page || PAGE, from = page * PAGE_, list = sort === 'new' ? pool.jobs : order; let jobs = list.slice(from, from + PAGE_), of = s.of;
+    if (jobs.length < PAGE_ && pool.total > pool.jobs.length) { const skip = Math.max(from, pool.jobs.length), older = kinds ? await kinds.rows(skip, skip + PAGE_ - jobs.length) : (await rpc('job_feed_pool', { p_user: user, p_max: PAGE_ - jobs.length, p_skip: skip, ...which(where) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
+    return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { ...tag(j), est: est(j), url: url(j), ours: can ? ours(j) : undefined, ...away(j), level: levelSays(levels(j), j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
   }
 
   /** Several kinds of work: every job of the search goes to the one kind its title is nearest to, so the kinds add up to the whole. Then the same as with one kind: the newest first few are scored.
-   *  In the list the kinds take turns, so 4,000 software jobs never bury 50 data center jobs, and a free day has one of each. */
-  async function byKind(types, { sort, side, type, out }) {
-    const all = await rpc('job_feed_titles', { p_user: user, p_not: out }), known = kindsOf(types), kind = (title) => { let k = known.get(title); if (k === undefined) known.set(title, k = types.indexOf(typeOf({ types }, title))); return k; };
-    const zero = () => ({ all: 0, near: 0, remote: 0 }), counts = types.map(zero), whole_ = zero(); let rest = ctx.clock() + 20;
+   *  In the list the kinds take turns, so 4,000 software jobs never bury 50 data center jobs. */
+  async function byKind(types, { sort, side, type, out, can }) {
+    const found = await rpc('job_feed_titles', { p_user: user, p_not: out }), known = kindsOf(types), kind = (title) => { let k = known.get(title); if (k === undefined) known.set(title, k = types.indexOf(typeOf({ types }, title))); return k; };
+    const all = can === 'only' ? found.filter((x) => x[5]) : found, zero = () => ({ all: 0, near: 0, remote: 0 }), counts = types.map(zero), whole_ = zero(); let rest = ctx.clock() + 20;
     for (const x of all) { x.k = kind(x[4]); for (const c of [counts[x.k], whole_]) { c.all++; c[x[2] ? 'remote' : 'near']++; } if (ctx.breathe && ctx.clock() > rest) { await ctx.breathe(); rest = ctx.clock() + 20; } }
     const c = type === null ? whole_ : counts[type], where = type !== null || c[side] ? side : 'all';      // a chosen kind keeps the chosen side, even an empty one: the page says so
-    let ids = all.filter((x) => !who.pro || ((type === null || x.k === type) && (where === 'all' || x[2] === (where === 'remote'))));      // free: the day's jobs are picked from the whole list
-    if (sort !== 'new' || !who.pro) { const seen = new Map(), n = (x) => { const key = x[1] + ':' + x.k + ':' + x[2], i = (seen.get(key) || 0) + 1; seen.set(key, i); return i; }; ids = ids.map((x) => [x, n(x)]).sort((a, b) => a[0][1] - b[0][1] || a[1] - b[1]).map((x) => x[0]); }
+    let ids = all.filter((x) => (type === null || x.k === type) && (where === 'all' || x[2] === (where === 'remote')));
+    if (sort !== 'new') { const seen = new Map(), n = (x) => { const key = x[1] + ':' + x.k + ':' + x[2], i = (seen.get(key) || 0) + 1; seen.set(key, i); return i; }; ids = ids.map((x) => [x, n(x)]).sort((a, b) => a[0][1] - b[0][1] || a[1] - b[1]).map((x) => x[0]); }
     const rows = async (a, b) => { const part = ids.slice(a, b), step = new Map(part.map((x) => [x[0], x[1]])); return part.length ? (await rpc('job_feed_rows', { p_ids: part.map((x) => x[0]) })).map((j) => ({ ...j, step: step.get(j.id) })) : []; }, jobs = await rows(0, POOL), of = (j) => kind(j.title);
-    return { type, where, counts, rows, of, pool: { jobs, total: ids.length, counts: c, near: ids.filter((x) => x[1] === 2).length, far: ids.filter((x) => x[1] > 2).length },
+    const apply = can ? found.filter((x) => x[5] && (type === null || kind(x[4]) === type) && (where === 'all' || x[2] === (where === 'remote'))).length : undefined;
+    return { type, where, counts, rows, of, pool: { jobs, apply, total: ids.length, counts: c, near: ids.filter((x) => x[1] === 2).length, far: ids.filter((x) => x[1] > 2).length },
       /** Is even the best of this kind a low match for every resume? Known only for kinds among the scored jobs. */
       weak: (key, scored) => { const m = jobs.filter((j) => of(j) === key).map((j) => scored.get(j.id)).filter(Boolean); return m.length > 0 && !m.some((x) => x.pct >= 40); },
       inTurn: (sorted, one) => { const out_ = [], steps = [...new Set(sorted.map((x) => x[2]))].sort((a, b) => a - b); for (const s of steps) { const lines = types.map((_, k) => one(sorted.filter((x) => x[2] === s && of(x[0]) === k))); for (let i = 0; lines.some((l) => i < l.length); i++) for (const l of lines) if (i < l.length) out_.push(l[i]); } return out_; } };
   }
 
   if (act === 'job' || act === 'check' || act === 'needs') {
-    const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
-    if (!who.pro && !(await rpc('job_feed_open', { p_user: user, p_id: id, p_cap: who.free_per_day, p_first: body.first === true })) && !((await rpc('job_feed_opened', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad(body.first === true ? 'first' : 'limit', 403);      // first: the page asked by itself and the day had begun already, in another tab. All three hand over what a locked job keeps back, so each of them opens it first. One they applied to still opens for some days, if they had opened it: the person writes the applications table themselves
+    const id = typeof body.id === 'object' ? NaN : Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
+    if (!who.pro && !await rpc('job_feed_open', { p_user: user, p_id: id })) return bad('day', 403);      // all three hand over what the list keeps back, so each of them counts; the same job again costs nothing
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
     // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
     if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });
@@ -237,7 +233,7 @@ export async function answer(ctx, user, body) {
     let state = j.closed_at ? 'closed' : 'open';
     if (!j.closed_at && !(j.checked_at && Date.now() - Date.parse(j.checked_at) < CHECKED_FOR)) { const seen = await ctx.stillOpen(j.url, j.title); state = seen.state || seen; if (seen.apply) j.apply_url = seen.apply; if (state !== 'unknown' || seen.apply) await rpc('job_feed_seen', { p_id: id, p_open: state === 'unknown' ? null : state === 'open', p_apply: seen.apply || null }); }
     if (looks_) j.want = wanted(typeOf(looks_, j.title), j); const matches = resumes.map((r) => ({ resume: r.id, ...whole(ctx.check, j, r, person(r), ctx.reasons ?? REASONS) })), top = best(matches.map((m) => ({ resume: m.resume, pct: m.pct, have: m.have.length + m.mine.length, total: m.total })));
-    return good({ job: { ...row(j, null), est: guesser(ctx.pay)(j), original: j.title, url: j.apply_url || j.url, system: (j.apply_url && systemAt(j.apply_url)) || j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
+    return good({ job: { ...row(j, null), ours: who.pro ? ours(j) : undefined, est: guesser(ctx.pay)(j), original: j.title, url: j.apply_url || j.url, system: (j.apply_url && systemAt(j.apply_url)) || j.system, state, miles: miles(who.prefs, j) }, matches, best: top ? top.resume : null, asks: matches.length ? undefined : asks(ctx.check, j.needs) });
   }
   return bad('action');
 }
