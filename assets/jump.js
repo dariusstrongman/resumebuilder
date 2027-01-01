@@ -33,7 +33,7 @@
     function draw() {
       var q = flat(input.value).split(/\s+/).filter(Boolean), group = '', part = null;
       found = all(q.length > 0).filter(function (x) { var s = flat(x.name + ' ' + x.note); return q.every(function (w) { return s.indexOf(w) >= 0; }); });
-      var meant = !q.length || found.length ? [] : all(true).filter(function (x) { return x.also && q.every(function (w) { return w.length > 2 && x.also.split(' ').some(function (a) { return a.indexOf(w) === 0; }); }); });
+      var meant = root.ATS_ONE_YES !== true || !q.length || found.length ? [] : all(true).filter(function (x) { return x.also && q.every(function (w) { return w.length > 2 && x.also.split(' ').some(function (a) { return a.indexOf(w) === 0; }); }); });
       var word_ = input.value.replace(/\s+/g, ' ').trim(); if (!found.length && word_.length > 1 && o.find && o.can('feed')) found = [{ group: 'Jobs', name: 'Find ' + word_ + ' jobs', note: '', press: function () { o.find(word_); } }]; found = meant.concat(found);      // a job title is a search, not a dead end
       list.replaceChildren(); at = 0;
       found.forEach(function (x, i) {
