@@ -148,7 +148,7 @@
     function sumOf(l) { var t = kinds(l); return t ? t.reduce(function (a, x) { return a + (x.counts && x.counts.all || 0); }, 0) : sides(l) ? l.counts.all : l.total; }
     function asIt() { sort = list.sorted; side = list.asked; type = list.kind; only = !!list.only; remember(); marked(); }      // the buttons as the list on the page was asked
     function marked() {      // the pressed button and the order, as they are asked now
-      [['jf-types', type], ['jf-where', side]].forEach(function (x) { host.querySelectorAll('.' + x[0] + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === String(x[1]))); }); }); var s = host.querySelector('.jf-sort select'); if (s) s.value = sort; var c_ = host.querySelector('.jf-can button'); if (c_) c_.setAttribute('aria-pressed', String(only));
+      [['jf-types', type], ['jf-where', side], ['jf-sort', sort]].forEach(function (x) { host.querySelectorAll('.' + x[0] + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === String(x[1]))); }); }); var c_ = host.querySelector('.jf-can button'); if (c_) c_.setAttribute('aria-pressed', String(only));
     }
 
     // ================================================================ what was on the page stays until what comes is here. The one rule for the list and for the job beside it:
@@ -370,8 +370,7 @@
       var bar = el('div', 'jf-sorted'), all = [['new', 'Newest'], ['best', 'Best for you']];      // not "Best match": our server puts what is near first, then the match, then how new it is, so an 88% next door stands over a 95% far away
       if (Array.isArray(l.sorts) && l.sorts.indexOf('near') >= 0) all.push(['near', 'Closest']);
       bar.append(el('span', '', 'Sorted by'));
-      var hold = el('div', 'jf-sort'), s = el('select'); s.setAttribute('aria-label', 'Sort the jobs'); all.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; s.append(q); }); s.value = sort;
-      s.addEventListener('change', function () { sort = s.value; chose = true; turnTo().then(function () { var q = host.querySelector('.jf-sort select'), at = document.activeElement; if (q && (!at || at === document.body)) q.focus({ preventScroll: true }); }); }); hold.append(s); bar.append(hold); return bar;
+      bar.append(choice('jf-sort', 'Sort the jobs', all, sort, function (v) { sort = v; chose = true; })); return bar;      // two or three orders: all in sight, one press
     }
     // the line under the list: where they are in it. A press goes one screen down, at the end back to the top. Not there when all of them can be seen, and not on a phone, where the page itself scrolls
     var lineT = 0; function lineSoon() { if (!lineT) lineT = root.requestAnimationFrame(function () { lineT = 0; line(); }); }
@@ -415,9 +414,9 @@
     // the new column into the one on the page: the order, the buttons and the line under the list stay the same elements, so nothing blinks and the pressed button keeps the focus. Gives the list that is on the page
     function settle(col, card) {
       var was = G.querySelector('.jf-side'), roll = was.querySelector('.jf-roll'), a = was.querySelector('.jf-ways'), b = card.querySelector('.jf-ways'), names = function (w) { return w ? [].map.call(w.querySelectorAll('button'), function (x) { return x.parentNode.className + x.dataset.k + x.firstChild.data; }).join('|') : ''; };
-      if (was.children.length !== col.children.length || !was.querySelector('.jf-sorted') !== !col.querySelector('.jf-sorted') || !was.querySelector('.jf-sorted select') !== !col.querySelector('.jf-sorted select') || !a !== !b || names(a) !== names(b)) { was.replaceWith(col); return card; }
+      if (was.children.length !== col.children.length || !was.querySelector('.jf-sorted') !== !col.querySelector('.jf-sorted') || was.querySelectorAll('.jf-sort button').length !== col.querySelectorAll('.jf-sort button').length || !a !== !b || names(a) !== names(b)) { was.replaceWith(col); return card; }
       if (a) { var now = b.querySelectorAll('button'); a.querySelectorAll('button').forEach(function (x, i) { var s = x.querySelector('span'), n_ = now[i].querySelector('span'); if (s && n_ && s.textContent !== n_.textContent) s.textContent = n_.textContent; else if (!s !== !n_) x.replaceChildren.apply(x, [].slice.call(now[i].childNodes)); x.setAttribute('aria-pressed', now[i].getAttribute('aria-pressed')); }); b.remove(); }
-      var s_ = was.querySelector('.jf-sort select'); if (s_) s_.value = sort; [].slice.call(roll.childNodes).forEach(function (x) { if (x !== a) x.remove(); }); roll.classList.remove('has-glow'); roll.append.apply(roll, [].slice.call(card.childNodes)); return roll;
+      was.querySelectorAll('.jf-sort button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.k === sort)); }); [].slice.call(roll.childNodes).forEach(function (x) { if (x !== a) x.remove(); }); roll.classList.remove('has-glow'); roll.append.apply(roll, [].slice.call(card.childNodes)); return roll;
     }
     function current() { host.querySelectorAll('.jf-job').forEach(function (b) { b.setAttribute('aria-current', +b.dataset.id === open ? 'true' : 'false'); }); }
     var drawnAs = '', drawnFor = null;      // the order and the list that are on the page
