@@ -120,3 +120,5 @@ html[data-day] .bar .plan-tag--free{display:none!important}
 @media(max-width:480px){.dash .bar .bar__in{column-gap:10px}.dash .bar .bar__act{gap:8px}.dash .bar__act a.plan-tag--free{padding:0 9px;font-size:13.5px}}
 /* nobody saved a search here yet: while the Jobs tab is on its way, no outline of a list that will not come */
 html[data-day=first][data-first-search][data-tab=feed]:not([data-view]) .dash.dash #feedView{width:min(480px,100%);margin-inline:auto;padding-top:clamp(0px,11vh,130px)}@media(max-width:900px){html[data-day=first][data-first-search][data-tab=feed]:not([data-view]) .dash.dash #feedView{padding-top:clamp(0px,4vh,40px)}}html[data-day]:not([data-shape]):not([data-job]) .is-loading #jobsView{visibility:hidden}html[data-first-search] #feedView:has(>[aria-busy=true]):not(:has(.js-win--page))>*{visibility:hidden}
+/* somebody new on a phone: the sentence about saved resumes does not come and go */
+@media(max-width:900px){html[data-day] .is-loading #resumesSay{display:none}}
