@@ -226,6 +226,6 @@
       node: function (j) { var s = st(j); s.job = j; heal(j); draw(s); if (!s.reading && j.title) { score(s); place(s); } return s.node; } };
   }
   /** What tailoring did, in real numbers: before is the resume it was made from, now the new one. '' while nobody has counted. */
-  function gain(before, now) { return now === undefined || now === null ? '' : typeof before !== 'number' ? now + '% match' : before === now ? 'Still ' + now + '%' : before + '% to ' + now + '%'; }
+  function gain(before, now) { return now === undefined || now === null ? '' : typeof before !== 'number' ? now + '% match' : before === now ? (root.ATS_ONE_YES && now >= 85 ? now + '% match' : 'Still ' + now + '%') : before + '% to ' + now + '%'; }
   root.ATSApplyPlan = { make: make, papers: papers, gain: gain };
 })(window);
