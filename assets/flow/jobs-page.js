@@ -179,7 +179,7 @@
     // what our server has in hand (assets/apply.js, cards())
     function liveCard(x) {
       var you = x.kind === 'you', run = x.kind === 'run' || x.kind === 'later', sent = x.kind === 'sent';
-      return { id: x.id, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, asks: you || x.kind === 'ask', line: sent ? stamp(new Date(x.at || Date.now())).replace(/^Just now$/, 'Sent just now') : x.word === 'In line' && x.more ? x.more : x.word, tag: sent && Date.now() - x.at < 12e4 ? 'ok' : '', small: x.word === 'In line' ? '' : x.more, at: sent ? x.at || Date.now() : 9e15 + (/code/i.test(x.word + x.go) ? 1e12 : 0), act: run || sent ? null : { words: x.go, main: you, press: x.open } };
+      return { id: x.id, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, busy: x.kind === 'run', asks: you || x.kind === 'ask', line: sent ? stamp(new Date(x.at || Date.now())).replace(/^Just now$/, 'Sent just now') : x.word === 'In line' && x.more ? x.more : x.word, tag: sent && Date.now() - x.at < 12e4 ? 'ok' : '', small: x.word === 'In line' ? '' : x.more, at: sent ? x.at || Date.now() : 9e15 + (/code/i.test(x.word + x.go) ? 1e12 : 0), act: run || sent ? null : { words: x.go, main: you, press: x.open } };
     }
     // a resume that may belong to a job: the person says so
     var spentP = el('p', 'bd-spent'); function spentLine() { var w = o.spent ? o.spent() : ''; if (spentP.textContent !== w) spentP.textContent = w; return w ? spentP : null; }      // only on a day that is full
