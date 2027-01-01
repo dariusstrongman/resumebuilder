@@ -3,6 +3,7 @@ import {
   type ResumeData,
 } from "@reactive-resume/schema/resume/data";
 import { enforceResumeStyle } from "@reactive-resume/schema/resume/policy";
+import { hasWriting } from "./model";
 
 export type JourneyState = {
   step: number;
@@ -62,6 +63,8 @@ export interface ResumeStore {
   load(id: string): Promise<SavedResume | null>;
   save(id: string, patch: ResumePatch): Promise<void>;
   list(): Promise<ResumeListing[]>;
+  /** False while nothing is written in it yet: such a resume is only open in this tab, it is saved nowhere. */
+  kept?: (id: string) => boolean;
   status?: () => string;
   signedIn?: () => boolean;
   subscribe?: (listener: () => void) => () => void;
@@ -102,12 +105,34 @@ export function resumeKeys(storage: Storage, id: string): string[] {
   return keys;
 }
 
-/** The only module that touches browser storage. Replace this adapter to add another persistence backend. */
+type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+/** This tab's own memory: it outlives a reload and is gone with the tab. */
+function tabStorage(): TabStorage {
+  try {
+    if (window.sessionStorage) return window.sessionStorage;
+  } catch {
+    /* blocked by the browser */
+  }
+  const map = new Map<string, string>();
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => void map.set(key, value),
+    removeItem: (key) => void map.delete(key),
+  };
+}
+
+/** The only module that touches browser storage. Replace this adapter to add another persistence backend.
+ * Nothing is saved before something is written: until then a new resume waits in the tab's own memory and is never listed. */
 export class LocalResumeStore implements ResumeStore {
-  constructor(private readonly storage: Storage = window.localStorage) {}
+  constructor(
+    private readonly storage: Storage = window.localStorage,
+    private readonly tab: TabStorage = tabStorage(),
+  ) {}
+  kept = (id: string) => this.storage.getItem(prefix + id) !== null;
   async load(id: string): Promise<SavedResume | null> {
     if (!validId(id)) throw new Error("This resume link is invalid.");
-    const value = this.storage.getItem(prefix + id);
+    const value =
+      this.storage.getItem(prefix + id) ?? this.tab.getItem(prefix + id);
     if (!value) return null;
     const record = JSON.parse(value) as SavedResume;
     if (
@@ -125,7 +150,8 @@ export class LocalResumeStore implements ResumeStore {
   }
   async save(id: string, patch: ResumePatch): Promise<void> {
     if (!validId(id)) throw new Error("This resume link is invalid.");
-    const previous = this.storage.getItem(prefix + id);
+    const saved = this.storage.getItem(prefix + id);
+    const previous = saved ?? this.tab.getItem(prefix + id);
     const name =
       patch.name ??
       (previous
@@ -139,7 +165,12 @@ export class LocalResumeStore implements ResumeStore {
       data: enforceResumeStyle(parseResumeData(patch.data)),
       updatedAt: patch.updatedAt ?? new Date().toISOString(),
     };
+    if (saved === null && !hasWriting(record.data)) {
+      this.tab.setItem(prefix + id, JSON.stringify(record));
+      return;
+    }
     this.storage.setItem(prefix + id, JSON.stringify(record));
+    this.tab.removeItem(prefix + id);
   }
   async snapshot(id: string): Promise<ResumeSnapshot> {
     if (!validId(id)) throw new Error("This resume link is invalid.");
@@ -154,27 +185,35 @@ export class LocalResumeStore implements ResumeStore {
   async remove(id: string): Promise<ResumeSnapshot> {
     const snapshot = await this.snapshot(id);
     for (const [key] of snapshot.entries) this.storage.removeItem(key);
+    this.tab.removeItem(prefix + id);
     return snapshot;
   }
   async restore(snapshot: ResumeSnapshot): Promise<void> {
     for (const [key, value] of snapshot.entries)
       this.storage.setItem(key, value);
   }
+  /** What the person sees: a resume with nothing in it (an old one, or one that was cleared) is not listed. */
   async list(): Promise<ResumeListing[]> {
     const result: ResumeListing[] = [];
+    for (const record of await this.all())
+      if (hasWriting(record.data))
+        result.push({
+          id: record.id,
+          name: record.name,
+          journey: record.journey,
+          updatedAt: record.updatedAt,
+        });
+    return result;
+  }
+  async all(): Promise<SavedResume[]> {
+    const result: SavedResume[] = [];
     for (let i = 0; i < this.storage.length; i++) {
       const key = this.storage.key(i);
       if (!key?.startsWith(prefix)) continue;
       // A damaged record does not hide other resumes. Opening its own link still reports the error.
       try {
         const record = await this.load(key.slice(prefix.length));
-        if (record)
-          result.push({
-            id: record.id,
-            name: record.name,
-            journey: record.journey,
-            updatedAt: record.updatedAt,
-          });
+        if (record) result.push(record);
       } catch {
         /* Keep the original record for recovery. */
       }

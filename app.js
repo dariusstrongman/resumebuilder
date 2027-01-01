@@ -1628,8 +1628,22 @@ function showResult(data) {
 }
 
 
+// The two PDF libraries (130 KB) load when a PDF is asked for, on every page, never with the page (01-01).
+var pdfTools;
+function loadPdfTools() {
+    if (window.jspdf && window.html2canvas) return Promise.resolve();
+    if (!pdfTools) pdfTools = Promise.all(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'].map(function(src) {
+        return new Promise(function(done, failed) {
+            var s = document.createElement('script');
+            s.src = src; s.onload = done; s.onerror = function() { s.remove(); failed(new Error('The PDF tool did not load.')); };
+            document.head.appendChild(s);
+        });
+    })).catch(function(e) { pdfTools = null; throw e; });
+    return pdfTools;
+}
 function printResume() {
     if (!window._resumeText) return;
+    if (!(window.jspdf && window.html2canvas)) return loadPdfTools().then(printResume, function() { toast('The PDF could not be made. Check your connection and try again.', 'error'); });
     var text = window._resumeText;
     var lines = text.split('\n');
 

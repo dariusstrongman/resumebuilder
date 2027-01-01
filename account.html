@@ -25,10 +25,10 @@
     <link rel="stylesheet" href="/assets/account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/apps-board.css?v=1231rest">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/apps-board.css?v=1231rest">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231rest">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=0101free"><link rel="stylesheet" href="/assets/glide-resumes.css?v=0101free">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -120,17 +120,10 @@
                   function shown() { return all.filter(function (t) { return t.dataset.tabName === 'feed' ? root.hasAttribute('data-feed') : t.dataset.tabName === 'auto' ? root.hasAttribute('data-auto') : true; }); }
                   // the tint under the chosen tab, 4px in from what can be pressed: it slides there, and is simply there at the first paint and when the words get their room
                   function slide(still) { var t = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' && t.offsetWidth; })[0]; if (still) glide.style.transition = 'none'; glide.style.opacity = t ? 1 : 0; if (t) { var a = t.getBoundingClientRect(), b = list.getBoundingClientRect(); glide.style.width = a.width + 'px'; glide.style.height = a.height - 8 + 'px'; glide.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top + 4) + 'px)'; } if (still) { glide.offsetWidth; glide.style.transition = ''; } }
-                  // the page that goes stays for a moment over the one that comes, and fades: never an empty page in between. It is only a picture by then, nothing in it can be pressed or read
-                  var gone = null, PAGE = { feed: 'feedView', jobs: 'jobsView', auto: 'autopilotHost', resumes: 'resumesView', plan: 'planView', settings: 'settingsView' };
-                  function fade(name, to) {
-                    if (gone) gone(); var v = root.getAttribute('data-view'), n = document.getElementById(PAGE[name]), r = n && (!v || v === 'autopilot' && name === 'auto') && n.getClientRects()[0]; if (!r || !n.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-                    var copy = name === 'auto' || to === 'auto', c = getComputedStyle(n), how = { display: c.display, 'flex-direction': c.flexDirection, gap: c.gap }, wide = r.width, x = r.left, y = r.top; if (copy) { n = n.cloneNode(true); n.removeAttribute('id'); document.body.append(n); }      // Autopilot empties its page when it is left, and stands beside the other pages, not among them
-                    n.classList.add('is-leaving'); n.inert = true; n.setAttribute('aria-hidden', 'true'); n.style.cssText += ';left:' + x + 'px;top:' + y + 'px;width:' + wide + 'px'; Object.keys(how).forEach(function (k) { n.style.setProperty(k, how[k], 'important'); });
-                    var a = n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }), end = gone = function () { if (!end) return; if (gone === end) gone = null; end = null; a.onfinish = null; a.cancel(); if (copy) return n.remove(); n.classList.remove('is-leaving'); n.inert = false; n.removeAttribute('aria-hidden'); ['left', 'top', 'width'].concat(Object.keys(how)).forEach(function (k) { n.style.removeProperty(k); }); }; a.onfinish = function () { if (end) end(); }; setTimeout(function () { if (end) end(); }, 600);
-                  }
+                  // the page that goes is gone in the same frame in which the new one stands there, never one over the other (01-01, scripts/test-tab-overlap.mjs). The new one comes in by itself (page-in, dash-bar.css)
                   function show(name) {
                     var was = root.getAttribute('data-tab'); if (was === name) return;
-                    fade(was, name); root.setAttribute('data-moved', ''); mark(name);
+                    root.setAttribute('data-moved', ''); mark(name);
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
                   window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
@@ -276,7 +269,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
                 <header class="page-h g-head rs-head"><div class="rs-head__t"><h1>Resumes</h1><p id="resumesSay">Open one, change it, or use it for another job.</p></div><div class="rs-bar" id="resumesBar"></div><button type="button" class="g-btn g-btn--go rs-new" id="resumesNew" hidden>Tailor a resume</button></header>
                 <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>
-                <p class="quiet-line" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
+                <p class="quiet-line" id="retentionNote" hidden>Your saved resumes stay until you delete them. Without Pro, their PDF and Word files are deleted after 30 days.</p>
             </div>
 
             <!-- PLAN TAB -->
@@ -304,7 +297,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                         <ul class="incl__list">
                             <li><div><b>A resume tailored to each job</b><p>Give us the posting and we rewrite your resume for that job. 50 a month, as PDF and Word.</p></div><a class="g-link" href="/tailor/" data-pay="covered">Tailor one</a></li>
                             <li><div><b>A cover letter with each one</b><p>Tick the box when you tailor. It is included.</p></div></li>
-                            <li><div><b>Every resume saved</b><p>Read it, change it or download it again.</p></div><a class="g-link" href="#resumes">My resumes</a></li>
+                            <li><div><b>Your files stay</b><p>Without Pro, PDF and Word files are deleted after 30 days.</p></div><a class="g-link" href="#resumes">My resumes</a></li>
                             <li><div><b>One list for all your jobs</b><p>With its resume, its stage and a day to follow up.</p></div><a class="g-link" href="#jobs">My applications</a></li>
                         </ul>
                     </section>
@@ -312,7 +305,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                         <div class="buy__top"><h2 class="g-h2" id="planCardH">Pro</h2><span class="buy__tag" id="proBest" hidden>Costs least</span></div>
                         <div id="proSell">
                             <p class="buy__price"><strong>$15</strong>a month, or $99 a year</p>
-                            <ul class="buy__list"><li>50 tailored resumes a month, with a cover letter for each</li><li>Every resume saved here, ready to edit or send again</li><li>One list for all your jobs, with a reminder to follow up</li></ul>
+                            <ul class="buy__list"><li>50 tailored resumes a month, with a cover letter for each</li><li>Your PDF and Word files stay while you’re a member</li><li>One list for all your jobs, with a reminder to follow up</li></ul>
                         </div>
                         <dl class="bill" id="bill" hidden><div><dt>You pay</dt><dd id="planDetail"></dd></div><div><dt id="billNextL">Next payment</dt><dd id="billNext"></dd></div></dl>
                         <p class="buy__p" id="planMore" hidden></p>
@@ -501,13 +494,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231pic2"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=0101free"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231rest"></script>
-<script src="/assets/plan-page.js?v=1231rest"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0101free"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231live"></script>
+<script src="/assets/jobs-page.js?v=0101nf"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script>try { if (window.ATSFlow() && sessionStorage.getItem('atsFlowNo') !== '1') window.location.replace('/account-flow.html' + window.location.search + window.location.hash); } catch (e) {}</script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -789,7 +782,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // One data source (assets/saved-resumes.js). The Resumes tab, the last resume and the jobs all draw from store.rows.
     var store = ATSSavedResumes.createStore(sb, user, resumesR);
     if (!store.loaded) { try { await store.refresh(); } catch (eList) {} }
-    // CLAIMS_MATCH: Pro tailorings appear here. The $1 path delivers by email.
+    // CLAIMS_MATCH: what is saved on the account appears here, with or without Pro (tailor/index.html, privacy.html). The one sentence about how long stands in #retentionNote.
     var pagePref = {}, words = {}, letterWords = {};      // the text of a resume and its letter, read when something needs them
     async function readTexts(ids) {
         ids = ids.filter(function(id, i) { return id && !(id in words) && ids.indexOf(id) === i; });

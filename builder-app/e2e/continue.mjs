@@ -38,6 +38,18 @@ for (const width of [1440, 390])
       await page.waitForURL(/#\/start\/./);
       await step(1);
       await page.waitForTimeout(400);
+      // 01-01: nothing is saved before something is written, a look alone is not. A reload still has it.
+      say("a look alone saves nothing, here or in the account", Object.keys(await drafts()).length === 0 && rows.size === 0 && !/Saved/.test(await page.locator("body").innerText()), String(rows.size));
+      await page.getByRole("button", { name: "Experienced professional", exact: true }).click();
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await page.locator(".template-card").first().waitFor();
+      await page.reload();
+      await page.locator(".template-card").first().waitFor();
+      say("after a reload the look is still picked", (await page.locator('.template-card[data-selected="true"] h2').innerText()) === "Executive");
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await page.getByLabel("Email", { exact: true }).fill("first@example.test");
+      await page.waitForTimeout(500);
+      say("the first words save it", Object.keys(await drafts()).length === 1);
       const first = Object.keys(await drafts())[0],
         before = words((await drafts())[first]);
       await home();
@@ -47,14 +59,14 @@ for (const width of [1440, 390])
       await step(1);
       await page.waitForTimeout(400);
       let now = await drafts();
-      const fresh = Object.keys(now).find((id) => id !== first);
-      say("the big button starts a new resume with the ATSHack look at step 1", fresh && now[fresh].data.metadata.template === "atshack" && now[fresh].journey.step === 0, JSON.stringify(Object.values(now).map((d) => d.data.metadata.template)));
+      say("the big button starts a new resume and saves nothing yet", !page.url().includes(first) && Object.keys(now).length === 1);
       say("the old draft is not touched", words(now[first]) === before);
       await home();
       await big();
       await step(1);
       await page.waitForTimeout(400);
-      say("an untouched new one is used again, not piled up", Object.keys(await drafts()).length === 2, String(Object.keys(await drafts()).length));
+      say("opening it again piles up nothing", Object.keys(await drafts()).length === 1, String(Object.keys(await drafts()).length));
+      const fresh = page.url().split("/").at(-1);
       // the second draft gets a name, then both are there and each opens itself
       await page.getByRole("button", { name: "Experienced professional", exact: true }).click();
       await page.getByRole("button", { name: "Next", exact: true }).click();
@@ -62,7 +74,7 @@ for (const width of [1440, 390])
       const badge = await page.locator(".template-card:has(.recommended) h2").allInnerTexts();
       say("the new resume has ATSHack selected, and only ATSHack is recommended", (await page.locator('.template-card[data-selected="true"] h2').innerText()) === "ATSHack" && badge.join() === "ATSHack", badge.join());
       await page.reload();
-      say("a reload comes back to the same new resume", (await page.locator(".template-card").first().waitFor(), Object.keys(await drafts()).length === 2));
+      say("a reload comes back to the same new resume", (await page.locator(".template-card").first().waitFor(), page.url().endsWith(fresh)));
       await page.getByRole("button", { name: "Next", exact: true }).click();
       await page.getByLabel("Full name", { exact: true }).fill("Avery Sample With A Rather Long Family Name Indeed");
       await page.waitForTimeout(500);
@@ -76,9 +88,8 @@ for (const width of [1440, 390])
       await page.waitForURL(new RegExp(fresh));
       await home();
       await page.locator(`.continue-row[href$="${first}"]`).click();
-      await step(1);
-      await page.getByRole("button", { name: "Experienced professional", exact: true }).click();
-      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await page.getByLabel("Email", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Back", exact: true }).click();
       await page.locator(".template-card").first().waitFor();
       say("the Executive draft opens with Executive, and only ATSHack is recommended", (await page.locator('.template-card[data-selected="true"] h2').innerText()) === "Executive" && (await page.locator(".template-card:has(.recommended) h2").allInnerTexts()).join() === "ATSHack");
     } catch (error) {

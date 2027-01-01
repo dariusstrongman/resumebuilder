@@ -458,7 +458,7 @@
     // never for who has the Jobs tab: there a search that nothing fits shows our own closest jobs (12-31). Without that tab, at the end of this one
     function drawFind() {
       var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), w = feed ? null : findWords(), home_ = $('jobsHome'); if (part.parentNode !== home_) home_.append(part);
-      part.hidden = feed || !w.title || !emptyBox.hidden;
+      part.hidden = feed || !w.title || emptyBox.hidden;      // only while there is no job yet (Darius 01-01): under a board it only sends people away
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }
