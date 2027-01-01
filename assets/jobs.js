@@ -211,6 +211,8 @@
   function slow(p) {   // a line that never answers becomes a failure the person can act on
     return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { var e = new Error('timeout'); e.name = 'TimeoutError'; no(e); }, root.ATSJobsWait || 15000); })]);
   }
+  /** how many they kept, for somebody whose list is not open: only the number is asked for */
+  async function count(sb, uid) { var r = await sb.from('applications').select('id', { count: 'exact', head: true }).eq('user_id', uid); return r.error ? 0 : r.count || 0; }
   async function readAll(sb, uid) {
     var rows = [];
     for (;;) {
@@ -383,6 +385,6 @@
     return s;
   }
 
-  root.ATSJobs = { model: model, canUse: canUse, readAll: readAll, createStore: createStore };
+  root.ATSJobs = { model: model, canUse: canUse, readAll: readAll, count: count, createStore: createStore };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.ATSJobs;
 })(typeof window !== 'undefined' ? window : globalThis);
