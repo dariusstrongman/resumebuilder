@@ -126,7 +126,7 @@ with sync_playwright() as p:
         for f in ('good.pdf', 'good.docx'):
             t = f'{a.engine} {w} /tailor/ {f} reader never comes'; g = page('/tailor/', w, ('/assets/file-reader.js',)); g.locator('#generate input[type=file]').first.set_input_files(f'{a.files}/{f}')
             try:
-                g.wait_for_selector('#go-cv:visible', timeout=9000); g.wait_for_timeout(300); x = g.inner_text('#generate'); ok(x.count('We could not open your file. Paste your resume text here instead.') == 1, t + ' words: ' + x[:200])
+                g.wait_for_selector('#go-cv:visible', timeout=9000); g.wait_for_timeout(300); x = ' '.join(g.inner_text('#generate').split()); ok('go through' not in x and x.count('We could not open your file. Paste your resume text here instead.') == 1, t + ' words: ' + x[:200])
                 ok(g.evaluate("document.activeElement.id==='go-cv'") or w < 821, t + ' the cursor is in the box'); shot(g, f'missing-tailor-{w}-{f}'); event(g, f, t, 'tailor')
                 g.fill('#go-cv', 'Alex Example\n' + 'Ran the forklifts and the weekly counts. ' * 5); g.click('[data-save-text]'); g.wait_for_timeout(300); ok(g.locator('[data-edit-text]').is_visible(), t + ' pasted text is taken')
             except Exception as e: ok(False, t + ' ' + str(e)[:200].replace('\n', ' ')); shot(g, 'x-missing-tailor')
