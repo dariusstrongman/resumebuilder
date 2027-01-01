@@ -18,7 +18,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const e = await engine(B, 7 + [1440, 1024, 390].indexOf(W)), phone = W < 600;
 const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', B, W, name, JSON.stringify(seen ?? '').slice(0, 400)); } };
 const LIST = "document.querySelectorAll('.svr-list > .svr-row').length", card = (i) => `.svr-list > .svr-row:nth-child(${i}) `;
-const stays = "Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.";
+const stays = "Your resumes stay here until you delete them. Download them anytime.";
 async function at(id, f, more = {}) {
   if (ONLY && !(id + ' ' + (more.as || '')).includes(ONLY)) return;
   const s = STATES[id], N = (more.as || id) + ': ', w = await world(structuredClone({ ...s, t: more.t ? more.t(structuredClone(s.t)) : s.t, inject, fail: null, delay: null })); w.fail = more.fail || s.fail || null; w.delay = s.delay || null; w.resting = more.resting || ''; const t = await e.tab(W); t.home = w.url + '/account.html#resumes';

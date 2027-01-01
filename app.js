@@ -694,7 +694,7 @@ function gradeResume() {
         var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var gradeTimer = setTimeout(function() { if (gradeCtl) gradeCtl.abort(); }, 90000);
         // a signed-in person has their own daily count (assets/grade-who.js)
-        import('/assets/grade-who.js?v=20261230w').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
+        import('/assets/grade-who.js?v=1231new').then(function(m) { return m.gradeWho(); }).catch(function() { return {}; }).then(function(who) {
             return fetch(WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

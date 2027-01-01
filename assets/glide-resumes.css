@@ -6,7 +6,7 @@
 
 /* beside the title: the search from eight resumes on, Tailor a resume */
 .dash.dash #resumesView .rs-head{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:16px}
-.dash.dash #resumesView .rs-head p{min-height:22px;color:#5B6475}
+.dash.dash #resumesView .rs-head p{min-height:1.5em;color:#5B6475}
 .rs-head__t{flex:1 1 auto;min-width:0}.rs-bar{flex:0 1 auto;min-width:0}html:not([data-many]) .rs-bar,.rs-new[hidden]{display:none!important}
 .dash.dash .rs-head .rs-new{flex:none;min-height:48px;padding:0 18px;border-radius:12px;font-size:16px;font-weight:650;line-height:1.5;box-shadow:0 6px 18px #ffb54755;transition:transform .18s,box-shadow .18s}.dash.dash .rs-head .rs-new:hover{background:var(--g-amber);transform:translateY(-1px)}.dash.dash .rs-head .rs-new:active{transform:scale(.98)}
 .svr-top{display:flex;align-items:center;gap:8px 12px;margin-bottom:18px}.svr-top--page{justify-content:flex-end;margin:0}
@@ -157,3 +157,4 @@ html[data-applying] .svr .svr-bar.svr-bar{bottom:calc(var(--tabs-h,0px) + var(--
 @media (max-width:900px){.dash #resumesView #resumesSay{min-height:3em}.dash #resumesView #resumesSay:empty,html[data-day=first] .dash #resumesView #resumesSay{height:0;min-height:0;margin:0;overflow:hidden}}      /* two lines from the first paint on, none when there is no resume */
 html[data-day=first] #resumesSay{visibility:hidden}
 #resumesView .svr-empty--none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:300px;padding:24px 20px;box-shadow:none;background:#EDF0F5;text-align:center}#resumesView .svr-empty--none h3{margin:0;font:650 16px/1.5 var(--f-text);letter-spacing:0}.svr #resumeHost .svr-btn,.svr .svr-empty--none .svr-btn{width:auto;min-height:44px;margin:0;padding:0 18px;font-size:15px}
+@media (max-width:640px){html[data-tab=resumes] .dash #resumesView{gap:14px}}      /* the same room under the title as on the other pages */
