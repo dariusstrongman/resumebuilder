@@ -23,6 +23,9 @@
 .bc .bc__line{margin-top:8px;font-size:14px;line-height:1.5}.bc .bc__line[hidden]{display:none}.bc__say{display:block;font-weight:500}.bc__say--ok{color:var(--g-ok)}.bc__small{display:block;color:var(--g-soft)}
 .bc__steps{display:block;height:6px;margin-top:10px;overflow:hidden;border-radius:9px;background:var(--g-tint)}.bc__steps[hidden]{display:none}.bc__steps i{display:block;height:100%;border-radius:9px;background:var(--g-ok);transition:width .8s var(--glide)}
 .bc__chip,.bc__tag{display:inline-block;margin-top:9px;padding:4px 10px;border-radius:7px;background:#EAF0FB;color:#123A7A;font:600 14px/1.5 var(--f-text)}.bc__tag{margin:0}.bc__chip--due,.bc__tag--wait{background:var(--bd-chip);color:var(--bd-chip-ink)}.bc__chip--day,.bc__tag--ok{background:var(--bd-okb);color:var(--bd-ok)}.bc__chip[hidden]{display:none}
+/* we work on it right now: a ring turns round the tile; before the first real step the bar only moves, it shows no amount */
+.bc.is-busy .bc__logo{position:relative;border-radius:50%}.bc.is-busy .bc__logo::after{content:"";position:absolute;inset:-4px;border:2.5px solid #1E7A4626;border-top-color:var(--g-ok);border-radius:50%;animation:bc-turn .9s linear infinite}@keyframes bc-turn{to{transform:rotate(1turn)}}
+.bc__steps--any i{width:34%;transition:none;animation:bc-slide 1.5s ease-in-out infinite}@keyframes bc-slide{0%{transform:translateX(-105%)}100%{transform:translateX(300%)}}
 /* the button of a card is drawn 35px high as in the master; its edge that takes the finger is 44 */
 .bc__do{position:relative;z-index:1;margin-top:9px}.bc__do[hidden]{display:none}.bc__do--two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dash #jobsHome .bc__do .job-btn{width:100%;min-height:44px;padding:4px 8px;white-space:normal}
 .dash #jobsHome .bc__do:not(.bc__do--two) .job-btn.bc__go{position:relative;margin:-4.5px 0;border:solid transparent;border-width:4.5px 0;border-radius:var(--r-md);background:none;box-shadow:none;font-size:14px;isolation:isolate}.dash #jobsHome .bc__do:not(.bc__do--two) .job-btn.bc__go::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;background:var(--bd-navy)}.dash #jobsHome .bc__do:not(.bc__do--two) .job-btn.bc__go:hover::before{background:#1A3055}
@@ -78,7 +81,7 @@
 @media (max-width:860px){.side-dim{display:none}}
 @keyframes side-in{from{transform:translateX(40px);opacity:0}}@keyframes side-dim{from{opacity:0}}
 @media (min-width:861px) and (max-width:1100px){.is-slim .bc__logo{display:none}.dash .bd__c h2{white-space:nowrap}.dash #jobsHome .bc.is-slim .bc__do .job-btn{padding:4px 9px}}
-@media (prefers-reduced-motion:reduce){.bd-sv__f,.bd-past__f,.bd__pile,.bc,.bc__steps i{transition:none}.bc.is-win,.side-dim,#applyHost,#jobPanel,#autopilotHost{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bd-sv__f,.bd-past__f,.bd__pile,.bc,.bc__steps i{transition:none}.bc.is-win,.side-dim,#applyHost,#jobPanel,#autopilotHost{animation:none!important}.bc.is-busy .bc__logo::after,.bc__steps--any i{animation:none}}
 @media (forced-colors:active){.bc,.bd__c,.bd-past,.bd__pile{border:1px solid}}
 
 html[data-view][data-tab]:not(#x) .account-main:has(.is-loading.is-stuck){display:block!important}      /* the account does not load: the reason and its button, also under a view */
