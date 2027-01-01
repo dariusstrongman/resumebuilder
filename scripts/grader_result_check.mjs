@@ -180,7 +180,7 @@ async function run(engine, width) {
       const r = await ask(score, n, fixed, path), tag = `${path} ${score}, ${n} problems${fixed ? ', line' : ''}`, shut = n < 2 ? 0 : fixed ? n : n - 1; good(r, tag);
       ok(r.issues.filter((i) => i[2]).length === shut && r.gate === shut > 0 && r.ask === shut > 0, t + tag + ': ' + shut + ' closed', r.issues);
       ok((score < 80 ? /^Fix it for me/ : /^Match it to a job/).test(r.paid) && (score < 80 || /Is it right for the job you want/.test(r.text)), t + tag + ': the right $1 offer', r.paid);
-      ok(!shut || new RegExp(shut === 1 ? 'opens the fix right here' : 'opens all ' + shut + ' fixes right here').test(r.text), t + tag + ': the button tells the true count');
+      ok(!shut || new RegExp(shut === 1 ? 'opens the fix right here' : shut === 2 ? 'opens both fixes right here' : 'opens all ' + shut + ' fixes right here').test(r.text), t + tag + ': the button tells the true count');
       if (path !== '/' || score === 78 && fixed) { await pic(`state-${path === '/' ? 'home-' : ''}${score}-${n}${fixed ? '-line' : ''}`); await b.js(() => document.getElementById('graderResult').scrollIntoView({ behavior: 'instant' })); if (SHOTS && n > 1) await b.view(join(SHOTS, `first-${path === '/' ? 'home-' : ''}${score}-${n}${fixed ? '-line' : ''}-${engine}-${width}.png`)); }
     }
     for (const path of ['/resume-grader.html', '/']) {

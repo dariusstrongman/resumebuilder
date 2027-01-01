@@ -838,7 +838,7 @@ function graderPaidHtml(view) {
 }
 // The free way: an address opens the fixes. A signed-in person only presses the button.
 function graderSelfHtml(view) {
-    var n = view.shut, them = n === 1 ? 'the fix' : 'all ' + n + ' fixes';
+    var n = view.shut, them = n === 1 ? 'the fix' : n === 2 ? 'both fixes' : 'all ' + n + ' fixes';
     var head = '<section class="grader-self" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '"><h5>Fix it yourself, free</h5>';
     if (view.member) return head + '<p>This opens ' + them + ' right here. No email is sent.</p>'
         + '<button type="button" class="submit-btn" id="graderOpenBtn"><span class="submit-btn__label">Show the full breakdown</span></button></section>';
