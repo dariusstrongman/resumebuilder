@@ -15,3 +15,4 @@
 @media(max-width:400px){.pn .apl-paper__b .g-btn{padding-inline:7px}}
 .dash .pn-more>.pn-acts a.g-btn{color:var(--g-link,#1D4ED8)}.pn-more .je-h{margin-bottom:10px}
 .dash .pn--in .jf-acts [data-key=notnow]{flex:0 0 auto;width:auto;margin:0}
+.pn .apl-go--two{flex-direction:column;align-items:stretch}.pn .apl-go--two .g-btn{flex:none;width:100%}.pn .apl-did{margin-left:-8px}.pn .apl-pro{margin-top:2px}.pn .apl-pro a{color:inherit;text-decoration:underline;text-underline-offset:3px}

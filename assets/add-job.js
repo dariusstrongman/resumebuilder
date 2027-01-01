@@ -1,5 +1,5 @@
 /* assets/add-job.js (01-01): "Add a job" on Applications. One field for the link, nothing else: pasted, it starts by itself, the field gives way to a small card of the job,
- * and under it stand the three things a person may want: Apply, Save for later, I already applied. One press each. Nothing is saved before one of them.
+ * and under it stand the ways a person may want: the one that goes on (its words say what it does for this person, o.way), their site, Save for later, I already applied. One press each. Nothing is saved before one of them.
  * Only what could not be read is asked, with the link kept. A whole posting pasted instead of a link works too. Its HTML: #addPart in account.html. Styles: assets/apps-board.css.
  *   ATSAddJob.mount({ user, jobs(), nameOf(job), save(fields) -> Promise(id), done(kind, id), there(job), why(error), open(on) })
  *     save    one job, kept for good; done: what comes next ('apply', 'saved' or 'applied'); there: they have this very job already
@@ -66,7 +66,7 @@
       var l = el('label', '', words), i = el('input'), w = el('div', 'aj-f'); i.type = 'text'; i.maxLength = 200; i.id = 'add_' + key; i.dataset.key = key; l.htmlFor = i.id; i.value = job[key] || ''; i.setAttribute('aria-describedby', 'addLine');
       i.addEventListener('input', function () { job[key] = one(i.value); said(''); if (job.seen) head(); draft(); }); w.append(l, i); return w;
     }
-    var card, name, sub, pay, mark, fields, note, msg;
+    var letter, card, name, sub, pay, mark, fields, note, msg;
     function said(words, more) { msg.textContent = words; if (more) msg.append(' ', more); }
     function head() {
       var t = job.title || host(job.url) || 'Your job', s = [job.company, job.place].filter(Boolean).join(', '); name.textContent = t; sub.textContent = job.title ? s : s || job.url; pay.textContent = job.pay || ''; pay.hidden = !job.pay; sub.hidden = !sub.textContent;
@@ -86,10 +86,17 @@
       var all = [['Job title', 'title'], ['Company', 'company'], ['Place', 'place']], fix = text('Not right? Fix it', 'fix', function () { if (see && !post.hidden) see.click(); all.forEach(function (f) { fields.append(field(f[0], f[1])); }); fix.hidden = true; fields.querySelector('input').focus(); });
       if (job.seen) row.append(fix); else all.slice(0, 2).forEach(function (f) { if (job.typed || miss.indexOf(f[1]) >= 0) fields.append(field(f[1] === 'company' ? 'Company, if you know it' : f[0], f[1])); });
       if (job.again) line.append(' ', text('Try again', 'again', function () { var u = job.url; job = null; back(); read(u); }));
-      var acts = el('div', 'aj-go'); if (!job.closed) acts.append(go('Apply', 'apply', true)); acts.append(go('Save for later', 'saved'), go('I already applied', 'applied'));
+      var acts = el('div', 'aj-go'), w = !job.closed && o.way ? o.way({ title: job.title, company: job.company, url: job.url || '', posting: posting() }) : null, let_ = null, main; letter = undefined;
+      if (!job.closed) {
+        main = go(w ? w.words + (w.price || '') : 'Apply', w ? w.kind : 'apply', true); acts.append(main);
+        if (w && w.url && w.kind === 'tailor') { var site = el('a', 'g-btn aj-site', 'Apply on their site'); site.href = w.url; site.target = '_blank'; site.rel = 'noopener noreferrer'; site.dataset.key = 'site'; site.addEventListener('click', function (e) { if (busy || !job.title) e.preventDefault(); choose('site', site); }); acts.append(site); }
+        if (w && w.both) { let_ = el('label', 'aj-let'); var tick = el('input'); tick.type = 'checkbox'; tick.dataset.key = 'letter'; letter = false; tick.addEventListener('change', function () { letter = tick.checked; main.textContent = w.words + (letter ? w.both : w.price); }); let_.append(tick, el('span', '', 'Add a cover letter')); }
+      }
+      acts.append(go('Save for later', 'saved'), go('I already applied', 'applied'));
+      var pro = w && w.pro ? el('p', 'aj-pro') : null; if (pro) { var pa = el('a', '', 'Pro applies for you.'); pa.href = '#plan'; pa.dataset.key = 'pro'; pa.addEventListener('click', function () { o.open(false); }); pro.append(pa); }
       var will = el('p', 'aj-will'), p = job.seen && !job.closed && o.plan ? o.plan({ title: job.title, company: job.company, url: job.url || '', posting: posting() }) : null, mine = job; will.id = 'addWill'; will.hidden = !p;      // its room is there from the start, so nothing moves when the words come
       if (p) p.then(function (t) { if (job === mine) will.textContent = t || ''; }, function () {});
-      if (!job.typed) place.append(card, post); if (line.textContent) place.append(line); place.append(fields, note, will, acts, msg, text(job.typed ? 'Paste a link instead' : 'Use another link', 'other', function () { reset(); box.focus(); }));
+      if (!job.typed) place.append(card, post); if (line.textContent) place.append(line); place.append.apply(place, [fields, note, will, let_, acts, msg, pro].filter(Boolean)); place.append( text(job.typed ? 'Paste a link instead' : 'Use another link', 'other', function () { reset(); box.focus(); }));
       head(); draft(); place.closest('#addPart').scrollTop = 0; (fields.querySelector('input') || card).focus({ preventScroll: true });
     }
     function go(words, kind, main) { var b = el('button', 'g-btn' + (main ? ' aj-main' : ''), words); b.type = 'button'; b.dataset.key = kind; b.addEventListener('click', function () { choose(kind, b); }); return b; }
@@ -100,7 +107,7 @@
       busy = true; said(''); b.setAttribute('aria-disabled', 'true'); var me = turn, id;
       try { id = await o.save({ title: job.title, company: job.company || '', stage: kind === 'applied' ? 'applied' : 'saved', url: job.url || '', posting: posting() }, kind); }
       catch (e) { if (me !== turn) return; busy = false; b.removeAttribute('aria-disabled'); return said('The job was not saved. ' + o.why(e) + ' Press it again.'); }
-      o.done(kind, id);
+      o.done(kind, id, letter);
     }
 
     function back() { form.hidden = false; place.hidden = true; place.replaceChildren(); }

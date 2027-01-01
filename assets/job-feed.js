@@ -706,7 +706,7 @@
       if (have && have.stage !== 'saved') return { kind: 'end', words: 'See it in Applications', press: function () { root.location.hash = '#jobs/' + encodeURIComponent(have.id); } };
       var can = canApply(url, resume, have), on = wants(j, r, resume, url), d = deal(), made = caseOf(j, r, resume) === 'made';
       if (asksFirst(url, resume, have)) return { words: 'Apply', press: applies(j, r, url, have) };
-      if (on && !list.pro && url && o.store) { var fit_ = root.ATSJobs.model.fits(matchOf(r, resume)); return { side: url, words: fit_ ? 'Apply' : (made ? 'Tailor it again' : 'Tailor my resume') + costs(), press: works('Opening', function () { return toPanel(j, url, resume); }) }; }
+      if (on && !list.pro && url && o.store && !made && o.start) return { side: url, words: 'Tailor my resume' + costs(), press: works('Opening', function () { return straight(j, url, resume); }) };      // free: the price stands on the button, so the press goes on to it. Their own site is the second way
       if (on && !list.pro) return { side: url, words: (made ? 'Tailor it again' : 'Tailor my resume') + costs(), press: works('Opening', function () { return resumeFirst(j, url, resume); }) };      // free: one button that says what it does and what it costs; the company's page is the quiet one under it
       if (on && can && !d.price && ap.tailors) return { words: 'Tailor and apply', press: applies(j, r, url, have, true) };      // included: nothing to pay, so nothing to go to
       if (on) return { words: !made && can && d.price ? 'Tailor for ' + d.price + ' and apply' : (made ? 'Tailor again' : can ? 'Tailor and apply' : 'Tailor my resume') + (d.price ? ', ' + d.price : ''), side: can ? '' : url, press: works('Opening', function () { return toTailor(j, url, resume); }) };
@@ -715,6 +715,7 @@
     }
     // the panel of this job, where the resume is chosen and made (assets/apply-plan.js). Nobody is sent to another page for it
     async function toPanel(j, url, resume) { if (!resume && o.own) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; } root.location.hash = '#jobs/' + encodeURIComponent(await keep(j, url, resume, true)); }
+    async function straight(j, url, resume) { if (!resume && o.own) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; } address(j.id); o.start(await keep(j, url, resume, true)); }
     // no resume yet: the file is asked for right here, then the same press goes on to Tailor with this job and that resume
     async function resumeFirst(j, url, resume) { if (!resume && o.own) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; } return toTailor(j, url, resume); }
     // to the Tailor page with this job; its way back leads to this very job (assets/from-dash.js takes the address of the page they left)
@@ -774,7 +775,7 @@
         if (o.store && url && !have) { save = button('g-btn', 'Save'); save.addEventListener('click', busy(save, 'Saving', async function () { var id = await keep(j, url, resume); marks(); rebar(j.id); again(); var a = host.querySelector('.jf-saved'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.';
           if (o.store.drop) o.say('Saved to your list', [['Undo', function () { var x = o.store.get(id); if (!x || x.stage !== 'saved') return; var gone_ = o.store.drop(id); marks(); rebar(j.id); again(); live.textContent = 'Removed from your list.'; Promise.resolve(gone_).catch(function () { marks(); rebar(j.id); again(); o.say('It was not removed. Try again.'); }); }]]); })); }
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#jobs/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }
-        if (save) { keep_.append(save); acts.append(keep_); } if (ours) acts.append(add(button('g-btn jf-pro', 'Apply for me', forMe), el('i', '', 'Pro'))); acts.hidden = !acts.firstChild;
+        if (save) { keep_.append(save); acts.append(keep_); } if (ours && !host.querySelector('.jf-auto')) { var pro_ = el('a', 'jf-pro', 'Pro applies for you.'); pro_.href = '#plan'; acts.append(pro_); } acts.hidden = !acts.firstChild;
         if (can && (!on || !d.price) || first_) {      // what goes along, and their yes, before the press
           var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), first_ ? 'We ask for your resume, then fill in their form with it and ' : on ? 'We tailor your resume, then fill in the form with it and ' : 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
         }

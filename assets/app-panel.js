@@ -25,8 +25,8 @@
   var REFUSED = { fields: 'That does not look like the code. Type it as it stands in the email.', late: 'The time for this code is over.', off: 'Sending is stopped right now. Your code was not used. Try again later.', closed: 'The company\u2019s page is closed.' };
   var SIGNED_OUT = 'You were signed out. Sign in again, then try once more.', OFFLINE = 'You are offline. That did not go through. Try again when you are back.';
   var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']];      // the words of assets/apply.js
-  var NEWS = [['interview', 'Interview'], ['offer', 'They made an offer'], ['no', 'They said no'], ['question', 'They asked a question'], ['wait', 'Nothing yet'], ['up', 'Move it back to Sent']];
-  var ASKED = /^(They asked a question|You answered them) on (.+)$/;
+  var NEWS = [['question', 'They replied'], ['interview', 'Interview'], ['offer', 'Offer'], ['no', 'Turned down'], ['wait', 'Nothing yet'], ['up', 'Move it back to Sent']];
+  var ASKED = /^(They asked a question|They replied|You answered them) on (.+)$/;
 
   // ---------------------------------------------------------------- small helpers
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -221,8 +221,8 @@
   function went(a, b) { act(a, b, 'Saving', async function () { try { await calls.save(a.id, { stage: 'applied' }); } catch (e) { throw fail('That was not saved. Check your connection and try again.'); } a.x.job = Object.assign({}, a.x.job, { stage: 'applied', applied: job(a).applied || dayKey(new Date()) }); say('Marked as sent.'); changed(a, 'news'); }); }
 
   // ---------------------------------------------------------------- Any news? One tap, saved in My jobs, with a way back
-  function news(a, kind, b) { if (calls.told && kind !== 'question') return calls.told(kind); act(a, b, null, async function () {
-    var j = job(a), c, asked = 'They asked a question on ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), day = inAWeek(), keep = j.follow_up && j.follow_up > dayKey(new Date());
+  function news(a, kind, b) { if (calls.told) return calls.told(kind); act(a, b, null, async function () {
+    var j = job(a), c, asked = 'They replied on ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), day = inAWeek(), keep = j.follow_up && j.follow_up > dayKey(new Date());
     c = kind === 'wait' ? { follow_up: keep ? j.follow_up : day } : kind === 'interview' ? { stage: 'interview', reason: '' } : kind === 'question' ? { notes: (j.notes ? j.notes + '\n\n' : '') + asked } : kind === 'offer' ? { stage: 'offer', reason: '' } : { stage: 'closed', reason: 'rejected' };
     var was = {}; Object.keys(c).concat(kind === 'interview' ? 'interview_at' : []).forEach(function (k) { was[k] = j[k] || ''; }); if ('stage' in was && !was.stage) was.stage = 'applied';
     await store(a, c); a.news = { kind: kind, was: was, line: asked, words: kind === 'wait' ? keep ? 'No news yet. Your reminder stays on ' + when(j.follow_up) + '.' : 'No news yet. We remind you on ' + when(day) + '.' : kind === 'interview' ? 'Good news. It stands as an interview now.' : kind === 'question' ? 'Noted. Answer them where they asked, in your email or on their page.' : kind === 'offer' ? 'Congratulations. It stands as an offer now.' : 'Noted. It is under Closed now.' }; a.more = false; a.askDay = kind === 'interview'; toSaid(a);
@@ -375,12 +375,13 @@
   function never(a) { var j = job(a); return j.stage === 'closed' && !j.reason && !j.applied && !a.x.state; }
   function newsPart(a, k) {
     if (never(a)) return null;
-    var s = section(k === 'offer' ? 'Did that change?' : k === 'no' ? 'Did they write back?' : k === 'interview' ? 'How did it go?' : 'Did they answer?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait') || z[0] === 'wait' && calls.byHand || z[0] === 'up' && !(k === 'no' && calls.told)); });
+    var s = section(k === 'offer' ? 'Did that change?' : k === 'no' ? 'Did they write back?' : 'Any news?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait') || z[0] === 'wait' && calls.byHand || z[0] === 'up' && !(k === 'no' && calls.told)); });
+    if (calls.newsSay && !m && /^(interview|sent|yours)$/.test(k)) s.append(el('p', 'pn-soft pn-news__p', calls.newsSay));
     if (m) { var w = el('p', '', m.words); w.tabIndex = -1; w.dataset.key = 'said'; s.append(add(el('div', 'pn-said'), w, m.was && button('Undo', undo, 'undo'))); }
     if ((k === 'offer' || k === 'no' && !calls.told) && !a.more) { s.append(acts(button('Change it', function () { a.more = true; a.focus = 'news-' + list[0][0]; paint(); }, 'more'))); return s; }
     // the two that count as buttons, the rest one press away
-    var g = el('div', 'pn-news'), q = el('div', 'pn-news pn-news--quiet'), first = k === 'interview' ? ['offer', 'no'] : k === 'sent' || k === 'yours' ? ['interview', 'no'] : list.map(function (z) { return z[0]; }); [g, q].forEach(function (z) { z.setAttribute('role', 'group'); z.setAttribute('aria-labelledby', 'pn-news'); });
-    list.forEach(function (z) { var main = first.indexOf(z[0]) >= 0; (main ? g : q).append(button(z[0] === 'up' && calls.byHand ? 'Move it back to Applied' : z[1], function (y, b) { news(y, z[0], b); }, 'news-' + z[0], main ? '' : 'pn-plain')); }); s.append(g); if (q.firstChild && !a.other) s.append(button('Something else', function () { a.other = true; a.focus = q.firstChild.dataset.key; paint(); }, 'other', 'pn-plain')); else if (q.firstChild) s.append(q); return s;
+    var g = el('div', 'pn-news'), q = el('div', 'pn-news pn-news--quiet'), first = /^(interview|sent|yours)$/.test(k) ? ['question', 'interview', 'offer', 'no'] : list.map(function (z) { return z[0]; }); [g, q].forEach(function (z) { z.setAttribute('role', 'group'); z.setAttribute('aria-labelledby', 'pn-news'); });
+    list.forEach(function (z) { var main = first.indexOf(z[0]) >= 0; (main ? g : q).append(button(z[0] === 'up' && calls.byHand ? 'Move it back to Applied' : z[1], function (y, b) { news(y, z[0], b); }, 'news-' + z[0], main ? '' : 'pn-plain')); }); if (g.children.length === 4) g.classList.add('pn-news--4'); s.append(g); if (q.firstChild && !a.other) s.append(button('Something else', function () { a.other = true; a.focus = q.firstChild.dataset.key; paint(); }, 'other', 'pn-plain')); else if (q.firstChild) s.append(q); return s;
   }
   // when the interview is, asked in the box on top. In the person's own page there is no Skip: leaving it empty is that
   function dayForm(a) {

@@ -47,6 +47,7 @@
   }
 
   function make(o) {
+    var byHand = !o.pro;      // free, or a pack: we write, they send it on the company's page. Only Pro is applied for
     var S = {}, tried = {};      // for each job: what they chose, and what is being made
     function st(j) { return S[j.id] = S[j.id] || { id: j.id, node: el('section', 'apl'), from: '', own: false, letter: null, place: undefined, making: false, no: '', job: j, drawn: '' }; }
     function named(j) { return j.company || 'this company'; }
@@ -58,7 +59,7 @@
     }
     function first() { var all = o.resumes(); return (all.filter(function (r) { return r.own; })[0] || all[0] || {}).id || ''; }
     function offer() { return o.offer() || { kind: 'one', unknown: true }; }
-    function facts(j) { var s = st(j); return JSON.stringify([offer(), o.fills(j), o.waits(), o.resumes().length, j.title, j.company, j.url, j.posting.length, j.resumeId, j.resumeId && o.has(j.resumeId), s.place, s.making, s.no, s.reading, o.writing(j.id), o.no(j.id), s.closed, s.scored, s.change, s.all]); }
+    function facts(j) { var s = st(j); return JSON.stringify([offer(), o.fills(j), o.waits(), o.resumes().length, j.title, j.company, j.url, j.posting.length, j.resumeId, j.resumeId && o.has(j.resumeId), s.place, s.making, s.going, s.no, s.reading, o.writing(j.id), o.no(j.id), s.closed, s.scored, s.change, s.all]); }
 
     // ---- we choose. Every resume of this person is counted against this posting by our server, the same way as on the Jobs page (o.match), so it is one number everywhere.
     // Not counted: a resume in another name, and the same words a second time. Good enough to go as it is: what the Jobs page calls a strong match (ATSJobs.model.fits). Everything else is tailored from the best one.
@@ -73,7 +74,7 @@
       if (s.mKey !== key) return; var pct = {}, full = {}; ((a && a.matches) || []).forEach(function (m) { if (typeof m.pct === 'number') { pct[m.resume] = Math.round(m.pct); full[m.resume] = m; } });
       var left = all.filter(function (r) { return !out[r.id]; }); if (!left.length) left = all; best = a && a.best ? twin[a.best] || a.best : ''; if (!best || out[best] || !left.some(function (r) { return r.id === best; })) best = left.slice().sort(function (x, y) { return (pct[y.id] || 0) - (pct[x.id] || 0); })[0].id;
       if (!Object.keys(pct).length) best = (await nearest(j, left, text)) || best; if (s.mKey !== key) return;
-      s.pct = pct; s.out = out; s.full = full; s.best = best; s.scored = true; if (!s.picked) { s.from = best; s.own = !madeFor(s.job) && root.ATSJobs.model.fits(full[best]); s.letter = null; } draw(s);
+      s.pct = pct; s.out = out; s.full = full; s.best = best; s.scored = true; if (!s.picked) { s.from = best; s.own = !byHand && !madeFor(s.job) && root.ATSJobs.model.fits(full[best]); s.letter = null; } draw(s);
     }
     /** No number from our server: the one that shows most of what they ask for, counted in this page. No percent is shown then. */
     async function nearest(j, left, text) {
@@ -100,10 +101,10 @@
     function typed(s, k, v) { return s.typing && s.typing[k] !== undefined ? s.typing[k] : v; }
 
     function draw(s) {
-      var j = s.job, n = s.node, made = madeFor(j), have = o.resumes(), ours = o.fills(j), waits = o.waits() && !ours, url = link(j.url), x = offer(), paid = o.writing(j.id), key; if (!s.from || !row(s.from)) { s.from = first(); s.best = ''; s.picked = false; }
+      var j = s.job, n = s.node, made = madeFor(j), have = o.resumes(), ours = !byHand && o.fills(j), waits = !byHand && o.waits() && !ours, url = link(j.url), x = offer(), paid = o.writing(j.id), key; if (!s.from || !row(s.from)) { s.from = first(); s.best = ''; s.picked = false; }
       if (s.letter === null) s.letter = made ? o.has(made.id) : !s.own && (x.kind !== 'one' || !!x.unknown);      // a letter that costs extra is never chosen for them
       if (paid) s.letter = !!paid.letter; if (s.place === '') s.letter = false;
-      var tailored = !s.own, letterHere = made && o.has(made.id), need = tailored && !made || s.letter && !letterHere, included = x.kind === 'pro' || x.kind === 'pack', making = s.making || !!paid, posting = j.posting.trim().length >= LEAST;
+      var tailored = !s.own, letterHere = made && o.has(made.id), need = tailored && !made || s.letter && !letterHere, included = x.kind === 'pro' || x.kind === 'pack', making = s.making || !!paid, pays = need_(tailored, made, s, letterHere) && !included, posting = j.posting.trim().length >= LEAST;
       key = JSON.stringify([facts(j), s.from, s.best, s.own, s.letter, s.closed, s.paste, have.length, made && made.id]); if (key === s.drawn && n.firstChild) return; s.drawn = key;
       var held = n.contains(document.activeElement) && document.activeElement.dataset.key; n.replaceChildren(); n.dataset.state = making ? 'making' : 'ready';
       function back() { if (!held) return; var f = n.querySelector('[data-key="' + held + '"]'); if (f) f.focus({ preventScroll: true }); }
@@ -111,6 +112,7 @@
       if (s.reading) { add(n, el('b', 'apl-h', 'Reading the posting'), el('p', 'pn-soft', 'A few seconds.')); return; }
       if (!j.title) { var t = field('Job title', 'title', typed(s, 'title', '')), c = field('Company', 'company', typed(s, 'company', j.company)); n.append(ask(s, 'What is this job called?', url ? 'We could not read it from the link.' : '', [t, c], 'Save', function () { var v = t.i.value.trim(); return v ? { title: v, company: c.i.value.trim() } : 'Type the job title first.'; })); return back(); }
       if (s.closed) { add(n, el('b', 'apl-h', 'This job has closed'), el('p', 'pn-soft', named(j) + ' does not take applications for it any more.'), add(el('div', 'pn-acts'), button('g-btn g-btn--main', 'See other jobs', 'feed', o.feed))); return; }
+      if (s.going && !making) { add(n, el('b', 'apl-h', pays ? 'Opening the checkout' : 'Getting ready'), el('p', 'pn-soft', pays ? 'You pay there. The price stands on top.' : 'A few seconds.')); return; }
       if (making) {
         var wants = s.making ? s.wants : { tailor: true, letter: paid.letter }, l = el('ol', 'pn-steps'); [wants.tailor ? 'Writing your resume for this job' : 'Getting ready', wants.letter && 'Writing your cover letter'].filter(Boolean).forEach(function (w, i) { var li = el('li', i ? '' : 'is-now', w); if (!i) li.setAttribute('aria-current', 'step'); l.append(li); });
         add(n, l, el('p', 'pn-soft', '' + (paid ? 'It is paid. About a minute. It is kept in Resumes too, also when you leave.' : 'About a minute. Keep this page open until then. You can look at other jobs.'))); return;
@@ -125,13 +127,14 @@
       var from = row(s.from) || {}, best = s.pct && s.pct[s.from], mineN = have.filter(function (r) { return !(s.out && s.out[r.id]); }).length, wait = !s.scored && !made, say = el('p', 'apl-say'), head = add(el('div', 'apl-head'), say), now_ = made && tailored ? s.pct && s.pct[made.id] : best;
       if (wait) { say.textContent = 'Choosing the resume that fits best'; say.classList.add('is-wait'); }
       else if (tailored && made) { say.append('Your resume for this job is ready.'); var g = gain(o.before(j.id), now_); if (g) say.append(' ', el('b', 'apl-pct', g)); }
+      else if (tailored && byHand && !far(s) && root.ATSJobs.model.fits(s.full && s.full[s.best])) say.append(mineN > 1 ? 'Your best resume already matches ' : 'Your resume already matches ', el('b', 'apl-pct', best + '%'), '. You can send it as it is, or tailor it.');
       else if (tailored) say.append('We\u2019ll tailor your resume to this job.' + (best === undefined ? '' : mineN > 1 ? ' Your best one matches ' : ' Yours matches '), best === undefined ? '' : el('b', 'apl-pct', best + '%'), best === undefined ? '' : ' now.');
       else { say.append('We\u2019ll send ' + spoken(s, from) + '.'); if (best !== undefined) say.append(' ', el('b', 'apl-pct', best + '% match'), '.'); }
       if (!wait && far(s)) say.prepend(FAR + ' ');
       if (!wait) { var ch = button('g-btn pn-plain apl-ch', s.change ? 'Close' : 'Change', 'change', function () { s.change = !s.change; draw(s); }); ch.setAttribute('aria-expanded', String(!!s.change)); ch.setAttribute('aria-label', s.change ? 'Close the choices' : 'Change the resume or the letter'); head.append(ch); }
       var what = el('div', 'apl-what'), few = s.letter ? 'With a cover letter.' : s.place === '' ? 'Their form has no place for a cover letter.' : 'Without a cover letter.' + (need && !included && !x.unknown ? ' With one it is ' + BOTH + '.' : ''); add(n, head);
       if (s.change && !wait) n.append(choices(s, made, tailored, letterHere));
-      if (!wait) { add(what, el('p', '', few), cost(s, need, x)); n.append(what); } else n.append(add(what, el('p', '', '\u00a0'), el('p', '', '\u00a0')));
+      if (!wait) { add(what, el('p', '', few), byHand && !x.unknown ? null : cost(s, need, x)); n.append(what); } else n.append(add(what, el('p', '', '\u00a0'), el('p', '', '\u00a0')));
       // what is ready can be opened here, and taken along where they apply on the company's own page
       if (!wait && tailored && made) n.append(papers({ kind: 'resume', id: made.id, title: 'Your resume', name: '', files: function () { return o.files(made.id); }, paper: o.paper, edit: o.edit, download: ours ? null : o.download, say: o.say }));
       else if (!wait && !tailored && !ours) n.append(papers({ kind: 'resume', id: s.from, title: 'Your resume', name: '', files: function () { return o.files(s.from); }, paper: o.paper, edit: from.own ? null : o.edit, download: from.own ? null : o.download, say: o.say }));
@@ -139,13 +142,16 @@
       var no_ = s.no || o.no(j.id); if (no_) { var no = el('p', 'pn-note', no_); no.setAttribute('role', 'alert'); n.append(no); }
 
       var acts = el('div', 'pn-acts apl-go'), main, keepB = function () { if (need && tailored && best !== undefined) o.keepBefore(j.id, best); };
-      if (waits || wait) { main = button('g-btn g-btn--main is-pay', waits ? 'One moment' : 'Apply', 'go', function () {}); main.setAttribute('aria-disabled', 'true'); }
+      if (waits || wait) { main = button('g-btn g-btn--main is-pay', waits ? 'One moment' : ours ? 'Apply' : 'Tailor my resume', 'go', function () {}); main.setAttribute('aria-disabled', 'true'); }
       else if (need && !included) main = button('g-btn g-btn--main is-pay', (tailored && !made ? 'Tailor my resume' : 'Write the letter') + (x.unknown ? '' : ', ' + (s.letter ? BOTH : ONE)), 'go', function (b) { s.no = ''; keepB(); hold(b, 'Opening', function () { return o.buy({ job: o.get(s.id) || j, from: s.from, letter: s.letter }); }); });
       else if (ours) main = button('g-btn g-btn--main is-pay', 'Apply', 'go', function (b) { s.no = ''; keepB(); hold(b, 'Starting', function () { return o.apply({ job: o.get(s.id) || j, from: s.from, tailor: need, own: s.own, made: made && made.id, letter: s.letter }); }); });
-      else if (need) main = button('g-btn g-btn--main is-pay', 'Apply', 'go', function () { keepB(); write(s); });
-      else if (url) { main = out('Apply on their site', url, 'go', true); main.addEventListener('click', function () { setTimeout(function () { o.went(s.id); }, 300); }); }
+      else if (need) main = button('g-btn g-btn--main is-pay', (tailored && !made ? 'Tailor my resume' : 'Write the letter') + (byHand ? price(x) : ''), 'go', function () { keepB(); write(s); });
+      else if (url) main = site(s, url, 'go', true);
       else { var u = field('Link to the job', 'url', typed(s, 'url', '')); n.append(ask(s, 'Where do you apply?', 'Add the link and we open their page from here.', [u], 'Save the link', function () { var v = root.ATSJobs.model.webLink(u.i.value); return v ? { url: v } : 'That link does not look right. Copy it from the address bar.'; })); }
-      add(acts, main); add(n, acts, !wait && !ours && !waits && url ? el('p', 'pn-soft apl-then', need ? 'Then their page opens and you send it there.' : 'Their page opens in a new tab. Tell us after if you applied.') : null);
+      add(acts, main, need && !ours && !wait && !waits && url ? site(s, url, 'site') : null); acts.classList.toggle('apl-go--two', acts.children.length > 1);
+      add(n, acts, !wait && !ours && !waits && url ? el('p', 'pn-soft apl-then', need ? 'Their site opens in a new tab, and we ask if you applied.' : 'Their page opens in a new tab. Tell us after if you applied.') : null);
+      if (!wait && o.applied) n.append(button('g-btn pn-plain apl-did', 'I already applied', 'did', function () { o.applied(o.get(s.id) || j); }));
+      if (!wait && byHand && proCan(j)) n.append(proLine());
       if (main && main.dataset.key === 'go' && held === 'go') main.focus({ preventScroll: true }); back();
     }
     /** Behind Change: tailored, or one of their resumes, the best first; the letter on or off. What we would do is marked, and nothing here is needed to go on. */
@@ -160,7 +166,30 @@
       (s.all ? ours_ : ours_.slice(0, MOST)).forEach(function (r) { opt(r.id, nameOf(r), subOf(r), s.pct && s.pct[r.id], !tailored && s.from === r.id, fits && r.id === s.best, function () { s.own = true; s.from = r.id; s.letter = false; }); });
       w.append(g); if (!s.all && ours_.length > MOST) w.append(button('g-btn pn-plain', 'Show all ' + ours_.length, 'all', function () { s.all = true; draw(s); }));
       if (s.place !== '') { var lab = el('label', 'apl-let'), c = el('input'); c.type = 'checkbox'; c.checked = !!s.letter; c.dataset.key = 'letter'; c.addEventListener('change', function () { s.letter = c.checked; draw(s); }); add(lab, c, el('span', '', 'Add a cover letter')); w.append(lab); }
-      if (!o.pro && ghost(link(s.job.url))) w.append(button('g-btn pn-plain', 'With Pro we fill in their form for you', 'pro', o.seePro)); return w;
+      return w;
+    }
+    function need_(tailored, made, s, letterHere) { return tailored && !made || s.letter && !letterHere; }
+    // ---- a button says what it does for this person. "Apply" alone: we apply (Pro, a form we fill in). Else the resume is written, with its price on the button, and their own site is the second way
+    function price(x) { return x.unknown ? '' : x.kind === 'one' ? ', ' + ONE : x.kind === 'pack' ? ', uses 1 of ' + x.left : ''; }
+    /** kind: 'apply' | 'tailor' | 'site'. price: what one press takes, '' where the next screen says it. both: with a letter, where that costs more. */
+    function way(j) {
+      var x = offer(), url = link(j.url), made = madeFor(j), go = !!(o.resumes().length && String(j.posting || '').trim().length >= LEAST && !x.unknown);
+      if (!byHand && (o.fills(j) || o.waits())) return { kind: 'apply', words: 'Apply', url: url };
+      if (made && url) return { kind: 'site', words: 'Apply on their site', url: url };
+      return { kind: 'tailor', words: 'Tailor my resume', go: go, price: go ? price(x) : '', both: go && x.kind === 'one' ? ', ' + BOTH : '', url: url, pro: byHand && proCan(j) };
+    }
+    function proCan(j) { var u = link(j.url); return !!root.ATS_APPLY_LAUNCHED && !!u && (o.fills(j) || ghost(u)); }      // said only where it is true
+    function proLine() { var p = el('p', 'pn-soft apl-pro'), a = el('a', '', 'Pro applies for you.'); a.href = '#plan'; a.dataset.key = 'pro'; p.append(a); return p; }
+    function site(s, url, key, main) { var a = out('Apply on their site', url, key, main); if (!main) a.classList.remove('pn-plain'); a.addEventListener('click', function () { setTimeout(function () { o.went(s.id); }, 300); }); return a; }
+    /** Pressed where the price stood on the button: nothing is asked a second time. One resume: the checkout opens. A pack or Pro: it is written. */
+    async function start(id, letter) {
+      var j = o.get(id); if (!j) return; var s = st(j), x = offer(); s.job = j; s.own = false; s.picked = false; if (s.going || s.making || x.unknown || !o.resumes().length || j.posting.trim().length < LEAST || madeFor(j)) return draw(s);
+      s.going = true; s.no = ''; draw(s);
+      try {
+        await weigh(j); s.own = false; s.letter = letter === undefined ? x.kind !== 'one' && s.place !== '' : !!letter; var pct = s.pct && s.pct[s.from]; if (pct !== undefined) o.keepBefore(id, pct);
+        if (x.kind === 'one') await o.buy({ job: o.get(id) || j, from: s.from, letter: s.letter }); else { s.going = false; return write(s); }
+      } catch (e) { s.no = offline() ? 'You are offline. Nothing was paid. Try again when you are back.' : 'The checkout did not open. Nothing was paid. Try again.'; }
+      s.going = false; draw(s);
     }
     function ghost(url) { return /^https:\/\/(job-boards|boards)\.greenhouse\.io\/[\w-]+\/jobs\/\d+/.test(url); }
     function out(words, url, key, main) { var a = el('a', 'g-btn' + (main ? ' g-btn--main' : ' pn-plain'), words); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dataset.key = key; return a; }
@@ -179,7 +208,7 @@
     }
     // ---- without this panel: pressed on the card of a new job, it starts at once and chooses on the way
     /** Everything is there to go by itself: a form we fill in, a resume, the posting, and a plan that pays for it. */
-    function ready(j) { var x = offer(); return !!(j && j.title && o.fills(j) && o.resumes().length && j.posting.trim().length >= LEAST && (x.kind === 'pro' || x.kind === 'pack')); }
+    function ready(j) { var x = offer(); return !!(!byHand && j && j.title && o.fills(j) && o.resumes().length && j.posting.trim().length >= LEAST && (x.kind === 'pro' || x.kind === 'pack')); }
     async function weigh(j) {
       var s = st(j); s.job = j; place(s); await score(s); if (!s.from || !row(s.from)) { s.from = first(); s.own = false; } var made = madeFor(j); if (s.letter === null) s.letter = made ? o.has(made.id) : !s.own; if (s.place === '') s.letter = false;
       s.need = !s.own && !made || s.letter && !(made && o.has(made.id)); return s;
@@ -189,8 +218,8 @@
       return { job: j, from: s.from, tailor: s.need, own: s.own, made: made && made.id, letter: s.letter, say: s.own ? 'We send ' + spoken(s, row(s.from)) + '.' : s.need ? 'We tailor your resume' + (s.letter ? ' and write a letter.' : '.') : 'We send the resume made for it.' };
     }
     var FAR = 'This one is a long shot. Most of what they ask for is not on your resume.'; function far(s) { return root.ATSJobs.model.far(s.full && s.full[s.best]); }
-    async function preview(j) { var s = await weigh(Object.assign({ id: 'new ' + j.url + j.title, resumeId: '' }, j)), x = offer(), pct = s.pct && s.pct[s.from], low = far(s), many = o.resumes().filter(function (r) { return !(s.out && s.out[r.id]); }).length > 1; return low && !s.own ? FAR.replace('shot', 'shot (' + pct + '%)') + ' We\u2019ll tailor your resume. Uses 1 of your ' + x.left + '.' : s.own ? (low ? FAR + ' ' : '') + 'We\u2019ll send ' + spoken(s, row(s.from)) + '.' + (pct === undefined ? '' : ' ' + pct + '% match.') : 'We\u2019ll tailor your resume to this job.' + (pct === undefined ? '' : (many ? ' Your best one matches ' : ' Yours matches ') + pct + '% now.') + ' Uses 1 of your ' + x.left + '.'; }
-    return { facts: facts, heal: heal, madeFor: madeFor, ready: ready, decide: decide, preview: preview, making: function (id) { return !!(S[id] && S[id].making); },
+    async function preview(j) { var s = await weigh(Object.assign({ id: 'new ' + j.url + j.title, resumeId: '' }, j)), x = offer(), pct = s.pct && s.pct[s.from], low = far(s), hand = byHand || !(o.fills(j) || o.waits()), left = hand && !byHand && x.kind === 'pro' ? ' Uses 1 of your ' + x.left + '.' : '', fit_ = hand && pct !== undefined && root.ATSJobs.model.fits(s.full && s.full[s.best]), many = o.resumes().filter(function (r) { return !(s.out && s.out[r.id]); }).length > 1; if (hand) return (low && pct !== undefined ? FAR.replace('shot', 'shot (' + pct + '%)') + ' Tailoring can\u2019t add what you have not done.' : pct === undefined ? 'We write your resume for this job. Only what is true in yours goes in.' : (many ? 'Your best resume' : 'Your resume') + (fit_ ? ' already matches ' + pct + '%. You can send it as it is, or tailor it.' : ' matches ' + pct + '% now. Tailoring shows what fits this job first.')) + left; return low && !s.own ? FAR.replace('shot', 'shot (' + pct + '%)') + ' We\u2019ll tailor your resume. Uses 1 of your ' + x.left + '.' : s.own ? (low ? FAR + ' ' : '') + 'We\u2019ll send ' + spoken(s, row(s.from)) + '.' + (pct === undefined ? '' : ' ' + pct + '% match.') : 'We\u2019ll tailor your resume to this job.' + (pct === undefined ? '' : (many ? ' Your best one matches ' : ' Yours matches ') + pct + '% now.') + ' Uses 1 of your ' + x.left + '.'; }
+    return { way: way, start: start, facts: facts, heal: heal, madeFor: madeFor, ready: ready, decide: decide, preview: preview, making: function (id) { return !!(S[id] && S[id].making); },
       node: function (j) { var s = st(j); s.job = j; heal(j); draw(s); if (!s.reading && j.title) { score(s); place(s); } return s.node; } };
   }
   /** What tailoring did, in real numbers: before is the resume it was made from, now the new one. '' while nobody has counted. */
