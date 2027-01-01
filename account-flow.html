@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/flow/account.css?v=0101sm">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101kp">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101bm">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=0101free"><link rel="stylesheet" href="/assets/glide-resumes.css?v=0101free">
@@ -63,7 +63,7 @@
       };
     })();
     window.ATS_FLOW_FILES = { 'apply.js': 1, 'apply.css': 1, 'apply-plan.js': 1, 'apply-plan.css': 1, 'apply-calls.js': 1, 'apply-setup.js': 1, 'apply-setup.css': 1, 'jobs-page.js': 1, 'app-panel.js': 1, 'app-panel.css': 1, 'apps-board.js': 1, 'apps-board.css': 1, 'account.css': 1, 'jump.js': 1, 'read-link.js': 1, 'dash-view.js': 1 };      // this page's own copies, in assets/flow/. Everything else is the file of today's page
-    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101kp' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
+    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101bm' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
@@ -480,13 +480,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=0101free"></script>
-<script src="/assets/flow/jobs.js?v=0101gp"></script>
+<script src="/assets/flow/jobs.js?v=0101bm"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/flow/apps-board.js?v=0101kp"></script>
+<script src="/assets/flow/apps-board.js?v=0101bm"></script>
 <script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0101free"></script>
 <script src="/assets/flow/read-link.js?v=0101gp"></script>
-<script src="/assets/flow/add-job.js?v=0101gp"></script>
-<script src="/assets/flow/jobs-page.js?v=0101kp"></script>
+<script src="/assets/flow/add-job.js?v=0101bm"></script>
+<script src="/assets/flow/jobs-page.js?v=0101bm"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/flow/dash-view.js?v=0101gp"></script>
 <script src="/auth-config.js"></script><script>if (!window.ATSFlow()) { try { sessionStorage.setItem('atsFlowNo', '1'); } catch (e) {} window.location.replace('/account.html' + window.location.search + window.location.hash); }</script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -986,17 +986,19 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         for (var end = Date.now() + 90000; Date.now() < end;) { var a = await quietly(sb.from('resumes').select('id').eq('id', id).eq('user_id', user.id).maybeSingle()); if (a && a.data) return true; await new Promise(function(ok) { setTimeout(ok, 1200); }); }
         return false;
     }
+    /** What is really happening to the resume of a job, for its card (assets/jobs-page.js): 'tailor' asked, 'save' written and being kept, 'saved' it can be read. */
+    function stepOf(id, step) { document.dispatchEvent(new CustomEvent('atshack:step', { detail: { id: id, step: step } })); }
     async function tailorQuietly(x) {      // x: { job: id in My jobs, from: id of the resume it starts from, posting, letter: write the cover letter too }
-        await jobStore.reload().catch(function() {}); var j = jobStore.get(x.job); if (j && x.again && j.resumeId && j.resumeId !== x.from && store.find(j.resumeId) && (!x.letter || letters[j.resumeId])) return j.resumeId;      // a reload or a lost answer in between: it is made already
+        await jobStore.reload().catch(function() {}); var j = jobStore.get(x.job); if (j && x.again && j.resumeId && j.resumeId !== x.from && store.find(j.resumeId) && (!x.letter || letters[j.resumeId])) { stepOf(x.job, 'saved'); return j.resumeId; }      // a reload or a lost answer in between: it is made already
         var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.posting);
         var inPro = isPro && proLeft > 0, pack = !inPro && packsR.packs.filter(function(p) { return p.uses_remaining > 0; })[0];      // Pro first, then the pack they bought. It never opens a checkout
         var body = flow.buildTailorBody({ resume: text.slice(0, 50000), job: x.posting, cover: !!x.letter, pages: '1', email: user.email, promo: pack ? pack.code : undefined }); Object.assign(body, { user_id: user.id, job_id: x.job, access_token: await packToken() });
         window.WEBHOOK_URL = WEBHOOK; window.isProUnderCap = function() { return inPro; }; if (!inPro && !pack) throw new Error('none left');
-        var r = await flow.requestTailoring(body); if (!r || !r.resume_text) throw new Error(r && r.payment_url ? 'none left' : 'tailor');
+        stepOf(x.job, 'tailor'); var r = await flow.requestTailoring(body); if (!r || !r.resume_text) throw new Error(r && r.payment_url ? 'none left' : 'tailor');
         if (pack) { pack.uses_remaining--; totalCredits = Math.max(0, totalCredits - 1); } else proLeft = Math.max(0, proLeft - 1); document.dispatchEvent(new CustomEvent('atshack:made'));
         // the answer comes some seconds before the resume is kept (01-01: 4 seconds, and the file was asked for in between). Nothing goes on with it until it can be read
-        if (r.resume_id) await isKept(r.resume_id);
-        await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); await readTexts([id]).catch(function() {}); return id;
+        stepOf(x.job, 'save'); if (r.resume_id) await isKept(r.resume_id);
+        await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); await readTexts([id]).catch(function() {}); stepOf(x.job, 'saved'); return id;
     }
     // Bought one at a time, from the panel of a job: the checkout, and from there back to that panel, where it is written. What was ordered is noted on this device, so a closed page goes on with it
     var PAID = 'atsJobPaid', paidNo = {};

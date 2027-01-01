@@ -86,7 +86,20 @@
     // ================================================================ what needs doing today
     var asks = [];
     // what is due is told to Pro only; by hand, an interview still says its day
-    function dueOf(j) { var d = M.dueOf(j, today()); return noPro && d && d.kind !== 'interview' ? null : d; }
+    function dueOf(j) { var d = M.dueOf(j, today()); return (noPro || j.tracking === 'off') && d && d.kind !== 'interview' ? null : d; }
+    // ================================================================ Tracked or not. What it is today, and all it may promise: we remind them here, on this page, to follow up and to thank after an interview. Nobody reads the company's replies for them:
+    // assets/reply-mail.js is not on the site yet. It is on by itself for every application of a Pro member; off, it is the line "Tracking: Off" in the block at the end of the job's own notes (assets/jobs.js). By hand, without Pro, nothing reminds, so nothing is said
+    function trackable(j) { return !noPro && /^(applied|interview)$/.test(j.stage); }      // an offer: nothing is left to remind them of
+    function tracked(j) { return j.tracking !== 'off' && !quiet(j); }
+    function track(j, on) {
+      var was = { tracking: j.tracking, follow_up: j.follow_up }, c = on ? quiet(j) ? { tracking: '', follow_up: inAWeek() } : { tracking: '' } : { tracking: 'off' };
+      set(j.id, c, function () { o.say(on ? 'Tracked. We remind you here to follow up.' : 'Not tracked. We don\u2019t remind you about this one.', [['Undo', function () { set(j.id, was); }]]); }, function () { track(store.get(j.id) || j, on); });
+    }
+    function trackBox(j) {
+      var on = tracked(j), b = el('div', 'pn-track'), p = el('p'), due = j.stage === 'applied' && j.applied && !j.follow_up ? M.moment(j.applied) : null, when = ''; if (due) { due = new Date(+due); due.setDate(due.getDate() + SOON); if (due > new Date()) when = root.ATSDate.format(due); } if (j.follow_up && daysTo(j.follow_up) > 0) when = j.follow_up;
+      p.append(el('b', '', on ? 'Tracked' : 'Not tracked'), on ? (j.stage === 'applied' ? 'We remind you here to follow up' + (when ? ' on ' + short(when) : '') + '.' : j.interview_at ? 'We remind you here of the interview and the thank-you note.' : 'Add the date, and we remind you here of the interview.') : 'We don\u2019t remind you about this one.');
+      b.append(p, go_(on ? 'Stop tracking' : 'Start tracking', function () { track(store.get(j.id) || j, !on); }, 'track')); b.lastChild.className = 'g-btn pn-plain'; return b;
+    }
     function dueWords(j, d, brief) {
       if (brief && d.kind === 'interview' && j.stage === 'interview') return d.days ? 'Tomorrow' : 'Today';
       if (d.kind === 'interview') { var t = !brief && j.interview_at.length > 10 ? ' at ' + M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; return (d.days ? 'Interview tomorrow' : 'Interview today') + t; }
@@ -95,20 +108,25 @@
     }
     // ================================================================ Add a job: one field for the link, then a card with the three choices (assets/add-job.js). This opens and closes its panel, keeps the job and goes on from there
     var addPart = $('addPart'), add = root.ATSAddJob.mount({
-      user: uid, jobs: function () { return store.jobs(); }, why: trouble, open: function (on) { openAdd(on); }, there: function (j) { openAdd(false); lastKey = 'open-' + j.id; openPanel(j.id); o.say('You already have this job. Here it is.'); },
+      user: uid, jobs: function () { return store.jobs(); }, why: trouble, open: function (on) { openAdd(on); if (on) pieces(); }, there: function (j) { openAdd(false); lastKey = 'open-' + j.id; openPanel(j.id); o.say('You already have this job. Here it is.'); },
       save: async function (fields) { var id = store.newId(); if (fields.stage === 'applied') fields.applied = today(); fresh[id] = Date.now(); await store.add(id, fields); return id; },
-      plan: function (f) { return planned(f); },
+      pick: function (f, tell) { return picked(f, tell); },
       done: function (kind, id) {
-        query = findIn.value = ''; draw(); openAdd(false); if (kind === 'apply') { lastKey = 'open-' + id; var pl = plan(), j_ = store.get(id); if (pl && pl.ready(j_)) { o.prep.go(j_); return focusOn(id); } return openPanel(id); }      // it starts at once and they stay here. Only what has to be paid or is missing opens its panel
+        query = findIn.value = ''; draw(); openAdd(false); if (kind === 'apply') { lastKey = 'open-' + id; var pl = plan(), j_ = store.get(id); if (pl && pl.ready(j_)) { begin(id); o.prep.go(j_); return focusOn(id); } return openPanel(id); }      // it starts at once and they stay here. Only what has to be paid or is missing opens its panel
         focusOn(id); if (kind === 'saved') return o.say('Saved for later.', [['Open it', function () { openPanel(id); }]]);
         o.say('Saved as applied today.', [['Change the day', function () { openPanel(id); setTimeout(function () { var s = panel.querySelector('[data-key=more-stage]'); if (s) { s.parentNode.open = true; s.scrollIntoView({ block: 'nearest' }); s.focus({ preventScroll: true }); } }, 400); }], !noPro && ['Follow up in a week', function () { set(id, { follow_up: inAWeek() }, function () { o.say('Follow-up set for ' + sayDay(store.get(id).follow_up) + '.'); }); }]].filter(Boolean));
       }
     });
-    /* what Apply will do with a job that is not kept yet */
-    function planned(f) { var pl = plan(), j = Object.assign({ id: '', resumeId: '' }, f); return pl && pl.ready(j) ? pl.preview(j) : null; }
+    /* which resume goes out for a job that is not kept yet (assets/apply-plan.js, picker). Its room is there at once, also while the piece itself is on its way */
+    function pieces() { if (o.prep && o.resumes().length) need(PANEL).then(function () { var p = plan(); if (p) p.warm(); }, function () {}); }
+    function picked(f, tell) {
+      if (!o.prep || !o.resumes().length) return null; var box = el('div', 'aj-pick'), it = null, j = Object.assign({ id: '', resumeId: '', pick: '' }, f), off = false; if (!plan()) box.style.minHeight = 30 + 58 * (1 + Math.min(3, o.resumes().length)) + 'px';
+      need(PANEL).then(function () { var p = plan(); if (!p || off) return; it = p.picker(j, tell); box.style.minHeight = ''; box.replaceChildren(it.node); tell(it.line()); }, function () { box.hidden = true; tell(''); });
+      return { node: box, value: function (sure) { return it ? it.value(sure) : ''; }, quit: function () { off = true; } };
+    }
     function addSide(on) { [$('listPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); if (on) setTimeout(function () { if (!addPart.hidden && !addPart.contains(document.activeElement)) $('addText').focus({ preventScroll: true }); }); }
     function backToAdd() { var b = $('addOpen'); (getComputedStyle(b).visibility === 'hidden' ? $('emptyFind') : b).focus({ preventScroll: true }); }
-    function openAdd(on) { var was = !addPart.hidden; addPart.hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); if (!on && was) add.reset(); }      // closed without a choice: nothing is kept
+    function openAdd(on) { var was = !addPart.hidden; addPart.hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); if (on) pieces(); if (!on && was) add.reset(); }      // closed without a choice: nothing is kept
     $('addOpen').addEventListener('click', function () { openAdd(!addPart.hidden); }); $('addClose').addEventListener('click', function () { openAdd(false); backToAdd(); });      // the button's own onclick (account.html) has opened it already, also before this file was there
     if (!addPart.hidden) openAdd(true); add.start(); root.ATSAddReady = true;
 
@@ -143,10 +161,10 @@
     function time(j) { var x = applying && applying.card && applying.card(j.id), d = x && x.state === 'sent' && x.at ? new Date(x.at) : null; return d ? stamp(d) : j.applied ? near(j.applied) : 'Sent'; }      // our server knows the hour, the list only the day
     function stamp(d) { return Date.now() - d < 12e4 ? 'Just now' : near(root.ATSDate.format(d)) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' '); }
     function daysTo(v) { var d = M.moment(v); return d ? -Math.round((M.moment(today()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5) : null; }
-    function late7(j) { return !noPro && j.stage === 'applied' && !j.follow_up && !!j.applied && -daysTo(j.applied) >= SOON; }      // a day the person set themselves goes before this
+    function late7(j) { return !noPro && j.tracking !== 'off' && j.stage === 'applied' && !j.follow_up && !!j.applied && -daysTo(j.applied) >= SOON; }      // a day the person set themselves goes before this
     // A company that asked something waits for the person until they say they answered. Both stand as a line in the job's notes (assets/app-panel.js writes the first)
     function asked(j) { var n = j.stage === 'closed' ? '' : j.notes, a = -1, b = -1; n.replace(SAID_LINE, function (m, w, at) { if (w[0] === 'T') a = at; else b = at; return m; }); return a > b; }
-    function low(s) { return s.replace(/^(T|Y)/, function (c) { return c.toLowerCase(); }); }
+    function low(s) { return s.replace(/^(T|Y)(?=oday|omorrow|esterday)/, function (c) { return c.toLowerCase(); }); }
     function clock(j) { return j.interview_at.length > 10 ? M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; }
     function ago(v) { var d = v ? M.moment(v) : null; return d && !isNaN(d) ? (Date.now() - d) / 864e5 : 0; }
     // sent, and 30 days without an answer, a change by the person or a day to follow up. A new mail that is kept with the job changes it too, so it comes up again
@@ -159,13 +177,14 @@
     function actFor(j) { var k = doFor(j); return j.stage === 'saved' ? { words: k[1], press: function () { openPanel(j.id); } } : null; }      // open: the whole card opens the job, with "Any news?" inside. A second button for that would only be in the way
     function cardOf(j) {
       var d = dueOf(j), late = d && d.kind !== 'interview', z = { id: j.id, title: titleOf(j), company: j.title ? j.company : '', href: panelHash(j.id), open: function () { openPanel(j.id); }, step: -1, act: actFor(j), at: place(j, d) };
+      if (trackable(j)) { var on_ = tracked(j); z.track = [on_ ? 'Tracked' : 'Not tracked', on_]; if (!on_) z.start = { words: 'Start tracking', press: function () { track(store.get(j.id) || j, true); } }; }
       if (asked(j)) { z.col = 'needs'; z.reply = true; z.line = 'They asked a question'; z.tag = 'wait'; z.small = ''; z.act = { words: 'I answered', main: true, press: function () { answered(j); } }; z.no = failed(j); return z; }
       z.col = late ? 'needs' : j.stage === 'applied' ? 'sent' : j.stage === 'saved' ? 'saved' : 'talk';
       if (late) { z.line = dueWords(j, d); z.tag = 'wait'; z.due = true; z.act = { words: 'Write it', main: true, press: function () { openMails(j.id); } }; }
-      else if (j.stage === 'applied') { z.line = time(j); if (z.line === 'Just now') { z.line = noPro ? 'Just now' : 'Sent just now'; z.tag = 'ok'; } if (late7(j)) { z.chip = ['Follow up', 'due']; z.due = true; } }
+      else if (j.stage === 'applied') { z.line = time(j); if (z.line === 'Just now') z.tag = 'ok'; if (z.line !== 'Sent' || noPro) z.line = z.line === 'Sent' ? 'Applied' : (noPro ? 'Applied ' : 'Sent ') + low(z.line).replace(/^Just/, 'just'); if (late7(j)) { z.chip = ['Follow up', 'due']; z.due = true; } }
       else if (j.stage === 'saved') { z.small = 'Saved ' + low(near(j.created_at)); z.off = { words: 'Remove', press: function () { remove(j.id); } }; }
       else if (j.stage === 'offer') { z.line = 'Offer'; z.offer = true; }
-      else { var left_ = j.interview_at ? daysTo(j.interview_at) : null; z.line = [meet(j), clock(j)].filter(Boolean).join(', '); if (!z.line) { z.small = 'No day yet'; z.chip = ['Add the date', 'day']; } else if (left_ > 1) z.chip = ['In ' + left_ + ' days', 'day']; }
+      else { var left_ = j.interview_at ? daysTo(j.interview_at) : null; z.line = ['Interview' + (meet(j) ? ' ' + low(meet(j)) : ''), clock(j)].filter(Boolean).join(', '); if (!j.interview_at) { z.small = 'No day yet'; z.chip = ['Add the date', 'day']; } else if (left_ > 1) z.chip = ['In ' + left_ + ' days', 'day']; }
       if (noPro) byHand(j, z); z.no = failed(j); return z;
     }
     // by hand: the next stage stands on the card, one tap away. The rest (an offer, a note, the day) is in the panel
@@ -176,10 +195,28 @@
       else if (j.stage === 'interview') { z.act = tap('Got an offer', 'offer'); z.two = tap('They said no', 'no'); }
     }
     function applied_(j) { told(j, { stage: 'applied', applied: today() }, noPro ? 'Moved to Applied.' : 'Moved to Sent.'); }
+    // ---- what we do with it right now, line by line. Two sources, both of them what really happens: until our server has it, the event 'atshack:step' (the choosing in assets/apply-plan.js, the writing and the keeping in account.html);
+    // after that the step our server is at (applying.progress). What went before is kept for this tab, so a reload does not forget it. What comes next is pale, and only what this application really goes through
+    var STEPS = 'atshack:steps', EARLY = ['match', 'tailor', 'save'], ran = {}; try { var r_0 = JSON.parse(sessionStorage.getItem(STEPS) || 'null'); if (r_0 && r_0.user === uid) ran = r_0.jobs || {}; } catch (e) {}
+    function keepRan() { try { var k = Object.keys(ran).slice(-20), j = {}; k.forEach(function (i) { j[i] = ran[i]; }); sessionStorage.setItem(STEPS, JSON.stringify({ user: uid, jobs: j })); } catch (e) {} }
+    function begin(id) { delete ran[id]; keepRan(); }
+    document.addEventListener('atshack:step', function (e) {
+      var d = e.detail || {}, r = ran[d.id] || { done: [], now: '' }, i = EARLY.indexOf(d.step); if (!d.id) return; if (r.now && (i < 0 || EARLY.indexOf(r.now) < i) && r.done.indexOf(r.now) < 0) r.done.push(r.now);
+      if (i >= 0) { r.done = r.done.filter(function (k) { return EARLY.indexOf(k) < i; }); r.now = d.step; } else r.now = ''; ran[d.id] = r; keepRan(); if (!waiting) drawList();
+    });
+    function trailOf(x) {
+      var r = ran[x.id] || { done: [], now: '' }, j = store.get(x.id), to = x.company || 'this job', whose = x.company ? x.company + (/s$/i.test(x.company) ? '\u2019' : '\u2019s') + ' form' : 'their form', p = applying.progress && applying.progress(x.id), order = p && p.order || ['opening', 'answers', 'resume', 'sending'], first = order[1] === 'resume';
+      var W = { match: ['Matching your resume', 'Matched your resume'], tailor: ['Tailoring it to ' + to, 'Tailored it to ' + to], save: ['Saving it', 'Saved it'], opening: ['Opening ' + whose, 'Opened ' + whose], answers: ['Filling in your answers', 'Filled in your answers'], resume: ['Adding your resume', 'Added your resume'], sending: ['Sending it', 'Sent it'], look: ['Your last look', ''] };
+      var writes = r.now === 'tailor' || r.now === 'save' || r.done.indexOf('tailor') >= 0 || x.since > 0 || r.now === 'match' && j && j.pick === 'tailored', list = EARLY.filter(function (k) { return k === 'match' ? r.now === k || r.done.indexOf(k) >= 0 : writes && (x.step < 0 || r.done.indexOf(k) >= 0); }), here = list.length, at;
+      if (x.step >= 0) at = here + x.step; else if (r.now && list.indexOf(r.now) >= 0) at = list.indexOf(r.now); else if (x.since > 0) at = list.indexOf('tailor'); else at = -1;
+      var rows = list.concat(order.filter(function (k) { return k !== 'sending' || first || x.step === 3; }), first || x.step === 3 ? [] : ['look']); if (at < 0) { rows.splice(here, 0, 'wait'); W.wait = [/^(In line|Starting)/.test(x.word) && x.more ? x.more : x.word, '']; at = here; }
+      var from = Math.max(0, Math.min(at - 2, rows.length - 4)); return rows.map(function (k, i) { return [k, W[k][i < at ? 1 : 0], i < at ? 'done' : i === at ? 'now' : 'next']; }).slice(from, from + 4);
+    }
     // what our server has in hand (assets/apply.js, cards())
     function liveCard(x) {
       var you = x.kind === 'you', run = x.kind === 'run' || x.kind === 'later', sent = x.kind === 'sent';
-      return { id: x.id, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, busy: x.kind === 'run', since: x.since || 0, asks: you || x.kind === 'ask', line: sent ? stamp(new Date(x.at || Date.now())).replace(/^Just now$/, 'Sent just now') : x.word === 'In line' && x.more ? x.more : x.word, tag: sent && Date.now() - x.at < 12e4 ? 'ok' : '', small: x.word === 'In line' ? '' : x.more, at: sent ? x.at || Date.now() : 9e15 + (/code/i.test(x.word + x.go) ? 1e12 : 0), act: run || sent ? null : { words: x.go, main: you, press: x.open } };
+      var trail = x.kind === 'run' ? trailOf(x) : null, look = x.go === 'Check it and send', before = ran[x.id] && ran[x.id].now === 'match' && !(x.since > 0) ? x.at : 0;      // the bar starts with the press, not with the writing
+      return { id: x.id, trail: trail, col: run ? 'run' : sent ? 'sent' : 'needs', title: x.title || 'Your application', company: x.company, href: x.href, open: x.open, step: x.kind === 'run' ? x.step : -1, busy: x.kind === 'run', since: x.since || before || 0, asks: you || x.kind === 'ask', line: trail ? '' : look ? 'Ready for your last look' : sent ? 'Sent ' + low(stamp(new Date(x.at || Date.now()))).replace(/^Just/, 'just') : x.word === 'In line' && x.more ? x.more : x.word, tag: sent && Date.now() - x.at < 12e4 ? 'ok' : '', small: trail || x.word === 'In line' ? '' : x.more, at: sent ? x.at || Date.now() : 9e15 + (/code/i.test(x.word + x.go) ? 1e12 : 0), act: run || sent ? null : { words: x.go, main: you, press: x.open } };
     }
     // a resume that may belong to a job: the person says so
     var spentP = el('p', 'bd-spent'); function spentLine() { var w = o.spent ? o.spent() : ''; if (spentP.textContent !== w) spentP.textContent = w; return w ? spentP : null; }      // only on a day that is full
@@ -274,7 +311,7 @@
     function plan() {
       if (plan_ || !root.ATSApplyPlan || !o.prep) return plan_;
       return plan_ = root.ATSApplyPlan.make(Object.assign({ pro: o.pro, edit: o.edit, download: o.download, files: o.files, letter: o.letter, has: o.hasLetter, say: o.say, get: function (id) { return store.get(id); }, save: function (id, c) { fresh[id] = Date.now(); return store.save(id, c); }, matcher: function () { return need(MATCH); }, went: wentTo, applied: applied_,
-        feed: function () { location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }, seePro: function () { location.hash = '#plan'; } }, o.prep, { apply: async function (x) { lastKey = 'open-' + x.job.id; await o.prep.apply(x); if (shownId === x.job.id) leavePanel(); } }));
+        feed: function () { location.hash = html.hasAttribute('data-feed') ? '#feed' : '#jobs'; }, seePro: function () { location.hash = '#plan'; } }, o.prep, { pickKeep: function (id, v) { return store.save(id, { pick: v }); }, apply: async function (x) { begin(x.job.id); lastKey = 'open-' + x.job.id; await o.prep.apply(x); if (shownId === x.job.id) leavePanel(); } }));
     }
     function sideHost() { return wide.matches ? overHost() : null; }
     function overHost() { var v = html.getAttribute('data-view'), t = html.getAttribute('data-tab'); if (t === 'feed' && v === 'apply') return $('applyHost'); if (t !== 'jobs') return null; return v === 'panel' ? panel : v === 'apply' ? $('applyHost') : v === 'autopilot' && html.hasAttribute('data-do') ? $('autopilotHost') : null; }
@@ -290,7 +327,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !html.hasAttribute('data-live') && !document.querySelector('dialog[open]') && (overHost() || html.hasAttribute('data-adding'))) { e.preventDefault(); away(); } }, true);
     // what the person says about a job: one tap, kept at once, with a way back. The panel closes and the card goes to its new place. Good news gets its fireworks, Undo ends them
     function told(j, changes, words, more, cheer_) {
-      var was = {}; Object.keys(Object.assign({ stage: 1, reason: 1, follow_up: 1, applied: 1 }, changes)).forEach(function (k) { was[k] = j[k]; }); lastKey = 'open-' + j.id; leavePanel(); var party = null, over_ = false;
+      var was = {}; Object.keys(Object.assign({ stage: 1, reason: 1, follow_up: 1, applied: 1, tracking: 1 }, changes)).forEach(function (k) { was[k] = j[k]; }); lastKey = 'open-' + j.id; leavePanel(); var party = null, over_ = false;
       set(j.id, changes, function () { if (cheer_) setTimeout(function () { if (!over_) cheer(cheer_, j.id).then(function (p) { party = p; if (over_ && p) p.stop(); }); }, 330); o.say(words, (more || []).concat([['Undo', function () { over_ = true; if (party) party.stop(); set(j.id, was); }]])); }, function () { told(store.get(j.id) || j, changes, words, more, cheer_); });
     }
     function cheer(kind, id) { var node = board.win(id); return load('/assets/good-news.js').then(function () { return root.ATSGoodNews.play(kind, node); }, function () { return null; }); }
@@ -318,7 +355,7 @@
         host: panel, close: leavePanel, words: noPro && !ours && !gave ? { sent: 'Applied', used: 'What you used' } : null, byHand: noPro, save: function (id, c) { fresh[id] = Date.now(); return store.save(id, c); }, told: function (what, day, words) { news(store.get(j.id) || j, what, day, words); },
         copy: C.copy, resume: C.resume, picture: C.picture, paper: ours && applying.paper, kept: gave && !(ours && ours.copy) ? gave.rows : null, resumeOf: res && !(j.stage === 'saved' && askSent !== j.id) ? {      /* a saved one shows both in assets/apply-plan.js */
           name: o.nameOf(res).main, letter: o.hasLetter(res.id), open: function () { o.show(res.id); } } : null,
-        facts: function () { return JSON.stringify([askSent, today(), res && res.id, late7(j), !!applying, note_ === j.id, wrote_(j), j.stage === 'saved' && plan() && plan().facts(j)]); }, top: function (node) { topOf(j, node); }, end: function (node) { endOf(j, node); }
+        facts: function () { return JSON.stringify([askSent, today(), j.tracking, j.follow_up, j.stage, res && res.id, late7(j), !!applying, note_ === j.id, wrote_(j), j.stage === 'saved' && plan() && plan().facts(j)]); }, top: function (node) { topOf(j, node); }, end: function (node) { endOf(j, node); }
       });
     }
     function go_(words, press, key, main) { var x = button('job-btn' + (main ? ' bc__go' : ''), words, function () { press(x); }); x.dataset.key = key; return x; }
@@ -332,7 +369,7 @@
       if (asked(j)) boxOf(node, 'They asked a question', 'Answer it where they asked, in your email or on their page. Then tell us.', [go_('I answered', function () { answered(j); }, 'answered', true)]);
       else if (d && d.kind !== 'interview') boxOf(node, dueWords(j, d), '', [go_('Write it', function () { openMails(j.id); }, 'write', true), go_('Done', function () { doneWith({ job: j, due: d }); }, 'done')]);
       else if (late7(j) && !(wrote && wrote.kind !== 'received')) followUp(j, node);
-      else if (j.follow_up && j.stage !== 'closed' && !noPro) { var p = el('p', 'pn-soft', 'We remind you here on ' + sayDay(j.follow_up) + '.'); p.style.marginTop = '12px'; node.append(p); }
+      if (trackable(j)) node.append(trackBox(j));
       if (j.stage !== 'saved') return;
       if (askSent === j.id) boxOf(node, 'Did you apply?', j.url ? 'You opened their page.' : '', [go_('Yes, I applied', function () { askSent = ''; keep('ask', ''); applied_(j); }, 'yes', true), go_('Not yet', function () { askSent = ''; keep('ask', ''); drawPanel(); }, 'no')]);
       else if (plan()) node.append(plan().node(j));
@@ -421,7 +458,7 @@
     // never for who has the Jobs tab: there a search that nothing fits shows our own closest jobs (12-31). Without that tab, at the end of this one
     function drawFind() {
       var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), w = feed ? null : findWords(), home_ = $('jobsHome'); if (part.parentNode !== home_) home_.append(part);
-      part.hidden = feed || !w.title || !emptyBox.hidden;
+      part.hidden = feed || !w.title || emptyBox.hidden;      // only while there is no job yet (Darius 01-01): under a board it only sends people away
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }
