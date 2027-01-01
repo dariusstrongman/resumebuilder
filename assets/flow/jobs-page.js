@@ -89,15 +89,15 @@
     function dueOf(j) { var d = M.dueOf(j, today()); return (noPro || j.tracking === 'off') && d && d.kind !== 'interview' ? null : d; }
     // ================================================================ Tracked or not. What it is today, and all it may promise: we remind them here, on this page, to follow up and to thank after an interview. Nobody reads the company's replies for them:
     // assets/reply-mail.js is not on the site yet. It is on by itself for every application of a Pro member; off, it is the line "Tracking: Off" in the block at the end of the job's own notes (assets/jobs.js). By hand, without Pro, nothing reminds, so nothing is said
-    function trackable(j) { return !noPro && /^(applied|interview|offer)$/.test(j.stage); }
+    function trackable(j) { return !noPro && /^(applied|interview)$/.test(j.stage); }      // an offer: nothing is left to remind them of
     function tracked(j) { return j.tracking !== 'off' && !quiet(j); }
     function track(j, on) {
       var was = { tracking: j.tracking, follow_up: j.follow_up }, c = on ? quiet(j) ? { tracking: '', follow_up: inAWeek() } : { tracking: '' } : { tracking: 'off' };
       set(j.id, c, function () { o.say(on ? 'Tracked. We remind you here to follow up.' : 'Not tracked. We don\u2019t remind you about this one.', [['Undo', function () { set(j.id, was); }]]); }, function () { track(store.get(j.id) || j, on); });
     }
     function trackBox(j) {
-      var on = tracked(j), b = el('div', 'pn-track'), p = el('p'), due = j.stage === 'applied' && j.applied && !j.follow_up ? M.moment(j.applied) : null, when = '', mailed = !!wrote_(j); if (due) { due = new Date(+due); due.setDate(due.getDate() + SOON); if (due > new Date()) when = root.ATSDate.format(due); } if (j.follow_up && daysTo(j.follow_up) > 0) when = j.follow_up;
-      p.append(el('b', '', on ? 'Tracked' : 'Not tracked'), on ? (j.stage === 'applied' ? 'We remind you here to follow up' + (when ? ' on ' + short(when) : '') + '.' : 'We remind you here of the interview and the thank-you note.') + (mailed ? '' : ' Replies go to your own email, so tell us when one comes.') : 'We don\u2019t remind you about this one.');
+      var on = tracked(j), b = el('div', 'pn-track'), p = el('p'), due = j.stage === 'applied' && j.applied && !j.follow_up ? M.moment(j.applied) : null, when = ''; if (due) { due = new Date(+due); due.setDate(due.getDate() + SOON); if (due > new Date()) when = root.ATSDate.format(due); } if (j.follow_up && daysTo(j.follow_up) > 0) when = j.follow_up;
+      p.append(el('b', '', on ? 'Tracked' : 'Not tracked'), on ? (j.stage === 'applied' ? 'We remind you here to follow up' + (when ? ' on ' + short(when) : '') + '.' : j.interview_at ? 'We remind you here of the interview and the thank-you note.' : 'Add the date, and we remind you here of the interview.') : 'We don\u2019t remind you about this one.');
       b.append(p, go_(on ? 'Stop tracking' : 'Start tracking', function () { track(store.get(j.id) || j, !on); }, 'track')); b.lastChild.className = 'g-btn pn-plain'; return b;
     }
     function dueWords(j, d, brief) {
@@ -164,7 +164,7 @@
     function late7(j) { return !noPro && j.tracking !== 'off' && j.stage === 'applied' && !j.follow_up && !!j.applied && -daysTo(j.applied) >= SOON; }      // a day the person set themselves goes before this
     // A company that asked something waits for the person until they say they answered. Both stand as a line in the job's notes (assets/app-panel.js writes the first)
     function asked(j) { var n = j.stage === 'closed' ? '' : j.notes, a = -1, b = -1; n.replace(SAID_LINE, function (m, w, at) { if (w[0] === 'T') a = at; else b = at; return m; }); return a > b; }
-    function low(s) { return s.replace(/^(T|Y)/, function (c) { return c.toLowerCase(); }); }
+    function low(s) { return s.replace(/^(T|Y)(?=oday|omorrow|esterday)/, function (c) { return c.toLowerCase(); }); }
     function clock(j) { return j.interview_at.length > 10 ? M.moment(j.interview_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\u202f/g, ' ') : ''; }
     function ago(v) { var d = v ? M.moment(v) : null; return d && !isNaN(d) ? (Date.now() - d) / 864e5 : 0; }
     // sent, and 30 days without an answer, a change by the person or a day to follow up. A new mail that is kept with the job changes it too, so it comes up again
@@ -209,7 +209,7 @@
       var W = { match: ['Matching your resume', 'Matched your resume'], tailor: ['Tailoring it to ' + to, 'Tailored it to ' + to], save: ['Saving it', 'Saved it'], opening: ['Opening ' + whose, 'Opened ' + whose], answers: ['Filling in your answers', 'Filled in your answers'], resume: ['Adding your resume', 'Added your resume'], sending: ['Sending it', 'Sent it'], look: ['Your last look', ''] };
       var writes = r.now === 'tailor' || r.now === 'save' || r.done.indexOf('tailor') >= 0 || x.since > 0 || r.now === 'match' && j && j.pick === 'tailored', list = EARLY.filter(function (k) { return k === 'match' ? r.now === k || r.done.indexOf(k) >= 0 : writes && (x.step < 0 || r.done.indexOf(k) >= 0); }), here = list.length, at;
       if (x.step >= 0) at = here + x.step; else if (r.now && list.indexOf(r.now) >= 0) at = list.indexOf(r.now); else if (x.since > 0) at = list.indexOf('tailor'); else at = -1;
-      var rows = list.concat(order.filter(function (k) { return k !== 'sending' || first || x.step === 3; }), first || x.step === 3 ? [] : ['look']); if (at < 0) { rows.splice(here, 0, 'wait'); W.wait = [x.word === 'In line' && x.more ? x.more : x.word, '']; at = here; }
+      var rows = list.concat(order.filter(function (k) { return k !== 'sending' || first || x.step === 3; }), first || x.step === 3 ? [] : ['look']); if (at < 0) { rows.splice(here, 0, 'wait'); W.wait = [/^(In line|Starting)/.test(x.word) && x.more ? x.more : x.word, '']; at = here; }
       var from = Math.max(0, Math.min(at - 2, rows.length - 4)); return rows.map(function (k, i) { return [k, W[k][i < at ? 1 : 0], i < at ? 'done' : i === at ? 'now' : 'next']; }).slice(from, from + 4);
     }
     // what our server has in hand (assets/apply.js, cards())

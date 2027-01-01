@@ -26,14 +26,19 @@ function everyState(stub, long) {
 export async function person(who, port, slow = 1) {
   const live = who === 'live' || who === 'one', stub = applyStub({ me: structuredClone(ME), kinds: ['plain'] }); let list = who === 'all' ? everyState(stub) : who === 'long' ? everyState(stub, true) : who === 'many' ? manyJobs(60) : who === 'none' ? [] : [row('a-new', 'Logistics Coordinator', 'Tidewater Paper', -2), saved('b-one', 'Warehouse Supervisor', 'Juniper Freight')];
   stub.hold = !live; const n = who === 'one' ? 1 : who === 'none' ? 0 : 6, W = await world({ port, columns: false, inject: HERE, user: { id: 'u-1', email: 'riley@example.com', user_metadata: {}, app_metadata: { apply: true } }, t: { ...NAME, ...PRO, resumes: cvs(n), resumego_sessions: sessions(8), applications: list } });
-  W.apply = (m, p, b) => (/look/.test(p) ? { status: 200, body: { ok: true, letter: '' } } : stub.answer(m, p, b)); W.stub = stub;
+  // what was really handed over, for the check: the words in the file itself and in the text, 'set 3' is resume r-3
+  const gone = () => stub.log.filter(([m, p, b]) => m === 'POST' && b && b.applications).map(([, , b]) => { const r = b.applications[0].resume, all = JSON.stringify(b.applications[0]), set = (t) => (/set (\d+)/.exec(t) || [])[1] || (/Inventory, Excel/.test(t) ? 'made' : '?'); let file = '?'; JSON.stringify(r, (k, v) => { if (typeof v === 'string' && v.length > 400 && /^[A-Za-z0-9+/=]+$/.test(v)) file = set(Buffer.from(v, 'base64').toString('latin1')); return v; }); return { file, text: set(all), keys: Object.keys(r) }; });
+  W.apply = (m, p, b) => (p === 'went-out' ? { status: 200, body: { gone: gone(), kept: W.t.applications.map((x) => [x.id, x.role, x.resume_id, (/^(Resume|Tracking): .*$/gm.exec(x.notes || '') || [])[0]]) } } : /look/.test(p) ? { status: 200, body: { ok: true, letter: '' } } : stub.answer(m, p, b)); W.stub = stub;
   W.feed = async (q) => {
     const say = (body) => ({ status: 200, body: { ok: true, ...body } });
     if (q.action === 'read_link') { await wait(900 * slow); return /closed/.test(q.link) ? say({ ok: false, reason: 'closed' }) : say({ job: { title: who === 'long' ? LONG_T : 'Operations Manager', company: who === 'long' ? LONG_C : 'Bright Harbor Foods', place: 'Dallas, TX', pay: '$68,000 a year', text: POSTING } }); }
     if (q.action === 'match_posting') { await wait(1800 * slow); const P = W.fits ? [44, 86, 51, 38, 62, 47] : [44, 62, 51, 38, 58, 47]; return say({ scores: W.t.resumes.map((r, i) => ({ resume: r.id, pct: P[i] ?? 81, have: 5, shown: 5, total: 9 })) }); } return say({ on: false });
   };
-  W.order = async (b) => {
-    if (b.mode === 'tailor') { await wait(14000 * slow); const id = 'made-' + Date.now(); setTimeout(() => { W.t.resumes.unshift({ ...resume(0), id, target_role: 'Operations Manager', target_company: 'Bright Harbor Foods', created_at: new Date().toISOString(), tailored_resume_text: TEXT + '\n\nSKILLS\nInventory, Excel', cover_letter_text: null }); const j = W.t.applications.find((x) => x.id === b.job_id); if (j) j.resume_id = id; }, 4000 * slow); return { body: { resume_text: TEXT, resume_id: id } }; }
+  // after a reload the page asks for the answer of the same order (tailor_result): the writer went on meanwhile
+  const write = async (b) => { await wait(14000 * slow); const id = 'made-' + Date.now(); setTimeout(() => { W.t.resumes.unshift({ ...resume(0), id, target_role: 'Operations Manager', target_company: 'Bright Harbor Foods', created_at: new Date().toISOString(), tailored_resume_text: TEXT + '\n\nSKILLS\nInventory, Excel', cover_letter_text: null }); const j = W.t.applications.find((x) => x.id === b.job_id); if (j) j.resume_id = id; }, 4000 * slow); return { body: { resume_text: TEXT, resume_id: id } };
+  };
+  let last = null; W.order = async (b) => {
+    if (b.mode === 'tailor') return last = write(b); if (b.mode === 'tailor_result' && last) return last;
     const r = W.t.resumes.find((x) => x.id === b.resume_id); return { body: r ? { ...r, resume_text: r.tailored_resume_text, resume_pdf_base64: pdfOf(r.tailored_resume_text).toString('base64'), resume_docx_base64: 'UEsDBA==' } : { ok: true } };
   };
   W.page = W.url + '/account-flow.html#jobs'; return W;
