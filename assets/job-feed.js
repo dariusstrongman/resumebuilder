@@ -235,7 +235,7 @@
         if (r.need === 'search') { list = owed = null; o.on(true, 0); form(r.start || {}); return; }
         if (from_) {      // the job that was open: it stays when it is in this list, else the first one, over a kept picture together with its details
           if (!has(r, open)) r = await further(r); if (mine !== turn) return; if (!has(r, open)) open = 0;
-          if (open && rationed(r)) { var now__ = r.jobs.filter(function (j) { return j.id === open; })[0]; if (now__.other ? asked_ !== JSON.stringify(r.prefs) : !now__.opened && r.jobs.some(function (j) { return j.opened && !j.other; })) open = 0; }      // another search since, or another one was opened meanwhile
+          if (open && rationed(r)) { var now__ = r.jobs.filter(function (j) { return j.id === open; })[0]; if (now__.other ? asked_ !== JSON.stringify(r.prefs) : !now__.opened) open = 0; }      // another search since, or another one was opened meanwhile
           if (!open && kept_ && soonest(r)) await Promise.race([fetchJob(soonest(r), into), new Promise(function (y) { setTimeout(y, 2500); })]); if (mine !== turn) return; from_ = null;
         }
         r.sorted = sort; r.asked = side; r.kind = type = kindOf(r);
