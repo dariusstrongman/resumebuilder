@@ -652,7 +652,7 @@ const lastRun = pendingRunNote();
 if (lastRun) setError(lastRun);
 
 // The Builder, the grader and the dashboard bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
-function chooseIncoming(checked, graded, saved) {
+function chooseIncoming(checked, graded, saved, jobs) {
   const picked = checked && saved;   // a job they pressed Tailor on in the dashboard
   const dialog = document.createElement('dialog');
   dialog.className = 'handoff-choice';
@@ -660,11 +660,15 @@ function chooseIncoming(checked, graded, saved) {
   dialog.setAttribute('aria-describedby', 'handoff-choice-description');
   dialog.innerHTML = `
     <h2 id="handoff-choice-title">${picked ? 'Use the job you just picked?' : checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : saved ? 'Use your saved resume?' : 'Use your Builder resume?'}</h2>
-    <p id="handoff-choice-description">${picked ? 'Another job from before is still on this page.' : checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
+    <p id="handoff-choice-description">${picked ? 'Another posting is still on this page.' : checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
     <div class="handoff-choice-actions">
-      <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
-      <button type="button" class="btn btn--main" value="builder">${picked ? 'Use this job' : checked ? 'Use what I checked' : graded ? 'Use the graded resume' : saved ? 'Use my saved resume' : 'Use my Builder resume'}</button>
+      <button type="button" class="btn btn--out" value="keep"${picked ? '' : ' autofocus'}>Keep what's here</button>
+      <button type="button" class="btn btn--main" value="builder"${picked ? ' autofocus' : ''}>${picked ? 'Use this job' : checked ? 'Use what I checked' : graded ? 'Use the graded resume' : saved ? 'Use my saved resume' : 'Use my Builder resume'}</button>
     </div>`;
+  if (picked && jobs) {   // both jobs by name, so nobody pays for the wrong one
+    const [now, before] = jobs.map((t) => flat(t.trim().split('\n')[0]).slice(0, 90)), lead = dialog.querySelector('p');
+    lead.replaceChildren('You picked: ', Object.assign(document.createElement('b'), { textContent: now }), document.createElement('br'), 'On this page: ', Object.assign(document.createElement('b'), { textContent: before }));
+  }
   for (const button of dialog.querySelectorAll('button')) {
     button.addEventListener('click', () => dialog.close(button.value));
   }
@@ -722,15 +726,18 @@ async function ownResume() {
   const incomingText = normalize(value);
   const hasDifferentResume = (text && text === accountText && editor.hidden ? [] : [text, displayText, editor.hidden ? '' : cv.value])
     .map(normalize).some((resume) => resume && (incomingText || fileOnly) && resume !== incomingText);
-  const hasDifferentPosting = posting && normalize(job.value) && normalize(job.value) !== normalize(posting);
+  // a posting that came from the dashboard and was not changed by hand gives way to the job they just pressed, without a question
+  let fromDash = ''; try { fromDash = sessionStorage.getItem('atshack:dash-posting') || ''; } catch (_) {}
+  const untouched = incoming.source === 'account' && !!fromDash && normalize(job.value) === fromDash;
+  const hasDifferentPosting = posting && normalize(job.value) && normalize(job.value) !== normalize(posting) && !untouched;
   let returnFocus;
   if (hasDifferentResume || hasDifferentPosting) {
     returnFocus = document.activeElement === document.body
       ? (!editor.hidden ? cv : select(preview.hidden ? '[data-cv-swap]' : '[data-edit-text]'))
       : document.activeElement;
-    if (!await chooseIncoming(!!posting, graded, incoming.source === 'account')) {
+    if (!await chooseIncoming(!!posting, graded, incoming.source === 'account', hasDifferentPosting && [posting, job.value])) {
       returnFocus.focus({ preventScroll: true });
-      return;
+      return ownResume();   // the resume of their account still comes, into an empty box only
     }
   }
 
@@ -749,6 +756,7 @@ async function ownResume() {
     const at = flat(posting), id = incoming.source === 'account' && incoming.jobId;
     jobLink = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id || '') ? { id, start: at.slice(0, 60), end: at.slice(-60) } : null;
     job.value = posting;
+    try { if (incoming.source === 'account') sessionStorage.setItem('atshack:dash-posting', normalize(posting)); } catch (_) {}
     job.dispatchEvent(new Event('input', { bubbles: true }));
     if (!value) {
       saveDraft();
@@ -762,7 +770,7 @@ async function ownResume() {
   recoveringAsPaste = false;
   resumeStatus.textContent = '';
   originalFile = (posting || graded) && incoming.file || null;
-  fileName = originalFile?.name || '';
+  fileName = originalFile?.name || incoming.own && incoming.resumeName || '';
   text = value;
   displayText = value;
   accountText = incoming.own ? value : '';

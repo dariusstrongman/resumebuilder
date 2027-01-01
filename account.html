@@ -20,7 +20,7 @@
     <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/ats-tokens.css">
-    <link rel="stylesheet" href="/assets/dash.css?v=1231dash">
+    <link rel="stylesheet" href="/assets/dash.css?v=1231critic">
     <link rel="stylesheet" href="/assets/menubar.css">
     <link rel="stylesheet" href="/assets/account.css?v=1231new">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
@@ -35,9 +35,9 @@
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1231dash', 'apply.js': '1231j0402', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231j0402', 'job-search.css': '1231j0402', 'job-feed.js': '1231j0402', 'job-feed.css': '1231j0402', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231j0402', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231week', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'apply-calls.js': '1231dash', 'apply.js': '1231critic', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '1231critic', 'job-search.css': '1231j0402', 'job-feed.js': '1231critic', 'job-feed.css': '1231critic', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231critic', 'settings-page.js': '1231free', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231critic', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -217,7 +217,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <div class="acc-stuck" id="loadProblem" role="alert"><p id="loadProblemWords"><strong>Your account is taking too long to load.</strong> Check your connection and try again.</p><button type="button" class="submit-btn submit-btn--inline submit-btn--light" onclick="location.reload()"><span class="submit-btn__label">Try again</span></button></div>
 
             <!-- payment banners sit above every tab -->
-            <div id="upgradeOkBanner" class="upgrade-ok" role="status" hidden><strong>You have Pro.</strong> <span id="upgradeOkText"></span></div>
+            <div id="upgradeOkBanner" class="upgrade-ok" role="status" hidden><strong>You have Pro.</strong> <span id="upgradeOkText"></span> <button type="button" class="upgrade-ok__x" aria-label="Close" onclick="this.parentNode.hidden=true">&times;</button></div>
 
             <!-- UPGRADE FULFILL FAILURE BANNER (if any) -->
             <div id="upgradeFailBanner" class="upgrade-banner" hidden>
@@ -270,7 +270,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 </section>
                 <section class="apps-none" id="jobsEmpty" aria-labelledby="emptyTitle" hidden><p><b id="emptyTitle">No applications yet.</b> <span id="emptySay">Jobs you apply to or save show up here.</span></p><button type="button" class="g-btn g-btn--main" id="emptyFind">Add a job</button></section>
                 <section class="account-section part find" id="findPart" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
-                <p class="quiet-line" id="proLine" hidden>Want one list for every job, with its resume, its stage and a day to follow up? It is part of Pro. <a href="#plan">See your plan</a></p>
+                <p class="quiet-line" id="proLine" hidden>Keep every job in one list, with its resume, its stage and a day to follow up. It is part of Pro. <a href="#plan">See your plan</a></p>
                 </div>
                 <div id="jobHost" hidden></div>
                 <div class="job-wait" id="jobWait" aria-hidden="true" hidden><i class="sk sk--mid"></i><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--btn"></i></div><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div></div>
@@ -510,9 +510,9 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/jobs.js?v=1231j0354"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231week"></script>
-<script src="/assets/plan-page.js?v=1231j0402"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=1231critic"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231phone"></script>
+<script src="/assets/jobs-page.js?v=1231critic"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -779,9 +779,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     ATSPlanPage.mount({ sb: sb, user: user, sub: sub, isPro: isPro, proLeft: proLeft, failed: planFailed, payFailed: payFailed, packs: packsR.packs, credits: totalCredits, lifetime: lifetimeCount, wantsCancel: wantsCancel, webhook: WEBHOOK, token: packToken, rests: rests, say: say, fmtDate: fmtDate, windowStart: getCapWindowStart,
         left: function(n) { proLeft = n; }, jobs: function() { return jobStore && !jobStore.failed ? jobStore.jobs() : null; }, drawn: function() { if (window.__atsPlan) { window.__atsPlan.proLeft = isPro ? proLeft : null; document.dispatchEvent(new CustomEvent('atshack:plan', { detail: window.__atsPlan })); } if (jobsPage) jobsPage.draw(); } });      // left: read again when the person comes back to this browser tab
     document.getElementById('dashboard').classList.toggle('plan-failed', planFailed);
-    if (upgradeJustDone && isPro) {
+    var toldPro = false; try { toldPro = !!pendingUpgradeSession && sessionStorage.getItem('atshack:pro-told') === pendingUpgradeSession; sessionStorage.setItem('atshack:pro-told', pendingUpgradeSession || ''); } catch (e) {}
+    if (upgradeJustDone && isPro && !toldPro) {
         document.getElementById('upgradeOkText').textContent = (window.ATS_JOB_FEED && (user.app_metadata || {}).job_feed === true ? 'Every job is open, and you have ' : 'You have ') + proLeft + ' resumes this month. Cancel anytime under Plan and billing.';
         document.getElementById('upgradeOkBanner').hidden = false;
+        window.addEventListener('hashchange', function() { document.getElementById('upgradeOkBanner').hidden = true; }, { once: true });      // said once, on the page they land on
     }
 
     // Tell the shared menu bar the plan, so its Tailor button says the same thing as this page (12-11).
@@ -921,7 +923,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             if (x.resume && !text) return ATSFail.box('This saved resume has no text in it. Open it with Edit, or start from a file on the Tailor page.', 'There is nothing to carry over.');
             if (posting.length < 50) posting = '';
             if (x.job) writeOrders(readOrders().filter(function(o) { return o.job !== x.job.id; }).concat({ job: x.job.id, at: Date.now(), had: x.job.resumeId || '' }));
-            if (text || posting) await ATSHandoff.putTailor({ source: 'account', own: own.is(from), mode: 'tailor', resumeText: text, job: posting, jobId: posting && x.job ? x.job.id : '', at: Date.now() });
+            if (text || posting) await ATSHandoff.putTailor({ source: 'account', own: own.is(from), resumeName: own.is(from) ? own.row().name : '', mode: 'tailor', resumeText: text, job: posting, jobId: posting && x.job ? x.job.id : '', at: Date.now() });
             window.location.href = '/tailor/';
         } catch (e) { ATSFail.box(ATSFriendlyError(e, 'openResume')); }
     }
@@ -968,6 +970,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         if (change) (function look() { var b = document.querySelector('#feedView .jf-change'); if (window.ATSDashTabs.name() !== 'feed') { if (tries++ < 10) setTimeout(look, 50); return; } if (b && b.getClientRects().length) return b.click(); if (tries++ < 200) setTimeout(look, 50); })();
     }
     document.getElementById('setFeedGo').addEventListener('click', changeSearch);
+    // a job typed into the jump box: the search form opens with it, in place of the job that was there
+    function findJobs(word) {
+        var tries = 0; changeSearch();
+        (function look() { var i = document.querySelector('dialog.js-win[open] .js-tags input, #feedView .js-win--page .js-tags input'); if (!i || !i.getClientRects().length) { if (tries++ < 200) setTimeout(look, 50); return; } document.dispatchEvent(new CustomEvent('atshack:find', { detail: word })); })();
+    }
     document.addEventListener('atshack:tab', function(e) { if (e.detail === 'settings' && askSearch) readSearch(); });
 
     // ── JOBS (assets/jobs.js holds them, assets/jobs-page.js draws them) ──────────────────────────────────────────────
@@ -1147,7 +1154,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var jumping = null;
     function jump() {
         return jumping = jumping || Promise.all([filePart('jump.js'), filePart('jump.css')]).then(function() {
-            return ATSJump.mount({ host: document.getElementById('jumpHost'), can: window.ATSDash.can, go: function(h) { window.location.hash = h; }, search: changeSearch, resume: showResume,
+            return ATSJump.mount({ host: document.getElementById('jumpHost'), can: window.ATSDash.can, go: function(h) { window.location.hash = h; }, search: changeSearch, find: findJobs, resume: showResume,
                 jobs: function() { return jobFeed && jobFeed.jobs ? jobFeed.jobs() : []; }, total: function() { return +(document.getElementById('feedCount').textContent.replace(/\D/g, '')) || 0; },
                 applications: function() { return canUse && !jobStore.failed ? jobStore.jobs() : []; }, resumes: function() { return store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; }); } });
         }).catch(function(e) { jumping = null; throw e; });

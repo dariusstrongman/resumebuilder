@@ -472,6 +472,8 @@
         if (data.cover_docx_base64) {
             html += '<a href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,' + data.cover_docx_base64 + '" download="' + names.cover_letter.docx + '" class="submit-btn submit-btn--inline submit-btn--light" onclick="trackDownload(\'cover_docx\')"><span class="submit-btn__label">Download letter Word</span></a>';
         }
+        // a job picked in the dashboard (assets/job-feed.js, toTailor): the page names it and leads to where they apply. Only for the very posting that was ordered
+        var forJob = null; try { var oj = JSON.parse(sessionStorage.getItem('atshack:order-job') || 'null'), sent = String(typed && typed.job || '').replace(/\s+/g, ' ').trim(); if (oj && oj.title && oj.posting && (!sent || sent.indexOf(oj.posting.slice(0, 200)) >= 0) && resumeTool !== 'cleanup' && !isPack) forJob = oj; } catch (e) {}
         html += '<span id="editLinkSlot"></span>';
         // 12-12: a resume paid here ($1) opens in the free builder with NO second $1. The paid Checkout session id rides with the text;
         // the builder never trusts it: its pay workflow asks Stripe (paid, a Tailor order, not refunded, one resume per payment).
@@ -480,6 +482,13 @@
         }
         html += '<button onclick="copyToClipboard()" class="grader-reset" id="copyBtn">Copy resume text</button>';
         btns.innerHTML = html;
+        if (forJob) {
+            var line = document.createElement('p'), go = document.createElement('a'), site = ''; try { var u = new URL(forJob.url); if (/^https?:$/.test(u.protocol)) site = u.href; } catch (e) {}
+            line.className = 'success-sub'; line.style.cssText = 'min-height:0;margin-bottom:6px;font-weight:600'; line.id = 'forJob'; line.textContent = 'For ' + forJob.title + (forJob.company ? ' at ' + forJob.company : ''); document.getElementById('fileSub').before(line);
+            go.className = 'submit-btn submit-btn--inline submit-btn--light'; go.id = 'applyNext'; var lab = document.createElement('span'); lab.className = 'submit-btn__label';
+            if (isPromo || !site) { go.href = '/account.html#feed/' + encodeURIComponent(forJob.id); lab.textContent = 'Back to this job'; } else { go.href = site; go.target = '_blank'; go.rel = 'noopener'; lab.textContent = 'Apply on their site'; }
+            go.append(lab); btns.children[0] ? btns.children[0].after(go) : btns.append(go);
+        }
 
         // "Edit this resume": signed-in buyers only, pointing at this order's saved row (shown once the save confirms).
         try {
@@ -491,6 +500,7 @@
                     var order = JSON.parse(sessionStorage.getItem(isPromo ? 'resumegoPromoResult' : 'atshack:workspace:' + sessionId));
                     if (href && order && order.pages) href += '&pages=' + (order.pages === '2' ? '2' : '1');
                 } catch (e) {}
+                if (href && document.getElementById('openInBuilder')) document.getElementById('openInBuilder').remove();
                 if (href && slot) slot.outerHTML = '<a href="' + href + '" class="submit-btn submit-btn--inline submit-btn--light" id="editResumeLink"><span class="submit-btn__label">Edit this resume</span></a>';
             });
         } catch(e) {}

@@ -3,7 +3,7 @@
  *
  * var box = ATSJump.mount(o)    o = { host: #jumpHost, can(name) -> may this person open it (feed, jobs, auto, resumes, plan, answers, api, settings, search),
  *   jobs() -> [{ id, title, company, pct }] the jobs loaded in the list, total() -> how many fit in all, applications() -> [{ id, title, company, stage }], resumes() -> [{ id, name }],
- *   go(hash), resume(id), search(): open Change search }
+ *   go(hash), resume(id), search(): open Change search, find(word): the same with this job filled in }
  * box.open()    opens it, or closes it when it is open
  * Nothing is asked from a server here: what is not loaded is not found, and the line over the jobs says how many of them are.
  * The look: assets/jump.css. */
@@ -31,12 +31,13 @@
     function draw() {
       var q = flat(input.value).split(/\s+/).filter(Boolean), group = '', part = null;
       found = all(q.length > 0).filter(function (x) { var s = flat(x.name + ' ' + x.note); return q.every(function (w) { return s.indexOf(w) >= 0; }); });
+      var word_ = input.value.replace(/\s+/g, ' ').trim(); if (!found.length && word_.length > 1 && o.find && o.can('feed')) found = [{ group: 'Jobs', name: 'Find ' + word_ + ' jobs', note: '', press: function () { o.find(word_); } }];      // a job title is a search, not a dead end
       list.replaceChildren(); at = 0;
       found.forEach(function (x, i) {
         if (x.group !== group) { group = x.group; part = el('div'); part.setAttribute('role', 'group'); var h = el('p', '', group); h.id = 'jumpGroup' + i; part.setAttribute('aria-labelledby', h.id); part.append(h); list.append(part); }
         var b = el('div', 'jump__o', x.name); b.id = 'jumpTo' + i; b.setAttribute('role', 'option'); b.dataset.n = i; if (x.note) b.append(' ', el('small', '', x.note)); part.append(b);
       });
-      if (!found.length) list.append(el('p', 'jump__no', 'Nothing found. Try a job title or a company.'));
+      if (!found.length) list.append(el('p', 'jump__no', 'Nothing found.'));
       list.setAttribute('aria-busy', 'false'); said.textContent = !q.length ? '' : found.length ? found.length + ' found' : 'Nothing found'; list.scrollTop = 0; mark();
     }
     function mark() {

@@ -19,11 +19,11 @@ async function run(width) {
   const openJob = async (p, k) => { const back = p.getByText('All jobs', { exact: true }).locator('visible=true'); if (phone && await back.count()) { await back.first().click(); await p.waitForTimeout(600); } await p.locator('.jf-job').nth(k).click(); await p.waitForTimeout(1200); };
   try {
     at = 'no resume yet'; let p = await person(true, false); await openJob(p, 0); ok(N + 'Pro without a resume: the button says Apply', /^Apply$/.test((await go(p).innerText()).trim()), await go(p).innerText());
-    await go(p).click(); await add(p); await step(p, 'Waiting its turn|Opening|Handing|Filling'); ok(N + 'the resume is added and it goes on by itself', true);
+    await go(p).click(); await add(p); await step(p, 'Starting|Waiting its turn|Opening|Handing|Filling'); ok(N + 'the resume is added and it goes on by itself', true);
     at = 'the next job meanwhile'; const row = async () => { for (let k = 1; k < 7; k++) { await openJob(p, k); if (/Tailor and apply/.test(await go(p).innerText())) return true; } await p.locator('.jf-switch').locator('visible=true').first().click(); await p.waitForTimeout(300); return /Tailor and apply/.test(await go(p).innerText()); }; ok(N + 'a job where tailoring helps offers both in one press', await row());
     await go(p).click(); await step(p, 'Tailoring your resume'); ok(N + 'they stay on the page', !/tailor\//.test(p.url()), p.url());
     at = 'a reload in the middle of tailoring'; await p.waitForTimeout(900); await p.reload();      // the order is at the server by then
-    await step(p, 'Look it over|Answer \\d|Opening|Filling|Waiting its turn'); ok(N + 'a reload loses nothing', true); await step(p, 'Look it over|Answer \\d');
+    await step(p, 'Look it over|Answer \\d|Opening|Filling|Starting|Waiting its turn'); ok(N + 'a reload loses nothing', true); await step(p, 'Look it over|Answer \\d');
     const own = await p.evaluate(async () => (await (await fetch('/__rest/resumes?select=id')).json()).length); ok(N + 'one resume made, not two', own === 1, own);
     at = 'the board'; await p.evaluate(() => { location.hash = '#jobs'; }); await p.waitForSelector('#board .bc'); ok(N + 'both wait in one place', await p.locator('#board').getByRole('button', { name: /Answer now|Check it and send/ }).count() === 2, await p.locator('#board').innerText());
     await p.getByRole('button', { name: 'Answer now' }).first().click(); const q = (words, a) => p.locator('.ap-q', { hasText: words }).getByRole('button', { name: a, exact: true }).click();

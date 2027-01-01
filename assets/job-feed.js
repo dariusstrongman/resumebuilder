@@ -142,8 +142,9 @@
     var type = null;      // several kinds of work: which one is looked at, null for all of them
     // the job beside the list, its order and kind of work, as this person left them in this browser tab: a reload, or coming back later, starts from there. A phone starts from its list. A link to a job goes before it
     var LEFT = 'atsJobOpen:' + (o.me || ''), asked_ = '', from_ = null, deep = 0;      // from_: the job we start from until the list says if it is still in it. deep: how many further pages were loaded then
-    if (!phone()) try { var left__ = JSON.parse(root.sessionStorage.getItem(LEFT) || 'null'); if (left__ && +left__.id > 0) { open = +left__.id; asked_ = left__.q || ''; deep = Math.min(9, +left__.page || 0); if (/^(new|best|near)$/.test(left__.sort)) sort = left__.sort; if (Number.isInteger(left__.type)) type = left__.type; } } catch (e) {}
-    root.addEventListener('pagehide', function () { if (!list || phone()) return; try { if (open > 0) root.sessionStorage.setItem(LEFT, JSON.stringify({ id: open, q: JSON.stringify(list.prefs), page: list.page || 0, sort: sort, type: type })); else root.sessionStorage.removeItem(LEFT); } catch (e) {} });
+    var chose = false; try { if (o.resumes && o.resumes().length) sort = 'best'; } catch (e) {}      // with a resume the best ones come first, as they did without Pro; Newest is one press away
+    if (!phone()) try { var left__ = JSON.parse(root.sessionStorage.getItem(LEFT) || 'null'); if (left__ && +left__.id > 0) { open = +left__.id; asked_ = left__.q || ''; deep = Math.min(9, +left__.page || 0); if (/^(new|best|near)$/.test(left__.sort)) { sort = left__.sort; chose = true; } if (Number.isInteger(left__.type)) type = left__.type; } } catch (e) {}
+    root.addEventListener('pagehide', function () { if (!list || phone()) return; try { if (open > 0) root.sessionStorage.setItem(LEFT, JSON.stringify({ id: open, q: JSON.stringify(list.prefs), page: list.page || 0, sort: chose ? sort : undefined, type: type })); else root.sessionStorage.removeItem(LEFT); } catch (e) {} });
     if (kept_) host.querySelectorAll('[data-at]').forEach(function (x) { x.scrollTop = +x.dataset.at; x.removeAttribute('data-at'); });
     // the job we start from is not on the first page: the pages that were there too, or the first page alone when it is in none of them
     async function further(r) {
@@ -379,7 +380,7 @@
       if (Array.isArray(l.sorts) && l.sorts.indexOf('near') >= 0) all.push(['near', 'Closest']);
       bar.append(el('span', '', 'Sorted by')); if (!l.pro) { bar.append(el('b', '', 'Best for you')); return bar; }
       var hold = el('div', 'jf-sort'), s = el('select'); s.setAttribute('aria-label', 'Sort the jobs'); all.forEach(function (x) { var q = el('option', '', x[1]); q.value = x[0]; s.append(q); }); s.value = sort;
-      s.addEventListener('change', function () { sort = s.value; turnTo().then(function () { var q = host.querySelector('.jf-sort select'), at = document.activeElement; if (q && (!at || at === document.body)) q.focus({ preventScroll: true }); }); }); hold.append(s); bar.append(hold); return bar;
+      s.addEventListener('change', function () { sort = s.value; chose = true; turnTo().then(function () { var q = host.querySelector('.jf-sort select'), at = document.activeElement; if (q && (!at || at === document.body)) q.focus({ preventScroll: true }); }); }); hold.append(s); bar.append(hold); return bar;
     }
     // the line under the list: where they are in it. A press goes one screen down, at the end back to the top. Not there when all of them can be seen, and not on a phone, where the page itself scrolls
     var lineT = 0; function lineSoon() { if (!lineT) lineT = root.requestAnimationFrame(function () { lineT = 0; line(); }); }
@@ -435,7 +436,7 @@
       dots.setAttribute('aria-hidden', 'true'); for (var i = 0; i < l.free; i++) dots.append(el('i', i < left ? 'is-left' : ''));
       return add(el('div', 'jf-day' + (left ? '' : ' is-none')), dots, el('b', '', countWords(l)), !left || few ? el('span', '', 'New ones come tomorrow.') : d.late ? el('span', '', 'Your 3 searches for today are used. New ones come tomorrow.') : null);
     }
-    function recount() { host.querySelectorAll('.jf-day').forEach(function (x) { x.replaceWith(dayLine(list)); }); }
+    function recount() { host.querySelectorAll('.jf-day').forEach(function (x) { x.replaceWith(dayLine(list)); }); host.querySelectorAll('.jf-locked li .jf-peek').forEach(function (x) { x.replaceWith(proPart('The company, the pay and the full job come with Pro.')); }); }      // an open locked row says the same number
     // the jobs they do not get today: our server sends the title, the match and the distance, and nothing else. Then how many there are, and one button
     function lockedOf(l) {
       var w = el('div', 'jf-locked'), u = el('ul'), rows = Array.isArray(l.locked) ? l.locked : []; u.setAttribute('aria-label', 'Jobs you see with Pro');
@@ -682,13 +683,13 @@
     function mainNode() {
       var w = el('div', 'jf-main is-wait'), b = button('g-btn jf-go', null, function () { if (w.press && !w.busy) w.press(); }), a = out('g-btn jf-go jf-go--out', '', '#'), say = el('p', 'jf-step'), ring_ = ['jf-seg jf-seg--bg', 'jf-seg jf-seg--fg'].map(function (c) { return draw_('circle', { cx: 24, cy: 24, r: 20, 'class': c, transform: 'rotate(-90 24 24)' }); });
       say.setAttribute('role', 'status'); b.append(draw_('svg', { viewBox: '0 0 48 48', 'class': 'jf-circle', 'aria-hidden': 'true', focusable: 'false' }, ring_), el('i', 'jf-dot'), add(el('span', 'jf-go__w'), draw_('svg', { viewBox: '0 0 24 24', 'class': 'jf-check', 'aria-hidden': 'true', focusable: 'false' }, [draw_('path', { d: 'M5 12.5l4.5 4.5L19 7.5' })]), el('span')));
-      w.b = b; w.a = a; w.say = say; b.hidden = a.hidden = true; return add(w, el('i', 'jf-b jf-b--main'), b, a, add(el('div', 'jf-main__u'), say));
+      var s = out('g-btn jf-side_', 'Apply on their site', '#'); w.b = b; w.a = a; w.s = s; w.say = say; b.hidden = a.hidden = s.hidden = true; return add(w, el('i', 'jf-b jf-b--main'), b, a, s, add(el('div', 'jf-main__u'), say));      // s: the way to their own form, beside the button that tailors
     }
     function mainOf(one) { return one && one.querySelector('.jf-main'); }
     // x: { wait } or { kind, words, name, say, press | url, done, now, still }.  The button stays the same one, so it can grow into the circle and keeps the focus
     function setMain(one, x) {
       var w = mainOf(one); if (!w) return; x = x || { wait: true }; var url = !x.wait && x.url || '', held = document.activeElement, was = held === w.b || held === w.a, words = x.words || '';
-      w.className = 'jf-main' + (x.wait ? ' is-wait' : '') + (x.kind ? ' is-' + x.kind : '') + (x.still ? ' is-still' : ''); w.b.hidden = !!x.wait || !!url; w.a.hidden = !url; w.press = x.press || null;
+      w.className = 'jf-main' + (x.wait ? ' is-wait' : '') + (x.kind ? ' is-' + x.kind : '') + (x.still ? ' is-still' : ''); w.b.hidden = !!x.wait || !!url; w.a.hidden = !url; w.s.hidden = !x.side; if (x.side) w.s.href = x.side; w.classList.toggle('has-side', !!x.side); w.press = x.press || null;
       if (url) { w.a.textContent = words; w.a.href = url; } else { var t = w.b.querySelector('.jf-go__w > span'); if (t.textContent !== words) t.textContent = words; if (x.name) w.b.setAttribute('aria-label', x.name); else w.b.removeAttribute('aria-label'); }
       { var line_ = w.b.querySelector('.jf-seg--fg'); line_.dataset.done = x.done || 0; line_.dataset.now = x.now === undefined ? -1 : x.now; line_.style.strokeDashoffset = x.now >= 0 || x.done ? 126 - 126 * Math.min(4.5, (x.done || 0) + .5) / 4.5 : 126; }      // one line that fills by the steps our server has reported
       if (w.say.textContent !== (x.say || '')) w.say.textContent = x.say || ''; if (was) { var f = url ? w.a : w.b; if (held !== f && !f.hidden) f.focus({ preventScroll: true }); }
@@ -720,7 +721,7 @@
       if (p.step === 'confirmed') return { kind: 'ok', words: 'Sent', name: 'Sent. Their page confirmed it. See this application', say: 'Their page confirmed it', press: see };
       if (p.step === 'needs-you') { var code = /code/i.test(p.words), q = /^Answer \d/.test(p.words); return { kind: 'ask', words: code ? 'Type the code' : q ? p.words : /^Look it over/.test(p.words) ? 'Look it over' : 'Finish it', say: last || (code ? 'They emailed you a code' : q ? 'Then we go on' : p.words.length < 44 ? p.words : 'It needs you'), press: see }; }
       if (SHORT[p.step]) return { kind: 'end', words: p.step === 'unknown' ? 'See how it stands' : 'See what happened', say: last || (/don.t know yet/.test(p.words) ? 'Not known yet' : SHORT[p.step]), press: see };
-      var line = p.step === 'line' || p.step === 'later', say = p.step === 'line' ? (/^(Handing|Tailoring)/.test(p.words) ? p.words : 'Waiting its turn') : p.words;
+      var line = p.step === 'line' || p.step === 'later', say = p.step === 'line' ? (/^(Handing|Tailoring|Starting)/.test(p.words) ? p.words : 'Waiting its turn') : p.words;
       return { kind: 'run' + (line ? ' is-line' : ''), words: 'Applying', name: say + (line ? '' : ', step ' + (p.done + 1) + ' of ' + p.of) + '. See this application', say: last || say, done: p.done, now: line ? -1 : p.done, still: p.stale, press: see };
     }
     function canApply(url, resume, have) { var ap = o.apply && o.apply(); return !!(ap && list && list.pro && url && ap.takes(url) && o.store && resume && (!have || have.stage === 'saved')); }
@@ -746,14 +747,15 @@
       if (have && have.stage !== 'saved') return { kind: 'end', words: 'See it in Applications', press: function () { root.location.hash = '#job/' + encodeURIComponent(have.id); } };
       var can = canApply(url, resume, have), on = wants(j, r, resume, url), d = deal(), made = caseOf(j, r, resume) === 'made';
       if (asksFirst(url, resume, have)) return { words: 'Apply', press: applies(j, r, url, have) };
-      if (on && !list.pro) return { words: (made ? 'Tailor it again' : 'Tailor my resume for this job') + costs(), press: works('Opening', function () { return toTailor(j, url, resume); }) };      // free: one button that says what it does and what it costs; the company's page is the quiet one under it
+      if (on && !list.pro) return { side: url, words: (made ? 'Tailor it again' : 'Tailor my resume') + costs(), press: works('Opening', function () { return toTailor(j, url, resume); }) };      // free: one button that says what it does and what it costs; the company's page is the quiet one under it
       if (on && can && !d.price && ap.tailors) return { words: 'Tailor and apply', press: applies(j, r, url, have, true) };      // included: nothing to pay, so nothing to go to
-      if (on) return { words: !made && can && d.price ? 'Tailor for ' + d.price + ' and apply' : (made ? 'Tailor again' : can ? 'Tailor and apply' : 'Tailor my resume') + (d.price ? ', ' + d.price : ''), press: works('Opening', function () { return toTailor(j, url, resume); }) };
+      if (on) return { words: !made && can && d.price ? 'Tailor for ' + d.price + ' and apply' : (made ? 'Tailor again' : can ? 'Tailor and apply' : 'Tailor my resume') + (d.price ? ', ' + d.price : ''), side: can ? '' : url, press: works('Opening', function () { return toTailor(j, url, resume); }) };
       if (!can) return { words: 'Apply on their site', url: url };
       return { words: 'Apply', press: applies(j, r, url, have) };
     }
     // to the Tailor page with this job; its way back leads to this very job (assets/from-dash.js takes the address of the page they left)
-    async function toTailor(j, url, resume) { address(j.id); if (o.store && url) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined }); }
+    async function toTailor(j, url, resume) { address(j.id); try { root.sessionStorage.setItem('atshack:order-job', JSON.stringify({ id: j.id, title: j.title, company: j.company, url: url || '', posting: String((await needs(j)).posting || '').replace(/\s+/g, ' ').trim().slice(0, 300) })); } catch (e) {}      /* the finished order leads back to this job (success.html) */
+      if (o.store && url) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined }); }
     function costs() { var x = o.offer && o.offer(); return !x || x.kind === 'pro' ? '' : x.kind === 'pack' ? ', uses 1 of ' + n(x.left) : ', ' + ((/\$\d+(\.\d\d)?/.exec(o.price()) || [])[0] || '$1'); }
     // what tailoring costs this person, in one short line, from the numbers their dashboard already has. Unknown (the plan did not load): nothing is said about it. over: Pro, and all of this month's are used
     function deal() {
@@ -801,7 +803,6 @@
       function tail() {
         var on = wants(j, r, resume, url), can = !p && canApply(url, resume, have), save = null, held = keep_.contains(document.activeElement); keep_.replaceChildren(); acts.replaceChildren(); under.replaceChildren(); bar.agree = null;
         var first_ = asksFirst(url, resume, have), ours = !p && !past_ && url && !list.pro && o.launched && o.launched() && /^https:\/\/(job-boards|boards)\.greenhouse\.io\//.test(url);      // ours: a form we can fill in for them, on Pro
-        if (on && !can && !p && !past_ && url) acts.append(out('g-btn', 'Apply on their site', url));
         if (o.store && url && !have) { save = button('g-btn', 'Save'); save.addEventListener('click', busy(save, 'Saving', async function () { var id = await keep(j, url, resume); marks(); rebar(j.id); again(); var a = host.querySelector('.jf-saved'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.';
           if (o.store.drop) o.say('Saved to your list', [['Undo', function () { var x = o.store.get(id); if (!x || x.stage !== 'saved') return; var gone_ = o.store.drop(id); marks(); rebar(j.id); again(); live.textContent = 'Removed from your list.'; Promise.resolve(gone_).catch(function () { marks(); rebar(j.id); again(); o.say('It was not removed. Try again.'); }); }]]); })); }
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#job/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }

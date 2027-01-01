@@ -144,3 +144,9 @@
 @media (forced-colors:active){.jf-things i{border:1px solid}.jf-things .has{background:CanvasText}.jf-things .add{background:Highlight}.jf-glow{forced-color-adjust:none;background:none;box-shadow:inset 3px 0 0 Highlight}}
 /* one job alone on a phone: nothing of the list stands above it, also not the line about Autopilot */
 @media (max-width:900px){.is-job>.au-row{display:none}}
+
+/* two ways on, side by side: the button that tailors, and their own form. Never under the fold (12-31) */
+.jf .jf-side_{flex:none;min-height:44px;padding:0 16px;white-space:nowrap}.jf .jf-main.has-side{flex-flow:row wrap;align-items:center;justify-content:flex-end;gap:10px;width:auto;margin-block:0}.jf .jf-main.has-side .jf-go{width:auto;min-width:200px;padding:0 20px}.jf .jf-main.has-side .jf-main__u:has(.jf-step:empty){display:none}
+@media (min-width:901px) and (max-width:1240px){.jf .jf-t:has(.has-side){flex-wrap:wrap}.jf .jf-main.has-side{width:100%;justify-content:flex-start}}
+@media (max-width:900px){.jf .jf-grid.is-one .jf-main.has-side{flex-wrap:nowrap;justify-content:center;gap:8px}.jf .jf-grid.is-one .jf-main.has-side .jf-go{flex:1 1 auto;width:auto;min-width:0;max-width:340px;padding:0 8px;font-size:15px}.jf .jf-main.has-side .jf-side_{padding:0 12px;font-size:15px}}
+.jf-pickd{min-height:32px}@media (max-width:900px){.dash .jf-pickd{min-height:40px}}

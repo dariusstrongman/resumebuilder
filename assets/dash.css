@@ -470,3 +470,5 @@ body.dash > main{flex:1 0 auto}
 /* polish-1224: 44px touch targets on phones and tablets */
 select{cursor:pointer}
 @media (max-width:768px){.auth-tab,.auth-link-btn{min-height:44px}}
+
+.upgrade-ok{position:relative;padding-right:56px}.upgrade-ok__x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer}
