@@ -98,14 +98,14 @@
   }
 
   // ================================================================ the panel itself
-  var all = {}, cur = null, calls = null, box = null, inn = false, head, body, status, line, frame = null, shown = '', timer = 0, ticks = 0, from = null, fromId = '', ours = false, leaving = false, wantPush = false, told = 0, plug = null, under = null, pressed = false;
+  var all = {}, cur = null, calls = null, box = null, inn = false, head, body, status, line, frame = null, shown = '', timer = 0, ticks = 0, from = null, fromId = '', ours = false, leaving = false, wantPush = false, told = 0, plug = null, under = null, pressed = false, kids = [];
 
   function build() {
     inn = !!calls.host; box = inn ? calls.host : el('dialog', 'pn'); if (inn) box.classList.add('pn', 'pn--in'); else box.setAttribute('aria-labelledby', 'pnTitle'); head = el('div', 'pn-head'); body = el('div', 'pn__body'); line = el('p', 'pn__off'); line.hidden = true; line.setAttribute('role', 'status');
     status = el('p', 'pn__say'); status.setAttribute('role', 'status'); status.setAttribute('aria-atomic', 'true');
     var shut = el('button', 'pn__close' + (inn ? ' view__back' : '')); shut.type = 'button'; shut.setAttribute('aria-label', 'Close'); shut.dataset.key = 'close'; shut.addEventListener('click', close);
     shut.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>');
-    if (inn) box.replaceChildren(); add(box, add(el('div', 'pn__bar'), head, shut), line, body, status); setInterval(tick, 1000); if (inn) return; doc.body.append(box);
+    kids = [add(el('div', 'pn__bar'), head, shut), line, body, status]; box.replaceChildren.apply(box, kids); setInterval(tick, 1000); if (inn) return; doc.body.append(box);
     box.addEventListener('cancel', function (e) { if (e.target !== box) return; e.preventDefault(); if (frame) closeLive(); else close(); });
     box.addEventListener('close', function (e) { if (e.target === box && cur && !box.open) close(); });      // the browser closed it by itself. The event comes late: by then it may be open again
     function outside(e) { var r = box.getBoundingClientRect(); return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }
@@ -121,7 +121,8 @@
   function push() { var s = root.history.state; if (s && s.atsPanel) ours = true; else { root.history.pushState(Object.assign({}, s, { atsPanel: 1 }), ''); ours = true; } }
 
   function open(application, with_) {
-    if (!application || !application.id) return; calls = with_ || calls || {}; if (!box) build();
+    if (!application || !application.id) return; calls = with_ || calls || {}; if (!box) build(); else if (inn && !head.isConnected) box.replaceChildren.apply(box, kids);      // the page had its own words in there, like “This job is not in your list”
+   
     var id = String(application.id), a = all[id] = all[id] || { id: id, draft: {}, busy: '' }, first = !cur;
     if (cur === a) return update(application); a.askDay = false;
     if (first) { from = doc.activeElement; fromId = id; } else { fromId = id; from = null; unplug(); closeLive(true); }

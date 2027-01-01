@@ -9,7 +9,7 @@
  *   setup({ job, me, yesWords, about() -> Promise of the profile read from the resume, save(me), next() }) the one-time setup, may be left out; saved with approved: <ms> it never opens again,
  *   only: address of the one job the server takes, or null for all of them, who() -> { name, email }, paper(node, { pdf }), say, paint() -> the list and the job's page show how things stand })
  * job = { title, company, place, pay, url, feed, resume, row() -> Promise of its id in My jobs, tailor: true (with posting: its words): o.tailor({ job, from, posting, again }) -> Promise of the new resume's id runs first }
- *   apply.takes(url)   apply.press(job)   apply.stand(id or url) -> { word, kind, id, done } or null   apply.open(id)   apply.slot(node, job of My jobs)
+ *   apply.takes(url)   apply.press(job)   apply.stand(id or url) -> { word, kind, id, done } or null   apply.open(id)
  * Every text from the server, a form or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
@@ -56,7 +56,7 @@
 
   function mount(o) {
     var jobs = [], sites = null, loaded = false, trouble = '', signedOut = false, timer = 0, asking = null, missed = 0, mines = {}, day = null, allow = null, busy = {}, drafts = {}, codes = {}, toldCode = {}, gone = {}, notes = {}, tries = {}, wantOut = {}, cleared = {}, born = {}, ownStop = {};
-    var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', slots = [], quiet = 0, chain = Promise.resolve(), waits = 0, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
+    var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', quiet = 0, chain = Promise.resolve(), waits = 0, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
     document.addEventListener('pointerdown', function () { touch(1); }, true); document.addEventListener('keydown', function () { touch(1); }, true); document.addEventListener('scroll', function () { touch(0); }, { passive: true, capture: true });
 
     function card(id) { return jobs.filter(function (x) { return x.id === id; })[0] || null; }
@@ -139,7 +139,7 @@
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
       var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure, !!p.tailoring]; }), trouble, day, allow, unsaved()]); noteGoing(); tellSteps(); if (s === shown) return; shown = s;
-      line(); slots = slots.filter(function (z) { return z.node.isConnected; }); slots.forEach(function (z) { fillSlot(z); }); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
+      line(); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
     }
     function hint() { var w = o.view.querySelector('.ap-wait'); if (w && w.textContent !== keepWords()) w.textContent = keepWords(); var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
     // it was sent: the job moves to Applied and what was sent is written into its notes, once
@@ -372,14 +372,6 @@
       b.disabled = true; b.textContent = 'Stopping'; jobs.forEach(function (x) { ownStop[x.id] = 1; }); var own = locals(); own.forEach(function (p) { p.out = true; }); if (own.some(function (p) { return p.posted; })) o.calls.stop().catch(function () {});      // at once, and once more when they are really there
       await Promise.all(own.map(function (p) { return Promise.resolve(p.going).catch(function () {}); })); try { var a = await o.calls.stop(); own.forEach(function (p) { if (mines[p.id] === p) delete mines[p.id]; }); b.disabled = false; if (!a.ok) throw new Error('server'); if (asking) await asking; await look(); o.say('All stopped. Anything you already sent shows how it ended.'); } catch (e) { own.forEach(held); b.disabled = false; shown = ''; paint(); top_(); o.say('Stop did not reach our server. Check your connection and press Stop again.', null, true); }
     }
-    function slot(node, j) { if (!takes(j.url)) return; var z = { node: node, j: j, use: '' }; slots.push(z); fillSlot(z); }
-    function fillSlot(z) {
-      var s = stand(z.j.id), j = o.store.get(z.j.id) || z.j, k = (s ? s.word : '') + '|' + j.stage; if (z.key === k && z.node.firstChild) return; z.key = k; z.node.replaceChildren(); z.node.className = 'ap-slot'; if (s) return void add(z.node, el('span', 'ap__state ap__state--' + s.kind, s.word), button('jf-second', s.kind === 'you' ? 'Finish it' : 'Look at it', function () { open(z.j.id); }));
-      if (j.stage !== 'saved') return; var list = o.resumes(), pick; z.use = z.use || (list.some(function (r) { return r.id === j.resumeId; }) ? j.resumeId : o.best()); if (!z.use) return;
-      if (list.length > 1) { pick = el('select'); pick.setAttribute('aria-label', 'Resume to send'); list.forEach(function (r) { var q = el('option', '', r.name); q.value = r.id; pick.append(q); }); pick.value = z.use; pick.addEventListener('change', function () { z.use = pick.value; }); }
-      add(z.node, pick, button('btn btn--main ap-slot__go', 'Apply for me', async function (b) { b.disabled = true; await press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: z.use }); b.disabled = false; }), el('p', '', 'We fill in the company\u2019s form for you.'));
-    }
-
     // ================================================================ over the dashboard: #apply/<id> one application, #answers
     function go(hash) { came = true; root.location.hash = hash; }
     function open(id) { go('#apply/' + id); }
@@ -784,7 +776,7 @@
     root.addEventListener('hashchange', function () { closeLive(); route(); }); root.addEventListener('online', look); root.addEventListener('pagehide', report); document.addEventListener('visibilitychange', function () { if (!document.hidden) look(); else { report(); if (!timer) soon(); } });
     new MutationObserver(function () { line(); }).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab'] }); root.addEventListener('hashchange', function () { line(); });
     look().then(route); if (/^#(apply\/|answers$)/.test(root.location.hash)) route();
-    return { tailors: !!o.tailor, edited: edited, card: card, calls: o.calls, reread: readMe, paper: o.paper, look: look, press: press, stand: stand, progress: progress, known: function () { return loaded ? 'yes' : trouble ? 'lost' : ''; }, open: open, slot: slot, takes: takes, answers: function () { go('#answers'); }, kit: kit, guess: guess, setUp: setUp, field: field, rows: rows, cards: cards, stopAll: stopAll, today: today, spent: function () { return day && day.used >= day.limit ? full() : ''; }, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
+    return { tailors: !!o.tailor, edited: edited, card: card, calls: o.calls, reread: readMe, paper: o.paper, look: look, press: press, stand: stand, progress: progress, known: function () { return loaded ? 'yes' : trouble ? 'lost' : ''; }, open: open, takes: takes, answers: function () { go('#answers'); }, kit: kit, guess: guess, setUp: setUp, field: field, rows: rows, cards: cards, stopAll: stopAll, today: today, spent: function () { return day && day.used >= day.limit ? full() : ''; }, agree: agreeBox, allowed: function () { return allow ? (allow.all ? 2 : 1) + allow.version : 0; }, more: function (id) { return n(nextUp(id).length, 'more application needs', 'more applications need') + ' you'; },
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
