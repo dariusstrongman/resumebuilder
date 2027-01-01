@@ -19,3 +19,5 @@ Changed in `scripts/demo_all.mjs`: one import, one strip button (`#m`), one rout
 
 ## Checked
 `node scripts/test-demo-mail.mjs` at 1440, 768 and 390: every email, size and color: exact welcome words, pictures, no cut text, readable text (reset aside), links stay in the demo, refresh and the way back.
+
+LANE COMPLETE
