@@ -160,7 +160,7 @@ var proStatus = { isPro: false, periodUsed: 0, periodLimit: 50, periodEnd: null,
 function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proStatus.periodLimit; }
 // BUTTON_PRICE_TRUTH: use the same validated code and Pro status for the label and submit flow.
 function currentPriceLabel() {
-    if (getPromoCode()) return 'Free with code';
+    if (getPromoCode()) return ownPack && ownPack.code === getPromoCode() ? 'Uses 1 of your ' + ownPack.left : 'Free with code';
     if (isProUnderCap()) return 'Free with Pro';
     var chosen = window.ATSSell && ATSSell.price && ATSSell.price();   // a pack or Pro picked at checkout, letter included
     if (chosen) return chosen;
@@ -186,7 +186,7 @@ function refreshPriceLabel() {
     if (tailorForm) { if (proStatus.isPro && !free) tailorForm.dataset.proUsed = proResetText(); else delete tailorForm.dataset.proUsed; }
     var coverPrice = document.getElementById('coverLetterPrice');
     if (coverPrice) {
-        coverPrice.textContent = code ? 'Free with code' : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
+        coverPrice.textContent = code ? (ownPack && ownPack.code === code ? 'included' : 'Free with code') : (free || (window.ATSSell && ATSSell.price && ATSSell.price()) ? 'included' : '+$0.50');
     }
     // SAME_WORDS: nothing goes to a checkout for a code or a Pro run, so the Stripe line goes while the price says free
     var payNote = document.querySelector('.pay-bar-note');
@@ -275,11 +275,33 @@ async function planAnswer() {
     if (planState === 'failed' && window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
     // PLAN_LINE (12-30): nobody looks at a dimmed button without a word. After half a second the button says what it waits for.
     var label = document.querySelector('[data-main-action] .go__lab:not([hidden]), #submitBtn .submit-btn__label'), said = label && label.textContent, began = Date.now();
-    for (var until = began + 10000; !planState && Date.now() < until;) {
+    for (var until = began + 10000; (!planState || promoChecking) && Date.now() < until;) {
         await new Promise(function(done) { setTimeout(done, 100); });
         if (label && Date.now() - began > 500) label.textContent = 'Checking your plan…';
     }
     if (label && label.textContent === 'Checking your plan…') label.textContent = said;
+}
+
+// OWN_PACK (12-31): a 10-pack on the account of the person who is signed in is used by itself, the oldest first. The dashboard says "Uses 1 of your 10", so this page
+// must never ask that person for $1. Pro's 50 go first. A code they typed, or took out here, stays as they left it. The server still checks the code.
+var ownPack = null, packOut = false;
+function isOwnPack(code) { return !!ownPack && ownPack.code === normalizePromoCode(code || ''); }      // not kept in a draft: it is found again each time, and with Pro the 50 go first
+async function useOwnPack(userId) {
+    var input = document.getElementById('promoCode');
+    if (ownPack || packOut || !input) return;
+    try {
+        var r = await window.__sb.from('resumego_packs').select('code,uses_remaining').eq('user_id', userId).gt('uses_remaining', 0).order('created_at', { ascending: true });
+        if (!r || r.error) throw new Error('packs not read');
+        var rows = r.data || [];
+        // a code is in the box already: when it is one of theirs it counts as their pack, another one stays what it is
+        var typed = normalizePromoCode(input.value), at = typed ? rows.findIndex(function(p) { return normalizePromoCode(p.code) === typed; }) : 0;
+        if (!rows.length || packOut || at < 0) return;
+        ownPack = { code: normalizePromoCode(rows[at].code), left: rows.reduce(function(n, p) { return n + (p.uses_remaining || 0); }, 0) };
+        document.getElementById('promoInputWrap').hidden = false;
+        var toggle = document.getElementById('promoToggle'); if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        input.value = ownPack.code;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    } catch (e) { document.dispatchEvent(new Event('atshack:pack-unread')); }
 }
 
 async function updateProStatus(userId) {
@@ -304,6 +326,7 @@ async function updateProStatus(userId) {
         if (!isPro) {
             proStatus.isPro = false;
             // an active row past its period: the server may find it renewed and run the order at once, so the page waits as for a plan it could not read
+            await useOwnPack(userId);
             planState = over && sub.status === 'active' ? 'over' : 'known';
             cacheProStatus();
             refreshPriceLabel();
@@ -325,6 +348,7 @@ async function updateProStatus(userId) {
             }
         } catch(ePsf) {}
         proStatus.isPro = true;
+        if (!isProUnderCap()) await useOwnPack(userId);
         planState = 'known';
         cacheProStatus();
         refreshPriceLabel();
@@ -378,6 +402,7 @@ function getPromoCode() {
             setOpen(false);
             if (workspace) {
                 if (getPromoCode() || promoChecking) {
+                    packOut = true;
                     input.value = '';
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                 }
@@ -389,9 +414,7 @@ function getPromoCode() {
             if (e.key === 'Escape' && !wrap.hidden) closeBox();
         });
         if (closeBtn) closeBtn.addEventListener('click', closeBox);
-        document.addEventListener('resumego:auth-ready', openForPackOwner);
-        document.addEventListener('atshack:plan', openForPackOwner);
-        openForPackOwner();
+        document.addEventListener('atshack:pack-unread', openForPackOwner);      // their pack could not be read: the place for the code opens instead
     }
 
     function setUI(message, valid, invalid) {
@@ -448,7 +471,8 @@ function getPromoCode() {
                     validatedPromoCode = code;
                     var left = result.uses_remaining;
                     var message = workspace ? 'Code applied' + (left != null ? ', ' + left + ' left' : '') : code + ' applied';
-                    if (!workspace && left != null) message += ' · ' + left + (left === 1 ? ' use left' : ' uses left');
+                    if (ownPack && ownPack.code === code) { ownPack.left = Math.max(ownPack.left, left || 0); message = 'From your 10-pack, ' + ownPack.left + ' left'; left = null; }
+                    if (!workspace && left != null) message += ' · ' + left + (left === 1 ? ' resume left' : ' resumes left');
                     setUI(message, true);
                 } else {
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
@@ -1369,7 +1393,7 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var leaving = false;
     try {
         var flow = await import('/assets/tailor-flow.js?v=1231read');
-        if (!promo) await planAnswer();
+        if (!promo) { await planAnswer(); promo = getPromoCode(); if (promo) data.promo_code = promo; }      // their own 10-pack may have arrived while the plan was read
         if (promo || isProUnderCap()) {
             var view = await import('/assets/tailor-progress.js?v=1231read');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });

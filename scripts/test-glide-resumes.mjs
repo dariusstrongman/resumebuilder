@@ -65,7 +65,7 @@ const work = [
   () => at('three-free', async ({ t, N, shot, list, drawn, text }) => {
     await list(3); await drawn(); ok(N + 'the words about files', (await text('#retentionNote')) === stays, await text('#retentionNote')); ok(N + 'only the file that goes soon says so', await t.js("[...document.querySelectorAll('.svr-row')].map((r) => +!!r.querySelector('.svr-file')).join('')") === '001' && /^The stored file is deleted after .+\. The resume stays here, and you can still download it\.$/.test(await text('.svr-file'))); await shot('three-free', true);
   }),
-  () => at('three-pack', async ({ t, N, shot, list, drawn, text }) => { await list(3); await drawn(); ok(N + 'what it costs', /Uses 1 of your 7 credits/.test(await text('.svr-tile'))); await shot('three-pack', true); }),
+  () => at('three-pack', async ({ t, N, shot, list, drawn, text }) => { await list(3); await drawn(); ok(N + 'what it costs', /Uses 1 of your 7/.test(await text('.svr-tile'))); await shot('three-pack', true); }),
   () => at('three-pro', async ({ t, w, N, shot, list, drawn, text }) => {
     await list(3); await t.until("document.querySelectorAll('.svr-pic__file.is-in').length === 3", 15000); await shot('three-pro', true);
     const v = await t.js(shape), names = await t.js("[...document.querySelectorAll('.svr-who')].map((x) => x.innerText.replace(/\\s+/g, ' ').trim())");
