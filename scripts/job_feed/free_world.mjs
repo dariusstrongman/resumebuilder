@@ -12,8 +12,8 @@ const make = (id, title, family, more = {}) => { const f = FIRMS[id % 12], t = T
 export const JOBS = [...Array.from({ length: 1243 }, (_, i) => make(10000 + i, ...TITLES[i % 5], i % 12 === 3 ? { remote: true, city: '', state: '', lat: null, lon: null } : {})), ...Array.from({ length: 318 }, (_, i) => make(20000 + i, ['Warehouse Associate', 'Warehouse Lead'][i % 2], 'warehouse')), ...Array.from({ length: 96 }, (_, i) => make(30000 + i, 'Office Administrator', 'office-admin')), ...Array.from({ length: 74 }, (_, i) => make(40000 + i, 'Accountant', 'accountant'))];
 export const MORE = { pack: { ...PEOPLE.free, id: '00000000-0000-4000-8000-000000000021', packs: [{ id: 'p-1', code: 'PACK-MADE-UP', uses_remaining: 7, uses_total: 10, created_at: new Date(Date.now() - 9 * 86400000).toISOString() }], resumes: PEOPLE.free.resumes.map((r) => ({ ...r, id: '00000000-0000-4000-8000-000000000121' })) } };
 /** One database with the list in it; seat(name, { port, chosen, inject, state }) opens the dashboard of one person. */
-export async function free() {
-  let state = 'open'; const d = await database({ stillOpen: async () => state }); for (let i = 0; i < JOBS.length; i += 400) await d.rpc('job_feed_put', { p: JOBS.slice(i, i + 400) }); await d.rpc('job_feed_loaded', {}); await d.on(true);
+export async function free(o = {}) {
+  let state = 'open'; const d = await database({ stillOpen: async () => state, pay: o.pay }); for (let i = 0; i < JOBS.length; i += 400) await d.rpc('job_feed_put', { p: JOBS.slice(i, i + 400) }); await d.rpc('job_feed_loaded', {}); await d.on(true);
   return { d, closes: (yes) => { state = yes ? 'closed' : 'open'; }, async seat(name, o = {}) {
     const p = { ...(MORE[name] || PEOPLE[name]) }, search = { title: 'store manager', place: 'Dallas, TX', miles: 25, remote: 'also', ...o.search }; await d.person(p); await d.ask(p.id, { action: 'save', prefs: search });
     const seed = tables(p); seed.user.app_metadata = o.chosen === false ? {} : { job_feed: true }; if (p.packs) seed.t.resumego_packs = p.packs.map((x) => ({ ...x, user_id: p.id }));
