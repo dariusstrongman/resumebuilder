@@ -53,12 +53,12 @@ const list = await free(), made = new Set(); await list.d.sql('delete from job_f
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 function fresh() {
   const id = randomUUID(); me = id; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ['full', 'plain', 'one'] }); api = apiStub({ key: false }); stub.pdf = paper(resumeOf({ title: 'Store Manager', company: '', needs: [] }));
-  return { user: { id, email: 'sample.person@example.com', user_metadata: { display_name: 'Jordan Sample' }, created_at: at(), app_metadata: { job_feed: true } }, t: { profiles: [{ id, email: 'sample.person@example.com', display_name: 'Jordan Sample' }], subscriptions: [], resumes: [], resumego_sessions: [], resumego_packs: [], applications: [] } };
+  return { user: { id, email: 'sample.person@example.com', user_metadata: { display_name: 'Jordan Sample' }, created_at: at(), app_metadata: { job_feed: true } }, t: { profiles: [{ id, email: 'sample.person@example.com', display_name: 'Jordan Sample' }], subscriptions: [], resumes: [], own_resumes: [], resumego_sessions: [], resumego_packs: [], applications: [] } };
 }
 function setPro(on, plan = 'pro_monthly') { w.t.subscriptions = on ? [{ id: 's-' + randomUUID(), user_id: me, plan, status: 'active', current_period_start: at(), current_period_end: at(plan === 'pro_yearly' ? 365 : 30), cancel_at_period_end: false, created_at: at() }] : []; w.user.app_metadata = { job_feed: true, ...(on ? { apply: true } : {}) }; }
 /** what the job server may know of this person: the same tables it reads in the real database */
 async function sync() {
-  const p = w.t.profiles[0] || {}; await list.d.person({ id: me, pro: pro(), profile: p, resumes: w.t.resumes.filter((r) => r.tailored_resume_text) }); await list.d.sql('delete from applications where user_id = $1', [me]);
+  const p = w.t.profiles[0] || {}; await list.d.person({ id: me, pro: pro(), profile: p, resumes: [...w.t.resumes.filter((r) => r.tailored_resume_text), ...(w.t.own_resumes || []).map((r) => ({ id: r.id, tailored_resume_text: r.body, created_at: at(3650) }))] });      /* their own resume always counts as the first one, however many we made after it */ await list.d.sql('delete from applications where user_id = $1', [me]);
   for (const a of w.t.applications) await list.d.sql('insert into applications (user_id, company, role, status, source_url, notes) values ($1, $2, $3, $4, $5, $6)', [me, a.company || null, a.role || null, a.status, a.source_url || null, a.notes || null]);
 }
 let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, run));

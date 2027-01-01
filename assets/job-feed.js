@@ -118,6 +118,9 @@
     host.replaceChildren(head, body, live); var want = {}, starting = {}, going = [];      // want: the switch, as they left it for this job. starting: Apply was pressed, our own row is being made. going: every application, as assets/apply.js told it last
     var phone = function () { return wide.matches; }, tells = { kind: true, shift: true };      // tells: which facts this server sends, so a waiting job keeps room for those only
     host.classList.add('jf');
+    // their own resume (assets/own-resume.js): added right here. It is words without a file, so it never goes to a company and no job is tied to it
+    function adds(cls, text) { if (o.own) return button(cls, text, function () { o.own.add(); }); var a = el('a', cls === NAVY ? NAVY : '', text); a.href = '/tailor/'; return a; }
+    function owns(id) { return !!(o.own && id && o.own.is(id)); }
     function rationed(l) { l = l || list; return !!l && !l.pro && !!l.day; }      // a free day that our server counts by what is opened
     function shut(l, id) { return rationed(l) && !l.jobs.some(function (j) { return j.id === id && j.opened; }); }      // opening this one would use one of the day
     // what stands on the right of a wide page: an opened job of this search, else its first one, else the first of the locked rows (-1, -2, ...: they have no number), else one opened earlier today. Never an instruction
@@ -315,7 +318,7 @@
     function wanted() { return owed || list.prefs; }
     function resume() { if (owed) load(true, true); else if (behind) renew(); }
     var search = root.ATSJobSearch.make({
-      ask: ask, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
+      ask: ask, own: o.own, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
       had: function () { return !!list; }, prefs: wanted, last: function () { return list; },
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; free(); if (!owed) { behind = true; asIt(); } } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
       cancel: function () { editing = false; if (!owed) draw(!!host.querySelector('.jf-side')); resume(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
@@ -484,8 +487,8 @@
       var here_ = !!open && (has(l, open) && !(turned && l.jobs.some(function (j) { return j.id === open && j.other; })) || !turned && (!!jobOf(open) || open === none_)), stay = calm === true && !turned && !phone() && !!open; if (!stay && !here_) open = phone() ? 0 : firstOf(l); if (open < 0 && !(l.locked && l.locked[-1 - open])) open = 0;
       var g = el('div', 'jf-grid' + (phone() && open ? ' is-one' : '')), col = el('div', 'jf-side'), box__ = el('div', 'g-card jf-card jf-list'), card = el('div', 'jf-roll'), kept1 = kept_ && !!open && body.querySelector('.jf-one[data-full]'), one = kept1 || el('section', 'g-card jf-card jf-one'), oneAt = kept1 ? one.scrollTop : 0; if (kept1) { one.classList.remove('is-late', 'is-down'); one.dataset.kept = ''; }      // after a refresh the job that was on the screen stays until it is here again
       one.setAttribute('aria-label', 'The job you picked'); one.addEventListener('scroll', function () { one.classList.toggle('is-down', one.scrollTop > 6); }, { passive: true }); single(phone() && !!open);      // a phone shows the job alone, from its top
-      if (!l.resumes.length && rationed(l)) { var a1 = el('a', '', 'Add your resume'); a1.href = '/tailor/'; col.append(add(el('p', 'jf-addcv'), a1, ' to see how well each job fits you.')); }
-      else if (!l.resumes.length) { var a = el('a', 'g-btn', 'Add my resume'); a.href = '/tailor/'; a.className = NAVY; col.append(add(el('div', 'g-card jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
+      if (!l.resumes.length && rationed(l)) { var a1 = adds('own-link', 'Add your resume'); col.append(add(el('p', 'jf-addcv'), a1, ' to see how well each job fits you.')); }
+      else if (!l.resumes.length) { var a = adds(NAVY, 'Add your resume'); col.append(add(el('div', 'g-card jf-card jf-few'), el('b', '', 'No saved resume yet'), el('p', '', 'Save one and every job here shows what you already have for it.'), a)); }
       var ways = el('div', 'jf-ways'); if (rationed(l)) box__.append(dayLine(l)); if (l.resumes.length) box__.append(sorter(l)); card.addEventListener('scroll', lineSoon, { passive: true });
       if (some) ways.append(choice('jf-types', 'Kind of work', [[null, 'All kinds', sumOf(l)]].concat(some.map(function (x) { return [x.key, x.title, x.counts && x.counts[at]]; })), kind, function (v) { type = v; }));
       if (two) ways.append(choice('jf-where', 'Where the jobs are', [['all', 'All', two.all], ['near', 'Near you', two.near], ['remote', 'Remote', two.remote]], at, function (v) { side = v; remember(); }));
@@ -668,7 +671,7 @@
       var have = saved(url); if (have) return have.id;
       if (jobs[j.id].row && o.store.get(jobs[j.id].row)) return jobs[j.id].row;      // taken out again (Undo, or in Applications): a new row
       var words = await needs(j), id = o.store.newId(); if (saved(url)) return saved(url).id;
-      await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: resume || '' }); jobs[j.id].row = id; return id;
+      await o.store.add(id, { title: jobs[j.id].data.job.original || j.title, company: j.company, url: url, posting: words.needs, stage: 'saved', resumeId: owns(resume) ? '' : resume || '' }); jobs[j.id].row = id; return id;
     }
     // ================================================================ the main button, up by the title: one button that says what happens next, and turns into the circle
     // The circle knows nothing itself. It draws what apply.progress() says (assets/apply.js), and that is what our server said last. No clock, no percent, no guess.
@@ -718,7 +721,7 @@
       var line = p.step === 'line' || p.step === 'later', say = p.step === 'line' ? (/^Handing/.test(p.words) ? p.words : 'Waiting its turn') : p.words;
       return { kind: 'run' + (line ? ' is-line' : ''), words: 'Applying', name: say + (line ? '' : ', step ' + (p.done + 1) + ' of ' + p.of) + '. See this application', say: last || say, done: p.done, now: line ? -1 : p.done, still: p.stale, press: see };
     }
-    function canApply(url, resume, have) { var ap = o.apply && o.apply(); return !!(ap && list && list.pro && url && ap.takes(url) && o.store && resume && (!have || have.stage === 'saved')); }
+    function canApply(url, resume, have) { var ap = o.apply && o.apply(); return !!(ap && list && list.pro && url && ap.takes(url) && o.store && resume && !owns(resume) && (!have || have.stage === 'saved')); }
     function matchOf(r, resume) { return r.matches.filter(function (x) { return x.resume === resume; })[0] || null; }
     // what tailoring can do here, from the match alone. made: this resume is the one made for this job
     function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length ? 'help' : 'gap'; }
@@ -857,7 +860,7 @@
         if (!list || editing) return; marks(); var d = open && jobs[open], url = d && d.data && link(d.data.job.url), j = open && jobOf(open); if (url === false || !d || !d.data || !j) return;
         var one = host.querySelector('.jf-one'), bar = one && one.querySelector('.jf-bar'), use = resumeFor(j, d.data); if (one && one.inert && 'kept' in one.dataset) return void detail(one, open); if (!one || !mainOf(one)) { if (one && stepOf(j)) detail(one, open); return; } setMain(one, mainFor(j, d.data, url, use)); if (bar && bar.dataset.now !== nowOf(j, url)) rebar(open); room();
       },
-      stale: function () { cv++; drop(); if (list && onPage() || !list && body.hasAttribute('aria-busy')) behind = true; else seen = false; },      // the old list stays until the new one is here
+      stale: function (now) { cv++; drop(); if (now && list && !editing && onPage()) return renew(); if (list && onPage() || !list && body.hasAttribute('aria-busy')) behind = true; else seen = false; },      // the old list stays until the new one is here
       none: function () { var p = list && list.prefs; return p && p.title && !sumOf(list) ? { title: (p.titles && p.titles[0] && p.titles[0].title) || p.title, place: p.place || '' } : null; },      // no job fits: what they searched, for the job sites
       jobs: function () { return list ? list.jobs.map(function (j) { return { id: j.id, title: j.title, company: j.company, place: where(j), pct: pctOf(j), url: link(j.url) }; }) : []; }
     };

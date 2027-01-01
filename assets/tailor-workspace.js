@@ -68,6 +68,7 @@ let text = '';
 let displayText = '';
 let originalFile = null;
 let fileName = '';
+let accountText = '';   // the resume that came from their account, as it came: while it stands unchanged, a newer one from there takes its place without a question
 let recoveringAsPaste = false;
 let importing = false;
 let busy = false;
@@ -94,7 +95,7 @@ function saveDraft() {
   lengthNote.soon();
   if (document.querySelector('.handoff-choice[open]')) return;
   session.setDraft(draftKey, {
-    text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
+    text, displayText, fileName, accountText, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
     cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden, jobLink
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
@@ -596,6 +597,7 @@ if (saved) {
   text = saved.text;
   displayText = saved.displayText;
   fileName = saved.fileName;
+  accountText = saved.accountText || '';
   if (text) renderResume();
   // Left while editing: what they typed is kept and the resume stands there again, not the open text box.
   const typed = (saved.editorText || '').trim();
@@ -672,12 +674,27 @@ function chooseIncoming(checked, graded, saved) {
   });
 }
 
+// The resume they keep in their account (assets/own-resume.js) is already here. Only into an empty box, or over the one that came from there before.
+// What is typed or uploaded on this page is never written back to the account.
+async function ownResume() {
+  const free = () => (text ? text === accountText && editor.hidden : editor.hidden && !cv.value.trim()) && !importing;
+  if (!free()) return;
+  const at = editIntent, own = await window.ATSOwnResume?.read();
+  if (!own || at !== editIntent || !free() || own.text === text) return;
+  text = displayText = accountText = own.text;
+  originalFile = null;
+  fileName = own.name;
+  renderResume();
+  resumeStatus.textContent = 'From your account. Replacing it here leaves the saved one as it is.';
+  saveDraft();
+}
+
 // 12-21 Builder -> Tailor: the Builder's Download dialog ("Tailor it") stores this resume's text in the browser-only handoff store
 // (IndexedDB atshack-handoff / latest, nothing is sent anywhere). Taken ONCE here; older than 30 minutes is ignored by the store.
 (async () => {
   let incoming = null;
   try { incoming = await window.ATSHandoff?.take(); } catch (_) { return; }
-  if (!incoming) return;
+  if (!incoming) return ownResume();
   const fileOnly = incoming.file && !incoming.resumeText;
   const value = typeof incoming.resumeText === 'string' ? incoming.resumeText.trim() : '';
   if (value.length > window.MAX_RESUME_CHARS) {
@@ -690,7 +707,7 @@ function chooseIncoming(checked, graded, saved) {
 
   const normalize = (resume) => resume?.trim().replace(/\s+/g, ' ') || '';
   const incomingText = normalize(value);
-  const hasDifferentResume = [text, displayText, editor.hidden ? '' : cv.value]
+  const hasDifferentResume = (text && text === accountText && editor.hidden ? [] : [text, displayText, editor.hidden ? '' : cv.value])
     .map(normalize).some((resume) => resume && (incomingText || fileOnly) && resume !== incomingText);
   const hasDifferentPosting = posting && normalize(job.value) && normalize(job.value) !== normalize(posting);
   let returnFocus;
@@ -722,6 +739,7 @@ function chooseIncoming(checked, graded, saved) {
     job.dispatchEvent(new Event('input', { bubbles: true }));
     if (!value) {
       saveDraft();
+      await ownResume();
       select(text ? '#userEmail' : '[data-cv-swap]').focus({ preventScroll: true });
       return;
     }
@@ -734,6 +752,7 @@ function chooseIncoming(checked, graded, saved) {
   fileName = originalFile?.name || '';
   text = value;
   displayText = value;
+  accountText = incoming.source === 'account' ? value : '';
   renderResume();
   saveDraft();
   if (posting) {
