@@ -814,7 +814,7 @@
     }
     function show(name, make) { if (state === name) return; state = name; body.replaceChildren(make()); }
     function firstStep() {
-      var e = el('div', 'svr-empty svr-empty--none'), go = el('a', 'svr-btn svr-btn--main', 'Make a resume'); go.href = '/tailor/'; e.append(el('h3', '', 'No resumes yet'), go); return e;
+      var e = el('div', 'svr-empty svr-empty--none'), go = el('a', 'svr-btn svr-btn--main', 'Make a resume'); go.href = '/tailor/'; e.append(el('h3', '', str(o.none) || 'No resumes yet'), go); return e;
     }
     function draw() {
       if (dead) return;

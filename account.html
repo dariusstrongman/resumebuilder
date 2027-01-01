@@ -501,7 +501,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231new"></script><script src="/assets/own-resume.js?v=1231own"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231own"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231rest"></script>
@@ -881,7 +881,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             var host = document.getElementById('resumeHost'); host.replaceChildren();
             resumeList = ATSSavedResumes.mount(host, {
                 resumes: store.rows.map(withWords), total: store.total, jobs: jobLinks(), plan: planFailed ? undefined : isPro ? 'pro' : 'free', failed: !store.loaded,
-                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: getFiles, pictures: pictures, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
+                bar: document.getElementById('resumesBar'), told: sayResumes, tailorNew: tailorNew, none: own.ok ? 'No tailored resumes yet' : '', cost: tailorCost, second: function(id) { var r = store.find(id); return r && jobsPage ? jobsPage.second(r) : null; }, page: getFiles, pictures: pictures, open: getFiles, download: downloadFile, edit: editResume, tailorAgain: function(id) { startTailor({ resume: id }); },
                 rename: async function(id, name) {
                     var r = await sb.from('resumes').update({ title: name }).eq('id', id).eq('user_id', user.id).select('id');
                     if (r.error || !(r.data && r.data.length)) return { error: r.error || 'not saved' };
