@@ -34,10 +34,10 @@ function client() {
   window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
     getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
     getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: window.__who || 'invented', user: a.user } : null } }; },
-    updateUser: async (v) => post({ auth: 'update', v }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
+    updateUser: async (v) => post({ auth: 'update', v }), refreshSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null }, error: null }; }, signInWithPassword: async () => { const a = await post({ auth: 'user' }); return { data: { user: a.user, session: { access_token: 'invented', user: a.user } }, error: null }; }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
   } }) };
   const real = window.fetch;
-  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).startsWith('https://api.atshack.com/v1/') ? real('/__v1/' + String(u).slice(27), o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
+  window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order?to=' + encodeURIComponent(String(u).split('/webhook/')[1] || ''), o) : String(u).startsWith('https://api.atshack.com/v1/') ? real('/__v1/' + String(u).slice(27), o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
   try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {}, ...(window.__mail || {}) } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
@@ -63,7 +63,7 @@ export async function world(seed = {}) {
       const count = out.length; if (q.range) out = out.slice(q.range[0], q.range[1] + 1); if (q.limit) out = out.slice(0, q.limit);
       out = out.map(cols); return { data: q.opt?.head ? null : q.one ? out[0] || null : out, count: q.opt?.count ? count : null, error: null };
     }
-    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
+    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
     if (q.act === 'upsert') { let r = T.find((x) => x.id === q.v.id); if (r) Object.assign(r, q.v); else T.push(r = { ...q.v }); out = [r]; }
     if (q.act === 'update') { out = T.filter(hit); for (const r of out) { const e = bad({ ...r, ...q.v }); if (e) return { data: null, error: e }; } out.forEach((r) => Object.assign(r, q.v)); }
     if (q.act === 'delete') { out = T.filter(hit); w.t[q.table] = T.filter((r) => !out.includes(r)); }
@@ -73,10 +73,12 @@ export async function world(seed = {}) {
   const server = createServer((q, s) => answer(q, s).catch((e) => { if (e.code !== 'ECONNRESET') throw e; s.destroy(); }));
   async function answer(q, s) {
     const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200, more = {}) => { s.writeHead(code, { ...more, 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
+    if (w.page) { const a = await w.page(path, q); if (a) { if (a.to) { s.writeHead(302, { location: a.to, 'cache-control': 'no-store' }); return s.end(); } return send(a.type || TYPES['.html'], a.body); } }      // the demo's own pages (scripts/demo_all.mjs)
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));
       if (path === '/__order' && w.fail && w.fail(body)) return send('application/json', JSON.stringify({ error: 'busy' }), 500);
+      if (path === '/__order' && w.order) { const a = await w.order(body, new URL(q.url, 'http://x').searchParams.get('to')); return send('application/json', JSON.stringify(a.body), a.status || 200); }
       if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'C', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = (r ? w.pdf ? w.pdf(r) : pdfOf(r.tailored_resume_text) : readFileSync(join(ROOT, 'tests/papers/one-page.pdf'))).toString('base64');  /* the file shows this very person's words */ return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdfOf(r.cover_letter_text).toString('base64'), cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
@@ -101,7 +103,7 @@ export async function world(seed = {}) {
       let raw = ''; for await (const c of q) raw += c; const a = await w.links(JSON.parse(raw).link, q.headers.authorization || ''); if (a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a.body), a.status || 200);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
-    if (path === '/__mammoth.js') return send(TYPES['.js'], w.mammoth = w.mammoth || await (await fetch('https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js')).text());      // w.readers: the two libraries that read a resume file, from here; only the public library itself is fetched
+    if (path === '/__mammoth.js') return send(TYPES['.js'], w.mammoth = w.mammoth || existsSync(join(ROOT, 'scripts/demo_mammoth.js')) && readFileSync(join(ROOT, 'scripts/demo_mammoth.js'), 'utf8') || await (await fetch('https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js')).text());      // w.readers: the two libraries that read a resume file, from here; only the public library itself is fetched
     if (w.readers && /\/(app|tailor-resume-file|file-reader)\.js$/.test(path)) return send(TYPES['.js'], readFileSync(join(ROOT, normalize(path)), 'utf8').replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\//g, '/assets/vendor/pdfjs-3.11.174/').replace(/https:\/\/unpkg\.com\/mammoth@1\.8\.0\/mammoth\.browser\.min\.js/g, '/__mammoth.js'));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
