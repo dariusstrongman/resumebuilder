@@ -15,13 +15,13 @@ await Promise.all([[1440, 900], [768, 1000], [390, 844]].map(async ([w, h]) => {
   await p.goto(AT + '/'); await p.click('#m'); const shell = p.frames().find((f) => f.parentFrame() === p.mainFrame()); await shell.waitForURL('**/demo-mail**'); await shell.waitForSelector('nav a[aria-current]');
   ok(w + ' the strip fits', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#s button')].every((x) => { const r = x.getBoundingClientRect(); return r.right <= innerWidth && r.left >= 0 && r.bottom <= innerHeight; })));
   ok(w + ' the strip leads back', /Back to the dashboard/.test(await p.textContent('#m')));
-  for (const mail of ['welcome', 'order', 'reset']) for (const on of ['computer', 'phone']) for (const look of ['light', 'dark']) {
+  for (const mail of ['welcome', 'order', 'pack', 'reset']) for (const on of ['computer', 'phone']) for (const look of ['light', 'dark']) {
     const name = [w, mail, on, look].join(' '); await shell.click(`nav a[data-id=${mail}]`); await shell.check(`input[value=${on}]`, { force: true }); await shell.check(`input[value=${look}]`, { force: true });
     await p.waitForFunction(([m, l]) => { const d = document.getElementById('f').contentDocument.getElementById('mail'); return d.contentWindow.location.href.endsWith('/demo-mail/' + m + '?look=' + l) && d.contentDocument.readyState === 'complete' && d.offsetHeight > 250; }, [mail, look]);
     const f = shell.childFrames()[0]; await f.evaluate(() => document.fonts.ready); await p.waitForTimeout(80);
     ok(name + ': no sideways scroll, no cut text', await shell.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1));
     ok(name + ': pictures load, no template marks', await f.evaluate(() => [...document.images].every((i) => i.naturalWidth) && !/[{}]/.test(document.body.innerText)));
-    const low = await f.evaluate(contrast); if (mail === 'reset') { if (w === 1440 && on === 'phone' && look === 'light') console.log('note the live reset email, lowest contrast', low); } else ok(name + ': text is readable', low[0] >= 4.5, low);
+    const low = await f.evaluate(contrast); ok(name + ': text is readable', low[0] >= 4.5, low);
     if (mail === 'welcome') { const t = (await f.evaluate(() => document.body.innerText)).replace(/\s+/g, ' '); ok(name + ': the decided words, and only those', t.trim() === SAY.join(' '), t); ok(name + ': one logo', await f.evaluate(() => [...document.images].filter((i) => i.offsetHeight).length === 1)); }
     if (OUT) { const s = await shell.$('#win'); if (w === 1440) await s.screenshot({ path: `${OUT}/${mail}-${on}-${look}.png` }); if (mail === 'welcome' && (look === 'light' || w === 390)) await p.screenshot({ path: `${OUT}/page-${w}-${on}-${look}.png` }); }
   }

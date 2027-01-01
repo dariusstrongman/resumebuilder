@@ -1,26 +1,23 @@
 // demo_mail.mjs (12-31): "Their emails", a page of the demo strip only (scripts/demo_all.mjs). It shows the emails a new person gets; nothing here can send one.
 //   /demo-mail             the page          /demo-mail/welcome?look=dark      one email as the mail app draws it
-// Welcome and reset come straight from email-templates/. The order email is drawn from email-templates/tailored-resume-reference.txt (its live words) in the look of the picture on
-// how-it-works.html, because its own file is not in this repository. What has no words here is named at the bottom of the page, not made up.
+// Order, 10-pack and reset are the live emails themselves: email-templates/order-ready.html, ten-pack.html and reset-password.html are made from the code that sends them, with sample
+// words in it. Make them again when that code changes; never draw one by hand. The welcome email is decided and not live yet, and the page says so.
 import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL('../email-templates/' + f, import.meta.url), 'utf8');
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const SITE = 'https://www.atshack.com';
 const LIST = [
-  { id: 'welcome', when: 'After they create an account', subject: () => 'Your ATSHack account is ready' },
-  { id: 'order', when: 'After each resume they buy', subject: (p) => orderLines(p)[0] },
+  { id: 'welcome', when: 'After they create an account. Not live yet', subject: () => 'Your ATSHack account is ready' },
+  { id: 'order', when: 'After each resume they buy', subject: (p) => `Your ${p.role} resume is ready` },
+  { id: 'pack', when: 'After they buy 10 resumes', subject: () => 'Your ATSHack 10-pack code' },
   { id: 'reset', when: 'When they ask for a new password', subject: () => 'Reset your ATSHack password' }
 ];
-const orderLines = (p) => read('tailored-resume-reference.txt').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.replace('{first}', () => p.first).replace('{role}', () => p.role));
-
-function orderMail(p) {
-  const [ready, job, go, also, resume, ...kinds] = orderLines(p).map(esc), F = "Figtree,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${ready}</title><style>body{margin:0;background:#F6F7FB;color:#141A2C;font-family:${F}}.o{max-width:600px;margin:36px auto 48px;background:#fff;border:1px solid #E3E7F0;border-radius:20px;overflow:hidden}.t{padding:16px 30px;border-bottom:1px solid #E3E7F0}.t img{display:block;width:134px;height:auto}.n{padding:36px 30px 32px;background:#0B1F3A;color:#fff}h1{margin:0;font-size:38px;line-height:1.12;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}.n p{margin:12px 0 0;font-size:17px;line-height:1.5;color:#D5DDEC}.g{display:inline-block;margin-top:20px;padding:15px 26px;border-radius:12px;background:#FFB547;color:#0B1F3A;font-size:18px;font-weight:750;line-height:1.3;text-decoration:none}.r{display:flex;align-items:center;gap:8px;padding:20px 30px;font-size:18px}.r b{margin-right:auto;color:#0B1F3A}.r span{padding:5px 12px;border:1px solid #CBD3E3;border-radius:7px;color:#2B4C86;font-size:16px;font-weight:700}@media(max-width:640px){.o{margin:16px 12px 28px}.t,.r{padding-inline:22px}.n{padding:28px 22px}h1{font-size:31px}}</style></head><body><div class="o"><div class="t"><img src="${SITE}/assets/email/logo.png" alt="ATSHack" width="1130" height="222"></div><div class="n"><h1>${ready}</h1><p>${job}</p><a class="g" href="${SITE}/account.html#resumes">${go}</a><p>${also}</p></div><div class="r"><b>${resume}</b>${kinds.map((k) => `<span>${k}</span>`).join('')}</div></div></body></html>`;
-}
+const day = () => new Date(Date.now() + 7 * 864e5).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(' at ', ', ') + ' Central';      // the order page closes after 7 days
+const orderMail = (p) => read('order-ready.html').replaceAll('{first}', () => esc(p.first)).replaceAll('{role}', () => esc(p.role)).replaceAll('{until}', day);
 const resetMail = (p) => read('reset-password.html').replaceAll('{{ .ConfirmationURL }}', SITE + '/reset-password.html').replaceAll('{{ .Email }}', () => esc(p.email));
 /** one email, in the look asked for whatever this computer is set to; its links stay inside the demo */
 function mail(id, p, dark) {
-  const html = id === 'welcome' ? read('welcome.html') : id === 'order' ? orderMail(p) : resetMail(p);
+  const html = id === 'welcome' ? read('welcome.html') : id === 'order' ? orderMail(p) : id === 'pack' ? read('ten-pack.html') : resetMail(p);
   return html.replace(/@media \(prefers-color-scheme:dark\)/g, dark ? '@media all' : '@media not all').replace('color-scheme:light dark;supported', `color-scheme:${dark ? 'dark' : 'light'};supported`).replace('<meta name="color-scheme" content="light dark">', `<meta name="color-scheme" content="${dark ? 'dark' : 'light'}">`)
     .replace(/(src|href)="https:\/\/www\.atshack\.com/g, (_, a) => a + '="').replace(/href=""/g, 'href="/"').replace(/href="(mailto:[^"]+)"/g, (_, u) => `href="/demo-outside?to=${encodeURIComponent(u)}"`).replace(/target="_blank"/g, '').replace('<head>', '<head><base target="_parent"><style>@font-face{font-family:Figtree;src:url(/assets/fonts/figtree.woff2);font-weight:300 900}</style>');
 }
