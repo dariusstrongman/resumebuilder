@@ -157,7 +157,8 @@ document.querySelectorAll('input[name="resumeMode"]').forEach(function(r) {
 // Price toggle
 var coverCheck = document.getElementById('coverLetter');
 var proStatus = { isPro: false, periodUsed: 0, periodLimit: 50, periodEnd: null, capReset: null };
-function isProUnderCap() { return proStatus.isPro && proStatus.periodUsed < proStatus.periodLimit; }
+var proFull = false;      // the server said this month's 50 are used, whatever the count here says
+function isProUnderCap() { return proStatus.isPro && !proFull && proStatus.periodUsed < proStatus.periodLimit; }
 // BUTTON_PRICE_TRUTH: use the same validated code and Pro status for the label and submit flow.
 function currentPriceLabel() {
     if (getPromoCode()) return isOwnPack(getPromoCode()) ? 'Uses 1 of your ' + ownPack.left : 'Free with code';
@@ -270,7 +271,19 @@ window.addEventListener('atshack:tailor-late', function() {
 });
 window.addEventListener('atshack:tailor-late-end', function() { var f = document.getElementById('resumeForm'); if (f) showTailorError(f, ''); });
 function planUnknown() { return planState !== 'known'; }
+// NEVER_A_SILENT_DOLLAR (12-31): the plan, the packs or the code could not be checked, so nobody knows that this order costs $1. The page says so and offers to try again.
+function packUnsure() {
+    if (promoFailed) return true;
+    if (!window.RESUMEGO_USER_ID && !savedSignIn()) return false;
+    if (!planState || planState === 'failed') return true;
+    var input = document.getElementById('promoCode');
+    return !packOut && !!(packUnread || input && isOwnPack(input.value) && !getPromoCode());
+}
 async function planAnswer() {
+    var typed = document.getElementById('promoCode');
+    if (typed && isOwnPack(typed.value) && !getPromoCode() && !promoChecking) ownPackUsed();       // their pack did not pass the check: read the packs again
+    else if (promoFailed) typed.dispatchEvent(new Event('input', { bubbles: true }));
+    while (promoChecking && !window.RESUMEGO_USER_ID && !savedSignIn()) await new Promise(function(done) { setTimeout(done, 100); });      // ends by itself: a code check has 8 seconds
     if (!window.RESUMEGO_USER_ID && !savedSignIn()) return;
     if ((planState === 'failed' || packUnread) && window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
     // PLAN_LINE (12-30): nobody looks at a dimmed button without a word. After half a second the button says what it waits for.
@@ -309,12 +322,24 @@ async function useOwnPack(userId) {
 }
 // one of their 10 was just used: count again, and when that pack is used up take the next one
 function ownPackUsed() {
-    if (!ownPack || !window.RESUMEGO_USER_ID) return;
+    if (!window.RESUMEGO_USER_ID) return;
     var input = document.getElementById('promoCode');
+    if (!ownPack && proStatus.isPro) updateProStatus(window.RESUMEGO_USER_ID);      // it may have been the last of Pro's 50
+    if (!isOwnPack(input.value)) return;      // another code they typed stays
     ownPack = null;
+    packOut = false;
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     updateProStatus(window.RESUMEGO_USER_ID);
+}
+
+// the server would not run it as Pro: from here on their pack is used, when they have one
+async function packAfterPro() {
+    if (!window.RESUMEGO_USER_ID) return '';
+    proFull = true;
+    updateProStatus(window.RESUMEGO_USER_ID);
+    await planAnswer();
+    return getPromoCode();
 }
 
 async function updateProStatus(userId) {
@@ -378,6 +403,7 @@ if (window.RESUMEGO_USER_ID) updateProStatus(window.RESUMEGO_USER_ID);
 // NO_CLIENT_ENTITLEMENT: only a successful validate_promo response can apply a code.
 var validatedPromoCode = '';
 var promoChecking = false;
+var promoFailed = false;      // the last check got no answer, which says nothing about the code
 function normalizePromoCode(value) { return value.replace(/\s/g, '').toUpperCase(); }
 function getPromoCode() {
     var el = document.getElementById('promoCode');
@@ -414,7 +440,7 @@ function getPromoCode() {
         function closeBox() {
             setOpen(false);
             if (workspace) {
-                if (getPromoCode() || promoChecking) {
+                if (getPromoCode() || promoChecking || promoFailed || isOwnPack(input.value)) {
                     packOut = true;
                     input.value = '';
                     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -461,6 +487,7 @@ function getPromoCode() {
         if (request) request.abort();
         validatedPromoCode = '';
         promoChecking = !!code;
+        promoFailed = false;
         setUI(code ? 'Checking…' : '');
         if (!code) return;
 
@@ -488,12 +515,14 @@ function getPromoCode() {
                     if (isOwnPack(code)) message = 'From your 10-pack, ' + ownPack.left + ' left';
                     setUI(message, true);
                 } else {
+                    promoFailed = !response.ok || result?.reason === 'try_again';
                     setUI(result?.reason === 'try_again' ? ATSFriendlyError('', 'codeCheck') : 'Code not found', false, true);
                 }
             })
             .catch(function(error) {
                 if (controller.signal.aborted && !timedOut) return;
                 promoChecking = false;
+                promoFailed = true;
                 setUI(ATSFriendlyError(error, 'codeCheck'), false, true);
             })
             .finally(function() { clearTimeout(limit); document.dispatchEvent(new Event('atshack:promo')); });
@@ -1406,10 +1435,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=1231read');
+        var flow = await import('/assets/tailor-flow.js?v=1231pack');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=1231read');
+            var view = await import('/assets/tailor-progress.js?v=1231pack');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
