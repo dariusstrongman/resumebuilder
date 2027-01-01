@@ -73,7 +73,7 @@ function setPro(on, plan = 'pro_monthly') { const ago = later && on ? (Date.now(
 async function aWeekLater() {
   await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); await feed({ action: 'save', prefs: WEEK_SEARCH });
   const jobs = await list.d.sql("select id, title, company, url, posting from job_feed_jobs where title ilike $1 and city = 'Dallas' and not remote order by posted desc, id limit 120", ['%' + WEEK_SEARCH.title + '%']);
-  const x = week({ jobs, letterOf, uid: me, id: randomUUID }); later = x; w.t = { ...w.t, ...x.t }; w.t.profiles[0].target_role = 'Store Manager'; w.t.profiles[0].target_location = WEEK_SEARCH.place; w.user.created_at = x.joined;
+  const x = week({ jobs, uid: me, id: randomUUID }); later = x; w.t = { ...w.t, ...x.t }; w.t.profiles[0].target_role = 'Store Manager'; w.t.profiles[0].target_location = WEEK_SEARCH.place; w.user.created_at = x.joined;
   const pdf = stub.pdf; stub = applyStub({ kinds: ASKING, anyCode: true, me: x.me }); stub.pdf = pdf; stub.given = true; for (const c of x.cards) stub.jobs.set(c.id, c); setPro(true); await list.d.sql('update job_feed_jobs set closed_at = now() where id = $1', [x.gone]); oneByOne(() => feed({ action: 'list' })).catch(() => {});      // the match numbers are worked out while the person looks at Applications
 }
 /** what the job server may know of this person: the same tables it reads in the real database */
