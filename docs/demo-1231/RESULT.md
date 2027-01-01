@@ -47,7 +47,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 - "Part time" and "evening" in a search are read but not used to choose jobs, and the page does not say so.
 - For somebody with Pro and no resume, "Add your resume" stands on the Jobs page twice.
 - Safari was not looked at: its engine is not installed here.
-- `test-job-feed-page.mjs` cannot start, and `test-job-search.mjs` fails, on main as well: both need server files that are on another branch. `test-app-panel.mjs`, `test-saved-resumes.mjs` and one check of `test-dashboard.mjs` (a fixed icon) fail on main too.
+- `test-job-feed-page.mjs` cannot start, and `test-job-search.mjs` fails, on main as well: both need server files that are on another branch. `test-app-panel.mjs`, `test-saved-resumes.mjs`, 9 of 273 checks of `test-jump.mjs` and one check of `test-dashboard.mjs` (a fixed icon) fail on main too.
 
 ## For the owner to decide
 1. **Release the 10-pack fix by itself?** Recommended: yes.
