@@ -723,7 +723,7 @@
     function names(l, most) { l = l.map(String); if (l.length > most) l = l.slice(0, most - 1).concat(n(l.length - most + 1) + ' more'); return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
     // the offer, honest: tailoring is only called helpful where the resume has something it does not show clearly. The bars count what the resume has: clearly, and clearly plus unclear
     // why it is not near 100 although everything is there: the largest part of the rest, as our server names it. Without its word nothing is said
-    var REST = { little: 'Their posting names very little, so we cannot be surer.', asks: 'For the rest, check the years, school or level in their posting.', work: 'The rest is that your past job titles differ from this one.', title: 'The rest is that this title is not quite the one you look for.' };
+    var REST = { little: 'Not higher because their posting names very little.', asks: 'Check the years, school or level they ask for.', work: 'Not higher because your past job titles differ from this one.', title: 'Not higher because the title is not quite the one you look for.' };
     function restOf(m) { return pctOf(m) !== null && pctOf(m) < 90 && REST[m.rest] ? ' ' + REST[m.rest] : ''; }
     function offerFor(j, r, resume) {
       var m = matchOf(r, resume), c = caseOf(j, r, resume), t = m ? m.total : 0, h = m ? m.have.length : 0, asks = r.asks ? r.asks.length : 0, near = m ? m.near.concat(mineOf(m)) : [], miss = m ? m.miss : [], sure = m ? m.papers || [] : [], open_ = miss.filter(function (x) { return sure.indexOf(x) < 0; });      // near: what tailoring can show, unclear there or told us once
