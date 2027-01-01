@@ -408,7 +408,7 @@
     function cards() {
       var P = root.ATSAutopilotPage; return openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).map(function (x) {
         var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
-        return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_,
+        return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_, since: w[1] === 'run' && x.tailoring && !x.why && !card(x.id) ? x.at : 0,
           word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? 'Tailoring your resume' : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Starting' : w[0],
           go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
       });
