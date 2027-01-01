@@ -5040,11 +5040,13 @@ For a longer search
 
 ### Pro
 
-50 tailored resumes a month, each with a cover letter.
+Autopilot applies for you, hands-off.
 
 $15per month
 
 Saved resume history in one dashboard. Cancel anytime.Works out to $8.25/mo, $81 less than paying monthly (45% off). 10-day money-back guarantee. Cancel anytime.
+
+- Autopilot picks jobs that fit, tailors your resume, applies and keeps track. It works on the jobs marked “We can apply”, over 30,000 open today.
 
 - 50 tailored resumes a month, each with a cover letter
 
@@ -5053,8 +5055,6 @@ Saved resume history in one dashboard. Cancel anytime.Works out to $8.25/mo, $81
 - An ATS gap report on every tailored resume
 
 - Saved resume history (files kept while you’re a Pro member)
-
-- We apply for you on jobs marked so
 
 Paid through Stripe. We never see your card.If something breaks on our end, we regenerate it free or refund the charge.
 
@@ -5098,6 +5098,8 @@ This is the real checkout step on atshack.com, after you add your resume and the
 
 - Feature | One resume · $1 | 10-pack code · $5 | Pro · $15 a month or $99 a year
 
+- Autopilot, on the jobs marked “We can apply” | No | No | Yes
+
 - Tailored resume, PDF and Word | Yes | Yes | Yes
 
 - Matching cover letter | +$0.50 | Included | Included
@@ -5111,8 +5113,6 @@ This is the real checkout step on atshack.com, after you add your resume and the
 - Track your applications by hand, free with an account | Yes | Yes | Yes
 
 - Automatic tracking and reminders | No | No | Yes
-
-- We apply for you on jobs marked so | No | No | Yes
 
 - Account | Not needed | Email only | Required
 
@@ -5328,7 +5328,7 @@ Source: <https://www.atshack.com/pro.html>
 
 ATSHack Pro · for a longer search
 
-Pro is for a search that runs longer than a week. You get 50 tailored resumes a month, each with a cover letter and an ATS gap report, and automatic tracking and reminders. We apply for you on jobs marked so.
+Autopilot picks jobs that fit, tailors your resume, applies and keeps track. It works on the jobs marked “We can apply”, over 30,000 open today. You also get 50 tailored resumes a month, each with a cover letter and an ATS gap report, and automatic tracking and reminders.
 
 Secure checkout by Stripe · Free fix or refund if it breaks · Questions? contact@atshack.com
 
@@ -5338,7 +5338,7 @@ Cancel anytime10-day money-back on annualCover letters included
 
 - ATS gap reporton every tailored resume | Included
 
-- Application trackerwith follow-up reminders | In your dashboard
+- Automatic trackingand reminders to follow up | In your dashboard
 
 - Saved resume historyfiles are kept while you’re a Pro member | In your dashboard
 
@@ -5384,6 +5384,8 @@ $15a month
 
 Or $99 a year ($8.25 a month), with a 10-day money-back guarantee.
 
+- Autopilot picks jobs that fit, tailors your resume, applies and keeps track. It works on the jobs marked “We can apply”, over 30,000 open today.
+
 - 50 tailored resumes a month, each with a cover letter
 
 - Automatic tracking and reminders
@@ -5391,8 +5393,6 @@ Or $99 a year ($8.25 a month), with a 10-day money-back guarantee.
 - An ATS gap report on every tailored resume
 
 - Saved resume history (files kept while you’re a Pro member)
-
-- We apply for you on jobs marked so
 
 ### When is Pro cheaper than paying per resume?
 

@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/assets/account.css?v=1231new">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231walk2"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/apps-board.css?v=0101free">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231j0402">
@@ -33,11 +33,20 @@
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
+    // What Autopilot is, in the same words everywhere on the dashboard (01-01). The number is the job server's own count of today (can_all with the list); without one of today there is none.
+    window.ATSAuto = {
+        lead: 'Autopilot picks jobs that fit, tailors your resume, applies and keeps track.',
+        learn: function(n) { try { if (n > 0) localStorage.setItem('atsCan', new Date().toDateString() + '|' + n); } catch (e) {} },
+        over: function(n) { var k = n >= 10000 ? 1000 : n >= 1000 ? 100 : 10; return n < 100 ? '' : 'over ' + (Math.floor((n - 1) / k) * k).toLocaleString('en-US'); },
+        scope: function() { var n = 0; try { var x = (localStorage.getItem('atsCan') || '').split('|'); if (x[0] === new Date().toDateString()) n = +x[1]; } catch (e) {} n = this.over(n); return 'It works on the jobs marked \u201CWe can apply\u201D' + (n ? ', ' + n + ' open today.' : '.'); },
+        // offered once, calmly: after "Not now" or a look at it, nothing brings it up again by itself
+        told: function(yes) { try { if (yes) localStorage.setItem('atsAutoTold', '1'); return localStorage.getItem('atsAutoTold') === '1'; } catch (e) { return false; } }
+    };
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1231dash', 'apply.js': '1231press', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231j0525', 'job-search.css': '1231j0525', 'job-feed.js': '1231pay2', 'job-feed.css': '1231ask', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231j0525', 'settings-page.js': '1231free', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231critic', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'apply-calls.js': '1231dash', 'apply.js': '0101auto', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231j0402', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-search.js': '1231j0525', 'job-search.css': '1231j0525', 'job-feed.js': '0101free', 'job-feed.css': '0101free', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0101auto', 'autopilot-page.css': '0101auto', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '0101free', 'settings-page.js': '0101auto', 'jump.js': '1231critic', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '0101free', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -506,12 +515,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231j0354"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231j0354"></script>
-<script src="/assets/jobs.js?v=1231j0354"></script>
+<script src="/assets/jobs.js?v=0101free"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231week"></script>
-<script src="/assets/plan-page.js?v=1231j0525"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0101auto"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231critic"></script>
+<script src="/assets/jobs-page.js?v=0101free"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -1079,7 +1088,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                     resumes: sendable, best: toSend,
                     search: async function() { for (var i = 0; i < 40 && !askSearch; i++) await new Promise(function(ok) { setTimeout(ok, 100); }); if (!searchNow && askSearch) await readSearch(); return searchNow; },
                     applied: function() { return jobStore.jobs().filter(function(j) { return j.stage !== 'saved'; }).slice(0, 1000).map(function(j) { return { url: j.url || '', company: j.company, title: j.title }; }); },
-                    kit: applying.kit, setup: applying.setUp, field: applying.field, rows: applying.rows, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } });
+                    kit: applying.kit, guess: applying.guess, look: applying.look, setup: applying.setUp, field: applying.field, rows: applying.rows, answers: applying.answers, places: function(q) { return askSearch ? askSearch({ action: 'places', q: q }).then(function(r) { return r.places; }) : Promise.resolve([]); } }); jobsPage.draw();
             }).catch(function() { autoFailed(); });
             applyWaits.forEach(function(w) { if (w[0].isConnected) applying.slot(w[0], w[1]); }); applyWaits = []; if (jobFeed && jobFeed.paint) jobFeed.paint();
         } catch (e) { applying = null; autoFailed(); jobsPage.live(null); } finally { applySoon = false; if (jobFeed && jobFeed.paint) jobFeed.paint(); }

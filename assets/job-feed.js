@@ -229,7 +229,7 @@
           if (go > 30) throw Object.assign(new Error('slow'), { why: 'slow' });
           if (!calm && !kept_) head.querySelector('.jf-title p').textContent = 'Checking ' + many(r.checking, 'job') + ' against your resume';
         }
-        if (r.need === 'search') { list = owed = null; o.on(true, 0); form(r.start || {}); return; }
+        if (root.ATSAuto) root.ATSAuto.learn(r.can_all); if (r.need === 'search') { list = owed = null; o.on(true, 0); form(r.start || {}); return; }
         if (from_) {      // the job that was open: it stays when it is in this list, else the first one, over a kept picture together with its details
           if (!has(r, open)) r = await further(r); if (mine !== turn) return; if (!has(r, open)) open = 0;
           if (!open && kept_ && firstOf(r)) await Promise.race([fetchJob(firstOf(r), into), new Promise(function (y) { setTimeout(y, 2500); })]); if (mine !== turn) return; from_ = null;
@@ -444,6 +444,7 @@
       if (two) ways.append(choice('jf-where', 'Where the jobs are', [['all', 'All', two.all], ['near', 'Near you', two.near], ['remote', 'Remote', two.remote]], at, function (v) { side = v; remember(); }));
       if (does() && (l.only || l.apply > 0 && l.apply < l.total)) { var can_ = button('', 'Only jobs we can apply to', function () { only = !only; can_.setAttribute('aria-pressed', String(only)); turnTo().then(function () { var q = host.querySelector('.jf-can button'), at_ = document.activeElement; if (q && (!at_ || at_ === document.body)) q.focus({ preventScroll: true }); }); }); can_.append(' ', el('span', '', n(l.apply))); can_.dataset.k = 'can'; can_.setAttribute('aria-pressed', String(!!l.only)); ways.append(add(el('div', 'jf-can'), can_)); }
       if (ways.firstChild) card.append(ways);
+      var tell_ = autoNote(); if (tell_) card.append(tell_);
       if (mine && mine.noResume) card.append(add(el('div', 'jf-few jf-none'), el('b', '', 'No saved resume shows this work yet'), el('p', '', 'Your matches here are low because of that. Tailor your resume to one of these jobs first.')));
       if (!shown.length) card.append(el('p', 'jf-end', l.only ? 'None that we can apply to right now.' : 'No job here right now.'));
       // another order: what can be seen first, the rest in the next frame, so nothing stutters
@@ -750,7 +751,7 @@
         if (o.store && url && !have) { save = button('g-btn', 'Save'); save.addEventListener('click', busy(save, 'Saving', async function () { var id = await keep(j, url, resume); marks(); rebar(j.id); again(); var a = host.querySelector('.jf-saved'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.';
           if (o.store.drop) o.say('Saved to your list', [['Undo', function () { var x = o.store.get(id); if (!x || x.stage !== 'saved') return; var gone_ = o.store.drop(id); marks(); rebar(j.id); again(); live.textContent = 'Removed from your list.'; Promise.resolve(gone_).catch(function () { marks(); rebar(j.id); again(); o.say('It was not removed. Try again.'); }); }]]); })); }
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#job/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }
-        if (save) { keep_.append(save); acts.append(keep_); } if (ours) acts.append(add(button('g-btn jf-pro', 'Apply for me', function () { forMe(j); }), el('i', '', 'Pro'))); acts.hidden = !acts.firstChild;
+        if (save) { keep_.append(save); acts.append(keep_); } if (ours) acts.append(add(button('g-btn jf-pro', 'Apply for me', forMe), el('i', '', 'Pro'))); acts.hidden = !acts.firstChild;
         if (can && (!on || !d.price) || first_) {      // what goes along, and their yes, before the press
           var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), first_ ? 'We ask for your resume, then fill in their form with it and ' : on ? 'We tailor your resume, then fill in the form with it and ' : 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
         }
@@ -759,12 +760,19 @@
       tail(); var been = o.went && o.went.went(j.id); if (been && !past_) { var ask_ = el('div', 'jf-went'), tell_ = function (yes) { return async function () { ask_.inert = true; await o.went.answer(been, yes); ask_.inert = false; }; }; ask_.setAttribute('role', 'group'); ask_.setAttribute('aria-label', 'Did you apply?'); add(ask_, el('b', '', 'Did you apply?'), add(el('div'), button(NAVY, 'Yes', tell_(true)), button('g-btn', 'Not yet', tell_(false)))); bar.prepend(ask_); }
       add(deed, acts, under); return add(bar, up);
     }
-    // without Pro: what Apply for me does and what it costs, said once, calmly. Their own way stands right beside it
-    function forMe(j) {
-      var d = el('dialog', 'jf-ask'), h = el('h2', '', 'We can apply for you'), who = j.company || 'the company', p = o.prices ? o.prices() : ['$15', '$99'], x = button('jf-ask__x', '', shut), ul = el('ol'), from = document.activeElement, down = null; h.id = 'jfAsk'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); function shut() { d.close(); }
+    // Autopilot, said once above the list: to somebody without Pro what it is, to a Pro member who has not turned it on where it is. "Not now" or a look at it, and it is gone for good
+    function autoNote() {
+      var A = root.ATSAuto, pro = list.pro, on_ = ''; if (!A || A.told() || !(o.launched && o.launched())) return null; try { on_ = (root.localStorage.getItem('atsAutopilot') || '').split('|')[1] || ''; } catch (e) {}
+      if (pro && (!document.documentElement.hasAttribute('data-auto') || on_ && on_ !== 'new')) return null;
+      var x = el('div', 'jf-auto'), gone_ = function () { A.told(true); x.remove(); glow(); };
+      return add(x, el('p', '', A.lead + ' ' + A.scope()), add(el('div'), pro ? button('g-btn', 'Set it up', function () { gone_(); root.location.hash = '#autopilot'; }) : button('g-btn', 'See how', function () { gone_(); forMe(); }), button('own-link', 'Not now', gone_)));
+    }
+    // without Pro: what Autopilot does and what it costs, said once, calmly. Their own way stands right beside it
+    function forMe() {
+      var d = el('dialog', 'jf-ask'), h = el('h2', '', 'Autopilot applies for you'), A = root.ATSAuto, p = o.prices ? o.prices() : ['$15', '$99'], x = button('jf-ask__x', '', shut), ul = el('ol'), from = document.activeElement, down = null; h.id = 'jfAsk'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); function shut() { d.close(); }
       x.append(draw_('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, [draw_('path', { d: 'M6 6l12 12M18 6L6 18' })]));
-      [['We fill in their form', 'With your resume. You can look at other jobs while we do.'], ['You answer what we can\u2019t know', 'Like your shifts. We remember it for the next job.'], ['You check it and press Send', 'Nothing goes to ' + who + ' before that.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
-      add(d, add(el('header'), h, x), ul, add(el('p', 'jf-ask__p'), el('b', '', p[0] + ' a month'), ' or ' + p[1] + ' a year. With 50 tailored resumes a month, each with a cover letter, and automatic tracking and reminders. We apply for you on jobs marked so. Cancel anytime.'), add(el('div', 'jf-acts'), button(NAVY, 'See Pro', function () { shut(); o.plan(); }), button('g-btn', 'Not now', shut)));
+      [['Set it up once', 'Job titles, area, lowest pay and how many a day, 3 at most.'], ['It picks, tailors and applies', A ? A.scope() : 'It works on the jobs marked \u201CWe can apply\u201D.'], ['It keeps track', 'Applications fills in by itself. It asks you only what it can\u2019t know.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
+      add(d, add(el('header'), h, x), ul, add(el('p', 'jf-ask__p'), el('b', '', p[0] + ' a month'), ' or ' + p[1] + ' a year. You also get 50 tailored resumes a month, each with a cover letter, and automatic tracking and reminders. Cancel anytime.'), add(el('div', 'jf-acts'), button(NAVY, 'See Pro', function () { shut(); o.plan(); }), button('g-btn', 'Not now', shut)));
       d.addEventListener('pointerdown', function (e) { down = e.target; }); d.addEventListener('click', function (e) { if (e.target === d && down === d) shut(); }); d.addEventListener('close', function () { d.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); }); host.append(d); d.showModal(); h.focus({ preventScroll: true });
     }
     // the part under the facts again, when something about it changed. The rest of the job stays where it is
