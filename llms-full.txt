@@ -28,7 +28,7 @@ Last updated: 2026-12-31
 
 Source: <https://www.atshack.com/ats-resume-checker-no-sign-up.html>
 
-Check your resume right here. No account, no email and no card. Upload a PDF or Word file or paste the text, and your score out of 100 and the top problems to fix show up on this page in about 10 seconds.
+Check your resume right here. No account, no email and no card. Upload a PDF or Word file or paste the text, and your score out of 100 and the top problems to fix show up on this page, usually in under 10 seconds.
 
 By ATSHack · Updated December 31, 2026 · How we check
 
@@ -148,7 +148,7 @@ ATSHack rewrites your resume for one posting and emails a PDF and a Word file. O
 
 ##### Is there a free ATS resume checker with no sign-up?
 
-Yes. The ATSHack checker on this page scores your resume out of 100, names every problem it finds and shows one worked fix, with no account, no email and no card. The other fixes are free too, and open when you enter your email address. It takes about 10 seconds and you can use it 5 times a day.
+Yes. The ATSHack checker on this page scores your resume out of 100, names every problem it finds and shows one worked fix, with no account, no email and no card. The other fixes are free too, and open when you enter your email address. It usually takes under 10 seconds and you can use it 5 times a day.
 
 ##### Do I have to create an account to tailor my resume?
 
@@ -2598,7 +2598,7 @@ No. The figure measures the first screen, not the whole review, and the 2018 sam
 
 - If any of the three is missing, move it higher or cut what is around it.
 
-The free resume grader gives a second opinion on the same page in about 10 seconds with no sign-up.
+The free resume grader gives a second opinion on the same page, usually in under 10 seconds and with no sign-up.
 
 ### Questions about what recruiters look for
 
@@ -7626,7 +7626,7 @@ Source: <https://www.atshack.com/resume-grader.html>
 
 Free tool
 
-Upload your resume or paste the text. In about 10 seconds you get an ATS score out of 100, a letter grade and the problems pulling it down. Free, with no account and no card, up to 5 grades a day. Have a job in mind? Use the free Resume-to-Job Check.
+Upload your resume or paste the text. You get an ATS score out of 100, a letter grade and the problems pulling it down, usually in under 10 seconds. Free, with no account and no card, up to 5 grades a day. Have a job in mind? Use the free Resume-to-Job Check.
 
 Drop your resume or browse
 
@@ -7644,7 +7644,7 @@ We don’t keep your resume after grading. If you ask for the emailed report, we
 
 - What you can use | A text PDF or a Word .docx file up to 5 MB, or pasted text
 
-- Time | About 10 seconds
+- Time | Usually under 10 seconds
 
 - What you see | A score out of 100, a letter grade, a one-sentence read, one worked fix, and every problem by name
 
@@ -12874,7 +12874,7 @@ Mark each must-have in your last five postings with yes or no. If you say no to 
 
 Grade my resume free
 
-You get a score out of 100 and your top problems in about 10 seconds, with no account. Employers never see the score.
+You get a score out of 100 and your top problems, usually in under 10 seconds, with no account. Employers never see the score.
 
 #### An answer on the form ends it
 
