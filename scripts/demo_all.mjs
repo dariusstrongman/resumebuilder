@@ -15,7 +15,7 @@ import { townsOpen } from './demo_town_open.mjs';
 import { paper } from './dash_people.mjs';
 import { docxFor, fileNames, letterText, pdfFor, resumeText } from './demo_engine.mjs';
 import { demoMail } from './demo_mail.mjs';
-import { week, OWN, SEARCH as WEEK_SEARCH } from './demo_week.mjs';
+import { week, OWN, tailored, letter, SEARCH as WEEK_SEARCH } from './demo_week.mjs';
 import { CAN_APPLY, demoAutopilot } from './demo_autopilot.mjs';
 import { CODE, demoReplies } from './demo_replies.mjs';
 import { scoreText } from '../server/job-feed/score_text.mjs';
@@ -42,7 +42,10 @@ function topOf(text) {
 /** the line assets/did-this.js puts into the order, and what the live engine is to do with it: always among the skills, and under a job only where that job is this kind of work and the work uses it */
 const saidIn = (text) => (/^Confirmed skills: (.+)$/m.exec(String(text || '')) || ['', ''])[1].split(', ').filter(Boolean);
 const fitting = (x, k, text) => [...k.needs, ...k.duties].some((n) => n.toLowerCase().includes(x.toLowerCase().split(' ')[0])) && String(text).split('\n').some((l) => l.length < 110 && /\b(19|20)\d\d\b/.test(l) && kindOf(l).duties[0] === k.duties[0]);
+// the made-up person's own resume: what comes back is the same two jobs, in the order of the posting. Nothing is added that the resume does not say (for a job far from it too: the pasted link asks for Python)
+const jordans = (text) => { const t = String(text || ((w && w.t && (w.t.own_resumes || [])[0]) || {}).body || ''); return /^\W*jordan sample/i.test(t) && /Sample Street Group/.test(t) && /Assistant Store Manager/.test(t); }, asks = (j) => ({ ...j, needs: [...new Set([...j.needs, ...kindOf(j.title).needs])] });
 function resumeOf(j, text) {
+  if (jordans(text)) return tailored(asks(j), { said: saidIn(text), contact: topOf(text)[1] });
   const said = saidIn(text), k = kindOf(j.title), needs = [...new Set([...said, ...[...j.needs, ...k.needs].filter((n) => !said.some((x) => x !== n && x.split(' ').pop().toLowerCase() === n.split(' ').pop().toLowerCase()))])].slice(0, 8 + said.length), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, ''), [name, contact] = topOf(text);
   return resumeText({ name, headline: j.title, contact, summary: `${base} with 6 years of experience in Dallas. Known for ${low(needs[0])} and ${low(needs[1])}, steady work and clear notes.`,
     jobs: [{ role: base, org: 'Sample Street Group', place: 'Dallas, TX', dates: 'Apr 2022 - Present', bullets: [...k.duties.map((x) => x + '.'), ...said.filter((x) => fitting(x, k, text)).map((x) => `Used ${low(x)} on the job.`), 'Cut repeat errors by 18% with a short daily checklist.', 'Train 4 new people a year.'] },
@@ -50,6 +53,7 @@ function resumeOf(j, text) {
     skills: [['Core', needs.join(', ')], ['Languages', 'Spanish (conversational)']], education: [{ degree: 'Associate degree', school: 'Made-Up Community College', place: 'Dallas, TX', dates: '2020' }] });
 }
 function letterOf(j, text) {
+  if (jordans(text)) return letter({ ...asks(j), company: j.company || 'your team' }, new Date());
   const k = kindOf(j.title), [name, contact] = topOf(text); return letterText({ name, contact, company: j.company, date: new Date(), paragraphs: [`I would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have done this work in Dallas, with ${low(k.needs[0])} and ${low(k.needs[1])} in every week of it.`,
     'Last year we cut repeat errors by 18% with a short checklist we filled in every morning. I would bring that habit with me, along with a calm way of training new people.', 'Thank you for reading. I would be glad to talk.'] });
 }
