@@ -11,7 +11,7 @@
 
 **The demo's jobs** (scripts/demo_jobs.mjs)
 - They carry real titles. Before, "nurce" got jobs called "Lead Nurce", and "work from home" got "Work From Home Assistant".
-- How many there are fits the place: 145 store managers around Dallas, 4 cashier jobs in Chugwater, WY. Zoos and tattoo shops are only in some cities.
+- How many there are fits the place: hundreds of store managers around Dallas, a handful of cashier jobs in Chugwater, WY. Zoos and tattoo shops are only in some cities.
 - The site's own search finds them, so the demo shows what the real search does.
 
 **Checks**
@@ -27,3 +27,5 @@
 **Still weak**
 - "Part time" and "evening" are not used to choose jobs; the page does not say so.
 - "Exact match" also counts other names for the same work (Store Associate for cashier).
+
+LANE COMPLETE
