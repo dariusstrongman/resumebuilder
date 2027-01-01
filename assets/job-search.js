@@ -45,7 +45,7 @@
     function put(v, typing) { v = fit(v); if (!bad.hidden && (!typing || ok())) say(''); var was = now; now = v; show(typing); if (v !== was) told(); }
     function ok() { return !input.value.trim() ? o.empty !== undefined : isFinite(read()); }
     function say(t) { bad.textContent = t || ''; bad.hidden = !t; if (t) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', bad.id); } else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); } }
-    function step(d) { var v = now === null ? 0 : now, s = o.step; put(d > 0 ? Math.floor(v / s + 1e-9) * s + s : Math.ceil(v / s - 1e-9) * s - s); }
+    function step(d) { if (now === null && d > 0 && o.first) return put(o.first); var v = now === null ? 0 : now, s = o.step;      /* first: where a job that lists its pay could start, not $1 */ put(d > 0 ? Math.floor(v / s + 1e-9) * s + s : Math.ceil(v / s - 1e-9) * s - s); }
     // hold to run. A press that ran is not one step more when the finger leaves
     [[less, -1], [more, 1]].forEach(function (x) {
       var wait, ran = false, stop = function () { clearTimeout(wait); clearInterval(wait); };
@@ -136,7 +136,7 @@
       place.addEventListener('blur', function () { if (lost && d.place && d.remote !== 'only') wrong('place'); });
 
       // ---- pay
-      var s3 = part(), units = group('js-seg js-seg--small', 'Paid by the'), HOUR = { max: 400, slide: 100, step: 1, after: 'an hour', parts: true }, YEAR = { max: 900000, slide: 250000, step: 1000, after: 'a year', parts: false };
+      var s3 = part(), units = group('js-seg js-seg--small', 'Paid by the'), HOUR = { max: 400, slide: 100, step: 1, after: 'an hour', parts: true, first: 15 }, YEAR = { max: 900000, slide: 250000, step: 1000, after: 'a year', parts: false, first: 30000 };
       [['hour', 'Hour'], ['year', 'Year']].forEach(function (x) { var b = hit('', x[1], function () { if (d.unit === x[0]) return; d.unit = x[0]; if (d.pay) d.pay = x[0] === 'year' ? Math.round(d.pay * 2.08) * 1000 : Math.round(d.pay / 2080); money.use(Object.assign({ value: d.pay }, x[0] === 'hour' ? HOUR : YEAR)); unit(); moved(0); }); b.dataset.c = x[0]; units.append(b); });
       function unit() { units.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.unit)); }); }
       var money = dial(Object.assign({ name: 'pay', label: 'Lowest pay', value: d.pay, min: 0, before: '$', empty: 'Any', aside: units, change: function (v) { d.pay = v; moved(); } }, d.unit === 'hour' ? HOUR : YEAR)); bad.pay = { p: money.node.querySelector('.jf-bad'), input: money.input }; unit();
@@ -156,7 +156,7 @@
       [['Hours', hoursG], ['Posted', daysG], ['Level', levelG], ['Never show me', never.node, badHide]].forEach(function (x, i) { parts_[i] = add(el('section', i > 2 ? 'is-whole' : ''), el('h3', '', x[0]), x[1], x[2]); extra.append(parts_[i]); }); filters();
 
       // ---- what it finds, live
-      var number = el('strong', 'js-side__n'), sum = function (v) { number.dataset.n = v; }, bars = el('div', 'js-bars'), tip = el('div', 'js-tip'), note = el('p', 'js-note'), top = el('div', 'js-top'), oops = el('p', 'jf-bad'), go = el('button', 'g-btn g-btn--main', ''), over = button('js-link', 'Start over', again), kept = el('p', 'js-kept'), keptToo = null; go.type = 'submit'; oops.hidden = true; oops.setAttribute('role', 'alert');
+      var number = el('strong', 'js-side__n'), sum = function (v) { number.dataset.n = v; }, bars = el('div', 'js-bars'), tip = el('div', 'js-tip'), note = el('p', 'js-note'), top = el('div', 'js-top'), oops = el('p', 'jf-bad'), go = el('button', 'g-btn g-btn--main', ''), over = button('js-link', 'Clear filters', again), kept = el('p', 'js-kept'), keptToo = null; go.type = 'submit'; oops.hidden = true; oops.setAttribute('role', 'alert');
       [bars, tip, note].forEach(function (x) { x.hidden = true; }); add(side, el('p', '', 'Jobs that fit'), number, bars, tip, note, top);
       kept.append(had ? 'We keep this search for next time. ' : 'We keep your search for your next visit. You can change or clear it here at any time.'); if (had) keptToo = add(el('p', 'js-kept--low'), button('js-link', 'Clear my search', clear));      // a phone has no room for it beside the button: there it stands at the end
       if (had) add(foot, over, kept); add(foot, go); if (!had) { extra.prepend(add(el('section', 'is-whole'), el('h3', '', 'Near you or remote'), sides, far), add(s3, null)); s3.className = 'is-whole'; }      // the first search asks for two things. Everything else waits under More choices

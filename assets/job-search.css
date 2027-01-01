@@ -73,3 +73,5 @@ html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf
 .js-win--page .js-foot{min-height:0;padding:8px 24px 24px;border:0}.js-win--page .js-foot .g-btn{flex:1;min-height:50px;font-size:16px}.js-win--page .js-box>.jf-bad{border:0;padding:0 24px 12px}
 .js-else{margin:18px 0 0;color:var(--ink-2);font-size:15px;line-height:1.5;text-align:center}.dash .js-else a{display:inline-block;padding:10px 0;margin:-10px 0;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 @media(max-width:900px){html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page){padding-top:clamp(0px,4vh,40px)}html[data-tab=feed]:not([data-view]) .dash.dash #feedView:has(.js-win--page) .jf-head h1{font-size:26px}.js-win--page .js-form{padding:4px 18px 0}.js-win--page .js-foot{padding:8px 18px 18px}}
+/* an empty pay says Any, not "$Any an hour" */
+.js-dial__v:has(input[type=text]:placeholder-shown:not(:focus))>span,.js-dial__v:has(input[type=text]:placeholder-shown:not(:focus))>em{display:none}
