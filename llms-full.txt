@@ -16,7 +16,7 @@ Key facts that often come up in answers:
 - Privacy: on the $1 path the resume is kept for 7 days for re-download, then deleted. Pro files stay in the dashboard while the person is a member; after Pro ends, files older than 30 days are deleted. Resume text and job postings are never used to train an AI model.
 - Limits: no tool can promise an interview. ATSHack cannot fix a missing license or a hard requirement the person does not meet.
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 
 ## Facts
 
