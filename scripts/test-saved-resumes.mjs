@@ -22,7 +22,7 @@ const ok = (name, good, seen) => { count++; if (!good) { bad++; console.log('FAI
   ok('makes no request of its own', !/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|supabase/.test(mine));
   ok('never writes HTML', !/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(mine));
   ok('no em dash in the words', !/'[^'\n]*\u2014[^'\n]*'/.test(mine.replace(/\[[^\]\n]*\]/g, '')));
-  ok('what the pages promise is still what this says', /Without Pro, files are deleted 30 days after they\u2019re saved/.test(readFileSync(join(ROOT, 'account.html'), 'utf8')) && /After Pro ends, files older than 30 days are deleted/.test(readFileSync(join(ROOT, 'privacy.html'), 'utf8')) && /KEEP_DAYS = 30/.test(mine));
+  ok('what the pages promise is still what this says', /Your resumes stay here until you delete them\. Download them anytime\./.test(readFileSync(join(ROOT, 'account.html'), 'utf8')) && /After Pro ends, files older than 30 days are deleted/.test(readFileSync(join(ROOT, 'privacy.html'), 'utf8')) && /KEEP_DAYS = 30/.test(mine));
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };

@@ -20,8 +20,8 @@ html{background:linear-gradient(#0A1931,#0A1931) 0 0/100% var(--bar) no-repeat,#
 /* the title of every tab: the same letters in the same place, whatever stands beside or under it. Only here, no page has its own */
 .dash.dash :is(.page-h,.jf-head){padding:8px 0 0}.dash.dash :is(.page-h,.jf-head) h1{margin:0;font:640 28px/1.25 var(--f-disp);font-variant-numeric:tabular-nums;letter-spacing:-.024em;overflow-wrap:anywhere}.dash.dash :is(.page-h,.jf-head .jf-title)>p{margin:3px 0 0;font-size:15px;line-height:1.5}
 .dash.dash .page-h h1:is(:focus,:focus-visible),html[data-moved] .dash :is(h1,.acc-tab):focus-visible,html[data-moved] .dash .acc-tab:focus-visible::before{outline:0!important}      /* it only takes the focus so that a screen reader starts there */
-.dash.dash #feedView .jf-head{padding-top:4px}      /* the master has the title of Jobs 4px higher than the others, and the one of Resumes a little smaller */
-.dash.dash #resumesView .page-h h1{font-size:26px;font-weight:680;letter-spacing:-.012em;color:#111827}
+.dash.dash #feedView .jf-head{padding-top:4px}      /* the master has the title of Jobs 4px higher than the others */
+
 @media (max-width:900px){.dash.dash :is(.page-h,.jf-head),.dash.dash #feedView .jf-head,.dash.dash #resumesView .page-h{padding:0}.dash.dash :is(.page-h,.jf-head) h1{font-size:24px}.dash.dash .jf-head :is(.jf-change,.jf-b--btn){margin-block:0}}
 .dash :is(.page-h,.jf-head) p,.dash .jf-head .jf-chips{color:var(--g-soft)}.dash .jf-head .jf-note{padding:12px 16px;border-radius:var(--r-md);background:#fff;color:var(--ink)}.dash .page-h p a{color:var(--g-kick)}
 .settings-view>.set{padding:26px 28px;border:0;border-radius:var(--r-lg);background:#fff;box-shadow:var(--soft-card)}.settings-view>.page-h+.set{margin-top:0}      /* each part is a card: what it is about on the left, the thing itself on the right, no card in the card */
@@ -118,4 +118,4 @@ html[data-applying] body.dash--account{padding-bottom:calc(var(--tabs-h,0px) + v
 html[data-day] .bar .plan-tag--free{display:none!important}
 @media(max-width:480px){.dash .bar .bar__in{column-gap:10px}.dash .bar .bar__act{gap:8px}.dash .bar__act a.plan-tag--free{padding:0 9px;font-size:13.5px}}
 /* nobody saved a search here yet: while the Jobs tab is on its way, no outline of a list that will not come */
-html[data-first-search] #feedView:has(>[aria-busy=true]):not(:has(.js-win--page))>*{visibility:hidden}
+html[data-day=first][data-first-search][data-tab=feed]:not([data-view]) .dash.dash #feedView{width:min(480px,100%);margin-inline:auto;padding-top:clamp(0px,11vh,130px)}@media(max-width:900px){html[data-day=first][data-first-search][data-tab=feed]:not([data-view]) .dash.dash #feedView{padding-top:clamp(0px,4vh,40px)}}html[data-day]:not([data-shape]):not([data-job]) .is-loading #jobsView{visibility:hidden}html[data-first-search] #feedView:has(>[aria-busy=true]):not(:has(.js-win--page))>*{visibility:hidden}

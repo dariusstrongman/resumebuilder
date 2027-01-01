@@ -18,7 +18,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const e = await engine(B, 7 + [1440, 1024, 390].indexOf(W)), phone = W < 600;
 const ok = (name, good, seen) => { n++; if (!good) { bad++; console.log('FAIL', B, W, name, JSON.stringify(seen ?? '').slice(0, 400)); } };
 const LIST = "document.querySelectorAll('.svr-list > .svr-row').length", card = (i) => `.svr-list > .svr-row:nth-child(${i}) `;
-const stays = "Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.";
+const stays = "Your resumes stay here until you delete them. Download them anytime.";
 async function at(id, f, more = {}) {
   if (ONLY && !(id + ' ' + (more.as || '')).includes(ONLY)) return;
   const s = STATES[id], N = (more.as || id) + ': ', w = await world(structuredClone({ ...s, t: more.t ? more.t(structuredClone(s.t)) : s.t, inject, fail: null, delay: null })); w.fail = more.fail || s.fail || null; w.delay = s.delay || null; w.resting = more.resting || ''; const t = await e.tab(W); t.home = w.url + '/account.html#resumes';
@@ -48,7 +48,7 @@ const MENU = ['Download PDF', 'Download Word', 'Edit', 'Rename'];
 const work = [
   () => at('none', async ({ t, N, shot }) => {
     await t.until("!!document.querySelector('.svr-empty')"); const links = await t.js("[...document.querySelectorAll('#resumesView a, #resumesView button')].filter((x) => x.getClientRects().length).map((x) => x.textContent + ' ' + x.getAttribute('href'))");
-    ok(N + 'one button, to the upload', links.length === 1 && links[0] === 'Upload my resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
+    ok(N + 'one button, to the upload', links.length === 1 && links[0] === 'Make a resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
     await t.click('.svr-empty a'); await t.until("location.pathname === '/tailor/'"); ok(N + 'it leads there', true); await t.go('about:blank'); await t.js('window.__errs = []; window.__cls = 0');
   }),
   () => at('none-pro', async ({ t, N, text }) => { await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'no price for a member', !/\$1/.test(await text('#resumesView'))); }),
@@ -75,7 +75,7 @@ const work = [
     ok(N + 'each file is asked for once', JSON.stringify([...files(w)].sort()) === '["r-0","r-1","r-2"]', files(w)); ok(N + 'no score is made up', !(await t.js("document.querySelector('.svr-score')"))); ok(N + 'a member sees no price', !/\$1|credit/.test(await text('#resumesView')));
     // everything of today is in the menu of each card
     const menus = await t.js("[...document.querySelectorAll('.svr-row .svr-menu__list')].map((m) => [...m.children].map((x) => x.textContent))"); ok(N + 'the menus', JSON.stringify(menus) === JSON.stringify([[...MENU, 'Cover letter', 'Open the job', 'Select', 'Delete'], [...MENU, 'Open the job', 'Select', 'Delete'], [...MENU, 'Save it as a job', 'Select', 'Delete']]), menus);
-    ok(N + 'as approved: Select only in the menus, no search under eight, title and page', !(await t.js("!!document.querySelector('.svr-top [data-act=pick]')")) && !(await t.seen('.svr-find')) && await t.js("(() => { const s = (q) => getComputedStyle(document.querySelector(q)), h = s('#resumesView h1'), g = s('.svr-list .svr-btn--go'), p = s('.svr-list .svr-pic'); return h.fontSize === '26px' && g.fontSize === '16px' && g.borderRadius === '12px' && p.borderRadius === '10px'; })()"));
+    ok(N + 'as approved: Select only in the menus, no search under eight, title and page', !(await t.js("!!document.querySelector('.svr-top [data-act=pick]')")) && !(await t.seen('.svr-find')) && await t.js("(() => { const s = (q) => getComputedStyle(document.querySelector(q)), h = s('#resumesView h1'), g = s('.svr-list .svr-btn--go'), p = s('.svr-list .svr-pic'); return h.fontSize === (innerWidth > 900 ? '28px' : '24px') && g.fontSize === '16px' && g.borderRadius === '12px' && p.borderRadius === '10px'; })()"));
     await t.click(card(1) + '[data-act=menu]'); await pause(80); ok(N + 'the menu is on the screen, over everything', await t.js("(() => { const l = document.querySelector('.svr-menu__list:not([hidden])'), b = l.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && [...l.children].every((x) => { const c = x.getBoundingClientRect(), e = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return !e || x === e || x.contains(e) || c.top < 110; }); })()")); await shot('menu'); await t.key('Escape');
     await from(t, card(1), 'letter'); await t.until("!!document.querySelector('.svr-win[open]')"); ok(N + 'the letter opens as a letter', await t.js("document.querySelector('.svr-tab:nth-child(2)').getAttribute('aria-selected')") === 'true'); await t.until("!!document.querySelector('.svr-paper:not([hidden]) [data-paper=pages]')", 12000); await shot('letter-window'); await t.key('Escape'); await t.until("!document.querySelector('.svr-win')"); await pause(120); ok(N + 'and the cursor is back on its card', await t.js("!!document.activeElement.closest('.svr-row--new')"));
     await from(t, card(1), 'second'); await t.until("/^#job\\//.test(location.hash)"); ok(N + 'its job opens', true); await t.js("location.hash = '#resumes'"); await pause(250);
@@ -101,7 +101,7 @@ const work = [
   () => at('three-pro', async ({ t, w, N, shot, list, drawn, text }) => {
     await list(3); await drawn(); await from(t, card(1), 'delete'); await list(2); ok(N + 'the next one is the first now', await t.js("!!document.querySelector('.svr-row:first-child.svr-row--new .svr-new')") && /HR Coordinator/.test(await text(card(1)))); await shot('deleted');
     await t.click('.svr-toast__btn'); await list(3); ok(N + 'Undo puts it back on top', /HR Assistant/.test(await text(card(1))) && w.t.resumes.length === 3 && await t.js("document.querySelectorAll('.svr-new').length") === 1);
-    await from(t, card(3), 'delete'); await list(2); await from(t, card(2), 'delete'); await list(1); await from(t, card(1), 'delete'); await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'all gone: the first step, nothing on the band', !(await t.seen('#resumesNew')) && !(await t.seen('.svr-pick')) && (await t.js(SAY)) === 'The ones you make show up here.', await t.js(SAY));
+    await from(t, card(3), 'delete'); await list(2); await from(t, card(2), 'delete'); await list(1); await from(t, card(1), 'delete'); await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'all gone: the first step, nothing on the band', !(await t.seen('#resumesNew')) && !(await t.seen('.svr-pick')) && (await t.js(SAY)) === '', await t.js(SAY));
   }, { as: 'delete', moves: true }),
   // how many: 7, 8, 50, 200
   () => at('seven', async ({ t, w, N, shot, list }) => {

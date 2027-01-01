@@ -106,7 +106,7 @@ async function order(b, to) {
   if (b.mode === 'pack_status') return ok({});
   if (b.mode === 'customer_portal') return ok({ portal_url: ORIGIN + '/demo-portal' });
   if (b.mode === 'get_resume') { const r = w.t.resumes.find((x) => x.id === b.resume_id); return ok(r ? files(r) : { error: 'not found' }); }
-  if (b.mode === 'grade') return ok(b.gap_report ? { gap_report: { score: 88, grade: 'B+', summary: 'Made-up report for this demo. Your resume now names most of what this job asks for.', issues: [], skills_matched: (() => { const c = carts.get(b.session_id), n = needsOf(c && c.order ? c.order.job_posting : b.job_posting); return n.length ? n : ['Scheduling', 'Customer service']; })(), skills_missing: [], recommendations: [] } } : { score: 71, grade: 'C', summary: 'Made-up score for this demo.', issues: [] });
+  if (b.mode === 'grade') return ok(b.gap_report ? { gap_report: { score: 88, grade: 'B+', summary: 'Made-up report for this demo. Your resume now names most of what this job asks for.', issues: [], skills_matched: (() => { const c = carts.get(b.session_id), n = needsOf(c && c.order ? c.order.job_posting : b.job_posting); return n.length ? n : ['Scheduling', 'Customer service']; })(), skills_missing: [], recommendations: [] } } : { score: 71, grade: 'C', summary: 'Made-up score for this demo. The layout is clear; the results need numbers.', issues: ['Add a number to your first two bullets; say how many people or orders.', 'Name the tools you use, like Microsoft Excel.', 'Shorten the summary to two lines.'], strengths: ['Dates are clear', 'One simple column'] });
   return ok({ ok: true });
 }
 
@@ -138,9 +138,8 @@ const GUARD = `<script>window.ATSPaperBase="/assets/vendor/pdfjs-3.11.174/";Obje
 const body = async (q) => { let s = ''; for await (const c of q) s += c; return s; };
 async function page(path, q) {
   const url = new URL(q.url, ORIGIN), frame = q.headers['sec-fetch-dest'] === 'iframe';
-  if (path === '/' && !frame && !q.headers.referer?.includes('/account.html')) return { body: shell() };
+  if (path === '/' && !frame) return { body: shell() };
   if (path === '/demo-state') { const what = await body(q); await oneByOne(async () => { if (what.startsWith('{')) { const o = JSON.parse(what); me = o.user.id; w.user = o.user; w.t = { ...w.t, ...o.t }; if (o.prefs) await feed({ action: 'save', prefs: o.prefs }); } if (what === 'new') { await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); w.t.applications ||= []; } if (what === 'pro') setPro(true); if (what === 'free') setPro(false); }); return { type: 'application/json', body: JSON.stringify({ pro: pro() }) }; }
-  if (path === '/' || path === '/index.html') return sheet('The homepage is not part of this demo', '<p>On the live site this leads to the ATSHack homepage.</p>' + back);
   if (path === '/login.html') return sheet('You are signed out', '<p>The sign-in page is not part of this demo. On the live site you would sign in here.</p>' + back.replace('Back to', 'Sign in again and open'));
   if (path === '/demo-outside') return sheet('This opens something outside ATSHack', `<p>On the live site this would open <b style="overflow-wrap:anywhere">${esc(url.searchParams.get('to') || '').slice(0, 300)}</b></p><p>The jobs and companies here are made up, so there is nothing to open.</p><button class="l" onclick="window.opener||history.length<2?window.close():history.back()">Close this page</button>${back}`);
   let m = /^\/demo-(checkout|pay)\/(cs_test_\w+)$/.exec(path); if (m) { const c = carts.get(m[2]); return !c ? sheet('This checkout is over', '<p>Start the order again from the dashboard.</p>' + back) : m[1] === 'pay' ? pay(c) : checkout(c); }
