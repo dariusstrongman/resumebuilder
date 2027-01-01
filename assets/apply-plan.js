@@ -74,7 +74,8 @@
       if (s.mKey !== key) return; var pct = {}, full = {}; ((a && a.matches) || []).forEach(function (m) { if (typeof m.pct === 'number') { pct[m.resume] = Math.round(m.pct); full[m.resume] = m; } });
       var left = all.filter(function (r) { return !out[r.id]; }); if (!left.length) left = all; best = a && a.best ? twin[a.best] || a.best : ''; if (!best || out[best] || !left.some(function (r) { return r.id === best; })) best = left.slice().sort(function (x, y) { return (pct[y.id] || 0) - (pct[x.id] || 0); })[0].id;
       if (!Object.keys(pct).length) best = (await nearest(j, left, text)) || best; if (s.mKey !== key) return;
-      s.pct = pct; s.out = out; s.full = full; s.best = best; s.scored = true; if (!s.picked) { s.from = best; s.own = !byHand && !madeFor(s.job) && root.ATSJobs.model.fits(full[best]); s.letter = null; } draw(s);
+      s.pct = pct; s.out = out; s.full = full; s.best = best; s.scored = true; if (!s.picked) { s.from = best; s.own = !byHand && !madeFor(s.job) && !(root.ATS_ONE_YES === true && offer().kind === 'pro') && root.ATSJobs.model.fits(full[best]);      // Pro: the tailoring is ours to do, also where the resume fits well (01-01)
+        s.letter = null; } draw(s);
     }
     /** No number from our server: the one that shows most of what they ask for, counted in this page. No percent is shown then. */
     async function nearest(j, left, text) {

@@ -160,7 +160,7 @@
     function actFor(j) { if (j.stage !== 'saved') return null; var k = wayOf(j); return { words: k.words, way: k, press: function () { if (k.kind === 'site') toSite(j); else openPanel(j.id); } }; }      // open: the whole card opens the job, with "Any news?" inside. A second button for that would only be in the way
     function cardOf(j) {
       var d = dueOf(j), late = d && d.kind !== 'interview', z = { id: j.id, title: titleOf(j), company: j.title ? j.company : '', href: panelHash(j.id), open: function () { openPanel(j.id); }, step: -1, act: actFor(j), at: place(j, d) };
-      if (asked(j)) { z.col = 'needs'; z.reply = true; z.line = replied(j) ? 'They replied' : 'They asked a question'; z.tag = 'wait'; z.small = ''; z.act = { words: 'I answered', main: true, press: function () { answered(j); } }; z.no = failed(j); return z; }
+      if (asked(j)) { z.col = 'needs'; z.reply = true; z.line = replied(j) ? 'They replied' : 'They asked a question'; z.tag = 'wait'; z.small = ''; z.act = window.ATS_ONE_YES === true ? { words: 'Read it', main: true, press: function () { openPanel(j.id); } } : { words: 'I answered', main: true, press: function () { answered(j); } }; z.no = failed(j); return z; }
       z.col = late ? 'needs' : j.stage === 'applied' ? 'sent' : j.stage === 'saved' ? 'saved' : 'talk';
       if (late) { z.line = dueWords(j, d); z.tag = 'wait'; z.due = true; z.act = { words: 'Write it', main: true, press: function () { openMails(j.id); } }; }
       else if (j.stage === 'applied') { z.line = time(j); if (z.line === 'Just now') { z.line = noPro ? 'Just now' : 'Sent just now'; z.tag = 'ok'; } if (late7(j)) { z.chip = ['Follow up', 'due']; z.due = true; } }
@@ -332,7 +332,8 @@
     function topOf(j, node) {
       var wrote = wrote_(j); if (wrote) boxOf(node, wrote.head, wrote.who + ', ' + new Date(wrote.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + (wrote.subject ? ': \u201c' + wrote.subject + '\u201d' : '') + '. The email is in your inbox, ' + wrote.inbox + '.' + (wrote.first ? ' It starts: \u201c' + wrote.first + '\u201d' : ''));
       var d = dueOf(j);
-      if (asked(j)) boxOf(node, replied(j) ? 'They replied' : 'They asked a question', replied(j) ? 'Is there something to answer? Do it in your email or on their page, then tell us.' : 'Answer it where they asked, in your email or on their page. Then tell us.', [go_('I answered', function () { answered(j); }, 'answered', true)]);
+      if (asked(j) && wrote && window.ATS_ONE_YES === true) boxOf(node, '', 'Answer them from your own email. Then tell us.', [go_('I answered', function () { answered(j); }, 'answered', true)]);      // their words stand right above, so they are not announced twice
+      else if (asked(j)) boxOf(node, replied(j) ? 'They replied' : 'They asked a question', replied(j) ? 'Is there something to answer? Do it in your email or on their page, then tell us.' : 'Answer it where they asked, in your email or on their page. Then tell us.', [go_('I answered', function () { answered(j); }, 'answered', true)]);
       else if (d && d.kind !== 'interview') boxOf(node, dueWords(j, d), '', [go_('Write it', function () { openMails(j.id); }, 'write', true), go_('Done', function () { doneWith({ job: j, due: d }); }, 'done')]);
       else if (late7(j) && !(wrote && wrote.kind !== 'received')) followUp(j, node);
       else if (j.follow_up && j.stage !== 'closed' && !noPro) { var p = el('p', 'pn-soft', 'We remind you here on ' + sayDay(j.follow_up) + '.'); p.style.marginTop = '12px'; node.append(p); }
@@ -399,7 +400,7 @@
       var t = j.resumeId ? o.text(j.resumeId) : '', r = j.resumeId && o.resumes().filter(function (x) { return x.id === j.resumeId; })[0];
       return Object.assign({}, j, { resume: r ? { id: r.id, title: o.nameOf(r).main, created_at: r.created_at, text: t } : null, letter: r && o.hasLetter(r.id) ? { text: o.letter(r.id) || '' } : null });
     }
-    function latest() { var r = o.lastResume(); return r ? o.text(r.id) : ''; }
+    function latest() { var r = o.lastResume(), t = r ? o.text(r.id) : ''; if (!t && window.ATS_ONE_YES === true) { r = o.resumes().filter(function (x) { return o.text(x.id); })[0]; t = r ? o.text(r.id) : ''; } return t; }      // one that was made a moment ago is not read yet: then the one before it
     $('jobsRetry').addEventListener('click', function () {
       var b = this; if (o.trouble === 'plan') return location.reload();
       b.disabled = true; b.textContent = 'Loading'; store.reload().catch(function () { store.failed = true; }).then(function () { b.disabled = false; b.textContent = 'Try again'; draw(); warm(); });

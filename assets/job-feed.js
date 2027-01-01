@@ -316,12 +316,12 @@
     function wanted() { return owed || list.prefs; }
     function resume() { if (owed) load(true, true); else if (behind) renew(); }
     var search = root.ATSJobSearch.make({
-      ask: ask, home: async function () { var r = (o.resumes() || [])[0]; return r && o.text ? root.ATSJobSearch.stateIn(await o.text(r.id)) : ''; }, own: o.own, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
+      ask: ask, home: async function () { var r = (o.resumes() || [])[0]; return r && o.text ? root.ATSJobSearch.stateIn(await o.text(r.id)) : ''; }, own: o.own, lastJob: o.lastJob, say: o.say, host: host, head: head, body: body, live: live, titles: titles,
       had: function () { return !!list; }, prefs: wanted, last: function () { return list; },
       open: function () { editing = true; if (list && body.hasAttribute('aria-busy')) { turn++; free(); if (!owed) { behind = true; asIt(); } } single(false); Promise.resolve().then(split); },      // a list still on its way may not close this form
       cancel: function () { editing = false; if (!owed) draw(!!host.querySelector('.jf-side')); resume(); var c = head.querySelector('.jf-change'); if (c) c.focus(); },
       close: function () { editing = false; resume(); var c = head.querySelector('.jf-change'); if (c) c.focus({ preventScroll: true }); },      // the list is still there: it need not be drawn again
-      saved: function (q) { owed = asGiven(q); drop(); open = 0; editing = false; type = null; only = false; live.textContent = 'Saved.'; load(true, true); },
+      saved: function (q) { owed = asGiven(q); drop(); open = 0; editing = false; type = null; only = false; live.textContent = 'Saved.'; if (root.ATS_ONE_YES === true) root.scrollTo({ top: 0, left: 0, behavior: 'instant' }); load(true, true); },
       cleared: function () { drop(); open = 0; editing = false; list = owed = null; type = null; only = false; return load(); },
       again: function () { editing = false; load(); } });
     function form(p) { search.form(p); }
@@ -697,7 +697,9 @@
     function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length || mineOf(m).length ? 'help' : 'gap'; }
     // used up: the month's 50 are gone and there is no pack, so the next one costs money. Then tailoring is off by itself, also where it was turned on while it was still included
     // free: tailoring is the button on every job. Only a resume already made for this very job has it off, with a switch
-    function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : !d.over && c !== 'made' && !root.ATSJobs.model.fits(matchOf(r, resume)); }      // the same rule as in the panel of a saved job (assets/apply-plan.js)
+    function wants(j, r, resume, url) { var c = caseOf(j, r, resume), d = deal(), w = want[j.id]; if (!list.pro) return !url || c !== 'made' || !!(w && w.on); return !url || c === 'none' ? true : w && (w.paid || !d.over) ? w.on : !d.over && c !== 'made' && (handled() || !root.ATSJobs.model.fits(matchOf(r, resume))); }
+    /** Pro: the tailoring is ours to do on every job, as long as the month has some left (01-01) */
+    function handled() { var x = o.offer && o.offer(); return root.ATS_ONE_YES === true && !!x && x.kind === 'pro'; }      // the same rule as in the panel of a saved job (assets/apply-plan.js)
     function mainFor(j, r, url, resume) {
       var have = url && saved(url), p = slowly(j), ap = o.apply && o.apply(), soon = o.applySoon && o.applySoon(), known = ap && ap.known ? ap.known() : 'yes';
       if (p) return stepLook(p); if (starting[j.id]) return { kind: 'run is-line', words: 'Applying', name: 'Starting', say: 'Starting', done: 0, now: -1 };
@@ -708,7 +710,7 @@
       if (asksFirst(url, resume, have)) return { words: 'Apply', press: applies(j, r, url, have) };
       if (on && !list.pro && url && o.store && !made && o.start) return { side: url, words: 'Tailor my resume' + costs(), press: works('Opening', function () { return straight(j, url, resume); }) };      // free: the price stands on the button, so the press goes on to it. Their own site is the second way
       if (on && !list.pro) return { side: url, words: (made ? 'Tailor it again' : 'Tailor my resume') + costs(), press: works('Opening', function () { return resumeFirst(j, url, resume); }) };      // free: one button that says what it does and what it costs; the company's page is the quiet one under it
-      if (on && can && !d.price && ap.tailors) return { words: 'Tailor and apply', press: applies(j, r, url, have, true) };      // included: nothing to pay, so nothing to go to
+      if (on && can && !d.price && ap.tailors) return { words: handled() ? 'Apply' : 'Tailor and apply', press: applies(j, r, url, have, true) };      // included: nothing to pay, so nothing to go to
       if (on) return { words: !made && can && d.price ? 'Tailor for ' + d.price + ' and apply' : (made ? 'Tailor again' : can ? 'Tailor and apply' : 'Tailor my resume') + (d.price ? ', ' + d.price : ''), side: can ? '' : url, press: works('Opening', function () { return toTailor(j, url, resume); }) };
       if (!can) return { words: 'Apply on their site', url: url };
       return { words: 'Apply', press: applies(j, r, url, have) };
@@ -725,7 +727,7 @@
     // what tailoring costs this person, in one short line, from the numbers their dashboard already has. Unknown (the plan did not load): nothing is said about it. over: Pro, and all of this month's are used
     function deal() {
       var x = o.offer && o.offer(), price = (/\$\d+(\.\d\d)?/.exec(o.price()) || [])[0], over = !!(x && x.kind === 'one' && list && list.pro);
-      return !x ? { line: '' } : x.kind === 'pro' ? { line: 'Included, ' + n(x.left) + ' left' } : x.kind === 'pack' ? { line: x.left === 1 ? 'Your last one' : 'Uses 1 of your ' + n(x.left) } : { line: over ? price + (x.until ? ' until ' + x.until : ' for this one') : price + (x.pack ? ', or 10 for ' + x.pack : ''), price: price, over: over };
+      return !x ? { line: '' } : x.kind === 'pro' ? { line: handled() ? 'Uses 1 of your ' + n(x.left) : 'Included, ' + n(x.left) + ' left' } : x.kind === 'pack' ? { line: x.left === 1 ? 'Your last one' : 'Uses 1 of your ' + n(x.left) } : { line: over ? price + (x.until ? ' until ' + x.until : ' for this one') : price + (x.pack ? ', or 10 for ' + x.pack : ''), price: price, over: over };
     }
     function names(l, most) { l = l.map(String); if (l.length > most) l = l.slice(0, most - 1).concat(n(l.length - most + 1) + ' more'); return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; }
     // the offer, honest: tailoring is only called helpful where the resume has something it does not show clearly. The bars count what the resume has: clearly, and clearly plus unclear
@@ -737,7 +739,7 @@
       if (c === 'none') return ['', asks ? 'This job asks for' : 'Tailor it to this job', asks ? 'Add your resume to see in seconds ' + (asks === 1 ? 'if it covers this' : 'which of these it covers') + '. It is free.' : 'Add your resume, and what you have for this job goes up top, in their words.'];      // never a word about what a resume we have not seen lacks
       if (c === 'made') return ['fit', 'Your resume is tailored to this job', t ? 'It shows ' + n(h) + ' of the ' + many(t, 'thing') + ' they ask for.' : 'It is under Resumes too.'];
       if (c === 'few') return ['', 'Their posting gives few details', 'There is little to compare, so you can send your resume as it is.'];
-      if (c === 'fit') return ['fit', 'Your resume already shows ' + (t === 1 ? 'the one thing' : 'all ' + n(t) + ' things') + ' they ask for', (list.pro ? 'No need to tailor it for this one.' : 'You can send it as it is.') + restOf(m)];
+      if (c === 'fit') return ['fit', 'Your resume already shows ' + (t === 1 ? 'the one thing' : 'all ' + n(t) + ' things') + ' they ask for', (handled() ? 'We put them up top, in their words.' : list.pro ? 'No need to tailor it for this one.' : 'You can send it as it is.') + restOf(m)];
       if (c === 'help') return ['help', 'You have ' + n(h + near.length) + ' of the ' + many(t, 'thing') + ' they ask for', h ? 'Your resume only shows ' + n(h) + '. Tailoring can show the other ' + (near.length === 1 ? 'one' : n(near.length)) + '.' : 'Your resume shows none of them clearly. Tailoring can show ' + (near.length === 1 ? 'that one' : 'those ' + n(near.length)) + '.'];
       return ['', 'They ask for ' + many(miss.length, 'thing') + ' your resume does not show', cap(names(miss, 4)) + '. Tailoring cannot add what you have not done. ' + (open_.length && o.did && o.did.ok ? 'If you have done ' + (miss.length === 1 ? 'it' : 'any of it') + ', tell us below.' : 'If you have ' + (miss.length === 1 ? 'it' : 'any of it') + ', add it to your resume first.')];
     }
@@ -777,7 +779,7 @@
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#jobs/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }
         if (save) { keep_.append(save); acts.append(keep_); } if (ours && !host.querySelector('.jf-auto')) { var pro_ = el('a', 'jf-pro', 'Pro applies for you.'); pro_.href = '#plan'; acts.append(pro_); } acts.hidden = !acts.firstChild;
         if (can && (!on || !d.price) || first_) {      // what goes along, and their yes, before the press
-          var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), first_ ? 'We ask for your resume, then fill in their form with it and ' : on ? 'We tailor your resume, then fill in the form with it and ' : 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
+          var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), first_ ? 'We ask for your resume, then fill in their form with it and ' : on ? 'We tailor your resume, then fill in the form with it and ' : 'We fill in the form with your resume and ', mine, agree ? '.' : ap.byItself ? ap.byItself() ? '. It goes out as soon as every answer is known.' : '. You look at it once before it goes.' : '. You press Send.'));
         }
         if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. Their own page says so.')); under.hidden = !under.firstChild; deed.hidden = acts.hidden && under.hidden; if (held && save) save.focus({ preventScroll: true });
       }

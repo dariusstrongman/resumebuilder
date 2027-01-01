@@ -130,7 +130,8 @@
         d.addEventListener('close', function () { end(saved); }); d.start();
       });
     }
-    function thanks(had) { o.say(had ? 'Your new resume is saved.' : 'Your resume is saved. Your jobs now show how well you fit.'); }
+    function thanks(had) { o.say(had ? 'Your new resume is saved.' : root.ATS_ONE_YES === true && !hasJobs() ? 'Your resume is saved.' : 'Your resume is saved. Your jobs now show how well you fit.'); }
+    function hasJobs() { try { return localStorage.getItem('atsSearch') === o.user.id; } catch (e) { return true; } }      // a list of jobs is only there after the first search
     async function look() {
       var d = box(row.name, 'own-box--look'), at = row, p = el('div', 'own-text', 'Opening'); p.tabIndex = 0; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Your resume'); add(d, p); d.start();
       try {
