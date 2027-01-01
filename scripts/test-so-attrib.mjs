@@ -37,7 +37,7 @@ function boot(search, store = {}, now = NOW, { referrer = '', land = '/', naviga
     },
     location: new URL(land + search, 'https://www.atshack.com'),
     addEventListener() {}, document: { documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {} }, referrer, getElementById: (id) => elements[id] ?? null, querySelectorAll: () => [], addEventListener() {} },
-    navigator, URL, URLSearchParams, Date: { now: () => now }, setInterval() {},
+    navigator, URL, URLSearchParams, Date: { now: () => now }, setInterval() {}, MutationObserver: class { observe() {} disconnect() {} },
     SelfOperate: { existing: true },
     fetch: (url, init) => { calls.push([url, init]); return new Promise(() => {}); },
   };
@@ -58,7 +58,7 @@ function boot(search, store = {}, now = NOW, { referrer = '', land = '/', naviga
       win.ATSEmail = { validateField: () => true };
       win._graderLastResult = { score: 80 };
       win._graderResumeText = 'Sample resume';
-      win.sendGraderReport();
+      win.sendGraderReport('visitor@example.com');
       return calls.at(-1);
     },
   };

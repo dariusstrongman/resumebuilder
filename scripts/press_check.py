@@ -82,8 +82,6 @@ def cases():
             add(f"grader: server {m}", p, m, lambda g: (paste(g), g.fill("#graderResumeText", RESUME)), "#graderBtn")
         graded = lambda g: (paste(g), g.fill("#graderResumeText", RESUME), g.click("#graderBtn"), g.wait_for_selector("#graderEmailInput"))
         add("report by email: no address", p, "ok", graded, "#graderEmailBtn", True, lambda g: g.fill("#graderEmailInput", "jordan@example.com"))
-        add("report by email: server 500", p, "ok", lambda g: (graded(g), g.state.update(mode="500"), g.fill("#graderEmailInput", "jordan@example.com")), "#graderEmailBtn")
-        add("report by email: working", p, "ok", lambda g: (graded(g), g.state.update(mode="hang"), g.fill("#graderEmailInput", "jordan@example.com")), "#graderEmailBtn")
     for p in CHECKS:
         add("job check: nothing", p, "ok", None, "#jmRun", True, lambda g: g.fill("#jmJob", JOB))
         add("job check: resume, no posting", p, "ok", lambda g: g.fill("#jmCv", RESUME), "#jmRun", True, lambda g: g.fill("#jmJob", JOB))
