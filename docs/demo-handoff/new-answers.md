@@ -1,26 +1,22 @@
-# Demo: new suggested answers (branch demo/new-answers, from demo/all e0368948)
+# Demo: new suggested answers (finished on branch cloud/dad-answers-0101)
 
 Made-up person and companies only. No AI and no key: scripts/demo_suggest.mjs holds the answers, in the same shape as the real writer (branch suggest-answers-0101, server/suggest/suggest_answer.mjs, frozen at 3f22af65).
 
-## Done (written, syntax checked, NOT yet run in a browser)
+## Done
 - scripts/demo_suggest.mjs: all answers below and their taps. Only for the demo person's own resume (MINE).
-- assets/apply.js, suggestion part only: a Skip button beside "Write my own" in the tap box; a second tap works through the same box; taps are kept for the next company except the reason and a skip; lasting(), saidBefore(), keepSaid().
-- assets/apply.css: .ap-tap__end (the two buttons under the taps).
-- scripts/demo_all.mjs lines 62-72: demoWhy has two written questions, new sets demoPeople and demoSkill, new order.
+- assets/apply.js, suggestion part: one or two taps, optional words, Skip, Write my own. What was said at one company stands in the box at the next one ("Your answer from last time"): keepSaid() in answered(), only with ATS_SUGGEST on. Never for why, never a text that names the company that asked.
+- "Show me another" after a remembered answer leaves the tap out and gives answers from the resume.
 
-## Left
-1. keepSaid(x, what) is NOT called yet. Call it in answered(x, what, key) in assets/apply.js, where every answer passes. saidBefore() then puts the answer first at the next company.
-2. Test it: remembered at the next company for customer service, strength, difficult person, "experience with X"; never for why, never a text that names the company.
-3. scripts/test-demo-link.mjs: part "suggest" expects the old why text at once; now one tap comes first. Parts "tap" and "taps" must still hold (Python: "I've used Python on my own project, a resume website."). Add parts: customer service with 2 taps, skip, strength, difficult person, remembered at the next company. Also run scripts/test-demo-week.mjs, scripts/test-demo-truth.mjs, tests/better-wording.test.mjs (they may count on the old order of question sets).
-4. Pictures at 1440 and 390 of each tap, the answer, another answer, and the remembered one. Look at them at 100%. Check that five choices fit at 390.
-5. account.html holds file versions ('apply.js': '0101yes' and so on, line 47). Raise those of apply.js and apply.css when this is merged, else a browser keeps the old files. That file was not ours to change.
-6. Read all answers below once more with fresh eyes; the third ones are the weakest.
+## Open
+- The pasted real form (KINDS.evio) has two written questions, also when it is the very first job. They are that company's own questions, so they stand as they are. In the list of jobs the first job asks none.
+- A difficult person: the three texts tell the same event in other words. Only the person knows another event.
+- Another resume than the demo person's gets no suggested answers: lines of that resume, or an empty box.
 
 ## Question order (agreed)
 ASKING = demoFirst, plain, demoWhy, demoPeople, plain, demoCode, demoSkill. The first job has no written question, the second goes by itself, no job has more than 2 written ones.
 - demoWhy: why do you want to work with us + customer service
 - demoPeople: a difficult person + greatest strength
-- demoSkill: experience with training new people
+- demoSkill: customer service again (the remembered answer) + experience with training new people
 - innWords (pasted link 1003): scheduling + why, as before. The real form (KINDS.evio) is untouched.
 Stay out of the Autopilot tab, the free buttons and tracking: somebody else works there.
 
@@ -33,9 +29,8 @@ Stay out of the Autopilot tab, the free buttons and tracking: somebody else work
 - "Show me another" gives a really different fact or reason.
 
 ## How to check
-- node --check scripts/demo_suggest.mjs
-- node scripts/demo_all.mjs 4901 (a free port, never 4800), then node scripts/test-demo-link.mjs PICTURES --only suggest,tap,taps [--width 390]. It needs Playwright (env PLAYWRIGHT = path of the package).
-- The writer's own code check can read the demo texts too: faults() of suggest_answer.mjs on branch suggest-answers-0101.
+- node scripts/test-demo-link.mjs PICTURES --only answers --width 390 --port 5010. Parts: suggest, answers (jobs 1 to 3), people (job 4), again (remembered), tap, taps. Each about a minute; give each its own --port to run them side by side.
+- It needs Playwright (env PLAYWRIGHT = path of the package).
 
 ## Traps
 - What the demo writes stands with a curly apostrophe; compare with that.
@@ -60,7 +55,7 @@ Stay out of the Autopilot tab, the free buttons and tracking: somebody else work
 - Better hours
   - I’ve been a store manager since April 2022. The hours at Harbor Sample Inn would suit me better.
   - These hours work well for me. I have 6 years in retail, and I lead a team of 12.
-  - I make the weekly schedule for 12 people now. The one you have here would fit me better.
+  - I’m looking for hours that suit me better, and yours do. I run a store in Dallas now.
 - A step up
   - I started as an assistant store manager in 2020 and became store manager in 2022. I’m ready for the next step at Harbor Sample Inn.
   - I lead a team of 12 and train 4 new people a year. I want to take on more.
@@ -87,7 +82,7 @@ Stay out of the Autopilot tab, the free buttons and tracking: somebody else work
 - Better hours
   - I’ve been a store manager since April 2022. The hours at Sample Shop would suit me better.
   - These hours work well for me. I have 6 years in retail, and I lead a team of 12.
-  - I make the weekly schedule for 12 people now. The one you have here would fit me better.
+  - I’m looking for hours that suit me better, and yours do. I run a store in Dallas now.
 - A step up
   - I started as an assistant store manager in 2020 and became store manager in 2022. I’m ready for the next step at Sample Shop.
   - I lead a team of 12 and train 4 new people a year. I want to take on more.
@@ -103,67 +98,65 @@ Stay out of the Autopilot tab, the free buttons and tracking: somebody else work
 
 ### Describe your customer service experience. (Front Desk Helper, Harbor Sample Inn)
 - Tap: What do you handle a lot? (People not sure what to buy / Someone upset about a return / Explaining the return policy / Regulars I know by name / A weekend rush) + Skip
+- Tap after People not sure what to buy: What do you usually do? (I ask what they need / I show them a few choices / I walk them through it) + Skip
+- People not sure what to buy > I ask what they need
+  - I’ve managed a store at Sample Street Group since April 2022. When someone can’t decide what to buy, I ask what they need.
+  - A lot of people come in not sure what to buy, and I ask what they need. I train the new people on customer service too.
+  - I’ve helped customers in stores since 2020. I often get people who aren’t sure what they want, and I ask what they need.
+- People not sure what to buy > I show them a few choices
+  - I’ve managed a store at Sample Street Group since April 2022. When someone can’t decide what to buy, I show them a few choices.
+  - A lot of people come in not sure what to buy, and I show them a few choices. I train the new people on customer service too.
+  - I’ve helped customers in stores since 2020. I often get people who aren’t sure what they want, and I show them a few choices.
 - People not sure what to buy > I walk them through it
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come in not sure what to buy, so I walk them through it.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone can’t decide what to buy, I walk them through it.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who aren’t sure what they want, and I walk them through it.
-- People not sure what to buy > I stay calm and listen
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come in not sure what to buy, so I stay calm and listen.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone can’t decide what to buy, I stay calm and listen.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who aren’t sure what they want, and I stay calm and listen.
-- People not sure what to buy > I step in for my team
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come in not sure what to buy, so I step in for my team.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone can’t decide what to buy, I step in for my team.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who aren’t sure what they want, and I step in for my team.
-- People not sure what to buy > I find a fix
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come in not sure what to buy, so I find a fix.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone can’t decide what to buy, I find a fix.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who aren’t sure what they want, and I find a fix.
+  - I’ve managed a store at Sample Street Group since April 2022. When someone can’t decide what to buy, I walk them through it.
+  - A lot of people come in not sure what to buy, and I walk them through it. I train the new people on customer service too.
+  - I’ve helped customers in stores since 2020. I often get people who aren’t sure what they want, and I walk them through it.
 - People not sure what to buy > Skip
   - I’ve managed a store at Sample Street Group since April 2022. A lot of people come in not sure what to buy.
-  - I’m the store manager at Sample Street Group, with a team of 12. I often get people who aren’t sure what they want.
-- Someone upset about a return > I walk them through it
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come to me upset about a return, so I walk them through it.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone is upset about a return, I walk them through it.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who are upset about a return, and I walk them through it.
+  - A lot of people come in not sure what to buy. I train the new people on customer service too.
+  - I’ve helped customers in stores since 2020. I often get people who aren’t sure what they want.
+- Tap after Someone upset about a return: What do you usually do? (I stay calm and listen / I look for a fix / I step in for my team) + Skip
 - Someone upset about a return > I stay calm and listen
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come to me upset about a return, so I stay calm and listen.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone is upset about a return, I stay calm and listen.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who are upset about a return, and I stay calm and listen.
+  - I’ve managed a store at Sample Street Group since April 2022. When someone is upset about a return, I stay calm and listen.
+  - People often come to me upset about a return, and I stay calm and listen. I train the new people on customer service too.
+  - I handled returns at Made-Up Partners, and now I run a store. When someone is upset about one, I stay calm and listen.
+- Someone upset about a return > I look for a fix
+  - I’ve managed a store at Sample Street Group since April 2022. When someone is upset about a return, I look for a fix.
+  - People often come to me upset about a return, and I look for a fix. I train the new people on customer service too.
+  - I handled returns at Made-Up Partners, and now I run a store. When someone is upset about one, I look for a fix.
 - Someone upset about a return > I step in for my team
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come to me upset about a return, so I step in for my team.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone is upset about a return, I step in for my team.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who are upset about a return, and I step in for my team.
-- Someone upset about a return > I find a fix
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come to me upset about a return, so I find a fix.
-  - I’m the store manager at Sample Street Group, with a team of 12. When someone is upset about a return, I find a fix.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I often get people who are upset about a return, and I find a fix.
+  - I’ve managed a store at Sample Street Group since April 2022. When someone is upset about a return, I step in for my team.
+  - People often come to me upset about a return, and I step in for my team. I train the new people on customer service too.
+  - I handled returns at Made-Up Partners, and now I run a store. When someone is upset about one, I step in for my team.
 - Someone upset about a return > Skip
-  - I’ve managed a store at Sample Street Group since April 2022. A lot of people come to me upset about a return.
-  - I’m the store manager at Sample Street Group, with a team of 12. I often get people who are upset about a return.
+  - I’ve managed a store at Sample Street Group since April 2022. People often come to me upset about a return.
+  - People often come to me upset about a return. I train the new people on customer service too.
+  - I handled returns at Made-Up Partners, and now I run a store. I still help a lot of people who are upset about one.
 - Explaining the return policy
   - I’ve managed a store at Sample Street Group since April 2022. I explain the return policy to customers a lot.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. When a customer asks about a return, I go over the policy with them.
+  - When a customer asks about a return, I go over the policy with them. I train the new people on customer service too.
   - I handled returns at Made-Up Partners, and now I run a store. I still go over the return policy with customers a lot.
 - Regulars I know by name
   - I’ve managed a store at Sample Street Group since April 2022. We get a lot of regulars, and I know them by name.
-  - I’m the store manager at Sample Street Group, with a team of 12. I know our regulars by name, and I train the new people on customer service.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. A lot of the people who come in are regulars I know by name.
+  - I know our regulars by name. I train the new people on customer service too.
+  - I’ve worked in stores since 2020. A lot of the people who come in now are regulars I know by name.
+- Tap after A weekend rush: What do you usually do? (I keep the line moving / I stay calm / I jump in and help) + Skip
 - A weekend rush > I keep the line moving
-  - I’ve managed a store at Sample Street Group since April 2022. We get a lot of weekend rushes, so I keep the line moving.
-  - I’m the store manager at Sample Street Group, with a team of 12. When the store fills up on a weekend, I keep the line moving.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I handle a lot of weekend rushes, and I keep the line moving.
+  - I’ve managed a store at Sample Street Group since April 2022. When the store fills up on a weekend, I keep the line moving.
+  - We get a lot of weekend rushes, and I keep the line moving. I train the new people on customer service too.
+  - I’ve worked in stores since 2020. I handle a lot of weekend rushes, and I keep the line moving.
 - A weekend rush > I stay calm
-  - I’ve managed a store at Sample Street Group since April 2022. We get a lot of weekend rushes, so I stay calm.
-  - I’m the store manager at Sample Street Group, with a team of 12. When the store fills up on a weekend, I stay calm.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I handle a lot of weekend rushes, and I stay calm.
+  - I’ve managed a store at Sample Street Group since April 2022. When the store fills up on a weekend, I stay calm.
+  - We get a lot of weekend rushes, and I stay calm. I train the new people on customer service too.
+  - I’ve worked in stores since 2020. I handle a lot of weekend rushes, and I stay calm.
 - A weekend rush > I jump in and help
-  - I’ve managed a store at Sample Street Group since April 2022. We get a lot of weekend rushes, so I jump in and help.
-  - I’m the store manager at Sample Street Group, with a team of 12. When the store fills up on a weekend, I jump in and help.
-  - I’ve worked in stores since 2020, now as the manager at Sample Street Group. I handle a lot of weekend rushes, and I jump in and help.
+  - I’ve managed a store at Sample Street Group since April 2022. When the store fills up on a weekend, I jump in and help.
+  - We get a lot of weekend rushes, and I jump in and help. I train the new people on customer service too.
+  - I’ve worked in stores since 2020. I handle a lot of weekend rushes, and I jump in and help.
 - A weekend rush > Skip
   - I’ve managed a store at Sample Street Group since April 2022. We get a lot of weekend rushes.
-  - I’m the store manager at Sample Street Group, with a team of 12. I handle a lot of weekend rushes.
+  - We get a lot of weekend rushes. I train the new people on customer service too.
+  - I’ve worked in stores since 2020. I handle a lot of weekend rushes.
 - Skip
   - I’ve worked with customers in stores since 2020. Now I run a team of 12 and train the new people on customer service.
   - I train 4 new people a year on customer service at Sample Street Group.
@@ -171,38 +164,41 @@ Stay out of the Autopilot tab, the free buttons and tracking: somebody else work
 
 ### Tell us about a time you dealt with a difficult person. (Front Desk Helper, Harbor Sample Inn)
 - Tap: At your store, what went wrong? (A customer upset about a return / A customer upset about a wait / A coworker who was not helping / Nothing like that)
+- Tap after A customer upset about a return: What did you do? (Listened and explained / Found a fix / Stayed calm and talked it through)
 - A customer upset about a return > Listened and explained
-  - At Sample Street Group a customer was upset about a return. I listened first, and then I explained it to them.
-  - I had a customer at my store who was upset about a return. I heard them out and explained how it works.
-  - Someone came to me at Sample Street Group, upset about a return. I let them talk, then I explained it.
+  - At Sample Street Group a customer was upset about a return. I listened first. Then I explained what was going on.
+  - I had a customer at my store who was upset about a return. I heard them out and explained how returns work.
+  - Someone came to me at Sample Street Group, upset about a return. I let them talk, and then I explained it.
 - A customer upset about a return > Found a fix
-  - At Sample Street Group a customer was upset about a return. I found a fix.
-  - I had a customer at my store who was upset about a return. I looked for a fix and found one.
-  - Someone came to me at Sample Street Group, upset about a return. I got it fixed.
+  - At Sample Street Group a customer was upset about a return. I found a way to fix it for them.
+  - I had a customer at my store who was upset about a return. I looked into it and fixed it.
+  - Someone came to me at Sample Street Group, upset about a return. I took care of it.
 - A customer upset about a return > Stayed calm and talked it through
   - At Sample Street Group a customer was upset about a return. I stayed calm, and we talked about it.
   - I had a customer at my store who was upset about a return. I kept calm, and we talked it through.
   - Someone came to me at Sample Street Group, upset about a return. I stayed calm and talked it through with them.
+- Tap after A customer upset about a wait: What did you do? (Listened and explained / Found a fix / Stayed calm and talked it through)
 - A customer upset about a wait > Listened and explained
-  - At Sample Street Group a customer was upset about a wait. I listened first, and then I explained it to them.
-  - I had a customer at my store who was upset about a wait. I heard them out and explained how it works.
-  - Someone came to me at Sample Street Group, upset about a wait. I let them talk, then I explained it.
+  - At Sample Street Group a customer was upset about a wait. I listened first. Then I explained what was going on.
+  - I had a customer at my store who was upset about a wait. I heard them out and explained what was taking so long.
+  - Someone came to me at Sample Street Group, upset about a wait. I let them talk, and then I explained it.
 - A customer upset about a wait > Found a fix
-  - At Sample Street Group a customer was upset about a wait. I found a fix.
-  - I had a customer at my store who was upset about a wait. I looked for a fix and found one.
-  - Someone came to me at Sample Street Group, upset about a wait. I got it fixed.
+  - At Sample Street Group a customer was upset about a wait. I found a way to fix it for them.
+  - I had a customer at my store who was upset about a wait. I looked into it and fixed it.
+  - Someone came to me at Sample Street Group, upset about a wait. I took care of it.
 - A customer upset about a wait > Stayed calm and talked it through
   - At Sample Street Group a customer was upset about a wait. I stayed calm, and we talked about it.
   - I had a customer at my store who was upset about a wait. I kept calm, and we talked it through.
   - Someone came to me at Sample Street Group, upset about a wait. I stayed calm and talked it through with them.
+- Tap after A coworker who was not helping: What did you do? (Listened and explained / Found a fix / Stayed calm and talked it through)
 - A coworker who was not helping > Listened and explained
   - At Sample Street Group one of my coworkers wasn’t helping. I listened to them first. Then I explained my side.
   - I had a coworker at my store who wasn’t helping. I heard them out and explained my side.
   - Someone I worked with at Sample Street Group wasn’t helping the rest of us. I listened, then I explained.
 - A coworker who was not helping > Found a fix
-  - At Sample Street Group one of my coworkers wasn’t helping. I found a fix.
-  - I had a coworker at my store who wasn’t helping. I looked for a fix and found one.
-  - Someone I worked with at Sample Street Group wasn’t helping the rest of us. I got it fixed.
+  - At Sample Street Group one of my coworkers wasn’t helping. I found a way to fix it.
+  - I had a coworker at my store who wasn’t helping. I looked into it and fixed it.
+  - Someone I worked with at Sample Street Group wasn’t helping the rest of us. I took care of it.
 - A coworker who was not helping > Stayed calm and talked it through
   - At Sample Street Group one of my coworkers wasn’t helping. I stayed calm, and we talked about it.
   - I had a coworker at my store who wasn’t helping. I kept calm, and we talked it through.
@@ -250,11 +246,14 @@ Stay out of the Autopilot tab, the free buttons and tracking: somebody else work
   - I run the stock room at my store. I count it once a month and order what we need.
 
 ### Please briefly describe your experience using Python. (Front Desk Helper, Harbor Sample Inn)
-- Tap: Have you used Python? (Yes, at work / Yes, in class or on my own / No)
+- Tap: Have you used Python? (Yes, at work / Yes, in class / Yes, on my own / No)
 - Yes, at work
   - I’ve used Python at work.
   - Python isn’t new to me. I’ve used it at work.
-- Yes, in class or on my own
-  - I’ve used Python in class or on my own.
-  - Python isn’t new to me. I’ve used it in class or on my own.
+- Yes, in class
+  - I’ve used Python in class.
+  - Python isn’t new to me. I’ve used it in a class.
+- Yes, on my own
+  - I’ve used Python on my own.
+  - Python isn’t new to me. I use it on my own time.
 - No -> nothing, they write their own (not-done)
