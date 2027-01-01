@@ -787,7 +787,7 @@
       if (P && x.resume && /\.pdf$/i.test(x.resume)) c.append(P.papers({ kind: 'resume', id: w.resume, title: 'Your resume', name: (saved_ ? saved_.name : x.resume) + (gains[x.id] ? '. ' + gains[x.id] : ''), files: async function () { return { resume_pdf_base64: (await o.calls.resume(x.id)).pdf }; }, paper: o.paper, edit: saved_ && o.edit, say: o.say }));
       else if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Open', function (b) { showResume(b, x); })));
       if (P && x.letter) c.append(P.papers({ kind: 'letter', id: w.letter, title: 'Your cover letter', name: x.letter, files: async function () { return { cover_pdf_base64: (await o.calls.letter(x.id)).pdf }; }, letter: function () { return ''; }, paper: o.paper, say: o.say }));      // the very file our server sends. No Edit here: a change would only reach the saved copy
-      else if (x.letterAsked && (!with_[x.id] || w.none || w.late)) c.append(el('p', 'ck__empty', 'No cover letter goes along.'));
+      else if (x.letterAsked && (!with_[x.id] || w.none)) c.append(el('p', 'ck__empty', 'No cover letter goes along.'));
       else if (x.letterPlace === false || x.letterAsked === false && w.late) c.append(el('p', 'ck__empty', 'Their form has no place for a cover letter, so none goes along.'));
       var quiet_ = rows.filter(function (r) { return K.private_(r[0]) && r[1]; }); rows = rows.filter(function (r) { return quiet_.indexOf(r) < 0; });
       differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); var fresh_ = new_ ? rows.filter(new_) : rows, old_ = new_ ? rows.filter(function (r) { return !new_(r); }) : []; if (fresh_.length) c.append(table(fresh_));
