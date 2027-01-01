@@ -49,6 +49,14 @@ function docx(text) {
 const b64 = (x) => Buffer.from(x).toString('base64');
 const files = (r) => ({ id: r.id, title: r.title, target_role: r.target_role, target_company: r.target_company, resume_text: r.tailored_resume_text, tailored_resume_text: r.tailored_resume_text, resume_pdf_base64: b64(paper(r.tailored_resume_text)), resume_docx_base64: b64(docx(r.tailored_resume_text)), ...(r.cover_letter_text ? { cover_letter_text: r.cover_letter_text, cover_pdf_base64: b64(pdfOf(r.cover_letter_text)), cover_docx_base64: b64(docx(r.cover_letter_text)) } : {}) });
 
+// ---- the original file of their own resume, in memory only: it is there as long as its row is (docs/demo-1231/original-file.md)
+let original = null; const holds = (id, when) => !!original && (w.t.own_resumes || []).some((r) => r.user_id === me && r.id === original.id && r.added_at === original.at) && (!id || original.id === id && original.at === when);
+async function ownFile(url, q) {
+  const id = url.searchParams.get('id'), when = url.searchParams.get('at');
+  if (q.method === 'PUT') { const parts = []; let n = 0; for await (const c of q) { n += c.length; if (n <= 5 * 1024 * 1024) parts.push(c); } const mine = n > 0 && n <= 5 * 1024 * 1024 && (w.t.own_resumes || []).some((r) => r.user_id === me && r.id === id && r.added_at === when); if (mine) original = { id, at: when, bytes: Buffer.concat(parts) }; return { type: 'application/json', body: JSON.stringify({ ok: mine }) }; }
+  return { type: 'application/octet-stream', body: holds(id, when) ? original.bytes : '' };
+}
+
 // ---- the person
 const list = await free(), made = new Set(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets;
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
@@ -137,12 +145,13 @@ p.onclick=async()=>{const r=await ask(pro?'free':'pro');pro=r.pro;word();let to=
 setInterval(async()=>{try{const l=f.contentWindow.location;if(l.pathname!=='blank'&&l.origin===location.origin)sessionStorage.setItem(KEY,l.pathname+l.search+l.hash)}catch(e){}},500);f.onload=()=>ask('').then(r=>{pro=r.pro;word()});
 f.src=sessionStorage.getItem(KEY)||'/account.html';</script></body></html>`;
 // inside every page: a link or a window to another website opens a plain note instead of that website
-const GUARD = `<script>window.ATSPaperBase="/assets/vendor/pdfjs-3.11.174/";Object.defineProperty(window,"ATS_APPLY",{value:"/__apply"});(function(){var out=function(u){try{u=new URL(u,location.href)}catch(e){return ''}return /^https?:$/.test(u.protocol)&&u.origin!==location.origin?(/(^|\\.)atshack\\.com$/.test(u.hostname)?u.pathname+u.search+u.hash:'/demo-outside?to='+encodeURIComponent(u.href)):''};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;if(/^mailto:/i.test(a.getAttribute('href'))){e.preventDefault();window.open('/demo-outside?to='+encodeURIComponent(a.href),'_blank');return}var t=out(a.href);if(t){a.href=t};var base=document.querySelector('base[target]');if((a.target||base&&base.target)==='_top'&&window.top!==window)a.target=window.parent===window.top?'_self':'_parent'},true);var o=window.open;window.open=function(u,n,f){return o.call(window,u&&out(u)||u,n,f)}})()</script>`;
+const GUARD = `<script>window.ATSPaperBase="/assets/vendor/pdfjs-3.11.174/";Object.defineProperty(window,"ATS_APPLY",{value:"/__apply"});(function(){var out=function(u){try{u=new URL(u,location.href)}catch(e){return ''}return /^https?:$/.test(u.protocol)&&u.origin!==location.origin?(/(^|\\.)atshack\\.com$/.test(u.hostname)?u.pathname+u.search+u.hash:'/demo-outside?to='+encodeURIComponent(u.href)):''};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;if(/^mailto:/i.test(a.getAttribute('href'))){e.preventDefault();window.open('/demo-outside?to='+encodeURIComponent(a.href),'_blank');return}var t=out(a.href);if(t){a.href=t};var base=document.querySelector('base[target]');if((a.target||base&&base.target)==='_top'&&window.top!==window)a.target=window.parent===window.top?'_self':'_parent'},true);var o=window.open;window.open=function(u,n,f){return o.call(window,u&&out(u)||u,n,f)}})()</script><script src="/scripts/demo_own_file.js"></script>`;
 const body = async (q) => { let s = ''; for await (const c of q) s += c; return s; };
 async function page(path, q) {
   const url = new URL(q.url, ORIGIN), frame = q.headers['sec-fetch-dest'] === 'iframe';
   if (path === '/' && !frame) return { body: shell() };
   if (path === '/demo-state') { const what = await body(q); await oneByOne(async () => { if (what.startsWith('{')) { const o = JSON.parse(what); me = o.user.id; w.user = o.user; w.t = { ...w.t, ...o.t }; if (o.prefs) await feed({ action: 'save', prefs: o.prefs }); } if (what === 'new') { await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); w.t.applications ||= []; } if (what === 'pro') setPro(true); if (what === 'free') setPro(false); }); return { type: 'application/json', body: JSON.stringify({ pro: pro() }) }; }
+  if (path === '/demo-file') return ownFile(url, q);
   if (path === '/login.html') return sheet('You are signed out', '<p>The sign-in page is not part of this demo. On the live site you would sign in here.</p>' + back.replace('Back to', 'Sign in again and open'));
   if (path === '/demo-outside') return sheet('This opens something outside ATSHack', `<p>On the live site this would open <b style="overflow-wrap:anywhere">${esc(url.searchParams.get('to') || '').slice(0, 300)}</b></p><p>The jobs and companies here are made up, so there is nothing to open.</p><button class="l" onclick="window.opener||history.length<2?window.close():history.back()">Close this page</button>${back}`);
   let m = /^\/demo-(checkout|pay)\/(cs_test_\w+)$/.exec(path); if (m) { const c = carts.get(m[2]); return !c ? sheet('This checkout is over', '<p>Start the order again from the dashboard.</p>' + back) : m[1] === 'pay' ? pay(c) : checkout(c); }
@@ -156,7 +165,7 @@ async function page(path, q) {
 }
 w = {}; w = await world({ ...fresh(), port: 0, columns: true, mail: true, inject: GUARD, ids: randomUUID, order, page, api: null,
   apply: async (...a) => (w.user.app_metadata.apply ? stub.answer(...a) : { status: 403, body: { ok: false } }), feed: (b) => oneByOne(() => feed(b)) });
-w.api = (...a) => api.answer(...a); setInterval(() => { w.log.length = 0; if (w.asked) w.asked.length = 0; stub.log.length = 0; api.log.length = 0; }, 5000);
+w.api = (...a) => api.answer(...a); setInterval(() => { if (original && !holds()) original = null; w.log.length = 0; if (w.asked) w.asked.length = 0; stub.log.length = 0; api.log.length = 0; }, 5000);
 // the address is taken last and as soon as it is free, so a new copy can be warmed up and given the person before the old one goes: nobody sees a gap
 const inner = +w.url.split(':').pop(), front = door((a) => { const b = connect(inner, '127.0.0.1'); a.on('error', () => b.destroy()); b.on('error', () => a.destroy()); a.pipe(b); b.pipe(a); });
 console.log('warm ' + inner); front.on('error', () => setTimeout(take, 30)); front.on('listening', () => console.log('ready ' + ORIGIN + '/ pid ' + process.pid)); function take() { front.listen(PORT, '127.0.0.1'); } take();
