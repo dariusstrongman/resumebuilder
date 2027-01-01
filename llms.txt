@@ -58,7 +58,7 @@ curl -X POST https://api.atshack.com/v1/grade \
 ## Pricing
 
 - [Pricing: $1 per resume, $5 for 10, or Pro | ATSHack](https://www.atshack.com/pricing.html): ATSHack pricing: $1 per tailored resume with no account, a $5 10-pack code that never expires, or Pro at $15 a month or $99 a year.
-- [Pro Resume Tailoring and Job Tracker | ATSHack](https://www.atshack.com/pro.html): Get 50 tailored resumes a month with cover letters and ATS gap reports, plus a job application tracker and saved resumes. $15/month or $99/year.
+- [Pro Resume Tailoring and Job Tracker | ATSHack](https://www.atshack.com/pro.html): Get 50 tailored resumes a month with cover letters and ATS gap reports, plus a job application tracker. $15/month or $99/year.
 
 ## Compare
 
