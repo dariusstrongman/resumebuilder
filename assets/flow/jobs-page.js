@@ -71,7 +71,7 @@
       store.drop(id).catch(function (e) { if (!store.isLeaving(id)) o.say(name + ' was not removed. ' + root.ATSFriendlyError(e, 'delete'), ways(e, function () { remove(id); }), true); });
       if (shownId === id) leavePanel(); ends[id] = null;
       setTimeout(function () { var f = document.activeElement; if (!f || f === document.body || f.getAttribute('role') === 'tab') focusOn(''); }, 120);
-      o.say(name + ' is removed.', [['Undo', function () { putBack(id, name); }]]);
+      o.say('Removed: ' + name, [['Undo', function () { putBack(id, name); }]], false, true);
     }
     function putBack(id, name) {
       fresh[id] = Date.now(); store.undrop(id).catch(function (e) { o.say(name + ' did not come back yet. ' + trouble(e), ways(e, function () { putBack(id, name); }), true); });

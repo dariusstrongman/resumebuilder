@@ -134,6 +134,7 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 /* what just happened, with Undo */
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:80;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:max-content;max-width:min(560px,100vw - 32px);padding:10px 20px;border-radius:var(--r-md);background:var(--field);color:#fff;font:500 15.5px/1.4 var(--f-text);box-shadow:0 18px 40px -14px rgba(11,31,58,.6);transform:translateX(-50%);visibility:hidden}
 .toast.is-on{visibility:visible}
+.toast--one{width:520px;flex-wrap:nowrap}.toast--one span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast span{padding:8px 0}
 .toast button{min-height:44px;padding:0;border:0;background:none;color:var(--act);font:700 15.5px/1.2 var(--f-text);cursor:pointer}
 .toast .toast__x{display:inline-flex;align-items:center;justify-content:center;width:36px;min-height:36px;margin:0 -10px 0 auto;color:inherit;opacity:.75}.toast .toast__x:hover{opacity:1}
@@ -216,7 +217,7 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .job-dlg__two{grid-template-columns:minmax(0,1fr);gap:0}
   .job-dlg__foot{padding:10px 18px max(12px,env(safe-area-inset-bottom))}
   .toast{width:calc(100vw - 24px);max-width:none;padding:6px 16px}
-  .toast span{flex:1 1 100%;padding:8px 34px 0 0}.toast .toast__x{position:absolute;top:4px;right:14px;margin:0}
+  .toast span{flex:1 1 100%;padding:8px 34px 0 0}.toast .toast__x{position:absolute;top:4px;right:14px;margin:0}.toast--one span{flex:1 1 0;padding:8px 0}.toast--one .toast__x{position:static;margin:0 -8px 0 0}
   .plan-card{min-height:236px;padding:20px 18px}
   #planView .trust-line{margin:0 18px}
   .plan-total{padding:16px 18px}

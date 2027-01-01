@@ -23,10 +23,10 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=1231dash">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/flow/account.css?v=0101gp">
+    <link rel="stylesheet" href="/assets/flow/account.css?v=0101sm">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101rm">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101sm">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231rest">
@@ -489,11 +489,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231pic2"></script>
 <script src="/assets/flow/jobs.js?v=0101gp"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/flow/apps-board.js?v=0101rm"></script>
+<script src="/assets/flow/apps-board.js?v=0101sm"></script>
 <script src="/assets/plan-page.js?v=1231rest"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/flow/read-link.js?v=0101gp"></script>
 <script src="/assets/flow/add-job.js?v=0101gp"></script>
-<script src="/assets/flow/jobs-page.js?v=0101rm"></script>
+<script src="/assets/flow/jobs-page.js?v=0101sm"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/flow/dash-view.js?v=0101gp"></script>
 <script src="/auth-config.js"></script><script>if (!window.ATSFlow()) { try { sessionStorage.setItem('atsFlowNo', '1'); } catch (e) {} window.location.replace('/account.html' + window.location.search + window.location.hash); }</script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -960,7 +960,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // One line at the bottom of the screen says what just happened and offers Undo. It moves nothing on the page.
     var toast = document.getElementById('toast'), toastTimer = null;
     // It has a close button. A word that only informs goes after 6 seconds, one with a way back after 10, a real trouble (stays) when it is closed or solved.
-    function say(text, actions, stays) {
+    function say(text, actions, stays, one) {      // one: on one line, a long name is cut off, so the box keeps its size from one to the next
         toast = toast || document.getElementById('toast');   // also when something speaks before this line was reached
         clearTimeout(toastTimer);
         toast.replaceChildren();
@@ -971,7 +971,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             toast.append(b);
         });
         var x = document.createElement('button'); x.type = 'button'; x.className = 'toast__x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>'; x.onclick = quiet; toast.append(x);
-        toast.classList.add('is-on');
+        toast.classList.toggle('toast--one', !!one); toast.classList.add('is-on');
         if (!stays) wait();
         function wait() { clearTimeout(toastTimer); toastTimer = setTimeout(function() { if (toast.matches(':hover') || toast.contains(document.activeElement)) wait(); else quiet(); }, actions && actions.length ? 10000 : 6000); }
     }
