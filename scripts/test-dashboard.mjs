@@ -469,7 +469,7 @@ async function walk(E, width) {
   });
 
   test('jobs did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'applications' }, async (t, w, n) => { ok(n + 'says so, the rest of the page works', /could not load your jobs/.test(await t.text('#listPart'))); await atResumes(t); await t.js("location.hash = '#jobs'"); await pause(200); w.fail = null; await t.click('#jobsRetry'); await t.until("document.querySelectorAll('.bc').length > 3"); });
-  test('plan did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'subscriptions' }, async (t, w, n) => ok(n + 'a Pro member is not told to buy Pro', /could not check your plan/.test(await t.text('#listPart')) && !/part of Pro|\$1/.test(await t.text('main')), await t.text('main')));
+  test('plan did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'subscriptions' }, async (t, w, n) => ok(n + 'the list is there, and a Pro member is not told to buy Pro', (await t.js("document.querySelectorAll('.bc').length")) > 3 && !/part of Pro|See Pro|\$1\b/.test(await t.text('main')), await t.text('main')));
   test('resumes did not load', { ...pro({ applications: many() }), fail: (q) => q.table === 'resumes' }, async (t, w, n) => { ok(n + 'the jobs still work', (await t.js("document.querySelectorAll('.bc').length")) > 3); await t.click('#tabResumes'); await t.until("/could not load your resumes/.test(document.getElementById('resumeHost').innerText)"); });
 
   test('refresh moves nothing', pro({ applications: many() }), async (t, w, n) => {
