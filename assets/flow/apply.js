@@ -278,10 +278,10 @@
       delete wantOut[id];
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), all: !!(allow && allow.all), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id]; noteWith(id, { go: 1 }); noteGoing(); noted();
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: p.consent.version, words: job.agree && job.agree.all || allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
-      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); p.going = run(p); firstTime(p); return true;
+      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); firstTime(p); p.going = run(p); return true;
     }
     // the very first one: its panel opens with the small private screen while we start, so the choice is there before the form is filled in
-    function firstTime(p) { if (!K.privateBox || p.consent || privGone) return; (meState === 'ok' ? Promise.resolve() : readMe()).then(function () { if (privAsks() && mines[p.id] === p && !p.why && !view) { if (o.quiet) o.quiet(/^We\u2019re on it/); open(p.id); } }, function () {}); }
+    function firstTime(p) { if (!K.privateBox || p.consent || privGone) return; p.first = (meState === 'ok' ? Promise.resolve() : readMe()).then(function () { if (privAsks() && mines[p.id] === p && !p.why && !view) { if (o.quiet) o.quiet(/^We\u2019re on it/); open(p.id); } }, function () {}); }
     async function run(p) {
       var id = p.id, job = p.job;
       try {
@@ -334,8 +334,11 @@
       if (mines[p.id] !== p) return; if (/^closing$/.test(e.message)) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; return paint(); }
       if (p.posted && !/signed-out/.test(e.message)) { p.unsure = 3; paint(); if (p.out) return; if (asking) await asking; return look(); } p.reason = /signed-out/.test(e.message) ? 'link' : /^(resume|title)$/.test(e.message) ? e.message : e.message === 'no file' ? 'resume' : lost(e) ? 'offline' : 'server'; p.why = /^(link|resume|title)$/.test(p.reason) ? NO[p.reason] : e.message === 'letter' ? 'We could not open your cover letter. Nothing was sent.' : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint();
     }
+    // the four optional questions stand on the screen: the form waits for them, so it is filled in once. Not longer than two minutes, and not when they close it
+    async function forPriv(p) { await p.first; for (var i = 0; i < 480 && !p.consent && !p.out && mines[p.id] === p && view === 'apply' && now === p.id && privAsks(); i++) await new Promise(function (ok) { setTimeout(ok, 250); }); }
     async function handOver(p) {
       try {
+        await forPriv(p); if (mines[p.id] !== p) return;
         var job = p.job, no, r; if (p.out) return; if (root.navigator.onLine === false) throw new TypeError('offline'); for (var i = 0; ; i++) {
         p.posted = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, letter: p.letter || undefined, answers: job.answers && job.answers.length ? job.answers : undefined, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), nameOk: typeof job.nameOk === 'string' ? job.nameOk : undefined, approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: p.all && allow && allow.all ? p.consent.kind : 'job' }), look: !p.consent || undefined, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: here(p) }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
         if (mines[p.id] !== p || p.out) return; no = (r.refused || [])[0] || (r.ok ? null : r);
@@ -450,7 +453,7 @@
     function route() {
       var h = root.location.hash, m = /^#apply\/([\w-]+)$/.exec(h), to = m ? 'apply' : h === '#answers' ? 'answers' : ''; if (to === view && (!m || m[1] === now)) return;
       report(); if (to && !view) { y = root.scrollY; focusBack = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key; }
-      if (to) { if (to === 'answers') o.view.classList.remove('pn', 'pn--in'); view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^Added: /); return to === 'answers' ? answers(true) : page(true); }
+      if (to) { if (to === 'answers') o.view.classList.remove('pn', 'pn--in'); view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^(Added: |We\u2019re on it)/); return to === 'answers' ? answers(true) : page(true); }
       view = ''; now = ''; form = null; if (/^(apply|answers)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#(feed|jobs)|^$/.test(h) && !side()) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
       var b = focusBack && document.querySelector('[data-key="' + focusBack + '"]'); if (b) b.focus({ preventScroll: true });
     }
@@ -696,8 +699,8 @@
       go_ = button('submit-btn', 'Go on', function () {
         privGone = true; me = Object.assign({ profile: {}, yes: null }, me, { facts: Object.assign({}, me && me.facts, f), picked: true }); var mine = {}; K.FOUR.concat('hispanic').forEach(function (k) { if (f[k] !== undefined) mine[k] = f[k]; });
         chain = chain.then(readMe).then(function () { me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, mine); me.picked = true; return o.calls.saveMe(me); }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { o.say('Your choices were not saved. They stay empty on forms. You can set them in My answers.', null, true); });
-        // chosen after this form was filled in: once more, with it. "Prefer not to say" and left empty are the same answer
-        if (card(now) && K.FOUR.some(function (k) { return f[k] !== 'decline'; })) { privRedo = now; var id_ = now; chain.then(function () { soon(); var x = card(id_); if (x && state(x) === 'check' && privRedo === id_) { privRedo = ''; o.say('We add your choices to this form. It takes a moment.'); again(x); } }); }
+        // chosen after this form was filled in: once more, with it
+        if (card(now) || mines[now] && mines[now].posted) { privRedo = now; var id_ = now; chain.then(function () { soon(); var x = card(id_); if (x && state(x) === 'check' && privRedo === id_) { privRedo = ''; o.say('We add your choices to this form. It takes a moment.'); again(x); } }); }
         o.view.dataset.key = ''; shown = ''; paint(); page(true);
       }, 'private'); add(c, add(el('div', 'jf-acts'), go_));
     }
