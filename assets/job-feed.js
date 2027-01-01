@@ -417,6 +417,7 @@
     function dayWords(l) {
       var d = l.day, left = Math.max(0, l.free - d.opened); if (!left) return 'You opened your ' + l.free + ' free jobs for today. New ones come tomorrow.';
       if (d.late) return 'You have used your 3 searches for today, so these are from the one before. New ones come tomorrow.';
+      if (sideOf(l) === 'all' && kindOf(l) === null && l.jobs.filter(function (j) { return !j.opened; }).length < Math.min(left, l.more)) return 'These are your free jobs for today. New ones come tomorrow.';      // some were applied to, and there is nothing to put in their place today
       return 'Free: open ' + l.free + ' jobs a day. ' + (d.opened ? left + ' left today.' : 'Searching again changes the ones you have not opened.');
     }
     // the jobs they do not get today: our server sends the title, the match and the distance, and nothing else. Then how many there are, and one button
