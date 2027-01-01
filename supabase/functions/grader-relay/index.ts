@@ -80,6 +80,8 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({ mode: body.mode, email: body.email, grade: body.grade, resume: body.resume,
         ...(ft ? { ft } : {}),
+        // the box for tips (01-01): false = only the report. Left out = a page opened before the box existed.
+        ...(typeof body.tips === "boolean" ? { tips: body.tips } : {}),
         ...(body.test_run ? { test_run: body.test_run } : {}) }),
       signal: AbortSignal.timeout(58_000),
     });

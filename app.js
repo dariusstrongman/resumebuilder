@@ -925,10 +925,12 @@ function graderSelfHtml(view) {
         + '<form class="grader-email-form" novalidate onsubmit="openWithEmail(event); return false;">'
           + '<label class="grader-label" for="graderEmailInput">Email address</label>'
           + '<div class="grader-email-field"><input type="text" inputmode="email" id="graderEmailInput" placeholder="you@email.com" required autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="graderEmailNote"></div>'
+          // Never ticked for them: the report goes out either way, the tips only with the box (lead_tips_patch.py keeps to it).
+          + '<label class="grader-tips"><input type="checkbox" id="graderTips"><span>Also send me up to three tips</span></label>'
           + '<button type="submit" class="submit-btn" id="graderEmailBtn"><span class="submit-btn__label">Show me how to fix it myself</span></button>'
         + '</form>'
         // What we keep: exactly what the email workflow stores (privacy.html says the same).
-        + '<p class="grader-email-note" id="graderEmailNote">One email with your report, then up to three tips. Unsubscribe anytime. For the tips we keep ' + (view.fix ? 'one line, its fix and ' : '') + 'up to 4 of the problems, for 10 days at most. We keep your email and score until you ask us to delete them.</p>'
+        + '<p class="grader-email-note" id="graderEmailNote">You get one email with your report. If you tick the box for tips, we also keep ' + (view.fix ? 'one line, its fix and ' : '') + 'up to 4 of the problems, for 10 days at most, and you can unsubscribe anytime. We keep your email and score until you ask us to delete them.</p>'
     + '</section>';
 }
 // ---- who is not asked: a signed-in person, someone who opened it before in this browser, a re-grade from our own email
@@ -1185,19 +1187,20 @@ function openWithEmail(e) {
     input.value = input.value.trim();
     if (window.ATSEmail ? !window.ATSEmail.validateField(input) : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(input.value)) { input.focus(); return; }
     var email = input.value;
+    var box = document.getElementById('graderTips'), tips = !!box && box.checked; // read before the form makes room for the fixes
     openGraderFixes('email');
-    sendGraderReport(email);
+    sendGraderReport(email, tips);
 }
 function graderOfferCopy() {
     var email = window._graderView.member.email;
-    if (email) graderSentLine('Want it in your inbox too? One email, then up to three tips. Unsubscribe anytime.', 'Email me a copy', function() {
+    if (email) graderSentLine('Want it in your inbox too? We send this one email.', 'Email me a copy', function() {
         sendGraderReport(email);
         document.getElementById('graderListHead').focus({ preventScroll: true });
     });
 }
-function sendGraderReport(email) {
+function sendGraderReport(email, tips) {
     var grade = window._graderLastResult, view = window._graderView, band = graderScoreBand(Number(grade.score));
-    var body = { mode: 'grade-email', email: email, grade: graderReport(grade), resume: window._graderResumeText || '' };
+    var body = { mode: 'grade-email', email: email, grade: graderReport(grade), resume: window._graderResumeText || '', tips: tips === true };
     var so = window.SelfOperate;
     var ft = so && typeof so.firstTouch === 'function' ? so.firstTouch() : null;
     if (ft) body.ft = ft;
@@ -1205,7 +1208,7 @@ function sendGraderReport(email) {
     function failed() {
         say('We could not email the copy. Every fix is open here, so you have it all.', 'Try again', function() {
             document.getElementById('graderListHead').focus({ preventScroll: true });
-            sendGraderReport(email);
+            sendGraderReport(email, tips);
         });
         track('grader_email_failed', { variant: GRADER_EMAIL_VARIANT, score_band: band });
     }

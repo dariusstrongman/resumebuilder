@@ -134,6 +134,8 @@
 .grader-email-field input{height:50px;font-size:16px}
 .grader-self .submit-btn{justify-content:center;background:var(--field);color:#fff;box-shadow:none}
 .grader-email-form .submit-btn{margin-top:10px}
+.grader-tips{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:16px;color:var(--ink);cursor:pointer}
+.grader-tips input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--field)}
 .grader-email-form .email-feedback{margin-top:8px;font-size:15px}
 .grader-ways .grader-email-note{margin-top:12px;font-size:14px;line-height:1.45}
 .grader-reset-wrap{text-align:center;margin-top:28px}
