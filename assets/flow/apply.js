@@ -681,7 +681,7 @@
     /** "Did you work here before?" as we looked it up. It stands on its own, says where it is from, and the other answer is one tap: then the form is filled in once more with it. */
     function guessed(x, c, rows) {
       var k = knows_[x.id], w = k && k.worked, d = draft(x); if (!w || w.is === 'maybe') return; rows.slice().forEach(function (r) {
-        if (K.topic(r[0]) !== 'worked' || (w.is === 'no' ? !/^no\b/i : !/^yes\b/i).test(r[1])) return; rows.splice(rows.indexOf(r), 1); var id = 'apw' + rows.length, box = add(el('div', 'ap-q'), el('p', 'ap-q__w', r[0]), el('p', 'ap-from', w.is === 'no' ? 'Not on any of your resumes' : 'From your resume: ' + w.at)); box.firstChild.id = id;
+        if (K.topic(r[0]) !== 'worked' || !(w.is === 'no' ? /^no\b/i : /^yes\b/i).test(r[1])) return; rows.splice(rows.indexOf(r), 1); var id = 'apw' + rows.length, box = add(el('div', 'ap-q'), el('p', 'ap-q__w', r[0]), el('p', 'ap-from', w.is === 'no' ? 'Not on any of your resumes' : 'From your resume: ' + w.at)); box.firstChild.id = id;
         box.append(big(['Yes', 'No'], w.is === 'no' ? 'No' : 'Yes', function (v) { if (/^yes/i.test(r[1]) === (v === 'Yes') || d.redo) return; d.redo = 1; delete sheets[x.id]; o.say('Changed to ' + v + '. We fill their form in again with it.'); again(x, false, { ask: r[0], answer: v }); }, id));
         var at = c.querySelector('[data-group=done]'); if (!at) { at = add(el('section', 'ap-sheet'), el('h2', '', 'Filled in for you'), el('p', 'ap-why', 'Change what is not right.')); at.dataset.group = 'done'; var ag = c.querySelector('[data-group=agree]'); if (ag) ag.before(at); else c.append(at); } at.append(box);
       });
