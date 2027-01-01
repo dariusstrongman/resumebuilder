@@ -22,7 +22,9 @@ const ok = (name, good, seen) => { count++; if (!good) { bad++; console.log('FAI
   ok('makes no request of its own', !/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|supabase/.test(mine));
   ok('never writes HTML', !/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(mine));
   ok('no em dash in the words', !/'[^'\n]*\u2014[^'\n]*'/.test(mine.replace(/\[[^\]\n]*\]/g, '')));
-  ok('what the pages promise is still what this says', /Without Pro, files are deleted 30 days after they\u2019re saved/.test(readFileSync(join(ROOT, 'account.html'), 'utf8')) && /After Pro ends, files older than 30 days are deleted/.test(readFileSync(join(ROOT, 'privacy.html'), 'utf8')) && /KEEP_DAYS = 30/.test(mine));
+  ok('what the pages promise is still what this says', /Your saved resumes stay until you delete them\. Without Pro, their PDF and Word files are deleted after 30 days\./.test(readFileSync(join(ROOT, 'account.html'), 'utf8')) && /until you delete them or close your account\. Without Pro, their PDF and Word files are deleted after 30 days\./.test(readFileSync(join(ROOT, 'privacy.html'), 'utf8')) && /KEEP_DAYS = 30/.test(mine));
+  // 01-01: a saved resume is free, so no page sells it with Pro. Pro keeps the files
+  const sold = ['index', 'pricing', 'pro', 'help', 'contact', 'terms', 'ats', 'success', 'account', 'pay-once-resume-tools', 'vs-teal'].filter((p) => /resume history|saved history|Every resume saved|Pro saves (your|them)/i.test(readFileSync(join(ROOT, p + '.html'), 'utf8'))); ok('no page sells saved resumes with Pro', !sold.length && !/Every resume saved|Pro saves/.test(src + readFileSync(join(ROOT, 'assets/plan-page.js'), 'utf8')), sold);
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
@@ -72,7 +74,7 @@ async function run(name, width, lane) {
   const say = async (what, run) => { try { await run(); } catch (e) { ok(at + what, false, e.message.slice(-380)); } };
 
   await say('none', async () => {
-    await open('n=0'); ok(at + 'one first step when there is nothing', await t.js(`document.querySelectorAll('.svr a, .svr button:not([hidden])').length === 1 && document.querySelector('.svr-empty a').getAttribute('href') === '/tailor/'`)); await well('none');
+    await open('n=0'); ok(at + 'one first step when there is nothing, and one quiet link to the free builder', await t.js(`document.querySelectorAll('.svr a, .svr button:not([hidden])').length === 2 && document.querySelector('.svr-empty a').getAttribute('href') === '/tailor/' && document.querySelector('.svr-empty__note a').getAttribute('href') === '/builder/'`)); await well('none');
   });
   await say('one', async () => { await open('n=1'); ok(at + 'one: no Select, no search', await t.js(`!document.querySelector('[data-act=pick]') && document.querySelector('.svr-find').hidden`) && await rows() === 1); await well('one'); });
   await say('names', async () => {
