@@ -34,17 +34,17 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await page.goto(base + '/resume-grader.html', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     window._graderResumeText = 'Jordan Avery\nEngineer\nBuilt things.';
-    renderGraderResult({ score: 71, issues: [], strengths: [], summary: 'ok', categories: {} });
+    renderGraderResult({ score: 71, issues: ['Dates are missing on two jobs', 'Skills are too general'], strengths: [], summary: 'ok', categories: {} });
   });
   const input = page.locator('#graderEmailInput'); await input.waitFor({ timeout: 8000 });
   await input.fill('someone@gmail.com');
   const horiz = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   ok(horiz, w + ' no sideways scroll');
   await page.locator('#graderEmailBtn').click();
-  await page.locator('.grader-email-success').waitFor({ timeout: 8000 });
+  await page.locator('#graderSent', { hasText: 'We sent a copy' }).waitFor({ timeout: 8000 });
   ok(seen.length === 1 && seen[0].mode === 'grade-email' && seen[0].email === 'someone@gmail.com' && seen[0].resume.startsWith('Jordan'), w + ' report posted once to the relay with the right body');
   ok(direct === 0, w + ' nothing went straight to n8n');
-  ok((await page.locator('.grader-email-success').innerText()).includes('Sent'), w + ' success message shown');
+  ok((await page.locator('#graderSent').innerText()).includes('We sent a copy to someone@gmail.com'), w + ' success message shown');
   await page.close();
 }
 await browser.close(); srv.close();
