@@ -13,6 +13,8 @@ create table if not exists public.job_feed_settings (
 insert into public.job_feed_settings default values on conflict do nothing;
 -- (12-31) Every job is open to a free account. These three only stop somebody from copying the whole list; a person looking for work never meets them. free_per_day above is read only by the code before this (3 a day).
 alter table public.job_feed_settings add column if not exists opens_per_day int not null default 100, add column if not exists searches_per_day int not null default 30, add column if not exists pages_per_day int not null default 400;
+-- (01-01) How many open jobs our server can apply to, in the whole list: counted once after each load (job_feed_loaded), so no page types that number by hand.
+alter table public.job_feed_settings add column if not exists can_apply int;
 
 -- US towns and ZIP codes with their middle point (US Census Gazetteer 2024, public domain). Filled from supabase/seed/us_places.csv.
 create table if not exists public.job_feed_places (
@@ -157,15 +159,17 @@ end $$;
 drop function if exists public.job_feed_pool(uuid, int, int); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean, bigint[]);
 -- Can our own server apply to this job for a Pro member? Only on Greenhouse so far, by the address a person applies at: the same rule as greenhouse() in assets/apply.js.
 create or replace function public.job_feed_ours(url text, apply_url text) returns boolean language sql immutable set search_path = public as $$ select coalesce(apply_url, url) ~ '^https://(job-boards|boards)\.greenhouse\.io/[A-Za-z0-9_-]+/jobs/[0-9]+/?([?#]|$)' $$;
+-- p_first: the jobs our server can apply to stand first inside each step (Pro, best match).
+drop function if exists public.job_feed_pool(uuid, int, int, text, boolean, bigint[], boolean);
 -- p_apply: null, nothing about it. false: 'apply' counts the jobs our server can apply to. true: only those.
 -- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
-create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}', p_apply boolean default null) returns jsonb language sql stable set search_path = public as $$
-  with q as materialized (select x.*, p_apply is not null and exists (select 1 from job_feed_jobs j where j.id = x.id and job_feed_ours(j.url, j.apply_url)) as ours from job_feed_fit(p_user, p_not) x), a as materialized (select * from q where p_apply is not true or ours), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
+create or replace function public.job_feed_pool(p_user uuid, p_max int, p_skip int default 0, p_where text default 'all', p_mix boolean default false, p_not bigint[] default '{}', p_apply boolean default null, p_first boolean default false) returns jsonb language sql stable set search_path = public as $$
+  with q as materialized (select x.*, p_apply is not null and exists (select 1 from job_feed_jobs j where j.id = x.id and job_feed_ours(j.url, j.apply_url)) as ours from job_feed_fit(p_user, p_not) x), a as materialized (select * from q where p_apply is not true or ours), f as materialized (select a.*, case when p_mix then row_number() over (partition by a.step, a.remote, a.ours order by a.posted desc nulls last, a.id) else 0 end as turn from a where p_where = 'all' or a.remote = (p_where = 'remote'))
   select jsonb_build_object('total', (select count(*) from f), 'near', (select count(*) from f where step = 2), 'far', (select count(*) from f where step > 2),
     'counts', (select jsonb_build_object('all', count(*), 'near', count(*) filter (where not a.remote), 'remote', count(*) filter (where a.remote)) from a),
     'apply', case when p_apply is not null then (select count(*) from q where ours and (p_where = 'all' or remote = (p_where = 'remote'))) end,
-    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
-      from (select * from f order by step, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
+    'jobs', coalesce((select jsonb_agg(to_jsonb(x) || jsonb_build_object('step', f.step) order by f.step, (p_first and f.ours) desc, f.turn, f.posted desc nulls last, f.id)      -- named one by one: the long posting is never even read from the disk
+      from (select * from f order by step, (p_first and ours) desc, turn, posted desc nulls last, id limit p_max offset p_skip) f join job_feed_jobs j on j.id = f.id cross join lateral (select j.id, j.mark, j.title, j.company, j.firm, j.city, j.state, j.lat, j.lon, j.remote, j.pay_min, j.pay_max, j.pay_unit, j.family, j.system, j.url, j.posted, j.needs, j.hard, j.kind, j.shift, j.apply_url, j.closed_at, j.checked_at) x), '[]'))
 $$;
 drop function if exists public.job_feed_jobs_by_id(uuid, bigint[]);
 create or replace function public.job_feed_jobs_by_id(p_user uuid, p_ids bigint[], p_not bigint[] default '{}') returns jsonb language sql stable set search_path = public as $$
@@ -188,7 +192,7 @@ $$;
 -- Who is asking: the switch, the plan, the search, and the newest resumes with their text.
 create or replace function public.job_feed_person(p_user uuid, p_resumes int) returns jsonb language sql stable set search_path = public as $$
   select jsonb_build_object(
-    'on', (select enabled from job_feed_settings), 'free_per_day', (select free_per_day from job_feed_settings), 'loaded_at', (select loaded_at from job_feed_settings),
+    'on', (select enabled from job_feed_settings), 'free_per_day', (select free_per_day from job_feed_settings), 'loaded_at', (select loaded_at from job_feed_settings), 'can_apply', (select can_apply from job_feed_settings),
     'pro', coalesce((select plan in ('pro_monthly', 'pro_yearly') and status = 'active' from subscriptions where user_id = p_user order by created_at desc limit 1), false),
     'prefs', (select to_jsonb(p) - 'user_id' - 'families' from job_feed_prefs p where user_id = p_user),
     'start', (select jsonb_build_object('title', target_role, 'place', target_location, 'pay', target_salary_min) from profiles where id = p_user),
@@ -344,7 +348,7 @@ create or replace function public.job_feed_drop(p_ids bigint[]) returns int lang
   with x as (delete from job_feed_jobs where id = any (p_ids) returning 1) select count(*)::int from x
 $$;
 create or replace function public.job_feed_loaded() returns void language sql set search_path = public as $$
-  update job_feed_settings set loaded_at = now();
+  update job_feed_settings set loaded_at = now(), can_apply = (select count(*) from job_feed_jobs where closed_at is null and job_feed_ours(url, apply_url));
   delete from job_feed_days where day < current_date - 7;
 $$;
 
