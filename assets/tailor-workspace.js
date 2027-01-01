@@ -37,7 +37,7 @@ let longCareer = false;
 function drawLength() {
   const two = pages.value === '2';
   lengthNow.textContent = two ? 'Up to 2 pages' : '1 page, highly recommended';
-  select('[data-length-why]').textContent = two ? 'Room for your older jobs. If it all fits on 1 page, we’ll keep it to 1.' : 'Your best work, up front.';
+  select('[data-length-why]').textContent = two ? 'Only if you need it.' : 'Your best work, up front.';
   lengthNow.closest('.go__one').classList.toggle('is-two', two);
   lengthOther.textContent = two ? 'Back to 1 page' : 'Need 2 pages?';
   lengthOther.hidden = !longCareer;
