@@ -35,8 +35,8 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '1231flash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231rest', 'settings-page.js': '1231rest', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231free', 'job-feed.css': '1231free', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231free', 'settings-page.js': '1231free', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -980,7 +980,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // In the place of the list, until there is a job, every step is done, or the person hides them.
     function stepsOn() { return store.loaded && !totalSessionsR.error && !lettersR.error && !builderR.error && !stepsOff() && !jobStore.jobs().length && document.getElementById('listPart').hidden && !jobStore.failed && !(planFailed && !isPro); }
     function paintSteps() {
-        var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone(), chosen = !!window.ATS_JOB_FEED && !!user.app_metadata && user.app_metadata.job_feed === true;
+        var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone(), chosen = !!window.ATS_JOB_FEED && (window.ATS_JOB_FEED_FOR === 'everyone' || !!user.app_metadata && user.app_metadata.job_feed === true);
         if (on) done.feed = !!(searchNow && searchNow.title); if (on && chosen && !searchAsked) readSearch();
         if (on && done.grade && done.tailor && done.letter) { setStepsOff(true); on = false; }
         part.hidden = !on; document.getElementById('jobsHome').classList.toggle('is-new', on);
@@ -1093,7 +1093,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
     // Chosen accounts first. The mark job_feed is in the part of an account that only our server key can write (app_metadata), and it came with the
     // sign-in check above, so nobody else's page loads or asks anything. It only decides who asks: the job server reads the same mark itself and answers no one else.
-    if (!window.ATS_JOB_FEED || !(user.app_metadata && user.app_metadata.job_feed === true)) { try { localStorage.removeItem('atsJobFeed'); } catch (e) {} if (document.documentElement.hasAttribute('data-feed')) { document.documentElement.removeAttribute('data-feed'); window.ATSDashTabs.again(); } }
+    if (!window.ATS_JOB_FEED || !(window.ATS_JOB_FEED_FOR === 'everyone' || user.app_metadata && user.app_metadata.job_feed === true)) { try { localStorage.removeItem('atsJobFeed'); } catch (e) {} if (document.documentElement.hasAttribute('data-feed')) { document.documentElement.removeAttribute('data-feed'); window.ATSDashTabs.again(); } }
     else (async function() {
         var root = document.documentElement, was = root.hasAttribute('data-feed'), feed = null;
         async function ask(body) {
