@@ -174,7 +174,7 @@
                   });
                   // Data that never comes: say so, keep the skeleton, never show made-up numbers.
                   window.ATSDashStuck = function () { clearTimeout(window.ATSDashSlow); var d = document.getElementById('dashboard'), off = navigator.onLine === false; if (!d.classList.contains('is-loading')) return; d.classList.add('is-stuck'); document.getElementById('loadProblemWords').innerHTML = off ? '<strong>You are offline.</strong> Your account opens by itself when the internet is back.' : '<strong>Your account is taking too long to load.</strong> Check your connection and try again.'; };
-                  window.ATSDashSlow = setTimeout(window.ATSDashStuck, 12000);
+                  window.ATSDashSlow = setTimeout(window.ATSDashStuck, 12000); if (location.hash) root.setAttribute('data-asked', ''); try { if (root.hasAttribute('data-day') || localStorage.getItem('atsBare') === '1') root.setAttribute('data-bare', ''); if (root.hasAttribute('data-day') || localStorage.getItem('atsNoRes') === '1') root.setAttribute('data-nores', ''); } catch (e) {}      // data-bare, data-nores: most likely no application and no resume yet, until the lists are in. The line under the title takes no room then, so nothing jumps (assets/phone.css)
                   // Slow: after 4 seconds one line says that it is still coming. Offline: the bar says so, on every page and width, and it goes away by itself. What could not open at all opens when the line is back.
                   setTimeout(function () { var d = document.getElementById('dashboard'), s = document.getElementById('loadingState'); if (!d.classList.contains('is-loading')) return; s.textContent = 'Still loading. This can take a few seconds.'; root.setAttribute('data-slow', ''); }, 4000);
                   function line() { var off = navigator.onLine === false, tag = document.getElementById('offTag'); root.toggleAttribute('data-offline', off); tag.textContent = off ? 'You are offline' : ''; if (document.getElementById('dashboard').classList.contains('is-stuck') && !off) location.reload(); else if (off && document.getElementById('dashboard').classList.contains('is-loading')) window.ATSDashStuck(); }
@@ -512,7 +512,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/apps-board.js?v=1231week"></script>
 <script src="/assets/plan-page.js?v=1231j0341"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231week"></script>
+<script src="/assets/jobs-page.js?v=1231phone"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -872,7 +872,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     document.getElementById('goneSend').addEventListener('click', function() { pictures.clear(); });      // Delete my account
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
-        document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? '' : 'Open one, change it, or use it for another job.';
+        document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? '' : 'Open one, change it, or use it for another job.'; if (n || store.loaded) { document.documentElement.removeAttribute('data-nores'); try { localStorage.setItem('atsNoRes', n ? '0' : '1'); } catch (e) {} }
         document.getElementById('resumesNew').hidden = !n; window.ATSDashTabs.many(store.loaded ? store.rows.length > 7 : null, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
     }
     function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits : '$1 for each job'; }
