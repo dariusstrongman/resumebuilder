@@ -23,7 +23,7 @@ function jobOf(text, id) {
   const a = id && w.t.applications.find((x) => x.id === id); if (a) return { title: clean(a.role), company: clean(a.company), needs: needsOf(text || a.posting_text) };
   const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
 }
-const needsOf = (t) => (String(t || '').split(/requirements/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years/.test(x)).slice(0, 6);
+const needsOf = (t) => (String(t || '').split(/requirements:?/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years/.test(x)).slice(0, 6);
 function resumeOf(j) {
   const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, '');
   return ['**Jordan Sample**', j.title, 'Dallas, TX | 214-555-0142 | sample.person@example.com', '', 'PROFESSIONAL SUMMARY',
