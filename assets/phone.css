@@ -28,7 +28,7 @@ html[data-slow] .dash:has(.is-loading:not(.is-stuck)) #loadingState{position:fix
 @media (min-width:641px) and (max-width:860px){
   /* Applications: two cards in a row. A lone card, and the last of an odd number, takes the whole row */
   .bd__c:not(.bd__c--saved) .bd__l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.bd__c:not(.bd__c--saved) .bd__l>:last-child:nth-child(odd){grid-column:1/-1}
-  .bd__c:not(.bd__c--saved) .bc:not(.is-slim){display:flex;flex-direction:column}.bc__do{margin-top:auto;padding-top:9px}
+  .bd__c:not(.bd__c--saved) .bc:not(.is-slim){display:flex;flex-direction:column}.bd__c:not(.bd__c--saved) .bc:not(.is-slim)>:is(.bc__chip,.bc__tag){align-self:flex-start}.bc__do{margin-top:auto;padding-top:9px}
   .bd-past__l{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* one application takes the whole screen: its lines stay as short as on a phone */
   html[data-view=apply] #applyHost>*,html[data-view=panel] #jobPanel>*{width:auto;padding-inline:max(24px,calc(50vw - 300px))!important}
