@@ -238,7 +238,7 @@ export function Journey({
   });
   const [skill, setSkill] = useState("");
   const [error, setError] = useState("");
-  const hasInitialChoice = Boolean(
+  const hasInitialChoice = store.kept?.(initial.id) !== false && Boolean(
     initial.hasSavedChanges ||
     initial.journey?.experience ||
     initial.journey?.source,
@@ -285,8 +285,11 @@ export function Journey({
         ...current,
       });
       setError("");
-      savedChange.current = true;
-      setStatus(store.status?.() || "Saved on this device");
+      // Nothing written yet: nothing was saved, and nothing says so.
+      savedChange.current = store.kept?.(initial.id) !== false;
+      setStatus(
+        savedChange.current ? store.status?.() || "Saved on this device" : "",
+      );
       return true;
     } catch {
       setError(

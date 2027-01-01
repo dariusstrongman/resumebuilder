@@ -132,9 +132,17 @@
   function chunks(a, n) { var out = []; for (var i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; }
 
   /* One query for the member's saved resumes (no text columns, so it stays small): rows newest first + the true count. */
+  /* An empty resume never shows: until 01-01 the Builder saved one as soon as it was opened. It has no words at all, and it is left out of the rows and
+     of the count. That it is empty is only asked beside the list: no answer within 4 seconds, or an error, and the list shows all there is. Nothing is deleted. */
   function fetchList(sb, userId) {
-    return sb.from('resumes').select(META, { count: 'exact' }).eq('user_id', userId)
+    var list = sb.from('resumes').select(META, { count: 'exact' }).eq('user_id', userId)
       .order('created_at', { ascending: false }).limit(MAX_ROWS);
+    var none = Promise.race([Promise.resolve(sb.from('resumes').select('id').eq('user_id', userId).not('builder_json', 'is', null).eq('tailored_resume_text', '').limit(MAX_ROWS)), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () {});
+    return Promise.all([list, none]).then(function (a) {
+      var r = a[0], bare = {}, left; if (!r || r.error || !r.data || !a[1] || a[1].error || !(a[1].data || []).length) return r;
+      a[1].data.forEach(function (x) { bare[x.id] = true; }); left = r.data.filter(function (x) { return !bare[x.id]; });
+      return Object.assign({}, r, { data: left, count: r.count == null ? r.count : Math.max(left.length, r.count - a[1].data.length) });
+    });
   }
 
   function createStore(sb, user, first) {
@@ -617,7 +625,7 @@
   function fileLine(r, plan) {
     var made = new Date(r.created_at).getTime(); if (!plan || /^pro/i.test(plan) || isNaN(made)) return '';
     var left = made + KEEP_DAYS * DAY - Date.now(); if (left <= 0 || left > SOON_DAYS * DAY) return '';
-    return 'The stored file is deleted after ' + day(made + KEEP_DAYS * DAY) + '. The resume stays here, and you can still download it.';
+    return 'Without Pro, its PDF and Word files are deleted after ' + day(made + KEEP_DAYS * DAY) + '. The resume stays until you delete it.';
   }
 
   /* ---- the words in the look of the file: name and job title centred, ruled headings, black on white, as on the approved page (12-31) ---- */
@@ -816,7 +824,7 @@
     function firstStep() {
       var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Upload my resume'); go.href = '/tailor/';
       words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Upload your resume and add the job posting. You get a PDF and a Word file made for that job.'), go);
-      if (str(o.plan) && !/^pro/i.test(str(o.plan))) words.append(el('p', 'svr-empty__note', '$1 resumes arrive by email. Pro saves them here too.'));
+      var free = el('p', 'svr-empty__note', 'No resume yet? '), make = el('a', '', 'Build one free'); make.href = '/builder/'; free.append(make); words.append(free);      // the free builder, for who has nothing to upload
       e.append(words, picture('', true)); return e;
     }
     function draw() {
