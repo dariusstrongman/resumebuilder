@@ -109,13 +109,14 @@ function finish(c) {      // the order is paid: make the resume once, save it, t
   w.t.resumes.push(row); w.t.resumego_sessions.push({ id: randomUUID(), user_id: me, status: 'complete', stripe_session_id: c.id || 'PRO:' + row.id, result_resume_id: row.id, created_at: at() }); const a = o.job_id && w.t.applications.find((x) => x.id === o.job_id); if (a) a.resume_id = row.id;
   return c.done = { ...files(row), resume_id: row.id, email: o.user_email || w.user.email, ats_report: undefined };
 }
-const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const again = new Map(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function order(b, to) {
   const ok = (body) => ({ body });
   if (/export/.test(to)) { const t = b.resume_text || b.text || (w.t.resumes.find((r) => r.id === b.resume_id) || {}).tailored_resume_text || ''; return ok({ ok: true, resume_pdf_base64: b64(paper(t)), resume_docx_base64: b64(docx(t)), pages: 1 }); }
   if (b.mode === 'tailor') {
     const pack = b.promo_code && w.t.resumego_packs.find((p) => p.code === b.promo_code && p.uses_remaining > 0);
-    if (!pack && !pro()) return buy({ kind: 'tailor', order: b }); await wait(5000); if (pack) pack.uses_remaining--; const out = finish({ order: b }); if (b.result_ticket) tickets.set(b.result_ticket, out); return ok(pack ? { ...out, pack_code: pack.code, pack_uses_remaining: pack.uses_remaining } : out);
+    if (!pack && !pro()) return buy({ kind: 'tailor', order: b }); const key = [me, b.resume, b.job_posting, !!b.include_cover_letter].join('|'), had = again.get(key); if (had && Date.now() - had.at < 3e5) { await wait(Math.max(0, had.at + 5000 - Date.now())); return ok(had.out || { pending: true }); } const mine = { at: Date.now(), out: null }; again.set(key, mine);      // the same order sent again within five minutes gets the first answer, as on the live server
+    await wait(5000); if (pack) pack.uses_remaining--; const out = mine.out = finish({ order: b }); if (b.result_ticket) tickets.set(b.result_ticket, out); return ok(pack ? { ...out, pack_code: pack.code, pack_uses_remaining: pack.uses_remaining } : out);
   }
   if (b.mode === 'tailor_result') return ok(tickets.get(b.result_ticket) || { pending: true });
   if (b.mode === 'fulfill') { const c = carts.get(b.session_id); if (!c || !c.paid) return ok({ error: 'This order was not paid.' }); return ok(Date.now() - c.paid < 5000 ? { processing: true } : finish(c)); }
