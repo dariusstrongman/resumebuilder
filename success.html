@@ -387,7 +387,7 @@
         var id = ++readId;
         reading(true);
         needStatus.textContent = 'Reading your resume\u2026';
-        import('/assets/tailor-resume-file.js?v=1231read').then(function(m) { return m.readResume(picked); }).then(function(r) {
+        import('/assets/tailor-resume-file.js?v=1231blocked').then(function(m) { return m.readResume(picked); }).then(function(r) {
             if (id !== readId) return;
             reading(false);
             needText.value = r.text.slice(0, 50000);
