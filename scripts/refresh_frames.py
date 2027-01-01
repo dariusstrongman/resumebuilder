@@ -76,7 +76,7 @@ def record(pw_browser, base, path, state, width, net, dark=False):
         if state in ("draft", "indraft"):
             if page.query_selector("#go-cv"):
                 page.click("[data-cv-swap]"); page.fill("#go-cv", RESUME); page.click("[data-save-text]"); page.fill("#go-job", JOB); page.fill("#userEmail", "pat@example.com")
-                if state == "indraft": page.click("[data-choice=cleanup]"); page.click("#coverLetterWrap"); page.select_option("#go-pages", "2")
+                if state == "indraft": page.click("[data-choice=cleanup]"); page.click("#coverLetterWrap"); page.evaluate("()=>{const s=document.querySelector('#go-pages');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))}")
             elif page.query_selector("#resumeText"):
                 page.click('[data-tab="paste"]'); page.fill("#resumeText", RESUME); page.fill("#jobText", JOB); page.fill("#userEmail", "pat@example.com")
             page.wait_for_timeout(600); page.evaluate("()=>{document.activeElement&&document.activeElement.blur();scrollTo(0,0)}")
