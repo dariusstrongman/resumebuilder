@@ -1,14 +1,8 @@
-/* assets/dash-plan.css (12-30): the title over Applications, Resumes, Plan and Settings, the first steps and the empty Resumes page. After account.css.
+/* assets/dash-plan.css (12-30): the title over Applications, Resumes, Plan and Settings, and the empty Resumes page. After account.css.
    The Plan and Settings tabs themselves: assets/glide-account.css. */
 .page-h{min-width:0}.dash .page-h h1{margin:0;font:600 34px/44px var(--f-disp);letter-spacing:-.015em}.page-h h1:focus{outline:none}.page-h p{margin:2px 0 0;max-width:62ch;color:var(--ink-2);font-size:16.5px;line-height:1.5}
 @media (max-width:640px){.dash .page-h h1{font-size:30px;line-height:38px}.page-h{padding:0 4px}}
 
-/* the first steps: the next one stands out, the others wait */
-.step--next{flex-wrap:wrap;margin:14px 0 6px;padding:22px 22px!important;border:0!important;border-radius:var(--r-md);background:var(--tint)}.step--next+.step{border-top:0!important}.step--next .step__mark{border-color:var(--field);background:var(--field);color:#fff}.step--next .step__text strong{font:600 23px/1.25 var(--f-disp)}.step--next .step__text span{font-size:16px}.step--next .btn{min-width:190px}
-@media (max-width:640px){.step--next .btn{width:100%}}
 .dash .acc-panel a.btn.btn--main{color:var(--act-ink)}.dash .acc-panel a.btn.btn--bad{color:#fff}
-/* a brand-new person: the first step is the page, adding a job by hand waits under it, and nothing is sold yet */
-.jobs-home.is-new #proLine{display:none}.jobs-home.is-new .add{border-color:transparent}      /* it stands over the edge of the dark band, so it keeps its white ground */
-.dash .jobs-home.is-new .add h2{font:600 16px/48px var(--f-text);letter-spacing:0;color:var(--ink-2)}
 
 

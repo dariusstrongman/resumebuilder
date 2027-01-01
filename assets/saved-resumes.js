@@ -814,10 +814,7 @@
     }
     function show(name, make) { if (state === name) return; state = name; body.replaceChildren(make()); }
     function firstStep() {
-      var e = el('div', 'svr-empty'), words = el('div'), go = el('a', 'svr-btn svr-btn--main', 'Upload my resume'); go.href = '/tailor/';
-      words.append(el('h3', '', 'Tailor your first resume'), el('p', '', 'Upload your resume and add the job posting. You get a PDF and a Word file made for that job.'), go);
-      if (str(o.plan) && !/^pro/i.test(str(o.plan))) words.append(el('p', 'svr-empty__note', '$1 resumes arrive by email. Pro saves them here too.'));
-      e.append(words, picture('', true)); return e;
+      var e = el('div', 'svr-empty svr-empty--none'), go = el('a', 'svr-btn svr-btn--main', 'Make a resume'); go.href = '/tailor/'; e.append(el('h3', '', 'No resumes yet'), go); return e;
     }
     function draw() {
       if (dead) return;
@@ -1064,7 +1061,7 @@
     function act(name, b, e, x, note, row, rename) {
       if (name === 'menu') {
         var m = b.nextElementSibling; shutMenus(m); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); m.classList.remove('is-up', 'is-left'); m.style.cssText = '';
-        if (!m.hidden) { var r_ = b.getBoundingClientRect(), high = m.offsetHeight, up = r_.bottom + high + 12 > root.innerHeight && r_.top - high > 8; if (b.closest('.svr-lines')) m.style.cssText = 'position:fixed;left:auto;bottom:auto;right:' + (document.documentElement.clientWidth - r_.right) + 'px;top:' + Math.max(8, Math.min(up ? r_.top - high - 4 : r_.bottom + 4, root.innerHeight - high - 8)) + 'px'; else { if (up) m.classList.add('is-up'); if (r_.left + r_.width - m.offsetWidth < 8) m.classList.add('is-left'); }
+        if (!m.hidden) { var r_ = b.getBoundingClientRect(), high = m.offsetHeight, foot = document.getElementById('accountTabs'), low = foot && getComputedStyle(foot).position === 'fixed' ? foot.offsetHeight : 0, up = r_.bottom + high + 12 > root.innerHeight - low && r_.top - high > 8; if (b.closest('.svr-lines')) m.style.cssText = 'position:fixed;left:auto;bottom:auto;right:' + (document.documentElement.clientWidth - r_.right) + 'px;top:' + Math.max(8, Math.min(up ? r_.top - high - 4 : r_.bottom + 4, root.innerHeight - high - 8)) + 'px'; else { if (up) m.classList.add('is-up'); if (r_.left + r_.width - m.offsetWidth < 8) m.classList.add('is-left'); }
           m.firstElementChild.focus({ preventScroll: true }); } return;
       }
       shutMenus();

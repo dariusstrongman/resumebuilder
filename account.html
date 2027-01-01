@@ -22,21 +22,21 @@
     <link rel="stylesheet" href="/assets/ats-tokens.css">
     <link rel="stylesheet" href="/assets/dash.css?v=1231dash">
     <link rel="stylesheet" href="/assets/menubar.css">
-    <link rel="stylesheet" href="/assets/account.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
+    <link rel="stylesheet" href="/assets/account.css?v=1231new">
+    <link rel="stylesheet" href="/assets/dash-plan.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231dash"><link rel="stylesheet" href="/assets/apps-board.css?v=1231rest">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=1231new"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231rest">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '1231dash', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '1231flash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231rest', 'settings-page.js': '1231rest', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'job-search.js': '1231new', 'job-search.css': '1231new', 'job-feed.js': '1231stay', 'job-feed.css': '1231flash', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'plan-page.js': '1231new', 'settings-page.js': '1231rest', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -67,6 +67,8 @@
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
       var feed = false; try { var mine = localStorage.getItem('atsJobFeed'); if (mine) { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); t = t.currentSession || t; feed = t.user.id === mine; } } catch (e) {}   // "Jobs for you" was on at this member's last visit (assets/job-feed.js); the server is asked again
       if (feed) d.setAttribute('data-feed', '');
+      // NEW_HERE (12-31): atsDay says whether this member had no resume at the last visit. Until that is known (wait) and while it is so (first) the offer in the bar stays away, and who has the Jobs tab starts there (settled under NEW HERE below). data-first-search: no search was ever saved here, so the Jobs tab waits for its first form and not for a list (assets/job-search.js)
+      d.setAttribute('data-day', 'wait'); d.setAttribute('data-first-search', ''); try { var own = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')), day = JSON.parse(localStorage.getItem('atsDay')); own = (own.currentSession || own).user.id; if (day && day.user === own) { if (day.first === false) d.removeAttribute('data-day'); else d.setAttribute('data-day', 'first'); } if (!d.hasAttribute('data-day') || localStorage.getItem('atsSearch') === own) d.removeAttribute('data-first-search'); } catch (e) {}
       try { var au = localStorage.getItem('atsAutopilot'), who = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); who = who.currentSession || who; if (au && au.split('|')[0] === who.user.id) d.setAttribute('data-auto', ''); } catch (e) {}   // Autopilot was on offer at the last visit
       d.setAttribute('data-tab', api || /^(answers|search|settings|api|privacy)$/.test(h) ? 'settings' : /^(resumes|plan)$/.test(h) ? h : /^autopilot(\/|$)/.test(h) && !/^autopilot\/do\//.test(h) ? 'auto' : feed && (!h || /^feed(\/|$)/.test(h)) ? 'feed' : 'jobs');
       if (/^job\/./.test(h)) d.setAttribute('data-job', '');
@@ -130,7 +132,7 @@
                   }
                   function show(name) {
                     var was = root.getAttribute('data-tab'); if (was === name) return;
-                    fade(was, name); root.setAttribute('data-moved', ''); mark(name);
+                    if (!document.querySelector('#dashboard.is-loading')) { fade(was, name); root.setAttribute('data-moved', ''); } mark(name);      // nothing was there to see yet: nothing fades
                     document.dispatchEvent(new CustomEvent('atshack:tab', { detail: name }));
                   }
                   window.ATSDashTabs = { name: function () { return root.getAttribute('data-tab'); }, hash: function () { var n = root.getAttribute('data-tab'); return n === (root.hasAttribute('data-feed') ? 'feed' : 'jobs') ? '' : '#' + n; }, again: function () { show(fromHash()); },
@@ -181,7 +183,7 @@ document.getElementById('jumpPlace').addEventListener('click',open);
 document.addEventListener('keydown',function(e){if(e.defaultPrevented||e.isComposing||e.repeat)return;var k=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k',s=e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey;if(!k&&!s)return;
 var t=e.target,other=document.querySelector('dialog[open]:not(.jump)')||[].some.call(document.querySelectorAll('.modal,[aria-modal=true]'),function(m){return m.getClientRects().length;});      // another window is open: it goes first
 if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select,[contenteditable]:not([contenteditable=false]),iframe')))return;e.preventDefault();if(!other)open();});})();</script>
-<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
+<div class="nav__act bar__act"><a class="plan-tag" id="planTag" href="#plan" hidden></a><a class="nav__signin nav2__signin" id="navAuthLink" href="/login.html">Sign in</a><script>/* pre-paint (12-11): signed-in visitors never see "Sign in" */(function(){try{var p=JSON.parse(localStorage.getItem("sb-jjiizicwjldusuteffnb-auth-token")||"null");if(!(p&&(p.access_token||(p.currentSession&&p.currentSession.access_token))))return;/* the plan of the last visit has its place from the first paint: the search button beside it does not move (assets/plan-page.js keeps it) */var k=ATSDashTabs.kept('plan'),g=document.getElementById('planTag');if(k&&k.words){g.className=k.cls;g.textContent=k.words;if(k.pro){var i=document.createElement('i');i.textContent='Pro';g.prepend(i,' ');}g.setAttribute('aria-label',k.label);g.dataset.say=k.say;g.hidden=false;}var l=document.getElementById("navAuthLink");if(l){l.textContent="Account";l.href="/account.html";l.setAttribute("data-auth","in");var s=p.currentSession||p,u=s.user||{},w=null;try{w=JSON.parse(localStorage.getItem("atsMe")||"null")}catch(e){}l.setAttribute("data-letter",((w&&w.id===u.id&&w.name||(u.user_metadata||{}).display_name||u.email||"").trim().charAt(0)||"A").toUpperCase());}}catch(e){}})();</script></div>
 </div></header>
 <!-- PLACES outside the pages: the search panel (lane 3, assets/job-search.js), the jump box (lane 1, assets/jump.js), the fireworks (lane 4, assets/good-news.js). Empty and hidden until their file fills them -->
 <div id="searchHost" hidden></div><div id="jumpHost" hidden></div><div id="newsHost" aria-hidden="true" hidden></div>
@@ -228,7 +230,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <!-- JOBS FOR YOU (assets/job-feed.js): hidden unless the server's switch is on -->
             <div class="acc-panel" id="feedView" role="tabpanel" aria-labelledby="tabFeed" tabindex="-1"></div>
 
-            <!-- JOBS TAB (assets/jobs-page.js): Add a job, the board (or the empty page with the first steps); the panel of one card; or the page of one job -->
+            <!-- JOBS TAB (assets/jobs-page.js): Add a job, the board (or the empty page); the panel of one card; or the page of one job -->
             <div class="acc-panel" id="jobsView" role="tabpanel" aria-labelledby="tabJobs" tabindex="-1">
                 <div class="jobs-home" id="jobsHome">
                 <header class="page-h g-head apps-h"><h1>Applications</h1><button type="button" class="job-btn" id="addOpen" aria-expanded="false" aria-controls="addPart" onclick="var p=document.getElementById('addPart');p.hidden=!p.hidden;this.setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden)document.getElementById('addText').focus()">Add a job</button><p id="appsSay">What you applied to and what you saved.</p></header>
@@ -253,17 +255,14 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                         <div id="jobsReal" hidden>
                             
                             <label class="jobs-find" id="jobsFindRow" hidden><svg class="ji" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM20 20l-4.5-4.5"/></svg><span class="visually-hidden">Search your jobs</span><input type="text" id="jobsFind" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Search applications"></label>
-                            <div id="board"></div>
+                            <div class="bd-over" id="boardOver"><div id="board"></div></div>
                             <p class="jobs-none" id="jobsNone" hidden><span id="jobsNoneWords"></span><button type="button" class="jobs-more jobs-more--in" id="jobsShowAll">Show all jobs</button></p>
                             <section class="bd-past" id="jobsPast" aria-labelledby="pastGo" hidden><h2><button type="button" class="bd-past__go" id="pastGo" aria-expanded="false" aria-controls="pastFold"><span class="bd__fan" id="pastFan" aria-hidden="true"></span><b>Past</b> <span class="bd-past__say" id="pastSay"></span></button></h2>
                                 <div class="bd-past__f" id="pastFold"><div><ul class="bd-past__l" id="pastList"></ul><p class="bd-past__note">A job moves here when they say no, or after 30 days without an answer. If they write back, open it and tell us. It moves up again.</p></div></div></section>
                         </div>
                     </div>
                 </section>
-                <section class="account-section apps-none" id="jobsEmpty" aria-labelledby="emptyTitle" hidden><h2 id="emptyTitle">No applications yet</h2><p>Jobs you apply to or save show up here.</p><button type="button" class="btn btn--main" id="emptyFind">Find jobs</button></section>
-                <section class="account-section part steps" id="stepsPart" data-part="steps" aria-labelledby="stepsTitle" hidden><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div>
-                    <div class="part__real"><header class="account-section-head"><h2 id="stepsTitle">Getting started</h2><button type="button" class="steps__hide" id="stepsHide">Hide this list</button></header><ol class="steps__list" id="stepsList"></ol></div>
-                </section>
+                <section class="apps-none" id="jobsEmpty" aria-labelledby="emptyTitle" hidden><p><b id="emptyTitle">No applications yet.</b> <span id="emptySay">Jobs you apply to or save show up here.</span></p><button type="button" class="g-btn g-btn--main" id="emptyFind">Add a job</button></section>
                 <section class="account-section part find" id="findPart" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
                 <p class="quiet-line" id="proLine" hidden>Want one list for every job, with its resume, its stage and a day to follow up? It is part of Pro. <a href="#plan">See your plan</a></p>
                 </div>
@@ -276,7 +275,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             <div class="acc-panel" id="resumesView" role="tabpanel" aria-labelledby="tabResumes" tabindex="-1">
                 <header class="page-h g-head rs-head"><div class="rs-head__t"><h1>Resumes</h1><p id="resumesSay">Open one, change it, or use it for another job.</p></div><div class="rs-bar" id="resumesBar"></div><button type="button" class="g-btn g-btn--go rs-new" id="resumesNew" hidden>Tailor a resume</button></header>
                 <section class="account-section resumes-section" id="resumeHost" aria-label="Your resumes"><div class="resumes-wait" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>
-                <p class="quiet-line" id="retentionNote" hidden>Pro keeps your files while you’re a member. Without Pro, files are deleted 30 days after they’re saved. Your saved resumes stay here until you delete them.</p>
+                <p class="quiet-line" id="retentionNote" hidden>Your resumes stay here until you delete them. Download them anytime.</p>
             </div>
 
             <!-- PLAN TAB -->
@@ -395,7 +394,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             </div>
             </div>
         </div>
-</main><script src="/assets/trust-line.js"></script><script>window.ATSFirstFrame&&ATSFirstFrame.keep('main.account-main');/* the picture of the last visit may have been taken in the middle of a movement: nothing of that stays, or a tab could not be pressed */document.querySelectorAll('.is-leaving').forEach(function(n){n.classList.remove('is-leaving');n.inert=false;n.removeAttribute('aria-hidden');n.removeAttribute('style')});document.querySelectorAll('.bc--gone,.jf-was,.jf-gone').forEach(function(n){n.remove()});document.querySelectorAll('.is-new').forEach(function(n){n.classList.remove('is-new')})</script><i id="painted" hidden></i>
+</main><script src="/assets/trust-line.js"></script><script>window.ATSFirstFrame&&ATSFirstFrame.keep('main.account-main');/* the picture of the last visit may have been taken in the middle of a movement: nothing of that stays, or a tab could not be pressed */document.querySelectorAll('.is-leaving').forEach(function(n){n.classList.remove('is-leaving');n.inert=false;n.removeAttribute('aria-hidden');n.removeAttribute('style')});document.querySelectorAll('.bc--gone,.jf-was,.jf-gone').forEach(function(n){n.remove()});</script><i id="painted" hidden></i>
 <!-- Avatar picker modal -->
 <!-- Upgrade to Pro (12-11 frozen review section 6): centered modal, radio cards, separate Continue -->
 <div class="modal plan-modal" id="planPicker" hidden>
@@ -501,13 +500,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231pic2"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231new"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231rest"></script>
-<script src="/assets/plan-page.js?v=1231rest"></script><script src="/assets/settings-page.js?v=1231rest"></script>
+<script src="/assets/plan-page.js?v=1231new"></script><script src="/assets/settings-page.js?v=1231rest"></script>
 <script src="/assets/read-link.js?v=1231link"></script>
-<script src="/assets/jobs-page.js?v=1231live"></script>
+<script src="/assets/jobs-page.js?v=1231new"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/dash-view.js?v=20261230v"></script>
 <script src="auth-config.js"></script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -729,6 +728,8 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     }
 
     var profile = profileR.data || {};
+    // The sign-up form keeps the name with the sign-in (login.html, display_name); the profile row starts with the email only. Until a name is saved in Settings, the one from the sign-up counts.
+    if (!(profile.display_name || '').trim()) profile.display_name = String((user.user_metadata || {}).display_name || '').trim();
     var emailName = (user.email || '').split('@')[0];
     // no name given: a greeting without one, never the start of the email address
     function iAm() { var me = { id: user.id, name: (profile.display_name || '').trim(), email: user.email || '' }; try { localStorage.setItem('atsMe', JSON.stringify({ id: me.id, name: me.name })); } catch (e) {} var l = document.getElementById('navAuthLink'); if (l) l.setAttribute('data-letter', ((me.name || me.email).trim().charAt(0) || 'A').toUpperCase()); window.ATSMe = me; document.dispatchEvent(new CustomEvent('atshack:me')); }      // for the account picture and its menu
@@ -862,7 +863,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     document.getElementById('goneSend').addEventListener('click', function() { pictures.clear(); });      // Delete my account
     function jobLinks() { return jobStore.jobs().map(function(j) { return { id: j.id, resume_id: j.resumeId, company: j.company, role: j.title, posting_text: j.posting, status: j.stage === 'closed' ? j.reason : j.stage }; }); }
     function sayResumes(n) {      // n: how many are on the page. The words before they are known take the same lines
-        document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? 'The ones you make show up here.' : 'Open one, change it, or use it for another job.';
+        document.getElementById('resumesSay').textContent = n ? n + (n === 1 ? ' saved. Open it, change it' : ' saved. Open one, change it') + ', or use it for another job.' : store.loaded ? '' : 'Open one, change it, or use it for another job.';
         document.getElementById('resumesNew').hidden = !n; window.ATSDashTabs.many(store.loaded ? store.rows.length > 7 : null, user.id);      // from eight on the search stands in the title: its room is kept before it comes, on the next visit from the first paint
     }
     function tailorCost() { return planFailed || isPro && proLeft > 0 ? '' : totalCredits > 0 ? 'Uses 1 of your ' + totalCredits + ' credits' : '$1 for each job'; }
@@ -941,21 +942,17 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     // back on this tab after an order in another one, or with the browser's Back button
     async function lookAgain() { if (!readOrders().length) return; try { await store.refresh(); paintResumes(); bringResumesHome(); } catch (e) {} }
 
-    // ── GETTING STARTED ───────────────────────────────────────────────────
-    // Real state only. Graded: the grader notes it on the account when a signed-in person gets a score (assets/grade-who.js). Tailored: a finished
-    // order, or a saved resume made for a job. Letter: a saved cover letter. When a read failed the list stays away: unknown is not "not done".
-    // The person's job search, for the first steps and for Settings. The job server has it; it is asked only for a chosen account (askSearch is set under JOBS FOR YOU).
-    var searchNow = null, searchAsked = false, askSearch = null;
+    // The person's job search, for Settings. The job server has it; it is asked only for a chosen account (askSearch is set under JOBS FOR YOU).
+    var searchNow = null, askSearch = null;
     function searchWords(p) {
         var pay = p.pay ? ', $' + (+p.pay).toLocaleString('en-US') + (p.pay_unit === 'hour' ? ' an hour' : ' a year') + ' or more' : '';
         return p.title + (p.remote === 'only' ? ', remote only' : p.place ? ', within ' + p.miles + ' miles of ' + p.place + (p.remote === 'also' ? ', and remote jobs' : '') : '') + pay;
     }
     async function readSearch() {
-        searchAsked = true; var say = document.getElementById('setFeedSay'), go = document.getElementById('setFeedGo'), r = null;
+        var say = document.getElementById('setFeedSay'), go = document.getElementById('setFeedGo'), r = null;
         try { for (var i = 0; i < 20 && askSearch; i++) { r = await askSearch({ action: 'list', sort: 'best' }); if (!r.checking) break; } } catch (e) { r = null; }
         if (!r || !r.ok) { say.textContent = 'We could not load your search. It is still saved.'; return; }
         searchNow = r.prefs || {}; Object.defineProperty(searchNow, 'knows', { value: r.knows || [] }); document.dispatchEvent(new CustomEvent('atshack:search', { detail: searchNow })); say.textContent = searchNow.title ? searchWords(searchNow) : 'You have no search yet.'; go.textContent = searchNow.title ? 'Change search' : 'Start my search';
-        if (searchNow.title && stepsOn() && jobsPage) jobsPage.draw();
     }
     function changeSearch() {
         var change = !searchNow || !!searchNow.title, tries = 0; window.location.hash = '#feed';
@@ -963,45 +960,6 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     }
     document.getElementById('setFeedGo').addEventListener('click', changeSearch);
     document.addEventListener('atshack:tab', function(e) { if (e.detail === 'settings' && askSearch) readSearch(); });
-    function stepsOff() {
-        try { if (localStorage.getItem('atsStepsOff') === user.id) return true; } catch (e) {}
-        return !!(user.user_metadata && user.user_metadata.dash_steps_off);
-    }
-    function setStepsOff(on) {
-        user.user_metadata = Object.assign({}, user.user_metadata, { dash_steps_off: on });
-        try { if (on) localStorage.setItem('atsStepsOff', user.id); else localStorage.removeItem('atsStepsOff'); } catch (e) {}
-        quietly(sb.auth.updateUser({ data: { dash_steps_off: on } }));   // on the account too, so it stays away on every device
-    }
-    function stepsDone() {
-        return { grade: !!(user.user_metadata && user.user_metadata.graded_at),
-            tailor: lifetimeCount > 0 || store.rows.some(function(r) { return !(r.id in builderNames) && (r.target_role || r.target_company); }),
-            letter: store.rows.some(function(r) { return letters[r.id]; }) };
-    }
-    // In the place of the list, until there is a job, every step is done, or the person hides them.
-    function stepsOn() { return store.loaded && !totalSessionsR.error && !lettersR.error && !builderR.error && !stepsOff() && !jobStore.jobs().length && document.getElementById('listPart').hidden && !jobStore.failed && !(planFailed && !isPro); }
-    function paintSteps() {
-        var part = document.getElementById('stepsPart'), on = stepsOn(), done = on && stepsDone(), chosen = !!window.ATS_JOB_FEED && !!user.app_metadata && user.app_metadata.job_feed === true;
-        if (on) done.feed = !!(searchNow && searchNow.title); if (on && chosen && !searchAsked) readSearch();
-        if (on && done.grade && done.tailor && done.letter) { setStepsOff(true); on = false; }
-        part.hidden = !on; document.getElementById('jobsHome').classList.toggle('is-new', on);
-        if (!on) return;
-        var steps = [
-            ['grade', 'Grade your resume', 'Free. See your score and what to fix first.', '/resume-grader.html', 'Grade it'],
-            ['tailor', 'Tailor it to a job', 'Add the posting and your resume. You get a PDF and a Word file for that job.', '/tailor/', 'Tailor my resume'],
-            ['letter', 'Add a cover letter', isPro ? 'Turn it on when you tailor. It is part of Pro.' : totalCredits > 0 ? 'Turn it on when you tailor. It is included with your code.' : 'Turn it on when you tailor. It adds $0.50.', '', '']
-        ];
-        var next = steps.filter(function(s) { return !done[s[0]]; })[0];
-        document.getElementById('stepsList').innerHTML = steps.map(function(s, i) {
-            var ok = done[s[0]];
-            return '<li class="step' + (ok ? ' step--done' : s === next ? ' step--next' : '') + '" data-step="' + s[0] + '"><span class="step__mark" aria-hidden="true">' + (ok ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>' : i + 1) + '</span>'
-                + '<span class="step__text"><strong>' + s[1] + '</strong>' + (ok ? '<span>Done</span>' : '<span>' + s[2] + '</span>') + '</span>'
-                + (s !== next || !s[3] ? '' : '<a class="job-btn" href="' + s[3] + '">' + s[4] + '</a>') + '</li>';
-        }).join('');
-    }
-    document.getElementById('stepsHide').addEventListener('click', function() {
-        setStepsOff(true); jobsPage.draw(); keepHeights();
-        say('The list is hidden.', [['Undo', function() { setStepsOff(false); jobsPage.draw(); keepHeights(); }]]);
-    });
 
     // ── JOBS (assets/jobs.js holds them, assets/jobs-page.js draws them) ──────────────────────────────────────────────
     // One line at the bottom of the screen says what just happened and offers Undo. It moves nothing on the page.
@@ -1038,7 +996,6 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
         price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ', $1'; },
         files: getFiles, tailor: startTailor, show: showResume, download: downloadFile, edit: editResume, plan: function() { window.location.hash = '#plan'; }, fmtDate: fmtDate, say: say,
-        steps: { on: stepsOn, draw: paintSteps },
         applyFor: { can: function(j) { return !!applying && !!lastResume() && applying.takes(j.url); }, press: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: j.place, pay: '', url: j.url, resume: j.resumeId || lastResume().id }); } }
     });
     jobStore.onChange(function() { if (resumeList) resumeList.update({ jobs: jobLinks() }); setTimeout(keepHeights); });
@@ -1090,19 +1047,29 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     function priceAt(box) { var x = document.querySelector(box + ' .buy__price strong'); return x && (/\$\d+/.exec(x.textContent) || [''])[0] || ''; }
     function newOnes() { var f = new Date(getCapWindowStart(sub.current_period_start, sub.plan)), n = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + 1, new Date(sub.current_period_start).getUTCDate())), e = new Date(sub.current_period_end); return fmtDate(n < e ? n : e).replace(/, \d{4}$/, ''); }
 
+    // ── NEW HERE ──────────────────────────────────────────────────────────
+    // No resume, no order, no pack and no Pro. Only when every answer is in: a read that failed is never taken for an empty account.
+    var newHere = !planFailed && !isPro && !payFailed && !totalCredits && !totalSessionsR.error && !lifetimeCount && store.loaded && !store.total, startsHere = !totalSessionsR.error && !lifetimeCount && store.loaded && !store.total, feedKnown = null;      // startsHere: nothing made yet, whatever the plan
+    function dayIs(first) {
+        if (first) document.documentElement.setAttribute('data-day', 'first'); else document.documentElement.removeAttribute('data-day');
+        try { if (!planFailed && !totalSessionsR.error && store.loaded) localStorage.setItem('atsDay', JSON.stringify({ user: user.id, first: first })); } catch (e) {}
+    }
+    dayIs(newHere); store.onChange(function() { if (newHere && store.total) { newHere = false; dayIs(false); } });
+
     // ── JOBS FOR YOU (assets/job-feed.js) ──────────────────────────────────
     // Chosen accounts first. The mark job_feed is in the part of an account that only our server key can write (app_metadata), and it came with the
     // sign-in check above, so nobody else's page loads or asks anything. It only decides who asks: the job server reads the same mark itself and answers no one else.
     if (!window.ATS_JOB_FEED || !(user.app_metadata && user.app_metadata.job_feed === true)) { try { localStorage.removeItem('atsJobFeed'); } catch (e) {} if (document.documentElement.hasAttribute('data-feed')) { document.documentElement.removeAttribute('data-feed'); window.ATSDashTabs.again(); } }
     else (async function() {
         var root = document.documentElement, was = root.hasAttribute('data-feed'), feed = null;
+        var known = null; feedKnown = new Promise(function(done) { known = done; });
         async function ask(body) {
             var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
             var stop = new AbortController(), late = false, clock = setTimeout(function() { late = true; stop.abort(); }, body.action === 'status' ? 8000 : 30000), res, r;
-            try { res = await fetch(window.ATS_JOB_FEED, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal }); try { r = await res.json(); } catch (e) { if (late || res.status !== 503) throw e; r = { ok: false, why: 'busy' }; } if (!res.ok && r) r.after = +res.headers.get('Retry-After') || 0; return r; }      // refused: after = how many seconds our server asks us to wait
+            try { res = await fetch(window.ATS_JOB_FEED, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal }); try { r = await res.json(); } catch (e) { if (late || res.status !== 503) throw e; r = { ok: false, why: 'busy' }; } if (!res.ok && r) r.after = +res.headers.get('Retry-After') || 0; if (body.action === 'list' && r && r.ok && !r.need) { root.removeAttribute('data-first-search'); try { localStorage.setItem('atsSearch', user.id); } catch (e) {} } return r; }      // refused: after = how many seconds our server asks us to wait
             catch (e) { throw late ? Object.assign(new Error('slow'), { why: 'slow' }) : e; } finally { clearTimeout(clock); }
         }
-        askSearch = ask; if (stepsOn() && !searchAsked || window.ATSDashTabs.name() === 'settings') readSearch();
+        askSearch = ask; if (window.ATSDashTabs.name() === 'settings') readSearch();
         function on(yes, total) {
             try { if (yes) localStorage.setItem('atsJobFeed', user.id); else localStorage.removeItem('atsJobFeed'); } catch (e) {}
             if (yes) root.setAttribute('data-feed', ''); else root.removeAttribute('data-feed');
@@ -1114,7 +1081,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         var due = false; function pressed() { if (due) return; due = true; requestAnimationFrame(function() { setTimeout(function() { due = false; open(); }); }); }
         // Only a clear no takes the tab away. Without an answer it stays, and says what failed. Someone who had it does not wait for the answer.
         var no = false, state = ask({ action: 'status' }).then(function(r) { no = r && (r.why === 'off' || r.ok && !r.on); if (no) on(false); }, function() {});
-        if (!was) { await state; if (!no) { on(true); if (/^#feed/.test(location.hash)) window.ATSDashTabs.again(); } } if (no) return;      // the tab is there as soon as our server said yes, its code comes when it is pressed or the line is quiet
+        if (!was) { await state; if (!no) { on(true); if (/^#feed/.test(location.hash) || startsHere && !location.hash && document.getElementById('dashboard').classList.contains('is-loading')) window.ATSDashTabs.again(); } } known(); if (no) return;      // the tab is there as soon as our server said yes, its code comes when it is pressed or the line is quiet
         await when(['feed', 'settings']);
         // the looks first, then the search form, then the list that uses it
         function file(tag, n) { return new Promise(function(yes, no) { var has = tag === 'link' && document.querySelector('link[rel="stylesheet"][href*="' + n + '"]'), x = has || document.createElement(tag); if (has && has.sheet) return yes(); x.addEventListener('load', yes); x.addEventListener('error', no); if (has) return; if (tag === 'link') { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); document.head.append(x); }); }
@@ -1174,6 +1141,9 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         });
     }
     document.addEventListener('atshack:tab', keepHeights);
+
+    // somebody new with the Jobs tab starts there: the page waits a moment for our server's word about that tab, so Applications is not seen first
+    if (startsHere && !window.location.hash && !document.documentElement.hasAttribute('data-feed')) await Promise.race([feedKnown, new Promise(function(go) { setTimeout(go, 2500); })]);
     revealDashboard();
     document.dispatchEvent(new Event('atshack:up'));
     jobsPage.route();
