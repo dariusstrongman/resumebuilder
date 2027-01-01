@@ -11,7 +11,7 @@
    this site once more. Nothing that failed is remembered, so the next press starts clean. */
 (function (root) {
   if (root.ATSReader) return;
-  var MAX = 5 * 1024 * 1024, WAIT = 15000;
+  var MAX = 5 * 1024 * 1024, WAIT = 15000, STALL = 12000;
   var WORDS = {
     type:   ['We need a PDF or a Word .docx.', 'Save your resume as one of those, or paste the text.'],
     doc:    ['That is an old Word file (.doc).', 'Save it as .docx or PDF, or paste the text.'],
@@ -129,7 +129,7 @@
   function finish(text, flat) {
     var display = text.replace(CONTROL, '').trim();
     if (display.length <= 50) throw error('scan', { resumeText: display });
-    if (jumbled(text)) throw error('jumbled', { resumeText: display });
+    if (jumbled(text)) throw error('jumbled');   // the mixed-up text stays here: a box with a paid order behind it must never be filled with it
     return { text: display.indexOf('\n') > -1 || !flat ? display : flat.replace(CONTROL, '').trim(), display: display };
   }
 
@@ -142,12 +142,19 @@
     if (/worker/i.test(m)) return error('reader');
     return error('broken');
   }
+  // a worker that never answers counts as one that did not start
+  function answered(promise) {
+    var timer;
+    return Promise.race([promise, new Promise(function (_, reject) { timer = setTimeout(function () { reject(error('reader', { stalled: true })); }, STALL); })])
+      .finally(function () { clearTimeout(timer); });
+  }
   async function readPdf(file) {
+    var stalled = false;
     for (var go = 0; ; go++) {
       var lib = await load('pdf', go), task = null;
       try {
         task = lib.getDocument({ data: new Uint8Array(await bytes(file)), isEvalSupported: false });
-        var pdf = await task.promise, pages = [], flat = [];
+        var pdf = await answered(task.promise), pages = [], flat = [];
         for (var n = 1; n <= pdf.numPages; n++) {
           var items = [];
           try { items = (await (await pdf.getPage(n)).getTextContent()).items; } catch (e) { if (pdf.numPages === 1) throw e; }   // one bad page does not lose the others
@@ -158,7 +165,9 @@
       } catch (e) {
         var is = pdfError(e);
         // the worker did not start: a fresh reader from the next copy. pdf.js itself remembers that failure for as long as the page is open.
-        if (is.file !== 'reader' || go + 1 >= bases(LIBS.pdf).length) { if (is.file === 'reader') root.pdfjsLib = undefined; throw is; }
+        // A silent one is replaced once: a second silence is an answer, about 24 seconds in all.
+        if (is.file !== 'reader' || go + 1 >= bases(LIBS.pdf).length || is.stalled && stalled) { if (is.file === 'reader') root.pdfjsLib = undefined; throw is; }
+        stalled = stalled || !!is.stalled;
       } finally { if (task) task.destroy().catch(function () {}); }
     }
   }

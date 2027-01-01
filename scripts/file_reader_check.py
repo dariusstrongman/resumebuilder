@@ -1,8 +1,8 @@
 """Real files in a real browser on every page that reads one: the words, the paste button, blocked hosts, repeat presses. No server is called.
   py scripts/file_reader_files.py FILES ; py scripts/file_reader_check.py FILES [--engine chromium|webkit] [--shots DIR]      exit 1 on any failure"""
-import argparse, functools, http.server, json, os, sys, threading
+import argparse, functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright
-a = argparse.ArgumentParser(); a.add_argument('files'); a.add_argument('--engine', default='chromium'); a.add_argument('--shots', default=''); a.add_argument('--width', type=int, default=0); a.add_argument('--part', default='grader,repeat,other'); a = a.parse_args()
+a = argparse.ArgumentParser(); a.add_argument('files'); a.add_argument('--engine', default='chromium'); a.add_argument('--shots', default=''); a.add_argument('--width', type=int, default=0); a.add_argument('--part', default='grader,repeat,other,missing'); a = a.parse_args()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *x): pass
@@ -19,10 +19,12 @@ REC = """()=>{const t0=performance.now();window.__f=[];(function f(){const e=doc
  window.__f.push([Math.round(performance.now()-t0),document.documentElement.scrollHeight,v?e.textContent:'',v?Math.round(e.getBoundingClientRect().top+scrollY):-1,b.textContent.trim(),document.getElementById('graderInput').style.display,Math.round(scrollY)]);window.__r=requestAnimationFrame(f)})()}"""
 with sync_playwright() as p:
     br = getattr(p, a.engine).launch()
-    def page(url, width, block=(), answer=None, drop=False):
-        c = br.new_context(viewport={'width': width, 'height': 900}); g = c.new_page(); g.set_default_timeout(9000); g.sent = []; g.errs = []; g.got = []
+    def page(url, width, block=(), answer=None, drop=False, once='', stall=''):
+        c = br.new_context(viewport={'width': width, 'height': 900}); g = c.new_page(); g.set_default_timeout(9000); g.sent = []; g.errs = []; g.got = []; g.cut = 0
         def route(r):
             u = r.request.url
+            if once and once in u and not g.cut: g.cut = 1; return r.abort()
+            if stall and stall in u: return None   # never answered
             if any(b in u for b in block): return r.abort()
             if u.startswith(BASE) or u.startswith(('data:', 'blob:')) or any(h in u for h in OUT): g.got.append(u); return r.continue_()
             if r.request.method == 'POST' and '"grade"' in (r.request.post_data or ''):
@@ -103,6 +105,26 @@ with sync_playwright() as p:
             for f in GOOD: other(k, w, f, None)
             for f, s in SAYS.items(): other(k, w, f, s)
             other(k, w, 'good.pdf', None, OUT); other(k, w, 'good.docx', 'reader did not load', OUT + OWN)
+    for w in ([a.width] if a.width else [1440, 390]):
+        if 'missing' not in a.part: break
+        # a page without file-reader.js (an older copy, or it did not arrive), and a worker that never answers
+        for u in ('/index.html', '/resume-grader.html', '/ats-resume-checker-no-sign-up.html'):
+            for how, kw in (('reader late', dict(once='/assets/file-reader.js')), ('worker silent', dict(stall='/assets/vendor/pdfjs-3.11.174/pdf.worker'))):
+                t = f'{a.engine} {w} {u} {how}'; g = page(u, w, **kw); t0 = time.time()
+                g.set_input_files('#graderFileInput', f'{a.files}/good.pdf'); g.click('#graderBtn')
+                try: g.wait_for_selector('#graderResult:visible', timeout=25000); ok(len(g.sent) == 1 and 'forklifts' in g.sent[0], t); print('  ', t, round(time.time() - t0, 1), 's'); shot(g, f'result-{u.strip("/").split(".")[0]}-{w}')
+                except Exception as e: ok(False, t + ' ' + str(e)[:120])
+                done(g, t)
+            t = f'{a.engine} {w} {u} reader never comes'; g = page(u, w, ('/assets/file-reader.js',)); g.set_input_files('#graderFileInput', f'{a.files}/good.pdf')
+            for press in range(3):
+                if press: g.click('#graderBtn'); g.wait_for_timeout(900)
+                try: g.wait_for_selector('#graderError .fail__title:visible'); x = g.inner_text('.grader-shell')
+                except Exception as e: x = str(e)[:120]
+                ok('reader did not load' in x and 'Choose your resume file first' not in x, f'{t} press {press}: {x[:160]}')
+            shot(g, f'missing-{u.strip("/").split(".")[0]}-{w}'); g.click('#graderError >> text=Paste text instead'); ok(g.evaluate("document.activeElement.id==='graderResumeText'"), t + ' paste opens'); done(g, t)
+        # mixed-up letters on the paid replacement form: words, and an empty box
+        g = page('/success.html?session_id=cs_test_made_up', w); g.wait_for_selector('#needResumeUpload:visible'); g.set_input_files('#needResumeFile', f'{a.files}/jumbled.pdf'); g.wait_for_selector('.need-resume__paste')
+        ok('mixed up' in g.inner_text('#needResumeStatus') and g.input_value('#needResumeText') == '', f'{a.engine} {w} jumbled on the order page'); done(g, 'jumbled')
     for msg in ('Grading failed. Try again in a moment.', 'Could not parse grader response'):
         g = page('/resume-grader.html', 1440, answer={'error': msg}); g.set_input_files('#graderFileInput', f'{a.files}/good.pdf'); g.click('#graderBtn'); g.wait_for_selector('#graderError .fail__title:visible'); x = g.inner_text('#graderError')
         ok('finish your grade' in x and 'Try again' in x and 'file' not in x, msg + ' -> ' + x[:120]); done(g, msg)

@@ -54,3 +54,29 @@ test('wrong kinds of file are refused before reading', () => {
   const k = (name, size = 10) => R.check({ name, size })?.file;
   assert.deepEqual([k('a.pdf'), k('A.DOCX'), k('old.doc'), k('a.txt'), k('noext'), k('r.pdf.exe'), k('a.pdf', 6 * 1024 * 1024)], [undefined, undefined, 'doc', 'type', 'type', 'type', 'size']);
 });
+
+// ---- reading, with stand-in readers and a clock 100 times as fast
+const GOODPAGE = { numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: PAGE.split('\n').map((str, i) => ({ str, height: 10, width: 300, transform: [1, 0, 0, 1, 0, 700 - i * 14] })) }) }) };
+function world(pdf, word) {
+  const tried = [], w = { mammoth: word && { extractRawText: async () => ({ value: word }) } };
+  const document = { createElement: () => ({ remove() {} }), head: { appendChild: (s) => setTimeout(() => {
+    tried.push(s.src); const n = tried.length;
+    w.pdfjsLib = { GlobalWorkerOptions: {}, getDocument: () => ({ promise: pdf(n), destroy: async () => {} }) }; s.onload();
+  }, 0) } };
+  class FileReader { readAsArrayBuffer() { this.result = new Uint8Array([1, 2, 3, 4]).buffer; setTimeout(() => this.onload(), 0); } }
+  vm.runInContext(src('assets/file-reader.js'), vm.createContext({ window: w, document, FileReader, setTimeout: (f, ms) => setTimeout(f, ms / 100), clearTimeout }));
+  return { read: (name) => w.ATSReader.read({ name, size: 4 }), tried };
+}
+const never = new Promise(() => {});
+test('mixed-up text is never handed on, so no box can be filled with it', async () => {
+  await assert.rejects(world(null, PAGE.replace(/(\S)(?=\S)/g, '$1 ')).read('a.docx'), (e) => e.file === 'jumbled' && !('resumeText' in e));
+});
+test('a worker that never answers: the backup takes over after about 12 seconds', async () => {
+  const t = world((n) => n === 1 ? never : Promise.resolve(GOODPAGE)), began = Date.now();
+  assert.match((await t.read('a.pdf')).text, /forklifts/);
+  assert.match(t.tried[1], /cdnjs/); assert.ok(Date.now() - began < 300, 'not the 60 second wait');
+});
+test('two silent workers end it, with the reader words', async () => {
+  const t = world(() => never);
+  await assert.rejects(t.read('a.pdf'), (e) => e.file === 'reader'); assert.equal(t.tried.length, 2);
+});

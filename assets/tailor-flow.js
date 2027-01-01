@@ -254,7 +254,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
     try {
       resume = inputMethod === 'upload' ? await window.readTailorUpload() : pasted;
       if (resume.length < 50) {
-        window.showTailorError(form, window.ATSReader.error('scan'), () => window.useTailorPaste(resume));
+        window.showTailorError(form, window.ATSReader ? window.ATSReader.error('scan') : 'We could not read enough text from your file.', () => window.useTailorPaste(resume));
         return;
       }
       // JOB_AD_ASK: a posting in the resume box (or the same text in both) is asked about before anything is sent or paid.
@@ -293,7 +293,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
     } catch (error) {
       if (resume === undefined && inputMethod === 'upload') {
-        window.showTailorError(form, window.ATSReader.known(error), () => window.useTailorPaste(error.resumeText));
+        window.showTailorError(form, window.ATSReader ? window.ATSReader.known(error) : error, () => window.useTailorPaste(error.resumeText));
         return;
       }
       if (progress) progress.fail(form, error);
