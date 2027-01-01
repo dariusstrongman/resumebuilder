@@ -808,20 +808,23 @@ function graderRows(issues) { // worst first
     return issues.map(graderIssue).sort(function(a, b) { return place(a) - place(b); });
 }
 function graderCount(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
-function graderRowHtml(i, n, open, member) {
+function graderRowHtml(i, n, open) {
     var name = i.title || (i.problem ? '' : 'Problem ' + n), shut = !open && i.real;
     return (name ? '<p class="grader-issue-head"><strong>' + escapeHtml(name) + '</strong>'
             + (Object.hasOwn(GRADER_TAG, i.level) ? ' <span class="grader-issue-tag is-' + i.level + '">' + GRADER_TAG[i.level] + '</span>' : '') + '</p>' : '')
         + (i.problem ? '<p>' + escapeHtml(i.problem) + '</p>' : '')
-        + (shut ? '<button type="button" class="grader-how" aria-label="How to fix it: ' + escapeHtml(name || i.problem) + '. ' + (member ? 'Closed.' : 'Opens with your email.') + '">How to fix it' + (member ? '' : '<span>Opens with your email</span>') + '</button>'
+        + (shut ? '<button type="button" class="grader-how" aria-label="How to fix it: ' + escapeHtml(name || i.problem) + '. Closed.">How to fix it</button>'
                 : '<p class="grader-issue-step"><b>How to fix it:</b> ' + escapeHtml(i.step) + '</p>');
 }
 // The list. open = with every fix. more = the worst problem already stands above it.
 function graderListHtml(view, open) {
     var n = view.list.length, count = n + (view.more ? ' more' : '') + (n === 1 ? ' problem' : ' problems');
     return '<h4 id="graderListHead" tabindex="-1">' + count + (open ? (n === 1 ? ' and how to fix it' : ' and how to fix each') : ' to fix') + '</h4>'
-        + (open || n === 1 ? '' : '<p class="grader-list-note">Worst first.</p>')
-        + '<ol>' + view.list.map(function(i, k) { return '<li>' + graderRowHtml(i, k + (view.more ? 2 : 1), open, view.member) + '</li>'; }).join('') + '</ol>';
+        + (open ? '' : '<p class="grader-list-note">' + (n === 1 ? '' : 'Worst first. ') + (view.member ? 'One press opens ' + (view.shut === 1 ? 'the fix.' : 'the fixes.') : (view.shut === 1 ? 'The fix opens' : 'The fixes open') + ' with your email.') + '</p>')
+        + '<ol>' + view.list.map(function(i, k) { return '<li>' + graderRowHtml(i, k + (view.more ? 2 : 1), open) + '</li>'; }).join('') + '</ol>';
+}
+function graderPaidButton(view, id) {
+    return '<button type="button" class="submit-btn" id="' + id + '"><span class="submit-btn__label">' + (view.fixes ? 'Fix it for me' : 'Match it to a job') + '</span><span class="submit-btn__price">$1.00</span></button>';
 }
 // The $1 way. Below 80 we fix the resume; from 80 there is little to fix, so it is matched to a job.
 function graderPaidHtml(view) {
@@ -832,14 +835,14 @@ function graderPaidHtml(view) {
           + '<li>A PDF and a Word file, in about a minute</li>'
           + '<li>Free fix or refund if it breaks</li>'
         + '</ul>'
-        + '<button type="button" class="submit-btn" id="graderNextBtn"><span class="submit-btn__label">' + (view.fixes ? 'Fix it for me' : 'Match it to a job') + '</span><span class="submit-btn__price">$1.00</span></button>'
+        + graderPaidButton(view, 'graderNextBtn')
         + '<p class="grader-now-note">Your resume comes with you.' + (view.fixes ? ' If a fix needs a number only you know, you add that yourself.' : '') + '</p>'
     + '</section>';
 }
 // The free way: an address opens the fixes. A signed-in person only presses the button.
 function graderSelfHtml(view) {
     var n = view.shut, them = n === 1 ? 'the fix' : n === 2 ? 'both fixes' : 'all ' + n + ' fixes';
-    var head = '<section class="grader-self" id="graderEmailCapture" data-variant="' + GRADER_EMAIL_VARIANT + '"><h5>Fix it yourself, free</h5>';
+    var head = '<section class="grader-self" id="graderEmailCapture" tabindex="-1" data-variant="' + GRADER_EMAIL_VARIANT + '"><h5>Fix it yourself, free</h5>';
     if (view.member) return head + '<p>This opens ' + them + ' right here. No email is sent.</p>'
         + '<button type="button" class="submit-btn" id="graderOpenBtn"><span class="submit-btn__label">Show the full breakdown</span></button></section>';
     return head + '<p>Your email opens ' + them + ' right here, and we send you a copy' + (view.total > 5 ? ' with the 5 that matter most' : '') + '.</p>'
@@ -976,7 +979,7 @@ function renderGraderResult(d) {
           + '</div>'
           + (summary ? '<p class="gauge-summary">' + escapeHtml(summary) + '</p>' : '')
           + graderLiftHtml(score)
-          + (view.gate ? '<p class="grader-jump"><a href="#graderWays">' + graderCount(rows.length, 'problem') + (view.fixes ? ', two ways to fix them' : ', two ways on') + '</a></p>' : '')
+          + '<div class="grader-offer">' + graderPaidButton(view, 'graderTopBtn') + (view.gate ? '<p class="grader-jump"><a href="#graderEmailCapture">or see how to fix it yourself</a></p>' : '') + '</div>'
           + '<p class="grader-honest">This is our score. Employers do not see it, and there is no single ATS score.</p>'
         + '</div>'
         + '<div class="grader-details-col">'
@@ -1023,6 +1026,7 @@ function renderGraderResult(d) {
         track('grader_fix_shown', { variant: GRADER_EMAIL_VARIANT, score_band: graderScoreBand(score) });
     });
     document.getElementById('graderNextBtn').addEventListener('click', graderPay);
+    document.getElementById('graderTopBtn').addEventListener('click', function() { graderTell('grader_top_offer_click'); graderPay(); });
 }
 
 // One GA event when the email ask is really seen (half of it on screen), so

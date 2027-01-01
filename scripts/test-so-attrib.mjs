@@ -37,7 +37,7 @@ function boot(search, store = {}, now = NOW, { referrer = '', land = '/', naviga
     },
     location: new URL(land + search, 'https://www.atshack.com'),
     addEventListener() {}, document: { documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {} }, referrer, getElementById: (id) => elements[id] ?? null, querySelectorAll: () => [], addEventListener() {} },
-    navigator, URL, URLSearchParams, Date: { now: () => now }, setInterval() {},
+    navigator, URL, URLSearchParams, Date: { now: () => now }, setInterval() {}, MutationObserver: class { observe() {} disconnect() {} },
     SelfOperate: { existing: true },
     fetch: (url, init) => { calls.push([url, init]); return new Promise(() => {}); },
   };

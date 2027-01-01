@@ -123,7 +123,7 @@ async function run(engine, width) {
     ok(r.issues.every((i) => i[2] ? !i[0] : /^How to fix it: .{12,}[.!?]["”’]?$/.test(i[0])), t + n + ': each problem has its fix, or a closed button for it', r.issues);
     ok(r.gate === r.issues.some((i) => i[2]), t + n + ': it asks only when a fix is closed', [r.gate, r.issues]);
     if (r.issues.length) ok(new RegExp('^' + r.issues.length + '( more)? problems? (to fix|and how to fix (it|each))$').test(r.count), t + n + ': the true count', r.count);
-    ok(r.gold.join() === 'graderNextBtn' && r.quiet.length === 1, t + n + ': one main button, one quiet link', [r.gold, r.quiet]);
+    ok(r.gold.join() === 'graderTopBtn,graderNextBtn' && r.quiet.length === 1, t + n + ': the main button under the score and in the offer, one quiet link', [r.gold, r.quiet]);
     ok(!r.veiled.length && !r.wide && !r.small.length && !r.tiny.length && !r.after, t + n + ': nothing hidden, cut, too small or too wide', [r.veiled, r.wide, r.small, r.tiny, r.after]);
     ok(/Employers do not see it, and there is no single ATS score/.test(r.text) && !/—|undefined|NaN|\[object/.test(r.text), t + n + ': says whose score it is, clean text');
     ok(r.focus === 'graderResultHead' && /^Your resume scored \d+ out of 100/.test(r.head) && /^Your grade is ready/.test(r.say), t + n + ': the result is announced', [r.focus, r.head, r.say]);
@@ -171,7 +171,7 @@ async function run(engine, width) {
     // nothing moves
     await open(); await grade({ body: EX.weak.answer }); await until(() => document.querySelector('.grader-now'));
     const p0 = await b.js(places); if (SHOTS) await b.view(join(SHOTS, `first-view-${engine}-${width}.png`)); await sleep(1300); const p1 = await b.js(places);
-    ok(JSON.stringify(p0) === JSON.stringify(p1), t + 'the result stands still', [p0, p1]); ok(p0[0] > 60 && p0[0] < 220 && await b.js(() => { const f = document.querySelector('.grader-jump').getBoundingClientRect(), x = document.querySelector('.grader-fix').getBoundingClientRect(); return f.bottom < innerHeight && x.top < innerHeight - 120; }), t + 'the score, the way to the fixes and their own line are in the first view', p0);
+    ok(JSON.stringify(p0) === JSON.stringify(p1), t + 'the result stands still', [p0, p1]); ok(p0[0] > 60 && p0[0] < 220 && await b.js(() => { const f = document.querySelector('.grader-offer').getBoundingClientRect(), x = document.querySelector('.grader-fix').getBoundingClientRect(); return f.bottom < innerHeight && x.top < innerHeight - 120; }), t + 'the score, the way to the fixes and their own line are in the first view', p0);
     ok(await b.js(() => !document.querySelector('dialog[open],.toast.show')), t + 'nothing pops up');
     // GRADER_GATE: an address opens every fix at once, the copy goes out behind it
     const openNow = () => b.js(() => ({ head: document.getElementById('graderListHead').textContent, focus: document.activeElement.id, steps: [...document.querySelectorAll('#graderList .grader-issue-step')].map((e) => e.textContent), shut: document.querySelectorAll('.grader-how').length, ways: !!document.getElementById('graderWays'), sent: document.getElementById('graderSent')?.textContent, left: document.querySelector('.grader-left')?.textContent, kept: localStorage.getItem('atshack_grader_open'), top: Math.round(document.getElementById('graderListHead').getBoundingClientRect().top), mails: window.__sent.filter((s) => s.body.mode === 'grade-email') }));
@@ -211,10 +211,16 @@ async function run(engine, width) {
       await b.js(() => localStorage.clear());
     }
     // the $1 way from a closed result, and from an open one: the resume comes along, in Clean up mode
-    for (const [first, event] of [[false, 'grader_paid_instead'], [true, 'grader_paid_after_open']]) {
+    await ask(78, 4, true);
+    ok(await b.js(() => (document.getElementById('graderResult').innerText.match(/with your email/g) || []).length === 1), t + 'the email is named once above the list');
+    await b.click('.grader-jump a'); ok(await until(() => { const r = document.getElementById('graderEmailCapture').getBoundingClientRect(); return r.top >= 66 && r.top < innerHeight - 200; }), t + 'the quiet link goes to the email part');
+    if (width >= 900) ok(await b.js(() => getComputedStyle(document.querySelector('.grader-jump a')).color !== 'rgb(255, 255, 255)'), t + 'a link stays readable under the mouse');
+    if (width >= 900) { const col = []; for (const id of ['graderFix', 'graderList']) { await b.js((i) => document.getElementById(i).scrollIntoView({ behavior: 'instant', block: 'start' }), id); await sleep(100); col.push(await b.js(() => [document.querySelector('.gauge').getBoundingClientRect().top, document.getElementById('graderTopBtn').getBoundingClientRect().bottom, document.querySelector('header').getBoundingClientRect().bottom, innerHeight])); }
+      ok(col.every((c) => c[0] >= c[2] && c[1] < c[3]), t + 'the score and its button stay in view, below the top bar', col); if (SHOTS) await b.view(join(SHOTS, `stays-${engine}-${width}.png`)); }
+    for (const [first, event, press] of [[false, 'grader_paid_instead', '#graderNextBtn'], [false, 'grader_paid_instead', '#graderTopBtn'], [true, 'grader_paid_after_open', '#graderLaterBtn']]) {
       await ask(78, 4, true); await b.js(() => { window.__mail = { body: { ok: true } }; window.__paid = []; const g = window.gtag; window.gtag = function () { g.apply(null, arguments); sessionStorage.setItem('ev', JSON.stringify(window.__ev.map((e) => e[1]))); }; });
       if (first) { await b.fill('#graderEmailInput', 'dana@example.com'); await b.click('#graderEmailBtn'); }
-      await b.click(first ? '#graderLaterBtn' : '#graderNextBtn'); ok(await until(() => location.pathname === '/tailor/' && document.querySelector('[name="resumeMode"]:checked')?.value === 'cleanup'), t + event + ': Tailor, Clean up chosen');
+      await b.click(press); ok(await until(() => location.pathname === '/tailor/' && document.querySelector('[name="resumeMode"]:checked')?.value === 'cleanup'), t + event + ': Tailor, Clean up chosen');
       const ev = await b.js(() => JSON.parse(sessionStorage.getItem('ev') || '[]')); ok(ev.includes(event) && ev.includes('grader_upsell_click') && ev.includes('grader_fix_click'), t + event + ': counted', ev); await b.js(() => localStorage.clear());
     }
 
