@@ -43,12 +43,12 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 1024, 390]) {
     await h.tab('plan'); const gap = await h.t.js("document.getElementById('haveBig').getBoundingClientRect().top - document.getElementById('planValue').getBoundingClientRect().bottom"); ok(h.N + 'Plan: the name does not touch the big number', gap >= 10, gap); ok(h.N + 'glide.css is there once', (await h.t.js("document.querySelectorAll('link[rel=stylesheet][href*=\"/glide.css\"]').length")) === 1);
     ok(h.N + 'one side panel, no second one', await h.t.js("document.querySelectorAll('#applyHost').length === 1 && document.querySelectorAll('#jobPanel').length === 1 && !document.querySelector('dialog.pn') && document.querySelectorAll('script[src*=app-panel]').length <= 1 && [...document.querySelectorAll('.pn')].filter((x) => x.getClientRects().length).length <= 1"));
   });
-  // the box with the job sites: only when no job fits, with what they searched (12-31)
+  // the box with the job sites: never for who has the Jobs tab, not even when no job fits (12-31)
   await part('job sites', 'pro', async (h) => {
     const box = () => h.t.js("(() => { const b = document.getElementById('findPart'); return [b.getClientRects().length > 0, [...b.querySelectorAll('input')].map((i) => i.value), [...b.querySelectorAll('a.fj-go')].every((a) => /store(\\+|%20|-)manager/i.test(a.href)), !!b.closest('#jobsHome')]; })()");
     await h.go('#feed'); await h.t.until("document.querySelector('.jf-job')", 9000); await wait(600); const some = await box(); ok(h.N + 'jobs fit: no job sites', !some[0], some); await h.tab('jobs'); ok(h.N + 'nor under Applications', !(await box())[0]);
     const was = h.w.feed; h.w.feed = async (b) => { const a = await was(b); if (a.body && Array.isArray(a.body.jobs)) { Object.assign(a.body, { jobs: [], total: 0 }); delete a.body.counts; delete a.body.kinds; } return a; };
-    await h.t.go(h.w.url + '/__blank'); await h.go('#feed'); await h.t.until("document.getElementById('findPart').getClientRects().length", 9000).catch(() => 0); await wait(400); const none = await box(); ok(h.N + 'no job fits: the job sites, with their title and place', none[0] && /^store manager$/i.test(none[1][0]) && /^Dallas/.test(none[1][1]) && none[2] && !none[3], none); await h.tab('jobs'); ok(h.N + 'still not under Applications', !(await box())[0]);
+    await h.t.go(h.w.url + '/__blank'); await h.go('#feed'); await wait(4000); const none = await box(); ok(h.N + 'no job fits: still no job sites', !none[0], none); await h.tab('jobs'); ok(h.N + 'still not under Applications', !(await box())[0]);
   });
   await part('did not load', 'pro', async (h) => {
     let stop = true; const was = h.w.feed; h.w.feed = async (b) => { if (b.action === 'job' && b.id === 1010 && stop) return { status: 500, body: { ok: false } }; return was(b); };

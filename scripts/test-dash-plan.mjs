@@ -55,7 +55,7 @@ for (const width of arg('--width', '390,768,1440').split(',').map(Number)) {
   await at('free-new', 'jobs', async ({ t, N, says, not }) => { await says('No applications yet.', 'Add a job'); await not('part of Pro', 'Getting started', 'Welcome'); });
   await at('chosen-new', 'jobs', async ({ t, N, says, not }) => { await says('No applications yet.', 'Find a job'); await not('part of Pro', 'Getting started', 'Welcome'); });
   await at('pro-busy', 'settings', async ({ t, N }) => ok(N + 'no job search and no answers without the marks', await t.js("document.getElementById('setJobs').hidden && document.getElementById('toAnswers').hidden && document.getElementById('setApply').hidden")));
-  await at('free-new', 'resumes', async ({ t, N, says }) => { await t.until("document.querySelector('.svr-empty')"); await says('No resumes yet', 'Make a resume'); });
+  await at('free-new', 'resumes', async ({ t, N, says }) => { await t.until("document.querySelector('.svr-empty')"); await says('No tailored resumes yet', 'Make a resume'); });
   await at('pro-busy', 'resumes', async ({ t, says }) => { await t.until("/saved/.test(document.getElementById('resumesSay').textContent)"); await says('8 saved', 'Open one, change it, or use it for another job'); });
 }
 await e.close(); console.log(`test-dash-plan: ${n - bad} of ${n}${bad ? '' : ', ALL PASS'}`); process.exit(bad ? 1 : 0);
