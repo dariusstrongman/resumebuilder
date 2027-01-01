@@ -25,7 +25,7 @@
   var SIGNED_OUT = 'You were signed out. Sign in again, then try once more.', OFFLINE = 'You are offline. That did not go through. Try again when you are back.';
   var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']];      // the words of assets/apply.js
   var NEWS = [['interview', 'Interview'], ['offer', 'They made an offer'], ['no', 'They said no'], ['question', 'They asked a question'], ['wait', 'Nothing yet'], ['up', 'Move it back to Sent']];
-  var ASKED = /^They asked a question on (.+)$/;
+  var ASKED = /^(They asked a question|You answered them) on (.+)$/;
 
   // ---------------------------------------------------------------- small helpers
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -325,7 +325,7 @@
     closed: function (a, x, c, h) { h('This job has closed'); add(c, p('The company is not taking applications for it any more.'), x.state && p(reach(x)), acts(out('Open the posting', x.link || job(a).url), x.state && bye())); },
     interview: function (a, x, c, h) { var at = job(a).interview_at, d = moment(at), past = d && (d.only ? dayKey(d) < dayKey(new Date()) : d < Date.now()); h(past ? 'You had an interview' : 'You have an interview'); if (a.askDay && calls.save) return void c.append(dayForm(a)); add(c, add(el('div', 'pn-box'), el('b', '', at ? when(at) : 'When is it?'), p(at ? inDays(d) : 'No day yet.'), calls.save && acts(at && !past && calendar(a, d), button(at ? 'Change the day' : 'Add the day and time', function () { if (d && !a.draft.day) { a.draft.day = dayKey(d); a.draft.time = d.only ? '' : pad(d.getHours()) + ':' + pad(d.getMinutes()); } a.askDay = true; a.news = null; a.focus = 'day'; paint(); }, 'editday')))); },
     offer: function (a, x, c, h) { c.classList.add('is-box'); h('They made you an offer'); add(c, p(x.state ? 'What you sent them is below, if you want to look at it again.' : 'It is with your offers now.')); },
-    no: function (a, x, c, h) { var r = job(a).reason, stays = x.state ? 'It stays here with what you sent.' : 'It stays here.'; h(r === 'accepted' ? 'You took the job' : r === 'ghosted' ? 'No reply' : r === 'withdrawn' ? 'You withdrew' : r === 'rejected' ? 'They said no' : 'This one is closed'); chip.textContent = h.words; add(c, p(r === 'accepted' ? 'Congratulations.' : r === 'rejected' ? 'This one is over. ' + stays : stays)); },
+    no: function (a, x, c, h) { var r = job(a).reason; if (never(a)) { h('This job closed'); chip.textContent = 'Closed'; add(c, p('You had not applied yet, so there is nothing to do.')); return; } var stays = x.state ? 'It stays here with what you sent.' : 'It stays here.'; h(r === 'accepted' ? 'You took the job' : r === 'ghosted' ? 'No reply' : r === 'withdrawn' ? 'You withdrew' : r === 'rejected' ? 'They said no' : 'This one is closed'); chip.textContent = h.words; add(c, p(r === 'accepted' ? 'Congratulations.' : r === 'rejected' ? 'This one is over. ' + stays : stays)); },
     taken: function (a, x, c, h) { h('Taken out'); add(c, p(a.taken), acts(button('Close', close, 'done'))); },
     missing: function (a, x, c, h) { h('This application is not here any more'); add(c, p('Our server does not have it now. You can look it up in your list.'), acts(button('Close', close, 'done'))); },
     none: function (a, x, c, h) { h('Not applied yet'); if (calls.end) return said('Saved', job(a).created_at && dayKey(new Date(job(a).created_at))); add(c, p('This job is in your list.'), acts(out('Open the job', x.link || job(a).url))); }
@@ -369,7 +369,10 @@
   }
 
   // ---------------------------------------------------------------- the parts under it
+  // it closed while it was only saved: nobody can write back about it
+  function never(a) { var j = job(a); return j.stage === 'closed' && !j.reason && !j.applied && !a.x.state; }
   function newsPart(a, k) {
+    if (never(a)) return null;
     var s = section(k === 'offer' ? 'Did that change?' : k === 'no' ? 'Did they write back?' : k === 'interview' ? 'How did it go?' : 'Did they answer?', 'news'), m = a.news, list = NEWS.filter(function (z) { return !(k === 'interview' && z[0] === 'interview' || k === 'offer' && z[0] === 'offer' || k === 'no' && (z[0] === 'no' && job(a).reason === 'rejected' || z[0] === 'wait') || z[0] === 'up' && !(k === 'no' && calls.told)); });
     if (m) { var w = el('p', '', m.words); w.tabIndex = -1; w.dataset.key = 'said'; s.append(add(el('div', 'pn-said'), w, m.was && button('Undo', undo, 'undo'))); }
     if ((k === 'offer' || k === 'no' && !calls.told) && !a.more) { s.append(acts(button('Change it', function () { a.more = true; a.focus = 'news-' + list[0][0]; paint(); }, 'more'))); return s; }
@@ -419,7 +422,7 @@
     if (j.created_at && !(j.applied && dayKey(moment(j.created_at)) > j.applied)) put('You added this job', String(j.created_at)); if (x.fileOut > 0) put('Your resume went to the company\u2019s page', x.fileOut); if (wants(x) || x.state === 'checking' || x.code === 'nocode') put('They emailed you a code');
     if (sent) { put('We filled in the form and sent it', x.at); put(x.proof ? 'Their page said \u201c' + heard(x.proof) + '\u201d' : 'Their page confirmed it', x.at, 'good'); } else if (x.state === 'not confirmed') { put('We pressed Submit, their page showed no confirmation'); if (j.stage && j.stage !== 'saved') put('You told us it went through'); } else if (own && j.applied) put(calls.kept ? 'We filled in the form and sent it' : 'You applied', j.applied, 'good');
     if (k === 'stopped') put('You stopped it'); if (k === 'failed') put('It did not go through'); if (k === 'closed') put('The job closed');
-    String(j.notes || '').split('\n').forEach(function (t) { var m = ASKED.exec(t.trim()); if (m) put('They asked a question', dayKey(new Date(m[1]))); });
+    String(j.notes || '').split('\n').forEach(function (t) { var m = ASKED.exec(t.trim()); if (m) put(m[1], dayKey(new Date(m[2]))); });
     if (j.interview_at && /^(interview|offer|closed)$/.test(j.stage)) put('Interview', j.interview_at, 'good'); else if (j.stage === 'interview') put('They want to talk to you', '', 'good'); if (j.stage === 'offer' || j.reason === 'accepted') put('They made you an offer', '', 'good'); if (k === 'no') put(j.reason === 'rejected' ? 'They said no' : j.reason === 'accepted' ? 'You took the job' : j.reason === 'withdrawn' ? 'You withdrew' : j.reason === 'ghosted' ? 'No reply, closed' : 'Closed');
     if (l.length < (inn ? 1 : 2)) return null; var s = section('What happened', 'line'), o = el('ol', 'pn-time'); l.reverse().forEach(function (z) { o.append(add(el('li', z[2] ? 'is-' + z[2] : ''), el('b', '', z[0]), z[1] && el('span', '', z[1]))); }); return add(s, o);
   }

@@ -1,0 +1,34 @@
+/* demo_own_file.js (12-31): only for scripts/demo_all.mjs, never on the site. Holds the original file of the person's own resume in the memory of the demo, so View
+   (assets/own-resume.js) shows their own layout: a PDF as it is, Word drawn page by page. What the real site would need: docs/demo-1231/original-file.md */
+(function () {
+  'use strict';
+  var HOME = '/scripts/demo_vendor/', loading = {};
+  function at(row) { return '/demo-file?id=' + encodeURIComponent(row.id) + '&at=' + encodeURIComponent(row.added_at); }
+  function script(name) { return loading[name] = loading[name] || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = HOME + name; s.onload = ok; s.onerror = function () { loading[name] = null; s.remove(); no(new Error(name)); }; document.head.append(s); }); }
+  async function put(row, file) { var r = await fetch(at(row), { method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' }, body: await window.ATSReader.bytes(file) }); if (!r.ok || !(await r.json()).ok) throw new Error('not kept'); }
+
+  function base64(u) { var s = ''; for (var i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
+  // a font this device does not have: the nearest kind, never the browser's own default
+  function fonts(css) { return css.replace(/(font-family|--docx-[\w-]+-font)\s*:\s*([^;}]+)/g, function (all, k, v) { return /serif\b/.test(v) ? all : k + ': ' + v.trim() + (/times|georgia|garamond|cambria|book|palatino|roman/i.test(v) ? ', Georgia, serif' : ', Carlito, Arial, Helvetica, sans-serif'); }); }
+  async function word(host, blob) {
+    await script('jszip.min.js'); await script('docx-preview.min.js');
+    var out = document.createElement('div'), css = document.createElement('div'), all = document.createElement('div');
+    await window.docx.renderAsync(blob, out, css, { inWrapper: false, renderAltChunks: false, renderComments: false, useBase64URL: true });
+    if (!out.querySelector('section') || !out.textContent.trim()) return false;
+    [].forEach.call(css.querySelectorAll('style'), function (s) { s.textContent = fonts(s.textContent); });
+    [].forEach.call(out.querySelectorAll('[style*="font-family"]'), function (e) { e.setAttribute('style', fonts(e.getAttribute('style'))); });
+    [].forEach.call(out.querySelectorAll('a[href]'), function (a) { if (/^(https?:|mailto:|tel:)/i.test(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('href'); });
+    // its own styles stay in there and ours stay out
+    var box = all.attachShadow({ mode: 'open' }), own = document.createElement('style');
+    own.textContent = ':host{display:block}section{margin:0 auto 14px;background:#fff;color:#000;box-shadow:0 0 0 1px #dfe5ef,0 16px 34px -22px rgba(11,31,58,.45)}section:last-child{margin-bottom:0}'; box.append(css, own, out); host.replaceChildren(all);
+    var wide = Math.max.apply(null, [].map.call(out.querySelectorAll('section'), function (s) { return s.offsetWidth; }));
+    function fit() { if (host.clientWidth && wide) out.style.zoom = Math.min(1, host.clientWidth / (wide + 2)); }
+    fit(); new ResizeObserver(fit).observe(host); return true;
+  }
+  async function show(host, row, text) {
+    var r = await fetch(at(row)); if (!r.ok) return false; var b = await r.arrayBuffer(), u = new Uint8Array(b); if (!u.length) return false;
+    if (u[0] === 0x50 && u[1] === 0x4B) return word(host, new Blob([b]));
+    return (await window.ATSPaper.pages(host, { pdf: base64(u), text: text, label: row.name })).ok;
+  }
+  window.ATSOwnFile = { put: put, show: show };
+})();
