@@ -285,15 +285,18 @@ async function planAnswer() {
 // OWN_PACK (12-31): a 10-pack on the account of the person who is signed in is used by itself, the oldest first. The dashboard says "Uses 1 of your 10", so this page
 // must never ask that person for $1. Pro's 50 go first. A code they typed, or took out here, stays as they left it. The server still checks the code.
 var ownPack = null, packOut = false;
+function isOwnPack(code) { return !!ownPack && ownPack.code === normalizePromoCode(code || ''); }      // not kept in a draft: it is found again each time, and with Pro the 50 go first
 async function useOwnPack(userId) {
     var input = document.getElementById('promoCode');
-    if (ownPack || packOut || !input || input.value.trim()) return;
+    if (ownPack || packOut || !input) return;
     try {
         var r = await window.__sb.from('resumego_packs').select('code,uses_remaining').eq('user_id', userId).gt('uses_remaining', 0).order('created_at', { ascending: true });
         if (!r || r.error) throw new Error('packs not read');
         var rows = r.data || [];
-        if (!rows.length || packOut || input.value.trim()) return;
-        ownPack = { code: normalizePromoCode(rows[0].code), left: rows.reduce(function(n, p) { return n + (p.uses_remaining || 0); }, 0) };
+        // a code is in the box already: when it is one of theirs it counts as their pack, another one stays what it is
+        var typed = normalizePromoCode(input.value), at = typed ? rows.findIndex(function(p) { return normalizePromoCode(p.code) === typed; }) : 0;
+        if (!rows.length || packOut || at < 0) return;
+        ownPack = { code: normalizePromoCode(rows[at].code), left: rows.reduce(function(n, p) { return n + (p.uses_remaining || 0); }, 0) };
         document.getElementById('promoInputWrap').hidden = false;
         var toggle = document.getElementById('promoToggle'); if (toggle) toggle.setAttribute('aria-expanded', 'true');
         input.value = ownPack.code;

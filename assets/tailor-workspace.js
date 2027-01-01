@@ -97,7 +97,7 @@ function saveDraft() {
   session.setDraft(draftKey, {
     text, displayText, fileName, accountText, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
-    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden, jobLink
+    cover: cover.checked, pages: pages.value, promo: window.isOwnPack?.(promo.value) ? '' : promo.value, promoOpen: !promoWrap.hidden && !window.isOwnPack?.(promo.value), jobLink
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
   syncReady();
 }
@@ -650,16 +650,17 @@ if (lastRun) setError(lastRun);
 
 // The Builder, the grader and the dashboard bring a resume; the posting check (assets/posting-match.js) brings a posting and maybe a resume.
 function chooseIncoming(checked, graded, saved) {
+  const picked = checked && saved;   // a job they pressed Tailor on in the dashboard
   const dialog = document.createElement('dialog');
   dialog.className = 'handoff-choice';
   dialog.setAttribute('aria-labelledby', 'handoff-choice-title');
   dialog.setAttribute('aria-describedby', 'handoff-choice-description');
   dialog.innerHTML = `
-    <h2 id="handoff-choice-title">${checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : saved ? 'Use your saved resume?' : 'Use your Builder resume?'}</h2>
-    <p id="handoff-choice-description">${checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
+    <h2 id="handoff-choice-title">${picked ? 'Use the job you just picked?' : checked ? 'Use what you just checked?' : graded ? 'Use the resume you just graded?' : saved ? 'Use your saved resume?' : 'Use your Builder resume?'}</h2>
+    <p id="handoff-choice-description">${picked ? 'Another job from before is still on this page.' : checked ? 'You already have a draft on this page. Using the new one replaces it.' : 'You already have a resume on this page. Which one should we use?'}</p>
     <div class="handoff-choice-actions">
       <button type="button" class="btn btn--out" value="keep" autofocus>Keep what's here</button>
-      <button type="button" class="btn btn--main" value="builder">${checked ? 'Use what I checked' : graded ? 'Use the graded resume' : saved ? 'Use my saved resume' : 'Use my Builder resume'}</button>
+      <button type="button" class="btn btn--main" value="builder">${picked ? 'Use this job' : checked ? 'Use what I checked' : graded ? 'Use the graded resume' : saved ? 'Use my saved resume' : 'Use my Builder resume'}</button>
     </div>`;
   for (const button of dialog.querySelectorAll('button')) {
     button.addEventListener('click', () => dialog.close(button.value));
