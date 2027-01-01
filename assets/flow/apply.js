@@ -88,7 +88,7 @@
     function dayOf(ms) { var d = new Date(ms), t = new Date(); t.setDate(t.getDate() + 1); return !(ms > 0) || d.toDateString() === t.toDateString() ? 'tomorrow' : 'on ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
     function full(ms) { return 'You used all' + (day && day.used >= day.limit ? ' ' + day.limit : ' your') + ' applications for today. You can go on ' + dayOf(ms || day && day.next) + '.'; }
     function inLine(x) { return x.state === 'sending' && !x.live && (later(x) || x.line > 0 || x.waits === 'company'); }      // Send was pressed, and it waits for a free place
-    function word(x) { var k = blank(x); return x.practice && x.state === 'sent' ? ['Test, not sent', 'sent'] : stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : later(x) ? [dayOf(x.from) === 'tomorrow' ? 'For tomorrow' : 'For later', 'later'] : inLine(x) ? ['In line to send', 'run'] : x.state === 'queued' && (x.line > 0 || x.waits === 'company') ? ['In line', 'run'] : WORDS[state(x)]; }
+    function word(x) { var k = blank(x); return x.practice && x.state === 'sent' ? ['Test, not sent', 'sent'] : stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : letterOf(x) === 'ask' && state(x) === 'check' ? ['Your cover letter is not ready yet', 'ask'] : later(x) ? [dayOf(x.from) === 'tomorrow' ? 'For tomorrow' : 'For later', 'later'] : inLine(x) ? ['In line to send', 'run'] : x.state === 'queued' && (x.line > 0 || x.waits === 'company') ? ['In line', 'run'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
     function todo(x) { if (['queued', 'working', 'check'].indexOf(state(x)) < 0) return []; var d = draft(x); return (x.asks || []).filter(function (q) { return !d.done[q.ask]; }).map(function (q) { return { q: q }; }).concat((x.agrees || []).filter(function (a) { return !d.done[a.id + a.text]; }).map(function (a) { return { a: a }; })); }
     // what is still empty after everything we know: those are the questions. A filled-in one is only looked at
@@ -446,7 +446,7 @@
         var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', s = state(x), code = wants(x), k = card(x.id) ? blank(x) : (x.need || []).length;
         return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_, since: w[1] === 'run' && x.tailoring && !x.why && !card(x.id) ? x.at : 0,
           word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? 'Tailoring your resume' : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Starting' : w[0],
-          go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
+          go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' && letterOf(x) === 'ask' ? 'Send or wait' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
       });
     }
     function today() { return !day ? '' : day.used >= day.limit ? full() : day.limit - day.used <= 5 ? n(day.limit - day.used, 'application') + ' left today.' : ''; }
@@ -715,7 +715,7 @@
     }
     function forAll() { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); }
     // the steps in the order our server takes them for this application, and the one it is at: progress() below, the same as in the circle on the Jobs page and on the card of the board
-    var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']], STEP_OF = { opening: STEPS[0][1], answers: STEPS[1][1], resume: STEPS[2][1], sending: STEPS[3][1] };
+    var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']], STEP_OF = { opening: STEPS[0][1], answers: STEPS[1][1], resume: STEPS[2][1], sending: STEPS[3][1], letter: 'Waiting for your cover letter' };
     function steps(x) { var p = progress(x.id), l = el('ol', 'ap-steps'), i = p ? p.order.indexOf(p.step) : -1; if (x.tailoring) { var t_ = el('li', 'is-now', 'Tailoring your resume' + (x.job && x.job.letter ? ' and writing your letter' : '')); t_.setAttribute('aria-current', 'step'); l.append(t_); } (p ? p.order : ['opening', 'answers', 'resume', 'sending']).forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', STEP_OF[s]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
@@ -926,12 +926,12 @@
       else if (later(x)) { step = 'later'; words = 'Kept for ' + dayOf(x.from); }
       else if (s === 'sending' && x.state === 'check') { step = 'line'; words = 'Handing it over'; }      // Send was pressed, our server has not said yes yet
       else if (inLine(x) || s === 'queued') { step = 'line'; words = waitsFor(x) || 'Starting'; }
-      else if (letterOf(x) === 'wait') { step = 'resume'; words = 'Waiting for your cover letter'; }
+      else if (letterOf(x) === 'wait') { step = 'letter'; order = ['opening', 'answers', 'letter', 'sending']; words = STEP_OF.letter; }
       else if (s === 'working') { step = { fill: first ? 'resume' : 'answers', attach: first ? 'answers' : 'resume' }[x.step] || 'opening'; words = STEP_OF[step]; }
       else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? first ? 'answers' : 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = STEP_OF[step]; }
       else if (s === 'checking') { step = 'sending'; words = 'Checking the code'; }
       else if (wants(x)) { step = 'needs-you'; words = 'Type the code they emailed you'; }
-      else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : 'Look it over and send it'; }
+      else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : letterOf(x) === 'ask' ? 'Your cover letter is not ready yet' : 'Look it over and send it'; }
       else if (s === 'failed') { step = 'failed'; words = x.why || 'It did not go through.'; }
       else { step = 'needs-you'; words = x.why || 'It needs you'; }
       return { id: x.id, feed: +(x.feed || x.job && x.job.feed) || 0, step: step, done: step === 'line' || step === 'later' ? 0 : step === 'confirmed' ? 4 : order.indexOf(step), of: 4, order: order, names: order.map(function (k) { return STEP_OF[k]; }), words: words, ask: ask, stale: !!trouble };

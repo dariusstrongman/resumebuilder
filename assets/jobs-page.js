@@ -423,7 +423,7 @@
     var wantFind = false;      // under Jobs for you when the person has that tab, else at the end of this one
     function drawFind() {
       var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), none = feed && o.noFit && o.noFit(), w = feed ? none || { title: '' } : findWords(), home_ = feed ? $('feedView').parentNode : $('jobsHome'); if (part.parentNode !== home_) { if (feed) $('feedView').after(part); else home_.append(part); }
-      part.hidden = feed ? !none : !w.title && !wantFind || !wantFind && o.steps.on();      // with Jobs for you only when no job fits, with what they searched
+      part.hidden = feed ? !none : !w.title && !wantFind || !wantFind && (o.steps.on() || store.jobs().length > 0);      // with Jobs for you only when no job fits, with what they searched
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }
