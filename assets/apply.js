@@ -95,6 +95,16 @@
     // what only this page knows yet (the tailoring, the handing over) is noted in this tab, so a reload goes on with it. Names and numbers of the job only, never an answer or a word of the resume
     var GOING = 'atshack:going', wokenUp = false;
     function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, posting: j.tailor ? String(j.posting || '').slice(0, 50000) : '', at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
+    // the moment between the press and the row of the job in Applications: a refresh right there may not lose it either (12-31)
+    var PRESSED = 'atshack:pressed', pressedNow = [];
+    function notePressed() { try { if (pressedNow.length) root.sessionStorage.setItem(PRESSED, JSON.stringify({ me: o.me || '', jobs: pressedNow })); else root.sessionStorage.removeItem(PRESSED); } catch (e) {} }
+    async function wakePressed() {
+      var k = null; try { k = JSON.parse(root.sessionStorage.getItem(PRESSED) || 'null'); root.sessionStorage.removeItem(PRESSED); } catch (e) {}
+      if (!k || k.me !== (o.me || '') || !Array.isArray(k.jobs)) return;
+      for (var i = 0; i < k.jobs.length; i++) { var j = k.jobs[i]; if (!j || !j.url || Date.now() - j.at > 5 * 60000) continue;
+        var mine = o.store.jobs().filter(function (x) { return x.url === j.url; })[0]; if (mine && (mine.stage !== 'saved' || card(mine.id) || mines[mine.id])) continue;
+        try { var id = mine ? mine.id : o.store.newId(); if (!mine) await o.store.add(id, { title: j.title, company: j.company, url: j.url, posting: j.posting || '', stage: 'saved', resumeId: '' }); start(Object.assign({}, j, { id: id, retry: true, still: true })); } catch (e) { o.say('That did not work. Nothing was sent. Try again.', null, true); } }
+    }
     function wakeUp() {
       if (wokenUp) return; wokenUp = true; var k = null; try { k = JSON.parse(root.sessionStorage.getItem(GOING) || 'null'); } catch (e) {}
       if (!k || k.me !== (o.me || '') || !Array.isArray(k.jobs)) return; k.jobs.forEach(function (j) { var mine = j && o.store.get(j.id); if (!mine || mine.stage !== 'saved' || card(j.id) || mines[j.id] || Date.now() - j.at > 15 * 60000) return; start(Object.assign({}, j, { posting: j.posting || mine.posting || '', retry: true, still: true })); });
@@ -107,7 +117,7 @@
         var jobs_ = jobs; jobs = a.jobs.filter(function (x) { return x && typeof x.id === 'string' && WORDS[x.state] && !(cleared[x.id] >= asked_); }); jobs_.forEach(function (x) { if (born[x.id] >= asked_ && !card(x.id)) jobs.push(x); });      // this list was asked for before our server had that one
         if (Array.isArray(a.sites)) sites = a.sites; day = a.day && a.day.limit > 0 ? a.day : null; 
         allow = a.consent && a.consent.on === true && a.consent.version && /<company>/.test(a.consent.words || '') ? a.consent : null;      // sending without asking again: only while our server allows it
-        trouble = ''; signedOut = false; missed = 0; loaded = true; wakeUp();
+        trouble = ''; signedOut = false; missed = 0; loaded = true; if (!wokenUp) { wakeUp(); wakePressed(); }
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); tidy(x); if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); locals().forEach(function (p) { if (p.unsure && !--p.unsure) { p.posted = false; p.maybe = !!p.clearing; p.why = p.clearing ? 'We could not see how the last try ended, so we did not start again. Check your email, then press Try again.' : 'It did not start. Nothing was sent.'; p.clearing = false; } }); letGo(); resend(); Object.keys(wantOut).forEach(function (id) { var p = wantOut[id]; if (card(id)) { delete wantOut[id]; setTimeout(function () { takeOut(p); }); } else if (!mines[id] || !mines[id].unsure) { delete wantOut[id]; if (mines[id] === p) delete mines[id]; o.say(BLIND); } });
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. ' + (onItsWay() ? 'This page shows how it stands when you are online again.' : 'Nothing is sent without you.') : 'Our server did not answer. Nothing is lost.'; missed++; }
       if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
@@ -204,10 +214,12 @@
     async function wentOut(id, r) { jobs = jobs.filter(function (z) { return z.id !== id; }); var j = o.store.get(id); if (r.sent === 'yes' && j && j.stage === 'saved') await Promise.resolve(o.store.save(id, { stage: 'applied' })).catch(function () {}); }
     // it starts right after the press. The resume and the account say who applies; only what is in neither is asked first
     async function start(job) {
-      var id; if (undoing) await undoing; try { id = job.id || await job.row(); } catch (e) { return o.say('That did not work. Nothing was sent. Try again.', null, true); }
-      if (mines[id] && mines[id].clearing && !mines[id].why || openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) return true;      // pressed twice: it already runs
+      var id; if (undoing) await undoing; if (!job.id) { var note = { title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, feed: job.feed, resume: job.resume, tailor: !!job.tailor, posting: job.tailor ? String(job.posting || '').slice(0, 50000) : '', at: Date.now() }; pressedNow.push(note); notePressed(); }
+      function noted() { if (note) { pressedNow.splice(pressedNow.indexOf(note), 1); note = null; notePressed(); } }
+      try { id = job.id || await job.row(); } catch (e) { noted(); return o.say('That did not work. Nothing was sent. Try again.', null, true); }
+      if (mines[id] && mines[id].clearing && !mines[id].why || openOnes().some(function (x) { return x.id === id && wordOf(x)[1] === 'run'; })) { noted(); return true; }      // pressed twice: it already runs
       delete wantOut[id];
-      var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id];
+      var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id]; noteGoing(); noted();
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: p.consent.version, words: job.agree && job.agree.all || allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
       paint(); if (!(view === 'apply' && now === id) && !job.still) added(p); p.going = run(p); return true;
     }

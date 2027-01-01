@@ -32,7 +32,7 @@ Everything in it is made up. Nothing is live, bought or sent.
   - Signing out of the demo really signs out.
 
 ## After the critic
-A critic who had built nothing used the demo as an impatient person (`CRITIC.md`). Everything on that list is done:
+A critic who had built nothing used the demo as an impatient person (`CRITIC.md`). All 13 points are done, and the critic confirmed it in a second look:
 - **Apply on their site** stands beside the yellow button, on the first screen of a computer and a phone. Before, it was under the fold, and the only button in sight cost $1.
 - **Tailor on a second job uses that job.** Before, Enter kept the old one, and somebody could pay for the wrong job. It asks only when a posting was typed by hand, and then names both.
 - **After paying, there is a way on:** the page names the job and has Apply on their site, or Back to this job with Pro.
@@ -40,7 +40,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 - **Going Pro:** monthly or yearly is asked once, with the refund terms on the page. The best matches come first. The green bar goes away.
 - **Applications without Pro** never says "No applications yet" to somebody who just applied elsewhere.
 - **The demo:** "A week later" works after any search, and a switch that fails says so. The made-up tailored resume carries the name and number of the resume that was added.
-- **An application could get lost, found at the end.** Somebody new pressed Apply, added a resume and went straight to the next job: the first one was only saved, not sent, and nobody was told. Fixed, and tested at once, after a moment and with a reload.
+- **An application could get lost, found at the end.** Somebody new pressed Apply, added a resume and went straight to the next job: the first one was only saved, not sent, and nobody was told. Fixed, and also for a refresh right after the press: kept at 0, 0.1, 0.3 and 0.6 seconds.
 
 ## What is still weak
 - Tailoring for an application runs in the page: it has to stay open for about a minute. Our server could do it instead.
@@ -64,3 +64,5 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 - A shared file changed for the public pages too: `assets/file-reader.js` (no empty line after every line of a PDF).
 - The pages under /builder/ allow one script line by its fingerprint. A new version of `from-dash.js` needs a new fingerprint there.
 - GitHub shows these commits as "Unverified": they carry the identity the plan asked for, without a signature.
+
+WALK DONE
