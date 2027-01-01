@@ -1,0 +1,17 @@
+# phone: 390, 768, and the slow and offline moments
+
+Where: `assets/phone.css` (the last stylesheet of the dashboard), small parts of `account.html`. Check: `node scripts/test-demo-phone.mjs`.
+
+## Fixed
+- A new person on a slow line ended on an empty Applications page. Now they always land on Jobs.
+- Slow: Jobs was an empty page. Every page now shows its outline at once, and after 4 seconds one line says it is still loading.
+- Offline: the bar says "You are offline" on every page and width. Searching offline said "Not saved"; now it says why and keeps what was typed. It clears by itself.
+- No answer from our server: it was an endless outline. Now there is a reason and Try again, and the page opens by itself when the internet is back.
+- Empty Applications and Resumes jumped up 48 px after loading. They stand still.
+- iPhone: no box zooms the page in any more (all 16 px). Menu lines, footer links and the close button are 44 px to press.
+- 768: two cards in a row in Applications, the two offers beside each other, the application panel with short lines, no empty room in the blue box of a job.
+
+## Seen, not mine
+- "Underwater basket weaver" is read as "underwriter banker water", and jobs with that title are shown. An unknown title should stay as typed (search).
+
+In progress: goes over what the others add, every 30 minutes.

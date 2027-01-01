@@ -17,22 +17,32 @@ html[data-slow] .dash:has(.is-loading:not(.is-stuck)) #loadingState{position:fix
 /* ---- phone and tablet */
 @media (max-width:900px){
   /* under 16px an iPhone zooms the whole page in as soon as a box is pressed */
-  .dash.dash :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea,.g-field.g-field,.st select,.su__item select,.an-grid select){font-size:16px!important}
+  .dash.dash :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea,.g-field.g-field,.st select,#jfResume,.su__item select,.an-grid select){font-size:16px!important}
+  .dash .toast .toast__x{width:44px;height:44px;margin-block:-4px}
   .dash .acct__menu .acct__item{min-height:44px;padding-block:10px}
-  .dash-foot nav a,.dash-foot nav a[href^="mailto"]{display:inline-flex;align-items:center;flex-basis:auto;min-height:44px}.dash-foot nav{gap:0 20px}.dash-foot .dash-foot__in{gap:2px 24px;padding-block:14px 16px}
+  .dash-foot nav a,.dash-foot nav a[href^="mailto"]{display:inline-flex;align-items:center;flex-basis:auto;min-height:44px}.dash-foot nav{gap:0 20px!important}.dash-foot .dash-foot__in{gap:2px 24px;padding-block:14px 16px}
 }
+@media (max-width:640px){.jf:not(.is-free) .jf-one>.jf-b--up:not(.is-fit){height:226px}}
 @media (min-width:641px) and (max-width:900px){
   /* two offers stand beside each other */
   .pl-offers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* the blue box of a job is as high while it loads as the one that comes: no empty room under it */
+  .jf:not(.is-free) .jf-one>.jf-b--up:not(.is-fit){height:164px}
 }
 @media (min-width:641px) and (max-width:860px){
   /* Applications: two cards in a row. A lone card, and the last of an odd number, takes the whole row */
   .bd__c:not(.bd__c--saved) .bd__l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.bd__c:not(.bd__c--saved) .bd__l>:last-child:nth-child(odd){grid-column:1/-1}
-  .bd__c:not(.bd__c--saved) .bc:not(.is-slim){display:flex;flex-direction:column}.bd__c:not(.bd__c--saved) .bc:not(.is-slim)>:is(.bc__chip,.bc__tag){align-self:flex-start}.bc__do{margin-top:auto;padding-top:9px}
+  .bd__c:not(.bd__c--saved) .bc:not(.is-slim){display:flex;flex-direction:column}.bc:not(.is-slim)>:is(.bc__chip,.bc__tag){align-self:flex-start}.bc__do{margin-top:auto;padding-top:9px}
   .bd-past__l{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* one application takes the whole screen: its lines stay as short as on a phone */
   html[data-view=apply] #applyHost>*,html[data-view=panel] #jobPanel>*{width:auto;padding-inline:max(24px,calc(50vw - 300px))!important}
 }
-/* the very first visit, before it is known whose page this is: a title and a card in the middle, where the first search comes */
-html[data-day=wait]:not([data-view],[data-job]) .acc-body:has(#jobsView):not(#x){position:relative}
-html[data-day=wait][data-tab=jobs]:not([data-view],[data-job]) .is-loading:not(.is-stuck) .acc-body::before{content:"";position:absolute;left:50%;top:calc(var(--au-top) + clamp(0px,5vh,60px));width:min(480px,100%);height:420px;transform:translateX(-50%);background:linear-gradient(#E6E9F0,#E6E9F0) 50% 6px/250px 22px no-repeat,linear-gradient(#E6E9F0,#E6E9F0) 50% 44px/190px 12px no-repeat,linear-gradient(#DFE3EB,#DFE3EB) 50% 354px/calc(100% - 36px) 48px no-repeat,linear-gradient(#EEF0F5,#EEF0F5) 50% 246px/calc(100% - 36px) 46px no-repeat,linear-gradient(#EEF0F5,#EEF0F5) 50% 160px/calc(100% - 36px) 46px no-repeat,linear-gradient(#fff,#fff) 0 96px/100% 324px no-repeat;border-radius:12px}
+/* the very first visit, until Jobs opens: a title and a card in the middle, where the first search comes */
+html[data-day][data-tab=jobs]:not([data-view],[data-job],[data-feed],[data-asked]) .is-loading:not(.is-stuck) .acc-body{position:relative}
+html[data-day][data-tab=jobs]:not([data-view],[data-job],[data-feed],[data-asked]) .is-loading:not(.is-stuck) .acc-body::before,html[data-day][data-tab=jobs]:not([data-view],[data-job],[data-feed],[data-asked]) .is-loading:not(.is-stuck) .acc-body::after{content:"";position:absolute;left:50%;transform:translateX(-50%)}
+html[data-day][data-tab=jobs]:not([data-view],[data-job],[data-feed],[data-asked]) .is-loading:not(.is-stuck) .acc-body::before{top:calc(var(--au-top) + clamp(0px,5vh,60px));width:250px;height:60px;background:linear-gradient(#E6E9F0,#E6E9F0) 50% 6px/250px 22px no-repeat,linear-gradient(#E6E9F0,#E6E9F0) 50% 44px/190px 12px no-repeat}
+html[data-day][data-tab=jobs]:not([data-view],[data-job],[data-feed],[data-asked]) .is-loading:not(.is-stuck) .acc-body::after{top:calc(var(--au-top) + clamp(0px,5vh,60px) + 96px);width:min(480px,100%);height:324px;border-radius:12px;box-shadow:0 0 0 1px #10182812,0 1px 2px #1018280d;background:linear-gradient(#DFE3EB,#DFE3EB) 50% 254px/calc(100% - 36px) 50px no-repeat,linear-gradient(#EEF0F5,#EEF0F5) 50% 136px/calc(100% - 36px) 46px no-repeat,linear-gradient(#EEF0F5,#EEF0F5) 50% 46px/calc(100% - 36px) 46px no-repeat,#fff}
+/* they asked for Applications by its address: its title stands there at once, and on a phone as high as the empty page has it, so nothing jumps */
+html[data-asked][data-day]:not([data-job]) .is-loading #jobsView .apps-h h1{visibility:visible}
+@media (max-width:900px){html[data-bare]:not([data-job]) .dash :is(.apps-h>p,.apps-h .apps-h__say){display:none}html[data-bare]:not([data-job]) .dash .apps-h .job-btn{grid-row:1;margin:-7px 0}}
+@media (max-width:900px){html[data-nores] .dash #resumesView #resumesSay{height:0;min-height:0;margin:0;overflow:hidden}}
