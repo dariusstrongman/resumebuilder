@@ -68,7 +68,7 @@ await step('two tabs: a second file asks before it replaces, and the first tab f
 await step('sign out: the draft on this computer goes; sign in: the resume is there', async () => {
   await p.evaluate(() => sessionStorage.clear()); await p.goto(AT + '/tailor/'); await p.getByText('From your account').waitFor(); await tab('#resumes');
   await p.evaluate(() => window.ATSAccountMenu.signOut()); await p.waitForFunction(() => !/account\.html/.test(location.href)); const left = await p.evaluate(() => JSON.stringify(sessionStorage) + JSON.stringify(localStorage)); if (/Cut stock losses/.test(left)) throw new Error('its words are still in this browser');
-  await tab('#resumes'); await own.getByText('styled.docx').waitFor(); });
+  await p.evaluate(() => localStorage.removeItem('demo:out'));      /* signed in again */ await tab('#resumes'); await own.getByText('styled.docx').waitFor(); });
 await step('deleted in the dashboard: Tailor does not keep it either', async () => { await p.goto(AT + '/tailor/'); await p.getByText('From your account').waitFor(); await tab('#resumes'); await press(role('button', 'Delete', own)); await press(role('button', 'Delete it', box)); await own.getByText('Add your resume').waitFor(); if (await p.evaluate(() => /Cut stock losses/.test(JSON.stringify(sessionStorage)))) throw new Error('its words are still in this tab'); await p.goto(AT + '/tailor/'); await p.locator('[data-resume-empty]').waitFor({ state: 'visible' }); await p.waitForFunction(() => !/Cut stock losses/.test(document.body.innerText + JSON.stringify(sessionStorage))); await shot('tailor-after-delete'); });
 }
 say(!errs.length, 'no script errors', errs.slice(0, 3).join(' | '));
