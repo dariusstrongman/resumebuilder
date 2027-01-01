@@ -35,7 +35,7 @@ await open(second[1]); await open(second[2]); r = await list(); same('three open
 // ---- the same search written another way is the same search
 await clean(); await save('store manager, accountant'); await list(); for (const t of ['accountant,  Store  Manager', 'ACCOUNTANT; store manager', 'store manager, accountant, store manager']) { await save(t); same('not another search: ' + t, (await list()).day.searches, 2); }
 await save('data analyst', { remote: 'only' }); await list(); await save('data analyst', { remote: 'only', miles: 100 }); same('distance says nothing for remote jobs', (await list()).day.searches, 1);
-await clean(); await save('zzqx unicorn wrangler'); r = await list(); same('a search that finds nothing costs nothing', [r.total, r.day], [0, { opened: 0, searches: 3 }]);
+await clean(); await save('zzqx unicorn wrangler'); r = await list(); same('a search that nothing fits shows the closest jobs and counts like any other', [r.closest, r.total, r.day], ['place', 20, { opened: 0, searches: 2 }]);
 
 // ---- ways around it
 const steps = {

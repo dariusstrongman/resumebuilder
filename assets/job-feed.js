@@ -128,7 +128,7 @@
     function soonest(l) { var f = firstOf(l); return f > 0 && !shut(l, f) ? f : 0; }      // the one that may be asked for together with its list, because it uses nothing
     // Opening uses one of the day, so it takes a press (may), with one exception: the very first job of the day opens by itself on a wide page that is looked at. Our server gives that once a day (first), whatever two tabs, a refresh or another order ask for
     var may = {}, self_ = 0, tried = false;
-    function bySelf(l, id) { return !tried && !phone() && rationed(l) && !l.day.opened && !l.jobs.some(function (x) { return x.opened; }) && l.jobs.length > 0 && l.jobs[0].id === id && host.getClientRects().length > 0 && document.visibilityState !== 'hidden'; }
+    function bySelf(l, id) { return !l.closest && !tried && !phone() && rationed(l) && !l.day.opened && !l.jobs.some(function (x) { return x.opened; }) && l.jobs.length > 0 && l.jobs[0].id === id && host.getClientRects().length > 0 && document.visibilityState !== 'hidden'; }
     function closedYet(id) { return !phone() && has(list, id) && shut(list, id) && !may[id] && !(jobs[id] && jobs[id].data); }
     function inOrder(r) { if (rationed(r) && Array.isArray(r.jobs)) r.jobs = r.jobs.filter(function (j) { return !j.other; }).concat(r.jobs.filter(function (j) { return j.other; })); return r; }      // the jobs of this search first, then the ones opened from an earlier search of today
     function single(yes) { host.classList.toggle('is-job', yes); document.documentElement.toggleAttribute('data-job', yes); }      // a phone shows one job alone, its main button in a bar at the bottom
@@ -440,7 +440,7 @@
         var b = button('jf-shut', null, function () { chooseLocked(at, b); }), i = el('span', 'g-tile jf-tile'), p = pctOf(j), r = el('span', 'jf-rt'), m = typeof j.miles === 'number' && j.miles >= 0 ? j.miles : null; i.setAttribute('aria-hidden', 'true'); i.append(draw_('svg', { viewBox: '0 0 24 24', focusable: 'false' }, [draw_('path', { d: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3' })]));
         add(r, p !== null && ring(j), (j.remote || m !== null) && el('span', 'jf-far', j.remote ? 'Remote' : m < 1 ? 'Under a mile' : many(Math.round(m), 'mile'))); if (!phone()) b.setAttribute('aria-current', open === -1 - at ? 'true' : 'false'); u.append(add(el('li'), add(b, i, add(el('span', 'jf-job__w'), el('b', '', j.title), el('span', 'jf-hid', 'Company and pay with Pro')), r)));
       });
-      return add(w, rows.length ? u : null, add(el('div', 'jf-lock'), el('b', '', n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), button(GO, ALL, o.plan)));
+      return add(w, rows.length ? u : null, add(el('div', 'jf-lock'), el('b', '', l.closest ? many(l.more, 'more job') : n(l.more) + ' more ' + (l.more === 1 ? 'job fits' : 'jobs fit') + ' your search'), button(GO, ALL, o.plan)));
     }
     // a press on a locked row shows what there is of it and the one way to the rest: on the right of a wide page, under the row on a phone. It asks our server for nothing
     function proPart(said) { return add(el('div', 'jf-peek'), el('p', '', said), button(GO, ALL, o.plan)); }
@@ -469,7 +469,7 @@
     function draw(calm, turned) {
       if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = roll_ && kept_ ? roll_.scrollTop : !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false); host.classList.toggle('is-free', !list.pro);
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
-      add(wrap, add(el('h1', '', l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
+      add(wrap, add(el('h1', '', l.closest ? 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !l.closest ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
       var put_ = function () { head.replaceChildren(wrap, change()); }; if (!(in_ && headed(wrap))) put_(); oneLine();
       if (l.note) head.append(el('p', 'jf-note' + (at === 'all' ? '' : ' is-off'), l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);      // the note is about All; on the other sides its room stays, so the cards keep their place
       if (!shown.length && !l.loaded_at) { head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), chips(p)), change()); fill(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button(NAVY, 'Look again', function () { load(); })])); return; }

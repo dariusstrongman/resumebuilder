@@ -139,6 +139,22 @@ begin
           or coalesce(j.pay_max, j.pay_min) * case j.pay_unit when 'hour' then 2080 when 'day' then 260 when 'week' then 52 when 'month' then 12 else 1 end >= floor_year);
     get diagnostics n = row_count; got := got + n; exit when got >= 20;
   end loop;
+  -- Nothing at all: never an empty page. 9: the same or near work anywhere, remote or not, whatever the pay, the 40 closest. 10: none of that either, so the 20 closest jobs of any work. core.mjs says so above the list.
+  if got = 0 then
+    return query select x.id, x.posted, 9, x.remote from (select j.id, j.posted, j.remote, case when j.remote then 0 when p.lat is null or j.lat is null then 9999 else 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) end as away
+      from job_feed_jobs j where j.closed_at is null and not (j.id = any (p_not)) and (must is null or j.title ~ must)
+        and (to_tsvector('english', j.title) @@ want or to_tsvector('english', j.title) @@ near or j.family = any (p.families) or j.family = any (near_fams))) x order by x.away, x.posted desc nulls last, x.id limit 40;
+    get diagnostics got = row_count;
+  end if;
+  if got = 0 and p.remote <> 'only' and p.lat is not null then
+    select coalesce(array_agg(distinct s.state), '{}') into near_states from job_feed_places s where s.lat between p.lat - 1.5 and p.lat + 1.5 and s.lon between p.lon - 2 and p.lon + 2;
+    return query select x.id, x.posted, 10, false from (select j.id, j.posted, 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) as away
+      from job_feed_jobs j where j.closed_at is null and not (j.id = any (p_not)) and not j.remote and j.state = any (near_states) and j.lat between p.lat - 1.5 and p.lat + 1.5 and j.lon between p.lon - 2 and p.lon + 2) x order by x.away, x.posted desc nulls last, x.id limit 20;
+    get diagnostics got = row_count;
+  end if;
+  if got = 0 and p.remote <> 'no' then
+    return query select j.id, j.posted, 10, true from job_feed_jobs j where j.closed_at is null and j.remote and not (j.id = any (p_not)) order by j.posted desc nulls last, j.id limit 20;
+  end if;
 end $$;
 drop function if exists public.job_feed_pool(uuid, int, int); drop function if exists public.job_feed_pool(uuid, int, int, text, boolean);
 -- p_where: all, near (not remote) or remote. counts: how many each of the three has in the whole search. p_mix: near and remote take turns, newest first on both sides, so neither fills the first p_max alone
