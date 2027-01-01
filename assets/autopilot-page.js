@@ -11,6 +11,7 @@
  * Addresses: #autopilot, and #autopilot/do/<id> one job the person finishes. The older ones (#autopilot/about, /rules, /agree ..) lead to #autopilot.
  * What the server takes and answers: apply-runner/AUTOPILOT-CALLS.md. The permission (words, version) comes from there and is shown exactly so; the server keeps it with the time.
  * It never says more than the server said: only state "sent" counts as sent, "not confirmed" stands apart, and every number on these pages comes from the server.
+ * One yes for everything (o.one, window.ATS_ONE_YES): the card of assets/apply.js stands for the permission here too. Given before: nothing more is asked. Not yet: Start shows that card once.
  * Nothing that says who the person is leaves for Autopilot before they ticked the permission: the resume (kit) and the rules go with the tick, the first jobs come after it.
  * All text from the server or a job goes in as text, never as HTML. */
 (function (root) {
@@ -44,7 +45,7 @@
   function time(s) { return !s ? '' : s < 55 ? 'about ' + Math.max(5, Math.round(s / 5) * 5) + ' seconds' : 'about ' + many(Math.max(1, Math.round(s / 60)), 'minute'); }
 
   function mount(o) {
-    var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, board = false, held_ = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, shown_ = null, count = null, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, DRAFT = 'atshack:autopilot:' + (o.me || ''), early = root.ATSAutopilotEarly;
+    var html = document.documentElement, view = el('section', 'view view--check au'), A = o.calls.auto, st = null, r = null, at = '', came = 0, board = false, held_ = 0, y = 0, turn = 0, timer = 0, asked = 0, fits = null, shown_ = null, count = null, out = [], ticked = false, log = null, busy = false, resume = '', wants = null, job = null, typed = {}, known = {}, all = [], gone = {}, held = false, DRAFT = 'atshack:autopilot:' + (o.me || ''), early = root.ATSAutopilotEarly, ONE = o.one || null;
     var seen = 0, lost = false, stuck = '', older = null, had = {}, filled_ = 0;      // seen: when our server last said how it stands. lost: it did not answer since
     var stage = '', box = {}, keys = {}, lent = {}, sub = null, swi = null, said_ = null, run = null, dirty = false, edit = 0, touch = '', payBad = false, r_open = false, titles_ = [], picked = false;      // stage: which page is built. keys: what each card was drawn from. lent: a button that is switched off while we ask loses the focus: which one it was. run: the job that goes out now
     if (early) early.claim(); var old_ = document.getElementById('autopilotHost'); view.hidden = true; view.id = 'autopilotHost'; if (old_) { var shape_ = here() === 'home' && old_.querySelector('.au-home'); if (shape_ && shape_.querySelector('.au-live.is-wait') && shape_.querySelector('.au-c-ans')) { view.append(shape_); stage = 'wait'; box = { live: shape_.querySelector('.au-live'), ans: shape_.querySelector('.au-c-ans') }; } old_.replaceWith(view); }      // the shape of the first paint (assets/autopilot-early.js) stays the same shape: it is not drawn a second time
@@ -94,7 +95,8 @@
     }
     async function sure(p) { var a = await p; if (!a || a.ok !== true) throw Object.assign(new Error((a && a.reason) || 'server'), { reason: a && a.reason, field: a && a.field }); return a; }
     function take(a) {
-      var was = st; st = a; seen = Date.now(); lost = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + a.state); } catch (e) {} mark(); if (was && was.state !== 'running' && a.state === 'running') stuck = ''; if (!resume) resume = o.best() || (list(o.resumes())[0] || {}).id || '';
+      var was = st; st = a; if (ONE && a.agreed && a.agreed.version === ONE.version && a.version === ONE.version && !ONE.at()) ONE.at(a.agreed.at);      // said here on another device: it counts for Apply too
+      seen = Date.now(); lost = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + a.state); } catch (e) {} mark(); if (was && was.state !== 'running' && a.state === 'running') stuck = ''; if (!resume) resume = o.best() || (list(o.resumes())[0] || {}).id || '';
       if (r && (dirty || a.state === 'new' && stage === 'new')) return;      // what they are changing right now stays
       var s = a.rules || {}, kept = null; if (!a.rules || a.state === 'new') { try { kept = JSON.parse(root.sessionStorage.getItem(DRAFT) || 'null'); } catch (e) {} s = Object.assign({}, a.start, fromSearch(), a.rules, kept); } s = norm(s); if (!r || JSON.stringify(s) !== JSON.stringify(r)) r = s;      // the same rules stay the same object: the card on the screen works on it
     }
@@ -183,7 +185,7 @@
       if (payBad) return 'pay'; if (r.pay && r.pay_unit === 'year' && r.pay < 1000) { money_.bad(LOW); return 'pay'; } if (fits && fits.field) return fits.field; return '';
     }
     function changed(what, slow) {
-      touch = what; hold(); recount(); if (st.state === 'new') { if (ticked) { stale = true; clearTimeout(changed.t); changed.t = setTimeout(prepare, 1300); firstJobs(); } return; }
+      touch = what; hold(); recount(); if (st.state === 'new') { if (ticked) { stale = true; clearTimeout(changed.t); changed.t = setTimeout(prepare, 1300); firstJobs(); } else if (ONE) { clearTimeout(changed.t); changed.t = setTimeout(byItself, 1300); } return; }
       dirty = true; edit++; saved(''); clearTimeout(changed.t); changed.t = setTimeout(keep, slow ? 1600 : 900);
     }
     function saved(words, bad) { if (said_) { said_.textContent = words; said_.classList.toggle('is-bad', !!bad); } }
@@ -228,7 +230,7 @@
       units(); money_ = dial('auPay', Object.assign({ name: 'pay', label: 'Lowest pay', value: r.pay, min: 0, before: '$', empty: 'Any', aside: seg, change: function (v) { r.pay = v; changed('pay', document.activeElement === money_.input); } }, r.pay_unit === 'year' ? YEAR : HOUR));
       money_.input.addEventListener('input', function () { var raw = +money_.input.value.replace(/[$,\s]/g, ''); payBad = !money_.ok(); over = r.pay_unit === 'hour' && raw > 400 ? 'That is a lot for one hour. Did you mean a year?' : ''; if (payBad) { money_.bad('Type the pay as a number, like 18.'); clearTimeout(changed.t); if (st.state !== 'new') { dirty = true; edit++; saved('Not saved yet', true); } } else if (over) money_.bad(over); });
       money_.input.addEventListener('blur', function () { if (over) money_.bad(over); else if (r.pay_unit === 'year' && money_.value() && money_.value() < 1000) money_.bad(LOW); });
-      add(dials, r.remote === 'only' ? null : far.node, money_.node, dial('auMost', { name: 'most', label: 'Send up to', value: r.most, min: 1, max: st.maxDay || 3, after: 'a day', aside: st.month ? null : el('span', 'au-s au-mx', (st.maxDay || 3) + ' is the most for now'), change: function (v) { r.most = v; pace(); changed('most'); } }).node); var pace_ = el('p', 'au-s au-pace'); pace_.setAttribute('role', 'status'); if (st.month) dials.lastChild.append(pace_); pace();
+      add(dials, r.remote === 'only' ? null : far.node, money_.node, dial('auMost', { name: 'most', label: 'Send up to', value: r.most, min: 1, max: st.maxDay || 3, after: 'a day', aside: st.month ? null : el('span', 'au-s au-mx', (st.maxDay || 3) + ' is the most for now'), change: function (v) { r.most = v; pace(); upTo_(); changed('most'); } }).node); var pace_ = el('p', 'au-s au-pace'); pace_.setAttribute('role', 'status'); if (st.month) dials.lastChild.append(pace_); pace();
       // how long the tailored resumes of this month last at this number. The server says how many are left
       function pace() { var l = st.month && st.month.left; if (!num(l)) return; pace_.textContent = l > 0 ? n(r.most) + ' a day uses your ' + n(l) + ' in about ' + many(Math.ceil(l / r.most), 'day') + '.' : out_of() + '.'; }
       var open_ = button('au-more9', null, function () { r_open = !r_open; height(more, extra); open_.firstChild.textContent = r_open ? 'Fewer rules' : 'More rules'; open_.setAttribute('aria-expanded', r_open); }); add(open_, el('span', '', r_open ? 'Fewer rules' : 'More rules')); open_.insertAdjacentHTML('beforeend', DOWN); open_.setAttribute('aria-expanded', r_open); open_.dataset.key = 'more rules';
@@ -254,7 +256,7 @@
       var a = await o.calls.me(), S = root.ATSApplySetupScreen, me = a && a.me || null, words = String(a && a.yesWords || ''), all_ = me && me.approved ? S.items(S.make(copy(me), S.collect([]), { name: '', email: '' }, words)) : []; own = { me: me && me.approved ? me : null, all: all_.length, open: all_.filter(function (x) { return !x.done; }).map(function (x) { return { id: x.key, name: x.name }; }) }; if (!own.me && st && st.easy && o.guess) own.guess = await o.guess(resume); if (own.me && root.ATSDash && root.ATSDash.missing) root.ATSDash.missing(own.open.length);      // the number in the menu under the picture
       if (!titles_.length && o.texts) try { titles_ = S.collect(await o.texts()).jobs.map(function (j) { return jobOnly(j.title); }).filter(function (x, i, z) { return x && x.length < 61 && z.findIndex(function (q) { return q.toLowerCase() === x.toLowerCase(); }) === i; }); if (rules.ideas) rules.ideas(); } catch (e) {}
     }
-    async function answers_() { try { await readOwn(); } catch (e) { if (!own) own = { bad: true }; } if (at === 'home' && box.ans && stage !== 'wait') paintOwn(); }
+    async function answers_() { try { await readOwn(); } catch (e) { if (!own) own = { bad: true }; } if (at === 'home' && box.ans && stage !== 'wait') paintOwn(); byItself(); }
     function jobOnly(t) { t = flat(t).split(/\s+[|\u2022\u2013\u2014]\s+|\s+at\s+/)[0]; var p = t.split(/\s*,\s*/); return p.length > 2 ? p[0] : t; }      // one comma can be the job itself: Director, Sales
     function setting(id) { return root.applyQuestionData.SETTINGS.filter(function (q) { return q.id === id; })[0] || null; }
     async function answer(id, v, b) {      // one answer. The rest of what is saved goes back exactly as it was
@@ -310,7 +312,7 @@
     }
     function sayOf(k) { return { review: 'Nothing goes out before you tap it.', hybrid: r.alone + '% match or better goes out. The rest wait for your tap.', auto: 'Every job that fits your rules goes out by itself.' }[k]; }
     function oldWords() { return !!st.agreed && st.agreed.version !== st.version; }
-    function paintModesCard() { var pend = st.state !== 'new' && (oldWords() ? 'old' : st.agree === true ? 'saved' : want ? 'want' : ''); put('modes', [st.state, r.mode, r.alone, want, pend, st.version], function () { return modes(pend); }); }
+    function paintModesCard() { var pend = st.state !== 'new' && !ONE && (oldWords() ? 'old' : st.agree === true ? 'saved' : want ? 'want' : ''); put('modes', [st.state, r.mode, r.alone, want, pend, st.version], function () { return modes(pend); }); }
     function modes(pend) {
       var g = el('div', 'au-md'), out_ = [el('h2', '', 'When to ask me'), g], fresh = st.state === 'new'; readIt = null; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'When to ask me');
       ['review', 'hybrid', 'auto'].forEach(function (k) { if (!(st.modes && st.modes[k])) return; var l = el('label'), i = el('input'), w = add(el('span'), el('b', '', MODE[k]), el('span', 'au-s', sayOf(k))); i.type = 'radio'; i.name = 'auMode'; i.value = k; i.checked = r.mode === k; i.dataset.key = 'mode' + k; i.addEventListener('change', function () { choose(k); }); g.append(add(l, i, el('i'), w)); });
@@ -323,9 +325,9 @@
     }
     function toAgree() { if (!readIt) return; readIt.closest('.au-ok').scrollIntoView({ block: 'center', behavior: calmly.matches ? 'instant' : 'smooth' }); readIt.box.focus({ preventScroll: true }); }
     function choose(k) {
-      if (st.state === 'new') { r.mode = k; hold(); keys.modes = ''; paintModesCard(); if (r_open) { keys.rules = ''; paintRules(); } if (ticked) { stale = true; prepare(); } return; }
+      if (st.state === 'new') { r.mode = k; hold(); upTo_(); keys.modes = ''; paintModesCard(); if (r_open) { keys.rules = ''; paintRules(); } if (ticked) { stale = true; prepare(); } return; }
       var a = st.agreed || { mode: 'review', alone: 100 }, freer = FREE[k] > FREE[a.mode] || k === 'hybrid' && a.mode === 'hybrid' && r.alone < a.alone; if (freer && k !== r.mode) { want = k; keys.modes = ''; paintModesCard(); return; }
-      want = null; r.mode = k; paintModesCard(); if (r_open) { keys.rules = ''; dirty = false; paintRules(); } changed('mode');
+      want = null; r.mode = k; upTo_(); paintModesCard(); if (r_open) { keys.rules = ''; dirty = false; paintRules(); } changed('mode');
     }
     async function keepOld(b, pend) { if (pend === 'want') { want = null; return paintModesCard(); } b.disabled = true; r.mode = st.agreed.mode; if (num(st.agreed.alone)) r.alone = Math.max(st.agreed.alone, r.match); if (r.unsaid === 'apply') r.unsaid = 'ask'; dirty = true; edit++; await keep(); keys.rules = ''; paintRules(); }
     async function allow(b, words, oops, pend) {
@@ -333,23 +335,28 @@
       b.disabled = true; b.textContent = 'One moment'; pressed(); var was = r.mode; try { if (pend === 'want') r.mode = want; clearTimeout(changed.t); await save(st.kit ? null : await o.kit(resume, st.easy)); dirty = false; await begin([]); }
       catch (e) { b.disabled = false; b.textContent = words; pressed(); if (e.reason === 'first') { st.state = 'new'; ticked = false; return draw(); } if (pend === 'want' && !e.reason) r.mode = was; if (e.message === 'setup') return o.setup(resume, function () { answers_(); }); oops.textContent = e.reason === 'words' ? 'The permission has changed. Load this page again and read it.' : e.message === 'resume' ? 'We could not open that resume. Pick another one.' : why(e); oops.hidden = false; }
     }
-    async function begin(out_) { await sure(A.start({ words: st.words, version: st.version, out: out_ })); want = null; dirty = false; take(await sure(A.get())); log = null; older = null; ticked = false; jobs_ = null; came = 0; at = 'home'; draw(); if (o.look) o.look(); live.textContent = 'Autopilot is on.'; }
+    async function begin(out_) { await sure(A.start({ words: ONE ? ONE.words : st.words, version: ONE ? ONE.version : st.version, out: out_ })); want = null; dirty = false; take(await sure(A.get())); log = null; older = null; ticked = false; jobs_ = null; came = 0; at = 'home'; draw(); if (o.look) o.look(); live.textContent = 'Autopilot is on.'; }
 
     // ================================================================ the first time: four things on one page, and nothing goes out before Start
     var stale = false, jobs_ = null, preparing = 0;
     function fresh() {
       var step = function (i, words) { return add(el('h2', 'au-stp'), el('i', '', String(i)), words); };
       var rep = st.easy && root.ATSReplyMail ? el('div', 'au-rep') : null, k_ = rep ? 1 : 0;
-      if (build('new', 'Turn on Autopilot', st.easy ? 'Set it up once. Then it picks jobs, tailors your resume, applies and keeps track. Nothing goes out before you press Start.' : 'Four quick things. Nothing goes out before you press Start.', [step(1, 'Check your rules'), 'rules', step(2, 'Check your answers'), 'ans'].concat(rep ? [step(3, 'Where companies reply'), rep] : [], step(3 + k_, 'Choose when it asks you'), 'modes', step(4 + k_, 'See the first ones, then start'), 'first'))) { ticked = false; jobs_ = null; stale = false; if (rep) root.ATSReplyMail.inline(rep); }
+      if (build('new', 'Turn on Autopilot', st.easy ? 'Set it up once. Then it picks jobs, tailors your resume, applies and keeps track. Nothing goes out before you press Start.' : 'Four quick things. Nothing goes out before you press Start.', [step(1, 'Check your rules'), 'rules', step(2, 'Check your answers'), 'ans'].concat(rep ? [step(3, 'Where companies reply'), rep] : [], step(3 + k_, 'Choose when it asks you'), 'modes', step(4 + k_, ONE ? 'Start' : 'See the first ones, then start'), 'first'))) { ticked = false; jobs_ = null; stale = false; if (rep) root.ATSReplyMail.inline(rep); }
       paintRules(); paintOwn(); paintModesCard(); put('first', [st.words, st.version], startCard); answers_();
     }
-    var firstBox = null, startB = null, startOops = null, agreeL = null;
+    var firstBox = null, startB = null, startOops = null, agreeL = null, cap_ = null;
     function startCard() {
-      firstBox = el('div', 'au-f5'); startOops = el('p', 'jf-bad'); startOops.setAttribute('role', 'alert'); startOops.hidden = true; agreeL = permission(startOops, function (on) { ticked = on; if (on && (!jobs_ || stale)) prepare(); else firstJobs(); });
+      firstBox = el('div', 'au-f5'); startOops = el('p', 'jf-bad'); startOops.setAttribute('role', 'alert'); startOops.hidden = true; agreeL = ONE ? { box: { checked: true } } : permission(startOops, function (on) { ticked = on; if (on && (!jobs_ || stale)) prepare(); else firstJobs(); });
       startB = button('g-btn g-btn--go au-start', 'Start Autopilot', async function (b) {
-        if (b.disabled) return; if (!agreeL.box.checked) return agreeL.toRead('Tick the box if you agree. Without it, Autopilot stays off.'); if (!jobs_ || stale) return prepare(); b.disabled = true; b.textContent = 'Starting'; pressed();
+        if (b.disabled) return; if (!agreeL.box.checked) return agreeL.toRead('Tick the box if you agree. Without it, Autopilot stays off.');
+        if (ONE) { if (!(await ONE.ask())) return; if (!jobs_ || stale) { ticked = true; await prepare(); if (!jobs_ || stale || st.state !== 'new') return; } } else if (!jobs_ || stale) return prepare(); b.disabled = true; b.textContent = 'Starting'; pressed();
         try { await begin(out); root.scrollTo(0, 0); } catch (e) { b.disabled = false; startOops.textContent = e.reason === 'words' || e.reason === 'agree' ? 'The permission has changed. Load this page again and read it.' : why(e) + ' Autopilot is not on.'; startOops.hidden = false; if (e.reason === 'first') { stale = true; prepare(); } firstJobs(); }
-      }); firstJobs(); return [firstBox, agreeL, startOops, startB];
+      }); firstJobs(); if (ONE) cap_ = el('p', 'au-s au-cap', upTo()); return ONE ? [firstBox, startOops, cap_, startB] : [firstBox, agreeL, startOops, startB];
+    }
+    // agreed before, and nothing is missing: the first jobs come without a press. Something missing is not pointed at before they press Start
+    function byItself() {
+      if (!ONE || !ONE.at() || ticked || jobs_ || at !== 'home' || !st || st.state !== 'new' || !firstBox || !resume || !r.titles.length || r.remote !== 'only' && !flat(r.place) || payBad || fits && fits.field || !(own && own.me && own.me.facts && own.me.facts.workUS && own.me.facts.sponsor)) return; ticked = true; prepare();
     }
     async function prepare() {      // with the tick: the rules, the resume and the answers go to our server, and it shows the first jobs. It sends nothing
       clearTimeout(changed.t); if (at !== 'home' || st.state !== 'new' || !ticked) return; var mine = ++preparing, g = gap(), fail = function (w, f) { if (mine !== preparing) return; jobs_ = null; agreeL.box.checked = false; ticked = false; firstJobs(); startOops.textContent = w; startOops.hidden = false; if (f) { f.scrollIntoView({ block: 'center', behavior: 'instant' }); f.focus({ preventScroll: true }); } };
@@ -359,10 +366,10 @@
       catch (e) { if (mine !== preparing) return; if (e.message === 'setup') { fail('We need your answers first.'); return o.setup(resume, function () { startOops.hidden = true; answers_(); if (at === 'home' && st.state === 'new') { agreeL.box.checked = ticked = true; prepare(); } }); } if (e.field && e.field !== 'miles') wrong(e.field === 'place' ? 'place' : e.field === 'titles' ? 'titles' : 'pay', BAD[e.field] || 'Something here does not fit. Look it over.'); fail(e.message === 'resume' ? 'We could not open that resume. Pick another one.' : e.field ? 'Look over your rules first.' : why(e)); }
     }
     function firstJobs() {
-      if (!firstBox) return; var ready = !!jobs_ && !stale, w = ticked && !ready; startB.setAttribute('aria-disabled', !(ticked && ready)); if (startB.textContent !== 'Starting' || !startB.disabled) startB.textContent = jobs_ && !jobs_.length ? 'Start and wait for jobs' : 'Start Autopilot';
-      var key = JSON.stringify([jobs_, ticked, ready]); if (firstBox.key === key) return; firstBox.key = key; firstBox.classList.toggle('is-wait', w);
+      if (!firstBox) return; var ready = !!jobs_ && !stale, w = ticked && !ready; startB.setAttribute('aria-disabled', ONE ? w : !(ticked && ready)); if (startB.textContent !== 'Starting' || !startB.disabled) startB.textContent = jobs_ && !jobs_.length ? 'Start and wait for jobs' : 'Start Autopilot';
+      var key = JSON.stringify([jobs_, ticked, ready, !!ONE && !!ONE.at()]); if (firstBox.key === key) return; firstBox.key = key; firstBox.classList.toggle('is-wait', w);
       height(firstBox, function () {
-        firstBox.replaceChildren(); if (!jobs_) { add(firstBox, el('p', 'au-s', w ? 'We are looking for the first jobs.' : 'Tick the box, and the first jobs show here. Nothing is sent before you press Start.')); for (var i = 0; i < 3; i++) { var g = el('div', 'au-ghost'); g.setAttribute('aria-hidden', 'true'); firstBox.append(add(g, el('i', 'au-lg'), el('span'))); } return; }
+        firstBox.replaceChildren(); if (!jobs_) { add(firstBox, el('p', 'au-s', w ? 'We are looking for the first jobs.' : ONE ? (ONE.at() ? 'The first jobs show here when the steps above are filled in.' : 'We look for the first jobs when you press Start.') : 'Tick the box, and the first jobs show here. Nothing is sent before you press Start.')); for (var i = 0; i < 3; i++) { var g = el('div', 'au-ghost'); g.setAttribute('aria-hidden', 'true'); firstBox.append(add(g, el('i', 'au-lg'), el('span'))); } return; }
         if (!jobs_.length) return void add(firstBox, el('p', '', 'No job fits right now'), el('p', 'au-s', 'Autopilot can still start. It looks again every day.'));
         jobs_.forEach(function (j) {
           var b = quiet_('Leave out', async function (x) { x.disabled = true; try { var a = await sure(A.first(out.concat(j.id))); out.push(j.id); jobs_ = list(a.jobs); if (at === 'home') firstJobs(); live.textContent = j.title + ' is left out.'; } catch (e) { x.disabled = false; o.say(why(e), null, true); } }, 'Leave out: ' + j.title + ', ' + j.company);
@@ -430,17 +437,20 @@
       if (st.state === 'new') return; var made = build('home', 'Autopilot', '', ['live', 'ans', 'asks', 'modes', 'rules', 'log']); if (made) { fits = fits && fits.ok ? fits : null; shown_ = null; }
       paintHead(); paintLive(); paintOwn(); paintAsks(); paintModesCard(); paintRules(); paintLog(); if (made) { tall(box.live.offsetHeight); }
     }
+    // what it does with the number and the way of asking they set, in one line beside the switch and over Start
+    function upTo() { return r.mode === 'review' ? 'Gets up to ' + many(r.most, 'job') + ' a day ready that match your picks. You send each one.' : 'Applies to up to ' + many(r.most, 'job') + ' a day that ' + (r.most === 1 ? 'matches' : 'match') + ' your picks. Turn it off any time.'; }
+    function upTo_() { if (!ONE) return; if (cap_ && cap_.textContent !== upTo()) cap_.textContent = upTo(); if (st.state === 'running' && at === 'home' && sub) paintHead(); }
     // the title, one line and the switch
     function paintHead() {
       var on = st.state === 'running', w = '', plan = stuck === 'plan' && !on; sub.classList.toggle('is-lost', lost || plan || !!st.note || oldWords() && !on);
-      if (lost) w = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; else if (plan) w = 'Your plan has ended. Autopilot needs a plan. '; else w = st.note || (oldWords() && !on ? 'The words of your permission have changed, so we need your OK again.' : on && dry() ? out_of() + '. We never charge you for more.' : on ? 'It works for you, even with this page closed.' : 'Nothing new is sent while it is paused.');
+      if (lost) w = (root.navigator.onLine === false ? 'You are offline.' : 'Our server does not answer right now.') + ' This is how it stood at ' + clock(seen) + '.'; else if (plan) w = 'Your plan has ended. Autopilot needs a plan. '; else w = st.note || (oldWords() && !on ? 'The words of your permission have changed, so we need your OK again.' : on && dry() ? out_of() + '. We never charge you for more.' : on ? (ONE ? upTo() : 'It works for you, even with this page closed.') : 'Nothing new is sent while it is paused.');
       if (sub.firstChild ? sub.firstChild.data !== w : true) { sub.replaceChildren(w); if (plan) { var a_ = el('a', '', 'See plans'); a_.href = '#plan'; sub.append(a_); } }
       var open_ = list(log && log.yours).filter(function (j) { return !gone[j.id] && j.reason !== 'unsure'; }), ask_ = sub.querySelector('.au-top1'), say_ = open_.length ? (open_.length === 1 ? '1 job needs you' : n(open_.length) + ' jobs need you') : '';      // what waits for the person stands on top, one press away
       if (ask_ && (!say_ || ask_.textContent !== say_)) { ask_.remove(); ask_ = null; } if (say_ && !ask_) { ask_ = el('a', 'au-top1', say_); sub.append(ask_); } if (ask_) ask_.href = '#autopilot/do/' + open_[0].id;
       if (!swi.firstChild) { var b = button('au-pw', null, flip); b.id = 'auSwitch'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'Autopilot'); add(b, el('span'), el('i')); swi.append(b); } var s = swi.firstChild; if (!busy) { s.disabled = false; s.setAttribute('aria-checked', on); s.firstChild.textContent = on ? 'On' : 'Paused'; }
     }
     async function flip(x) {
-      if (busy) return; var on = st.state === 'running'; if (!on && again()) return toAgree(); busy = true; pressed(); x.setAttribute('aria-disabled', 'true'); x.firstChild.textContent = on ? 'Pausing' : 'Turning on';
+      if (busy) return; var on = st.state === 'running'; if (!on && again()) { if (!ONE) return toAgree(); if (!(await ONE.ask())) return; try { await begin([]); } catch (e) { o.say('It is not on yet. ' + why(e), null, true); } return; } busy = true; pressed(); x.setAttribute('aria-disabled', 'true'); x.firstChild.textContent = on ? 'Pausing' : 'Turning on';
       try { var a = await sure(on ? A.pause() : A.resume()); pressed(); st.state = on ? 'paused' : 'running'; st.note = ''; stuck = ''; seen = Date.now(); lost = false; try { root.localStorage.setItem('atsAutopilot', (o.me || '') + '|' + st.state); } catch (e) {} live.textContent = on ? 'Paused. Nothing new is sent.' : 'Autopilot is on.'; if (a.sending) o.say('Paused. One was already going out: ' + a.sending.title + ', ' + a.sending.company + '.'); }
       catch (e) { pressed(); if (e.reason === 'agree') { st.agree = true; } else stuck = e.reason === 'plan' ? 'plan' : ''; if (e.reason !== 'agree') o.say((on ? 'It is not paused yet. ' : 'It is not on yet. ') + why(e), null, true); }
       busy = false; x.removeAttribute('aria-disabled'); if (at === 'home') { paint(); if (st.agree === true && !on) toAgree(); }
@@ -469,10 +479,10 @@
         else if (!has) { h.textContent = 'No number for today yet'; p.textContent = 'Autopilot looks for new jobs every day.'; }
         else { h.textContent = t.sent ? many(t.sent, 'application') + ' sent today' : 'Nothing sent yet today'; p.textContent = dry() ? 'Nothing goes out without a resume tailored to the job.' : kind === 'done' ? 'It looks for new jobs again tomorrow.' : 'Autopilot looks for new jobs every day.'; }
         if (!go_) now.append(el('p', 'au-last', last ? 'Last one: ' + last.title + ', ' + last.company + (dayOf(last.at) === 'Today' ? '' : ', ' + dayOf(last.at).replace('Yesterday', 'yesterday')) : next ? 'Next one: ' + next.title + ', ' + next.company : 'How each one goes'));
-        if (say4()) now.append(el('p', 'au-today', say4() + (lim ? '. At most ' + n(lim) + ' a day' : '')));
+        if (say4()) now.append(el('p', 'au-today', say4() + (lim && !ONE ? '. At most ' + n(lim) + ' a day' : '')));
         if (!go_ || s) { o4.order.forEach(function (k, i) { var ok = i < o4.at, li = el('li', ok ? 'is-ok' : i === o4.at ? 'is-at' : ''); li.append(ok ? svg(CK) : el('i'), STEP[k][ok ? 1 : 0]); ol.append(li); }); now.append(ol); }
         var row_ = function (j, when_, is) { return add(el('div', is ? '' : 'is-at'), tile(j.company), add(el('span'), el('b', '', j.title), el('small', '', when_)), is ? svg(CK) : (function () { var d = el('em', 'au-dots'); add(d, el('i'), el('i'), el('i')); d.setAttribute('aria-hidden', 'true'); return d; })()); };
-        sent.forEach(function (j) { sl.append(row_(j, moment(j.at), true)); }); if (go_) sl.append(row_(go_, 'Now', false)); if (left_ > 0 && !dry() && (sent.length || go_)) sl.append(el('div', 'au-mt', n(left_) + ' more can go out today')); else if (!sl.childNodes.length) sl.append(el('div', 'au-mt', 'Each one shows up here when it is sent.')); day.replaceChildren(el('p', '', 'Today'), sl); if (lim) day.append(el('p', 'au-s', 'At most ' + n(lim) + ' a day. You choose the number.'));
+        sent.forEach(function (j) { sl.append(row_(j, moment(j.at), true)); }); if (go_) sl.append(row_(go_, 'Now', false)); if (left_ > 0 && !dry() && (sent.length || go_)) sl.append(el('div', 'au-mt', n(left_) + ' more can go out today')); else if (!sl.childNodes.length) sl.append(el('div', 'au-mt', 'Each one shows up here when it is sent.')); day.replaceChildren(el('p', '', 'Today'), sl); if (lim && !ONE) day.append(el('p', 'au-s', 'At most ' + n(lim) + ' a day. You choose the number.'));
       }); tall(b.offsetHeight);
     }
 
@@ -614,10 +624,12 @@
       function esc(e) { if (e.key === 'Escape') shut(); } function heard(e) { if (e.origin === o.calls.origin && e.source === f.contentWindow && e.data && e.data.atshack === 'live' && e.data.closed) shut(); }
       function shut() { root.removeEventListener('message', heard); document.removeEventListener('keydown', esc); wrap.remove(); html_.removeAttribute('data-live'); T.seen = true; if (job && at === 'do/' + encodeURIComponent(job.id)) { show(); view.querySelector('.au-go').focus({ preventScroll: true }); } }
     }
+    // the one yes is taken back in Settings: then Autopilot has none either
+    if (ONE) ONE.stop = async function () { if (!st || !st.agreed) return; await sure(A.withdraw()); take(await sure(A.get())); came = 0; ticked = false; jobs_ = null; };
     function end(b) {
       var d = el('dialog', 'ap__dlg au-dlg'), t_ = el('h2', '', 'Take back your permission?'), yes = button('jf-second', 'Yes, take it back', async function (x) {
-        x.disabled = true; try { var a = await sure(A.withdraw()); take(await sure(A.get())); d.close(); came = 0; o.say('Autopilot is off.' + (a.sending ? ' One was already going out: ' + a.sending.title + ', ' + a.sending.company + '.' : '')); home(); } catch (e) { x.disabled = false; o.say('Not taken back yet. ' + why(e), null, true); d.close(); }
-      }); d.setAttribute('aria-label', t_.textContent); add(d, t_, el('p', '', 'Autopilot stops and sends nothing more. What was already sent stays with the companies.'), add(el('div', 'jf-acts'), button('submit-btn', 'Keep it', function () { d.close(); }), yes)); d.addEventListener('close', function () { d.remove(); if (b.isConnected) b.focus(); }); document.body.append(d); d.showModal();
+        x.disabled = true; try { var a = await sure(A.withdraw()); if (ONE) ONE.at(0); take(await sure(A.get())); d.close(); came = 0; o.say('Autopilot is off.' + (a.sending ? ' One was already going out: ' + a.sending.title + ', ' + a.sending.company + '.' : '')); home(); } catch (e) { x.disabled = false; o.say('Not taken back yet. ' + why(e), null, true); d.close(); }
+      }); d.setAttribute('aria-label', t_.textContent); add(d, t_, el('p', '', (ONE ? 'Autopilot stops and sends nothing more, and Apply asks you again before the next application. What' : 'Autopilot stops and sends nothing more. What') + ' was already sent stays with the companies.'), add(el('div', 'jf-acts'), button('submit-btn', 'Keep it', function () { d.close(); }), yes)); d.addEventListener('close', function () { d.remove(); if (b.isConnected) b.focus(); }); document.body.append(d); d.showModal();
     }
     async function full(b, j) {      // the full copy: every answer and file, and the company's page when we have its picture
       b.disabled = true; var words = b.textContent; b.textContent = 'Opening'; var d = el('dialog', 'ap__dlg au-dlg'), h = el('h2', '', j.title + ', ' + j.company), x = button('jf-second', 'Close', function () { d.close(); }), pic = ''; d.setAttribute('aria-label', 'What we sent: ' + j.title); add(d, add(el('header'), h, x));
