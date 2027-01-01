@@ -28,9 +28,9 @@ process.on('unhandledRejection', (e) => console.error('demo:', e && e.code || e 
 const clean = (t, n = 70) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 function jobOf(text, id) {
   const a = id && w.t.applications.find((x) => x.id === id); if (a) return { title: clean(a.role), company: clean(a.company), needs: needsOf(text || a.posting_text) };
-  const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
+  const lines = String(text || '').trim().split('\n'), first = clean(lines[0], 120), second = clean(lines[1], 60), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : first.length < 60 && /^[A-Z][^.:,$]{2,50}$/.test(second) ? second : '', needs: needsOf(text) };
 }
-const needsOf = (t) => (String(t || '').split(/requirements:|^\W*requirements\W*$/im)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years|what you get|insurance|paid time/i.test(x)).slice(0, 6);
+const needsOf = (t) => (String(t || '').split(/requirements:|^\W*requirements\W*$/im)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years|what you get|insurance|paid time|^pay\b|\$\s?\d/i.test(x)).slice(0, 6);
 const CONTACT = 'Dallas, TX | 214-555-0142 | sample.person@example.com | linkedin.com/in/jordan-sample-demo', low = (x) => (/^[A-Z]{2}|^[A-Z]\w*[A-Z]|Microsoft|Spanish|Windows|Active/.test(x) ? x : x[0].toLowerCase() + x.slice(1));
 /** the name and the contact line of the resume they gave, so what comes back is theirs at the top; Jordan's when there is none */
 function topOf(text) {
@@ -182,7 +182,7 @@ async function order(b, to) {
     return ok({ id: mine.id, own: true, title: mine.name, resume_text: mine.body, ...(word ? {} : { resume_pdf_base64: b64(pdf ? file : paper(mine.body)) }), resume_docx_base64: b64(word ? file : docxFor(mine.body)) });
   }
   if (b.mode === 'grade' && b.gap_report) {      // like the live one: the words of the posting, looked up in the finished resume. Nothing is called matched that is not there
-    const c = carts.get(b.session_id), r = c && c.done || { resume_text: b.resume }, n = needsOf(c ? c.order.job_posting : b.job_posting), has = n.filter((x) => String(r.resume_text || '').toLowerCase().includes(x.toLowerCase())), not = n.filter((x) => !has.includes(x)); if (!n.length) return ok({ error: 'gap_report_failed' });
+    const c = carts.get(b.session_id), r = c && c.done || tickets.get(b.result_ticket) || { resume_text: b.resume }, n = needsOf(c ? c.order.job_posting : b.job_posting), has = n.filter((x) => String(r.resume_text || '').toLowerCase().includes(x.toLowerCase())), not = n.filter((x) => !has.includes(x)); if (!n.length) return ok({ error: 'gap_report_failed' });
     return ok({ gap_report: { score: Math.round(58 + 34 * has.length / n.length), summary: 'Made-up report for this demo. ' + (not.length ? 'Your resume names part of what this job asks for.' : 'Your resume names everything this job lists.'), skills_matched: has, skills_missing: not, recommendations: not.map((x) => `If you have done it, add ${x} to your skills and to one line of your last job.`) } });
   }
   if (b.mode === 'grade') return ok({ document_type: 'resume', score: 71, grade: 'C', summary: 'Made-up score for this demo. Your dates are clear; the results need numbers.', strengths: ['Every job has dates', 'The skills fit the work'], issues: [{ title: 'Few numbers in your first job', severity: 'high', description: 'Your first two bullets say what you did, not how much; say how many people or orders.' }, { title: 'Tools are missing', severity: 'medium', description: 'No tool is named; add the ones you use, like Microsoft Excel.' }, { title: 'Long summary', severity: 'low', description: 'The summary runs over three lines; cut it to two.' }] });

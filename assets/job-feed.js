@@ -765,7 +765,7 @@
         if (c !== 'none' && url && (list.pro || c === 'made')) {
           var l = el('label', 'jf-switch'), i = el('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = wants(j, r, resume, url); up.classList.toggle('is-off', !i.checked); i.addEventListener('change', function () { want[j.id] = { on: i.checked, paid: !!deal().over }; up.classList.toggle('is-off', !i.checked); tail(); again(); room(); });
           add(l, i, add(el('span'), el('b', '', c === 'made' ? 'Tailor it again' : 'Tailor my resume'), d.line && el('small', '', d.line)), el('i')); up.append(add(el('div', 'jf-up__s'), l));
-        } else if (d.line) words.append(el('small', '', (d.price ? 'Tailoring is ' : '') + d.line));
+        } else if (d.line) words.append(el('small', '', d.price ? 'Tailoring is ' + d.line : d.line.replace(/^Uses/, 'Tailoring uses').replace(/^Your last one$/, 'Tailoring uses your last one')));
         if (c === 'none') up.append(adds('g-btn jf-add', 'Add your resume'));
         if (c === 'help' || c === 'none') up.append(studyLine());
       }
@@ -781,7 +781,7 @@
         }
         if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. Their own page says so.')); under.hidden = !under.firstChild; deed.hidden = acts.hidden && under.hidden; if (held && save) save.focus({ preventScroll: true });
       }
-      tail(); var been = o.went && o.went.went(j.id); if (been && !past_) { var ask_ = el('div', 'jf-went'), tell_ = function (yes) { return async function () { ask_.inert = true; await o.went.answer(been, yes); ask_.inert = false; }; }; ask_.setAttribute('role', 'group'); ask_.setAttribute('aria-label', 'Did you apply?'); add(ask_, el('b', '', 'Did you apply?'), add(el('div'), button(NAVY, 'Yes', tell_(true)), button('g-btn', 'Not yet', tell_(false)))); bar.prepend(ask_); }
+      tail(); var been = o.went && o.went.went(j.id, url); if (been && !past_) { var ask_ = el('div', 'jf-went'), tell_ = function (yes) { return async function () { ask_.inert = true; await o.went.answer(been, yes); ask_.inert = false; }; }; ask_.setAttribute('role', 'group'); ask_.setAttribute('aria-label', 'Did you apply?'); add(ask_, el('b', '', 'Did you apply?'), add(el('div'), button(NAVY, 'Yes', tell_(true)), button('g-btn', 'Not yet', tell_(false)))); bar.prepend(ask_); }
       add(deed, acts, under); return add(bar, up);
     }
     // Autopilot, said once above the list: to somebody without Pro what it is, to a Pro member who has not turned it on where it is. "Not now" or a look at it, and it is gone for good
