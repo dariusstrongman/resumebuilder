@@ -139,7 +139,7 @@
     function card(host) {
       var last = null;
       function draw() {
-        var key = JSON.stringify(row); if (key === last || host.querySelector('.own-form.is-live')) return; last = key; host.hidden = !ok; host.classList.toggle('is-empty', !row); if (!ok) return;
+        var key = JSON.stringify(row); if (key === last || host.querySelector('.own-form.is-live')) return; last = key; host.hidden = !ok; host.classList.toggle('is-empty', !row); host.classList.remove('is-wait'); try { localStorage.setItem('atshack:own', !ok ? 'off' : row ? 'has' : 'none'); } catch (e) {}      /* the next visit keeps the right room for it before it is read */ if (!ok) return;
         var h = el('h2', '', row ? 'Your resume' : 'Add your resume');
         if (!row) return host.replaceChildren(h, el('p', 'own-why', 'See how well each job fits you, and tailor faster. It is free.'), form(function (yes) { draw(); if (yes) thanks(false); }));
         var day = row.added_at ? 'Added ' + o.fmtDate(row.added_at) : '', w = el('div', 'own-row'), i = el('span', 'own-i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>';
