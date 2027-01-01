@@ -20,7 +20,7 @@ export async function database(o = {}) {
   if (!(await sql("select 1 from pg_tables where tablename = 'job_feed_jobs'")).length) {
     // the parts of the live database this feature reads, by the same names (migrations/subscriptions.sql, profiles_unified.sql)
     await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users (id uuid primary key);
-      create table public.resumes (id uuid primary key, user_id uuid, tailored_resume_text text, created_at timestamptz default now());
+      create table public.resumes (id uuid primary key, user_id uuid, tailored_resume_text text, created_at timestamptz default now()); create table public.own_resumes (user_id uuid primary key, id uuid, body text);
       create table public.subscriptions (id uuid default gen_random_uuid(), user_id uuid, plan text, status text, created_at timestamptz default now());
       create table public.profiles (id uuid primary key, target_role text, target_location text, target_salary_min int);
       create table public.applications (id uuid primary key default gen_random_uuid(), user_id uuid, company text, role text, status text, source_url text, notes text, created_at timestamptz default now());`);

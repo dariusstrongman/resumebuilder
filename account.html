@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="/assets/dash-bar.css?v=1231new"><link rel="stylesheet" href="/assets/apps-board.css?v=1231new">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
-    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231own">
+    <link rel="stylesheet" href="/assets/saved-resumes.css?v=1231dash"><link rel="stylesheet" href="/assets/glide-resumes.css?v=1231new"><link rel="stylesheet" href="/assets/own-resume.css?v=1231own2">
     <!-- First paint = the navy bar, the right tab and its skeleton, together (12-28). -->
     <link rel="expect" href="#painted" blocking="render">
     <script>
@@ -501,7 +501,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231own"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=1231own"></script><script src="/assets/own-resume.js?v=1231own2"></script>
 <script src="/assets/jobs.js?v=20261230w"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/apps-board.js?v=1231rest"></script>
@@ -917,7 +917,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             if (x.resume && !text) return ATSFail.box('This saved resume has no text in it. Open it with Edit, or start from a file on the Tailor page.', 'There is nothing to carry over.');
             if (posting.length < 50) posting = '';
             if (x.job) writeOrders(readOrders().filter(function(o) { return o.job !== x.job.id; }).concat({ job: x.job.id, at: Date.now(), had: x.job.resumeId || '' }));
-            if (text || posting) await ATSHandoff.putTailor({ source: 'account', mode: 'tailor', resumeText: text, job: posting, jobId: posting && x.job ? x.job.id : '', at: Date.now() });
+            if (text || posting) await ATSHandoff.putTailor({ source: 'account', own: own.is(from), mode: 'tailor', resumeText: text, job: posting, jobId: posting && x.job ? x.job.id : '', at: Date.now() });
             window.location.href = '/tailor/';
         } catch (e) { ATSFail.box(ATSFriendlyError(e, 'openResume')); }
     }

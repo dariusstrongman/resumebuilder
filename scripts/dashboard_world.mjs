@@ -31,7 +31,7 @@ function client() {
     for (const k of ['eq', 'neq', 'gt', 'gte', 'in', 'like']) api[k] = (c, v) => { q.f.push([k, c, v]); return api; };
     return api;
   };
-  window.supabase = { createClient: () => ({ from, storage: { from: () => ({}) }, auth: {
+  window.supabase = { createClient: () => ({ from, rpc: (rpc, args) => post({ rpc, args }), storage: { from: () => ({}) }, auth: {
     getUser: async () => { const a = await post({ auth: 'user' }); return a.error ? { data: { user: null }, error: { name: 'AuthRetryableFetchError', message: 'x' } } : { data: { user: a.user } }; },
     getSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: window.__who || 'invented', user: a.user } : null } }; },
     updateUser: async (v) => post({ auth: 'update', v }), refreshSession: async () => { const a = await post({ auth: 'user' }); return { data: { session: a.user ? { access_token: 'invented', user: a.user } : null }, error: null }; }, signInWithPassword: async () => { const a = await post({ auth: 'user' }); return { data: { user: a.user, session: { access_token: 'invented', user: a.user } }, error: null }; }, onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async (o) => { if (o && o.scope === 'others') return post({ auth: 'others' }); localStorage.removeItem('sb-jjiizicwjldusuteffnb-auth-token'); return {}; }
@@ -82,6 +82,7 @@ export async function world(seed = {}) {
       if (path === '/__order') { if (body.mode === 'grade') return send('application/json', JSON.stringify({ score: 71, grade: 'C', summary: 'Clear.', issues: [] })); const r = w.t.resumes.find((x) => x.id === body.resume_id && x.user_id === (w.user || { id: 'u-1' }).id); const pdf = (r ? w.pdf ? w.pdf(r) : pdfOf(r.tailored_resume_text) : readFileSync(join(ROOT, 'tests/papers/one-page.pdf'))).toString('base64');  /* the file shows this very person's words */ return send('application/json', JSON.stringify(r ? { ...r, resume_text: r.tailored_resume_text, ...(w.noPdf || { resume_pdf_base64: pdf }), resume_docx_base64: 'UEsDBA==', ...(r.cover_letter_text && !w.noLetter ? { cover_pdf_base64: pdfOf(r.cover_letter_text).toString('base64'), cover_docx_base64: 'UEsDBA==' } : {}) } : { ok: true })); }
       const d = w.delay && w.delay(body); if (d) await wait(d);
       if (w.fail && w.fail(body)) return send('application/json', JSON.stringify(body.auth === 'user' ? { error: 1 } : { drop: 1 }));
+      if (body.rpc) { (w.counted = w.counted || []).push(body); return send('application/json', JSON.stringify({ data: null, error: null })); }
       if (body.auth === 'user') return send('application/json', JSON.stringify({ user: w.user }));
       if (body.auth === 'others') return send('application/json', JSON.stringify({ error: null }));
       if (body.auth === 'update') { w.user.user_metadata = { ...w.user.user_metadata, ...body.v.data }; return send('application/json', JSON.stringify({ data: { user: w.user }, error: null })); }

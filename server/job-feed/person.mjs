@@ -21,14 +21,19 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
     // the newest row decides, exactly as job_feed_person does in migrations/job_feed.sql
     async pro(user, token) { const [s] = await ask(`/rest/v1/subscriptions?select=plan,status&user_id=eq.${user}&order=created_at.desc&limit=1`, token); return !!s && ['pro_monthly', 'pro_yearly'].includes(s.plan) && s.status === 'active'; },
     async start(user, token) { const [p] = await ask(`/rest/v1/profiles?select=target_role,target_location,target_salary_min&id=eq.${user}`, token); return p ? { title: p.target_role, place: p.target_location, pay: p.target_salary_min } : null; },
+    /** the one they brought along themselves (migrations/own_resumes.sql), in the same shape; null without one. 404: the table is not there (yet), the same as none */
+    async own(user, token, id) {
+      try { const [r] = await ask(`/rest/v1/own_resumes?select=id,body&user_id=eq.${user}${id ? '&id=eq.' + encodeURIComponent(id) : ''}&limit=1`, token); return r && trimmed(r.body) ? { id: r.id, text: left(r.body, 50000), stamp: md5(r.body) } : null; } catch (e) { if (e.code === 'supabase-404') return null; throw e; }
+    },
+    // their own stands first and always counts, then the newest we made
     async resumes(user, token, want) {
-      const good = [];
+      const mine = this.own(user, token); mine.catch(() => {}); const good = [];
       for (let from = 0; good.length < want && from < 200; from += 10) {
         const part = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&tailored_resume_text=not.is.null&order=created_at.desc&limit=10&offset=${from}`, token);
         for (const r of part) if (good.length < want && trimmed(r.tailored_resume_text)) good.push({ id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) });
         if (part.length < 10) break;
       }
-      return good;
+      const own = await mine; return (own ? [own, ...good] : good).slice(0, want);
     },
     /** The person's own applications, newest first: read for one request, never stored, never logged. Not the notes, they can hold whole postings: Supabase only says which rows have our line "Stage: Saved". */
     async applications(user, token) {
@@ -36,6 +41,6 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
       const [rows, saved] = await Promise.all([ask(`/rest/v1/applications?select=id,company,role,source_url,status&${mine}`, token, BYTES), ask(`/rest/v1/applications?select=id&status=eq.applied&notes=like.${encodeURIComponent('*[Job details kept by ATSHack]*\nStage: Saved*')}&${mine}`, token, BYTES)]), kept = new Set(saved.map((r) => r.id));
       return rows.map((r) => ({ company: cut(r.company, 300), role: cut(r.role, 300), source_url: cut(r.source_url, 1500), status: r.status, saved: kept.has(r.id) }));
     },
-    async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); return r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : null; }
+    async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); return r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : r ? null : this.own(user, token, id); }
   };
 }

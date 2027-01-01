@@ -5,7 +5,7 @@
    own.row()         null, or { id, own: true, name, added_at }       own.is(id)   own.text() -> Promise of its words
    own.add()         the box, over the page one is on -> Promise of true when one was saved      own.card(host)   the part on the Resumes page
    own.onChange(f)
-   ATSOwnResume.read()   the same resume on a page without the dashboard (Tailor): Promise of { name, text } or null
+   ATSOwnResume.read()   the same resume on a page without the dashboard (Tailor): Promise of { name, text }, false when there is none, null when nobody could say
    Files are read by assets/file-reader.js in the browser. Nothing of the words goes into an address, a log or analytics. */
 (function (root) {
   'use strict';
@@ -13,7 +13,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function button(cls, text, go) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', go); return b; }
   function add(e) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) e.append(arguments[i]); return e; }
-  function nameOf(file) { return String(file && file.name || '').replace(/[\x00-\x1F]/g, '').trim().slice(0, 120) || 'Pasted text'; }
+  function nameOf(file) { return String(file && file.name || '').replace(/[\x00-\x1F]/g, '').trim().slice(0, 120) || 'Your resume'; }
   function first(sb, id) { return Promise.resolve(sb.from(TABLE).select(META).eq('user_id', id).maybeSingle()); }
 
   function make(o) {
@@ -25,7 +25,7 @@
       var was = JSON.stringify(row); row = r.data || null; if (JSON.stringify(row) !== was) { words = null; changed(); }
     }
     // another tab may have added, replaced or deleted it
-    document.addEventListener('visibilitychange', function () { if (ok && document.visibilityState === 'visible') reload(); });
+    document.addEventListener('visibilitychange', function () { if (ok && document.visibilityState === 'visible') reload(); }); root.addEventListener('focus', function () { if (ok) reload(); });
     async function text() {
       if (!row) return ''; if (words !== null) return words;
       var id = row.id, at = row.added_at, r = await mine(o.sb.from(TABLE).select('id, body')).maybeSingle(); if (r.error) throw r.error;
@@ -42,30 +42,53 @@
     }
     async function remove() { var r = await mine(o.sb.from(TABLE).delete()).select('id'); if (r.error) throw r.error; row = words = null; changed(); }
 
-    // ---- choose a file or paste: the same form on the Resumes page and in the box
+    // ---- choose or drop a file: the same form on the Resumes page and in the box. Only files, no text box (12-31). One sentence says what is wrong and what to do
+    var WRONG = {
+      type: 'That is not a PDF or Word file, so save your resume as one of those first.',
+      doc: 'That is an old Word file (.doc), so save it as a .docx or PDF first.',
+      size: 'That file is over the limit of 5 MB, so choose a smaller one.',
+      empty: 'That file is empty, so choose another copy.',
+      gone: 'Your device would not open that file, so download it to this device first.',
+      locked: 'That file has a password, so remove the password and save it again.',
+      oldword: 'That Word file has a password or an old format, so save it as a .docx without a password.',
+      scan: 'That file is a picture or a scan, so save your resume as a PDF or Word file with real text.',
+      jumbled: 'The letters in that file come out mixed up, so save your resume again as a Word file.',
+      broken: 'That file would not open, so save it again as a PDF or Word file.',
+      little: 'There is very little text in that file, so choose your full resume.',
+      long: 'That file is longer than 50,000 characters, so choose a shorter resume.'
+    }, OURS = 'Something went wrong on our side, so please try again.', OFF = 'You are offline, so connect to the internet and try again.';
+    // our own failures are counted, so a bug shows up: the kind of failure and nothing else, never a word, a name or a file (migrations/own_resumes.sql)
+    function count(why) { try { if (navigator.onLine !== false && o.sb.rpc) Promise.resolve(o.sb.rpc('own_resume_failed', { p_why: why })).catch(function () {}); } catch (e) {} }
     function form(done, over) {
-      var f = el('div', 'own-form'), id = 'own' + (++n), pick = el('input'), drop = el('div', 'own-drop'), note = el('div', 'own-note'), paste = el('div', 'own-paste'), area = el('textarea'), label = el('label', '', 'Paste all the text of your resume'), busy = false;
-      pick.type = 'file'; pick.accept = '.pdf,.doc,.docx'; pick.hidden = true; note.setAttribute('role', 'alert'); note.hidden = true; paste.hidden = true; area.id = id; label.htmlFor = id; area.spellcheck = false; area.maxLength = MAX + 1000;
-      var choose = button('g-btn g-btn--main', 'Choose a file', function () { if (!busy) pick.click(); }), swap = button('g-btn', 'Paste the text', function () { if (!busy) { say(); typing(true); } }), keep = button('g-btn g-btn--main', 'Save my resume', function () { if (!busy) take('Pasted text', area.value.trim()); }), back = button('g-btn', 'Choose a file instead', function () { if (!busy) { say(); typing(false); choose.focus(); } });
-      add(f, add(drop, add(el('div', 'own-acts'), choose, swap), el('p', 'own-hint', 'PDF or Word, up to 5 MB.'), pick), add(paste, label, area, add(el('div', 'own-acts'), keep, back)), note);
-      function typing(yes) { paste.hidden = !yes; drop.hidden = yes; if (yes) area.focus(); }
-      function say(title, line, acts) { note.replaceChildren(); note.hidden = !title; if (title) add(note, el('b', '', title), line && el('p', '', line), acts); }
-      function wait(b, words_) { busy = !!words_; f.setAttribute('aria-busy', String(busy)); if (words_) { b.dataset.was = b.textContent; b.textContent = words_; } else if (b.dataset.was) { b.textContent = b.dataset.was; delete b.dataset.was; } }
+      var f = el('div', 'own-form'), pick = el('input'), drop = el('div', 'own-drop'), note = el('div', 'own-note'), acts = el('div', 'own-acts'), busy = false;
+      pick.type = 'file'; pick.accept = '.pdf,.docx'; pick.hidden = true; note.setAttribute('role', 'alert'); note.hidden = true;
+      var choose = button('g-btn g-btn--main', 'Choose a file', function () { if (!busy) pick.click(); });
+      add(f, add(drop, note, add(acts, choose), add(el('p', 'own-hint'), el('span', 'own-here', 'Or drop it here. '), 'PDF or Word, up to 5 MB.'), pick));
+      // again: what Try again does, only where the same press can work the next time
+      function say(text, again) {
+        note.textContent = text || ''; note.hidden = !text; acts.replaceChildren(choose); choose.textContent = text ? 'Choose another file' : 'Choose a file'; choose.className = 'g-btn' + (again ? '' : ' g-btn--main');
+        if (again) acts.prepend(button('g-btn g-btn--main', 'Try again', again));
+      }
+      function ours(why, again) { if (navigator.onLine === false) return say(OFF, again); count(why); say(OURS, again); }
+      function wait(words_) { busy = !!words_; f.setAttribute('aria-busy', String(busy)); choose.disabled = busy; if (words_) choose.textContent = words_; }
       async function take(name, body, yes) {
-        if (body.length < MIN) return say('That is too short to be a resume.', 'Paste all of it: your name, jobs, dates and education.');
-        if (body.length > MAX) return say('That text is too long.', 'Keep your resume under 50,000 characters.');
-        var b = paste.hidden ? choose : keep; say(); wait(b, 'Saving');
-        try {
-          if (await save(name, body, over || yes) === 'there') return say('You already saved a resume.', (row ? row.name : 'It') + ' is in your account. Use this one instead?', add(el('div', 'own-acts'), button('g-btn g-btn--main', 'Replace it', function () { take(name, body, true); }), button('g-btn', 'Keep the saved one', function () { done(false); })));
-          done(true);
-        } catch (e) { say('Your resume was not saved.', navigator.onLine === false ? 'You are offline. Connect to the internet, then try again.' : 'Try again in a minute.', button('g-btn', 'Try again', function () { take(name, body, yes); })); } finally { wait(b); }
+        body = body.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').trim();
+        if (body.length < MIN) return say(WRONG.little);
+        if (body.length > MAX) return say(WRONG.long);
+        say(); wait('Saving'); var got = '', bad = false;
+        try { got = await save(name, body, over || yes); } catch (e) { bad = true; }
+        wait();
+        if (bad) return ours('save', function () { take(name, body, yes); });
+        if (got !== 'there') return done(true);
+        say((row ? row.name : 'A resume') + ' is already in your account.'); acts.replaceChildren(button('g-btn g-btn--main', 'Replace it', function () { take(name, body, true); }), button('g-btn', 'Keep that one', function () { done(false); }));
       }
       async function open(file) {
-        if (!file || busy) return; say(); wait(choose, 'Reading your file'); var got = null;
-        try { got = await root.ATSReader.read(file); } catch (e) {
-          root.ATSReader.report(e, file, 'own-resume'); wait(choose); area.value = e.resumeText || ''; typing(true); return say(e.title, e.line);
-        }
-        wait(choose); take(nameOf(file), got.display);
+        if (!file || busy) return; say(); wait('Reading your file'); var got = null, no = null;
+        try { got = await root.ATSReader.read(file); } catch (e) { no = e || {}; }
+        wait(); if (!no) return take(nameOf(file), got.display);
+        try { root.ATSReader.report(no, file, 'own-resume'); } catch (e) {}
+        if (!WRONG[no.file]) return ours('read', function () { open(file); });
+        if (no.file === 'broken') count('open'); say(WRONG[no.file]);      // a file that should open and does not may be our bug
       }
       pick.addEventListener('change', function () { var x = pick.files[0]; pick.value = ''; open(x); });
       ['dragover', 'dragleave', 'drop'].forEach(function (k) { drop.addEventListener(k, function (e) { e.preventDefault(); drop.classList.toggle('is-over', k === 'dragover'); if (k === 'drop') open(e.dataTransfer.files[0]); }); });
@@ -76,7 +99,7 @@
     function box(title, cls) {
       var d = el('dialog', 'own-box' + (cls ? ' ' + cls : '')), h = el('h2', '', title), shut = button('own-x', '', function () { d.close(); }), from = document.activeElement, id = 'ownh' + (++n), down = null; h.id = id; h.tabIndex = -1;
       shut.setAttribute('aria-label', 'Close'); shut.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; d.setAttribute('aria-labelledby', id); add(d, add(el('header'), h, shut));
-      d.addEventListener('pointerdown', function (e) { down = e.target; }); d.addEventListener('click', function (e) { if (e.target === d && down === d && !(d.querySelector('textarea') || {}).value) d.close(); });      // pasted words are not lost by a press beside the box
+      d.addEventListener('pointerdown', function (e) { down = e.target; }); d.addEventListener('click', function (e) { if (e.target === d && down === d) d.close(); });
       d.addEventListener('close', function () { d.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); });
       d.start = function () { (document.getElementById('searchHost') && document.getElementById('searchHost').parentNode || document.body).append(d); d.showModal(); h.focus({ preventScroll: true }); }; return d;
     }
@@ -90,10 +113,10 @@
     function thanks(had) { o.say(had ? 'Your new resume is saved.' : 'Your resume is saved. Your jobs now show how well you fit.'); }
     async function look() {
       var d = box(row.name, 'own-box--look'), p = el('div', 'own-text', 'Opening'); p.tabIndex = 0; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'The text of your resume'); add(d, el('p', 'own-why', 'This is the text we read from it.'), p); d.start();
-      try { p.textContent = await text() || 'This resume is no longer here.'; } catch (e) { p.textContent = 'Your resume did not open. Try again in a minute.'; }
+      try { p.textContent = await text() || 'This resume is no longer here.'; } catch (e) { count('look'); p.textContent = 'Your resume did not open. Try again in a minute.'; }
     }
     function gone() {
-      var d = box('Delete your resume?'), oops = el('p', 'own-oops'), yes = button('g-btn own-del', 'Delete it', async function () { yes.disabled = true; oops.textContent = ''; try { await remove(); d.close(); o.say('Your resume is deleted.'); } catch (e) { yes.disabled = false; oops.textContent = 'It was not deleted. Try again in a minute.'; } });
+      var d = box('Delete your resume?'), oops = el('p', 'own-oops'), yes = button('g-btn own-del', 'Delete it', async function () { yes.disabled = true; oops.textContent = ''; try { await remove(); d.close(); o.say('Your resume is deleted.'); } catch (e) { count('delete'); yes.disabled = false; oops.textContent = 'It was not deleted. Try again in a minute.'; } });
       oops.setAttribute('role', 'alert'); add(d, el('p', 'own-why', row.name + ' and its text leave your account, and your jobs stop showing how well it fits. Resumes we made for you stay.'), add(el('div', 'own-acts'), yes, button('g-btn', 'Keep it', function () { d.close(); })), oops); d.start();
     }
     function card(host) {
@@ -115,7 +138,7 @@
     try {
       var s = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); s = s && (s.currentSession || s); if (!s || !s.access_token || !s.user || s.expires_at * 1000 < Date.now() + 5000) return null;
       var r = await fetch(root.SUPABASE_URL + '/rest/v1/' + TABLE + '?select=name,body&limit=1&user_id=eq.' + encodeURIComponent(s.user.id), { headers: { apikey: root.SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + s.access_token } });
-      var x = r.ok ? (await r.json())[0] : null; return x && x.body ? { name: x.name || '', text: x.body } : null;
+      if (!r.ok) return null; var x = (await r.json())[0]; return x && x.body ? { name: x.name || '', text: x.body } : false;
     } catch (e) { return null; }
   }
   root.ATSOwnResume = { make: make, first: first, read: read };

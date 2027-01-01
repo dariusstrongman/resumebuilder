@@ -680,7 +680,15 @@ async function ownResume() {
   const free = () => (text ? text === accountText && editor.hidden : editor.hidden && !cv.value.trim()) && !importing;
   if (!free()) return;
   const at = editIntent, own = await window.ATSOwnResume?.read();
-  if (!own || at !== editIntent || !free() || own.text === text) return;
+  if (at !== editIntent || !free() || !own && !(own === false && text) || own && own.text === text) return;
+  if (!own) {   // deleted from the account since: it does not stay here either
+    text = displayText = accountText = fileName = cv.value = '';
+    source.hidden = true;
+    select('[data-resume-count]').hidden = true;
+    setView('upload');
+    saveDraft();
+    return;
+  }
   text = displayText = accountText = own.text;
   originalFile = null;
   fileName = own.name;
@@ -752,7 +760,7 @@ async function ownResume() {
   fileName = originalFile?.name || '';
   text = value;
   displayText = value;
-  accountText = incoming.source === 'account' ? value : '';
+  accountText = incoming.own ? value : '';
   renderResume();
   saveDraft();
   if (posting) {
