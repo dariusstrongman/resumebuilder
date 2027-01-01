@@ -1,0 +1,109 @@
+[
+[
+"LinkedIn Profile",
+false,
+"input_text",
+[]
+],
+[
+"Are you currently 18 years of age or older?",
+true,
+"multi_value_single_select",
+[
+"Yes",
+"No"
+]
+],
+[
+"Are you authorized to work in the United States?",
+true,
+"multi_value_single_select",
+[
+"Yes",
+"No"
+]
+],
+[
+"Do you now or will you in the future need an employer to sponsor you for a visa to work in the United States (e.g., H-1B, O-1, TN, E-3, etc.)?",
+true,
+"multi_value_single_select",
+[
+"Yes",
+"No"
+]
+],
+[
+"Desired Pay",
+true,
+"input_text",
+[]
+],
+[
+"Have you previously worked for Hearst or any of its entities before?",
+true,
+"multi_value_single_select",
+[
+"Yes",
+"No"
+]
+],
+[
+"If yes, please indicate the company and the year you last worked.",
+false,
+"input_text",
+[]
+],
+[
+"Do you know anyone who has been or is still employed by our organization?",
+true,
+"multi_value_single_select",
+[
+"Yes",
+"No"
+]
+],
+[
+"If yes, please provide name:",
+false,
+"input_text",
+[]
+],
+[
+"Have you ever served in the Armed Forces of the United States of America (including the Reserves and National Guard)?",
+false,
+"multi_value_single_select",
+[
+"Yes",
+"No",
+"Prefer Not to Answer"
+]
+],
+[
+"If yes, please share your military job or specialty (MOS, Rating, AFSC, etc.). Enter a code or job title. Examples: Army 25B, Marine Corps 4341, Navy IT, Air Force 3D0X2.",
+false,
+"input_text",
+[]
+],
+[
+"Are you a spouse or partner of someone who has ever served in the Armed Forces of the United States of America (including the Reserves and National Guard)?",
+false,
+"multi_value_single_select",
+[
+"Yes",
+"No",
+"Prefer Not to Answer"
+]
+],
+[
+"Please attach any relevant work samples below:",
+false,
+"input_file",
+[]
+],
+[
+"Share a link to your portfolio or work samples:",
+false,
+"textarea",
+[]
+]
+]

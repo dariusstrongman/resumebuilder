@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/flow/account.css?v=0101sm">
     <link rel="stylesheet" href="/assets/dash-plan.css?v=1231dash">
     <link rel="stylesheet" href="/assets/glide.css?v=1231dash">
-    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101bm">
+    <link rel="stylesheet" href="/assets/dash-bar.css?v=0101free"><link rel="stylesheet" href="/assets/flow/apps-board.css?v=0101pj">
     <link rel="stylesheet" href="/assets/glide-account.css?v=1231dash">
     <link rel="stylesheet" href="/assets/job-match.css?v=20261230w">
     <link rel="stylesheet" href="/assets/saved-resumes.css?v=0101free"><link rel="stylesheet" href="/assets/glide-resumes.css?v=0101free">
@@ -62,8 +62,8 @@
         }
       };
     })();
-    window.ATS_FLOW_FILES = { 'apply.js': 1, 'apply.css': 1, 'apply-plan.js': 1, 'apply-plan.css': 1, 'apply-calls.js': 1, 'apply-setup.js': 1, 'apply-setup.css': 1, 'jobs-page.js': 1, 'app-panel.js': 1, 'app-panel.css': 1, 'apps-board.js': 1, 'apps-board.css': 1, 'account.css': 1, 'jump.js': 1, 'read-link.js': 1, 'dash-view.js': 1 };      // this page's own copies, in assets/flow/. Everything else is the file of today's page
-    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101bm' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
+    window.ATS_FLOW_FILES = { 'apply-known.js': 1, 'answers-page.js': 1, 'apply.js': 1, 'apply.css': 1, 'apply-plan.js': 1, 'apply-plan.css': 1, 'apply-calls.js': 1, 'apply-setup.js': 1, 'apply-setup.css': 1, 'jobs-page.js': 1, 'app-panel.js': 1, 'app-panel.css': 1, 'apps-board.js': 1, 'apps-board.css': 1, 'account.css': 1, 'jump.js': 1, 'read-link.js': 1, 'dash-view.js': 1 };      // this page's own copies, in assets/flow/. Everything else is the file of today's page
+    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101pj' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
@@ -80,7 +80,7 @@
         var mark = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); mark = (mark.currentSession || mark).user.app_metadata || {};      // only with the marks the loaders ask for
         var tab = d.getAttribute('data-tab'), on = mark.job_feed === true && (tab === 'feed' || tab === 'auto'), ahead = on ? ['job-feed.css'] : [];
         if (on && tab === 'feed') ahead.push('job-search.css', 'job-search.js', 'job-feed.js');
-        if (on && mark.apply === true) ahead.push('apply-calls.js', 'apply.js', 'answers-page.js', 'apply.css'); if (on && mark.apply === true && tab === 'auto') ahead.push('autopilot-page.js');
+        if (on && mark.apply === true) ahead.push('apply-calls.js', 'apply-known.js', 'apply.js', 'answers-page.js', 'apply.css'); if (on && mark.apply === true && tab === 'auto') ahead.push('autopilot-page.js');
         ahead.forEach(early);
       } catch (e) {}
       try {
@@ -480,13 +480,13 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
 <script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=0101free"></script>
-<script src="/assets/flow/jobs.js?v=0101bm"></script>
+<script src="/assets/flow/jobs.js?v=0101pj"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
-<script src="/assets/flow/apps-board.js?v=0101bm"></script>
+<script src="/assets/flow/apps-board.js?v=0101pj"></script>
 <script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0101free"></script>
 <script src="/assets/flow/read-link.js?v=0101gp"></script>
-<script src="/assets/flow/add-job.js?v=0101bm"></script>
-<script src="/assets/flow/jobs-page.js?v=0101bm"></script>
+<script src="/assets/flow/add-job.js?v=0101pj"></script>
+<script src="/assets/flow/jobs-page.js?v=0101pj"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/flow/dash-view.js?v=0101gp"></script>
 <script src="/auth-config.js"></script><script>if (!window.ATSFlow()) { try { sessionStorage.setItem('atsFlowNo', '1'); } catch (e) {} window.location.replace('/account.html' + window.location.search + window.location.hash); }</script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -1097,7 +1097,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
             await when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true);      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
-            await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('answers-page.js')), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
+            await part('script', ATSFile('apply-known.js')); await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('answers-page.js')), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
             var calls = applyCalls = ATSApplyCalls.make({ base: window.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on || on.autopilot !== true) autoTab(false); if (!on || !on.on) return jobsPage.live(null);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.
@@ -1114,7 +1114,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             }
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
                 me: user.id, resumes: function() { return sendable().map(function(r) { return Object.assign(r, { own: own.is(r.id) }); }); }, best: toSend, tailor: tailorQuietly, files: getFiles, edit: editResume, gain: gainOf, draft: draftFor, decide: async function(id) { var j = jobStore.get(id), x = j && await jobsPage.decide(j); return x ? packOf(x) : null; },
-                letterFile: async function(id, contact) { var d = await getFiles(id, contact || undefined); return d.cover_pdf_base64 ? { name: ATSFileNames.forOrder(d).cover_letter.pdf, type: 'application/pdf', base64: d.cover_pdf_base64 } : null; },
+                letterFile: async function(id, contact) { var d = await getFiles(id, contact || undefined); if (!d.cover_pdf_base64) delete filesOf[id]; return d.cover_pdf_base64 ? { name: ATSFileNames.forOrder(d).cover_letter.pdf, type: 'application/pdf', base64: d.cover_pdf_base64 } : null; },
                 file: async function(id) { return fileOf(await getFiles(id)); }, copy: async function(id, contact) { var d = await getFiles(id, contact); return { file: fileOf(d), text: d.resume_text || d.tailored_resume_text || '' }; },
                 text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
             window.ATSApplySetup.run = function(next) { return applying.reread().catch(function() {}).then(function() { return applying.setUp(toSend(), next); }); };      // the whole list of answers at once, for who wants it: Autopilot asks for it, Apply does not (12-31)

@@ -50,7 +50,7 @@
     if ((m = /[\p{L}\p{N}_.+'\u2019-]+@[\w-]+(\.[\w-]+)+/u.exec(top))) p.email = m[0].replace(/\u2019/g, "'").replace(/^['.]+/, '');
     // a number from abroad stays whole: without its "+63" or "0063" it is somebody else's here. And then "Berlin, DE" is no town in Delaware
     if ((far = /(?:\+|\b00)(?!1)\d[\d ().-]{6,18}\d/.exec(top))) p.phone = far[0]; else if ((m = /(\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.exec(top))) p.phone = m[0].trim();
-    if (!far && (m = /(\p{Lu}[\p{L}.' -]{1,40}), ?([A-Z]{2})(?!\p{L})( \d{5})?/u.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); }
+    if (!far && (m = /(\p{Lu}[\p{L}.' -]{1,40}), ?([A-Z]{2})(?!\p{L})( \d{5})?/u.exec(top)) && STATES.indexOf(m[2]) >= 0) { p.city = m[1].trim(); p.state = m[2]; if (m[3]) p.zip = m[3].trim(); } else if (!far && root.ATSApplyKnown && (m = root.ATSApplyKnown.town(top))) { p.city = m.city; p.state = m.state; if (m.zip) p.zip = m.zip; }      // "Plano, Texas"
     if ((m = /(https?:\/\/)?([a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i.exec(String(text || '')))) p.linkedin = m[0]; if ((m = /(https?:\/\/)?(www\.)?github\.com\/[\w-]+(?![\w\/-])/i.exec(top))) p.github = m[0];
     if ((m = (top.match(/\b(?:https?:\/\/|www\.)[^\s|,)]+/gi) || []).filter(function (u) { return !/linkedin\.com|github\.com/i.test(u); })[0])) p.website = m; return p;
   }
@@ -72,6 +72,7 @@
     var me = null, yesWords = '', kept = [], meState = '', meAsk = null, view = '', now = '', came = false, y = 0, focusBack = null, shown = '', quiet = 0, chain = Promise.resolve(), waits = 0, spent = { seconds: 0, taps: 0 }, seenAt = 0, iframe = null, copies = {}, form = null;
     document.addEventListener('pointerdown', function () { touch(1); }, true); document.addEventListener('keydown', function () { touch(1); }, true); document.addEventListener('scroll', function () { touch(0); }, { passive: true, capture: true });
 
+    var K = root.ATSApplyKnown || { topic: function () { return ''; }, prefill: function () { return null; }, learn: function () { return null; }, private_: function () { return false; }, LEGAL: [] }, knows_ = {}, privGone = false, privRedo = '', privData = null;
     function card(id) { return jobs.filter(function (x) { return x.id === id; })[0] || null; }
     function name(x) { return [x.title, x.company].filter(Boolean).join(' at '); }
     function stopped(x) { return x.state === 'needs you' && x.code === 'stopped'; }
@@ -81,15 +82,32 @@
     function wants(x) { return x.code === 'emailed' && (x.state === 'confirm with employer' || x.state === 'sending' && x.live); }
     function heard(t) { t = String(t); var at = t.search(/thank(s| you)\b|(your )?(application|submission) (has been|was|is) (received|submitted|sent)/i), two = ((at < 0 ? t : t.slice(at)).match(/[^.!?]+[.!?]*/g) || [t]).slice(0, 2).join('').trim(); return two.length > 220 ? two.slice(0, 220).replace(/\s+\S*$/, '') + '\u2026' : two; }      // the two sentences that say it, not the whole page around them
     function late(x) { return x.state === 'needs you' && x.code === 'nocode'; }      // no code went in: proven, so the company does not have it
-    function state(x) { return busy[x.id] === 'code' ? 'checking' : wants(x) ? 'code' : busy[x.id] === 'send' && x.state === 'check' ? 'sending' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
+    function state(x) { return busy[x.id] === 'code' ? 'checking' : wants(x) ? 'code' : busy[x.id] === 'send' && x.state === 'check' ? 'sending' : letterOf(x) === 'wait' ? 'working' : x.live && x.state === 'sending' ? 'needs you' : x.state; }
     function later(x) { return /^(queued|sending)$/.test(x.state) && x.from > Date.now(); }      // kept for their next day
     // "tomorrow", or the day by name
     function dayOf(ms) { var d = new Date(ms), t = new Date(); t.setDate(t.getDate() + 1); return !(ms > 0) || d.toDateString() === t.toDateString() ? 'tomorrow' : 'on ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }
     function full(ms) { return 'You used all' + (day && day.used >= day.limit ? ' ' + day.limit : ' your') + ' applications for today. You can go on ' + dayOf(ms || day && day.next) + '.'; }
     function inLine(x) { return x.state === 'sending' && !x.live && (later(x) || x.line > 0 || x.waits === 'company'); }      // Send was pressed, and it waits for a free place
-    function word(x) { var k = todo(x).length; return x.practice && x.state === 'sent' ? ['Test, not sent', 'sent'] : stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : later(x) ? [dayOf(x.from) === 'tomorrow' ? 'For tomorrow' : 'For later', 'later'] : inLine(x) ? ['In line to send', 'run'] : x.state === 'queued' && (x.line > 0 || x.waits === 'company') ? ['In line', 'run'] : WORDS[state(x)]; }
+    function word(x) { var k = blank(x); return x.practice && x.state === 'sent' ? ['Test, not sent', 'sent'] : stopped(x) ? ['Stopped', 'wait'] : late(x) ? ['Not sent', 'bad'] : k ? [n(k, 'question') + ' left', 'you'] : letterOf(x) === 'ask' && state(x) === 'check' ? ['Your cover letter is not ready yet', 'ask'] : later(x) ? [dayOf(x.from) === 'tomorrow' ? 'For tomorrow' : 'For later', 'later'] : inLine(x) ? ['In line to send', 'run'] : x.state === 'queued' && (x.line > 0 || x.waits === 'company') ? ['In line', 'run'] : WORDS[state(x)]; }
     // what only the person can answer, one after the other: { q } a question or { a } a text to agree to
     function todo(x) { if (['queued', 'working', 'check'].indexOf(state(x)) < 0) return []; var d = draft(x); return (x.asks || []).filter(function (q) { return !d.done[q.ask]; }).map(function (q) { return { q: q }; }).concat((x.agrees || []).filter(function (a) { return !d.done[a.id + a.text]; }).map(function (a) { return { a: a }; })); }
+    // what is still empty after everything we know: those are the questions. A filled-in one is only looked at
+    function blank(x) { var l = todo(x); return l.filter(function (t) { return t.a || !preOf(x, t.q); }).length; }
+    function preOf(x, q) { if (q.now) return null; var k = knows_[x.id], d = draft(x); if (!k || !k.ok) return null; if (d.typing[q.ask] !== undefined || d.answers[q.ask] !== undefined) return [].concat(d.typing[q.ask] || d.answers[q.ask] || '').join('') ? { value: d.typing[q.ask] || d.answers[q.ask] } : null; return K.prefill(q, { me: me, kept: kept, profile: k.profile, town: k.town, townFrom: k.townFrom, worked: k.worked, pay: payOf(x) }); }
+    /** What their resumes say for one job: the town, and if they worked at this company. Read on this page only. Somebody else's resume is never read for it (samePerson). */
+    function know(id, company, rid, text) {
+      var k = knows_[id]; if (k && (k.ok || k.going) && (!rid || k.rid === rid)) return k.going || Promise.resolve(k); k = knows_[id] = { rid: rid };
+      return k.going = (async function () {
+        try {
+          if (!text) text = rid ? await o.text(rid) : ''; text = String(text || ''); var list = o.resumes().filter(function (r) { return r.id !== rid; }).slice(0, 40), all = [text].concat((await Promise.all(list.map(function (r) { return Promise.resolve(o.text(r.id)).catch(function () { return ''; }); }))).filter(function (t) { return samePerson(text, t); }));
+          var mine = all.map(fromResume), at = mine.findIndex(function (g) { return g.city; }); k.profile = Object.assign({}, about(text), me && me.profile); if (at >= 0) { k.town = mine[at]; k.townFrom = at ? 'From another resume of yours' : 'From your resume'; if (!k.profile.city && !k.profile.abroad) { k.profile.city = mine[at].city; k.profile.state = mine[at].state; } }
+          k.worked = K.worked ? K.worked(company, all, null) : null; if (k.worked && k.worked.is !== 'no') { await file_('/extension/src-apply/apply/person.js', function () { return root.applyPerson; }); k.worked = K.worked(company, all, root.applyPerson.read); }      // the reader of the jobs is only fetched when the name stands somewhere
+        } catch (e) {} k.ok = true; k.going = null; return k;
+      })();
+    }
+    var files_ = {};
+    function file_(at, there) { if (there()) return Promise.resolve(); return files_[at] = files_[at] || new Promise(function (yes, no) { var x = document.createElement('script'); x.src = root.ATSFile ? root.ATSFile(at) : at; x.onload = yes; x.onerror = function () { delete files_[at]; no(new Error('file')); }; document.head.append(x); }); }
+    function knowCard(x) { var w = with_[x.id] || {}, j = o.store.get(x.id), k = knows_[x.id]; if (k && (k.ok || k.going)) return; know(x.id, x.company, w.resume || j && j.resumeId || o.best()).then(function () { shown = ''; paint(); }); }
     // mines: handed over right now, our server does not have them yet. Everything else is a card of the server
     function locals() { return Object.keys(mines).filter(function (id) { return !card(id); }).map(function (id) { return mines[id]; }); }
     function moving() { return locals().some(function (p) { return !p.why && !p.need.length; }) || jobs.some(function (x) { return MOVING.indexOf(state(x)) >= 0; }); }
@@ -129,6 +147,13 @@
     }
     // which saved resume and which letter went along with an application: numbers only, so they can be opened and changed in the last look
     var WITH = 'atshack:with', with_ = {}; try { var w0 = JSON.parse(root.localStorage.getItem(WITH) || 'null'); if (w0 && w0.me === (o.me || '')) with_ = w0.jobs || {}; } catch (e) {}
+    // The cover letter can be finished later than the resume. Their form is filled in meanwhile; then the job waits for the letter ('wait', shown as working), and after that they choose ('ask'). A form without a place for one waits for nothing
+    function letterOf(x) { var w = with_[x.id]; return !w || !w.late || x.state !== 'check' || x.letter || x.letterAsked === false || mines[x.id] ? '' : Date.now() - w.late < (root.ATS_LETTER_WAIT || 3e5) ? 'wait' : 'ask'; }
+    function letters() {
+      if (signedOut || !o.letterFile) return; var l = jobs.filter(letterOf); if (!l.length) return; paint();
+      l.forEach(function (x) { var w = with_[x.id], k = 'letter' + x.id; if (busy[k] > Date.now() || busy[x.id]) return; busy[k] = Date.now() + (root.ATS_LETTER_EVERY || 1e4);
+        o.letterFile(w.paper, '').then(function (f) { if (!f || with_[x.id] !== w || !card(x.id) || !letterOf(card(x.id)) || busy[x.id]) return; noteWith(x.id, Object.assign({}, w, { late: 0, letter: w.paper })); delete sheets[x.id]; o.say('Your cover letter is ready. We add it to ' + (x.company || 'the company') + '\u2019s form.'); again(card(x.id)); }).catch(function () {}); });
+    }
     function noteWith(id, x) { with_[id] = x; try { var k = Object.keys(with_).slice(-60), j = {}; k.forEach(function (i) { j[i] = with_[i]; }); root.localStorage.setItem(WITH, JSON.stringify({ me: o.me || '', jobs: j })); } catch (e) {} }
     // ================================================================ sent without a last look
     // The press on Apply was the go-ahead. When every answer is known it goes out by itself: only where the page says so (window.ATS_APPLY_GO, one switch for everybody), never the first application of a person,
@@ -158,7 +183,8 @@
         trouble = ''; signedOut = false; missed = 0; loaded = true; if (!wokenUp) { wakeUp(); wakePressed(); }
         jobs.forEach(function (x) { if (busy[x.id] === 'send') back(x); tidy(x); if (x.state === 'sent') book(x); if (wants(x)) callFor(x); }); locals().forEach(function (p) { if (p.unsure && !--p.unsure) { p.posted = false; p.maybe = !!p.clearing; p.why = p.clearing ? 'We could not see how the last try ended, so we did not start again. Check your email, then press Try again.' : 'It did not start. Nothing was sent.'; p.clearing = false; } }); letGo(); resend(); Object.keys(wantOut).forEach(function (id) { var p = wantOut[id]; if (card(id)) { delete wantOut[id]; setTimeout(function () { takeOut(p); }); } else if (!mines[id] || !mines[id].unsure) { delete wantOut[id]; if (mines[id] === p) delete mines[id]; o.say(BLIND); } });
       } catch (e) { signedOut = /signed-out/.test(e.message); trouble = signedOut ? 'Sign in again to see where it stands.' : lost(e) ? 'No connection right now. ' + (onItsWay() ? 'This page shows how it stands when you are online again.' : 'Nothing is sent without you.') : 'Our server did not answer. Nothing is lost.'; missed++; }
-      if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length; })) readMe().then(function () { shown = ''; paint(); }, function () {});
+      if (loaded && meState !== 'ok' && meState !== 'wait' && jobs.some(function (x) { return todo(x).length || state(x) === 'check'; })) readMe().then(function () { shown = ''; paint(); }, function () {});
+      jobs.forEach(function (x) { if (state(x) === 'check' || todo(x).length) knowCard(x); if (privRedo === x.id && state(x) === 'check' && !busy[x.id] && !mines[x.id]) { privRedo = ''; again(x); } });
       paint(); var going = moving() || Object.keys(mines).some(function (id) { return mines[id].unsure; }) || unsaved() || locals().some(function (p) { return p.unsure; }) || Object.keys(busy).length || jobs.some(function (x) { return wants(x) || x.live; });
       if (!signedOut && (missed ? missed < 20 && !document.hidden : going)) timer = setTimeout(look, document.hidden ? 20000 : missed ? Math.min(60000, EVERY * missed) : jobs.some(function (x) { return x.state === 'checking'; }) ? EVERY / 2 : EVERY);
     }
@@ -168,7 +194,7 @@
     function reopen(x, all) { var d = draft(x); (x.asks || []).forEach(function (q) { var v = d.answers[q.ask], list = q.options || [], fits = v && v.length && (!list.length || [].concat(v).every(function (z) { return list.indexOf(z) >= 0; })); if (all || !fits) delete d.done[q.ask]; if (!fits) delete d.answers[q.ask]; }); if (all) (x.agrees || []).forEach(function (a) { delete d.done[a.id + a.text]; }); }
     function soon(ms) { clearTimeout(timer); timer = setTimeout(look, ms || 900); }
     function paint() {
-      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure, !!p.tailoring]; }), trouble, day, allow, unsaved()]); noteGoing(); tellSteps(); if (s === shown) return; shown = s; letGoOut();
+      var s = JSON.stringify([jobs, busy, locals().map(function (p) { return [p.id, p.why, p.need.length, !!p.unsure, !!p.tailoring]; }), trouble, day, allow, unsaved(), jobs.map(letterOf)]); noteGoing(); tellSteps(); if (s === shown) return; shown = s; letGoOut();
       line(); o.paint(); if (view === 'apply') { page(false); hint(); } top_(); kept_ = kept_.filter(function (z) { return z.node.isConnected; }); kept_.forEach(drawRows);
     }
     function hint() { var w = o.view.querySelector('.ap-wait'); if (w && w.textContent !== keepWords()) w.textContent = keepWords(); var t = o.view.querySelector('.ap-trouble'); if (t && t.textContent !== trouble) { t.textContent = trouble; t.hidden = !trouble; } }
@@ -259,8 +285,10 @@
       delete wantOut[id];
       var p = mines[id] = { id: id, title: job.title, company: job.company, place: job.place, pay: job.pay, url: job.url, consent: consentOf(job), all: !!(allow && allow.all), why: '', job: job, need: [], typing: {}, at: Date.now(), tailoring: !!(job.tailor && o.tailor) }; job.id = id; delete drafts[id]; noteWith(id, { go: 1 }); noteGoing(); noted();
       if (p.consent && p.consent.kind === 'all' && !allow.all) o.calls.consentAll({ all: true, version: p.consent.version, words: job.agree && job.agree.all || allow.words }).then(function (a) { if (a.ok) look(); else throw 0; }).catch(function () { o.say('This job goes out by itself. For your other jobs that was not saved, tick it again next time.', null, true); });
-      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); p.going = run(p); return true;
+      paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); firstTime(p); p.going = run(p); return true;
     }
+    // the very first one: its panel opens with the small private screen while we start, so the choice is there before the form is filled in
+    function firstTime(p) { if (!K.privateBox || p.consent || privGone) return; p.first = (meState === 'ok' ? Promise.resolve() : readMe()).then(function () { if (privAsks() && mines[p.id] === p && !p.why && !view) { if (o.quiet) o.quiet(/^We\u2019re on it/); open(p.id); } }, function () {}); }
     async function run(p) {
       var id = p.id, job = p.job;
       try {
@@ -276,9 +304,9 @@
         var got = await Promise.all([o.file(job.resume), o.text(job.resume), meState === 'ok' ? null : readMe()]); if (!got[0] || String(got[1] || '').trim().length < 50) throw new Error('resume'); if (mines[id] !== p || p.out) return;
         // the address where companies reply, when they use one (assets/reply-mail.js): the copy of the resume that goes out carries it, so form and resume say the same
         var R_ = root.ATSReplyMail, at_ = R_ && R_.use() && o.copy ? await R_.next() : null; if (at_ && at_.address && at_.tracked) { var c_ = await o.copy(job.resume, at_.address); if (c_.file && c_.text) got = [c_.file, c_.text]; if (mines[id] !== p || p.out) return; }
-        p.letter = null; if (job.letter && o.letterFile) { try { p.letter = await o.letterFile(job.paper || job.resume, at_ && at_.tracked ? at_.address : ''); } catch (e) { throw new Error('letter'); } if (mines[id] !== p || p.out) return; } noteWith(id, { resume: job.resume, own: !!job.own, letter: p.letter ? job.paper || job.resume : '', go: 1 });
+        p.letter = null; if (job.letter && o.letterFile) { try { p.letter = await o.letterFile(job.paper || job.resume, at_ && at_.tracked ? at_.address : ''); } catch (e) { throw new Error('letter'); } if (mines[id] !== p || p.out) return; } var late_ = !!job.letter && !p.letter && !!o.letterFile; noteWith(id, { resume: job.resume, own: !!job.own, letter: p.letter ? job.paper || job.resume : '', go: 1, late: late_ ? Date.now() : 0, paper: late_ ? job.paper || job.resume : '' }); if (late_) p.consent = null;      // without the letter they were promised nothing goes out by itself
         p.file = got[0]; p.text = String(got[1]).slice(0, 50000);      // of a very long resume the first pages are enough to read from. The file goes whole
-        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); await fromOthers(p.profile, job.resume, p.text); if (mines[id] !== p || p.out) return; if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
+        p.profile = Object.assign({}, about(p.text), me && me.profile, onPaper(p.text)); await fromOthers(p.profile, job.resume, p.text); p.known = await know(id, job.company, job.resume, p.text); if (mines[id] !== p || p.out) return; if (p.profile.abroad) { delete p.profile.state; delete p.profile.zip; }      // they live outside the US: what looks like a state on the resume is none
         p.need = CONTACT.filter(function (k) { return k[3] && !p.profile[k[0]] && !(k[0] === 'state' && p.profile.abroad); }); paint(); if (!p.need.length) await handOver(p);
       } catch (e) { fell(p, e); }
     }
@@ -313,16 +341,24 @@
       if (mines[p.id] !== p) return; if (/^closing$/.test(e.message)) { p.why = 'Our server is still closing the last try. Press Try again in a minute.'; return paint(); }
       if (p.posted && !/signed-out/.test(e.message)) { p.unsure = 3; paint(); if (p.out) return; if (asking) await asking; return look(); } p.reason = /signed-out/.test(e.message) ? 'link' : /^(resume|title)$/.test(e.message) ? e.message : e.message === 'no file' ? 'resume' : lost(e) ? 'offline' : 'server'; p.why = /^(link|resume|title)$/.test(p.reason) ? NO[p.reason] : e.message === 'letter' ? 'We could not open your cover letter. Nothing was sent.' : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint();
     }
+    // the four optional questions stand on the screen: the form waits for them, so it is filled in once. Not longer than two minutes, and not when they close it
+    async function forPriv(p) { await p.first; for (var i = 0; i < 480 && !p.consent && !p.out && mines[p.id] === p && view === 'apply' && now === p.id && privAsks(); i++) await new Promise(function (ok) { setTimeout(ok, 250); }); }
     async function handOver(p) {
       try {
+        await forPriv(p); if (mines[p.id] !== p) return;
         var job = p.job, no, r; if (p.out) return; if (root.navigator.onLine === false) throw new TypeError('offline'); for (var i = 0; ; i++) {
-        p.posted = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, letter: p.letter || undefined, answers: job.answers && job.answers.length ? job.answers : undefined, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), nameOk: typeof job.nameOk === 'string' ? job.nameOk : undefined, approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: p.all && allow && allow.all ? p.consent.kind : 'job' }), look: !p.consent || undefined, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: job.feed ? { heard: 'ATSHack' } : undefined }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
+        p.posted = true; r = await o.calls.hand({ id: p.id, url: job.url, title: job.title, company: job.company, country: 'US', resume: p.file, letter: p.letter || undefined, answers: job.answers && job.answers.length ? job.answers : undefined, resumeText: p.text, profile: Object.assign({}, p.profile, { abroad: undefined, country: STATES.indexOf(p.profile.state) >= 0 ? 'US' : undefined }), nameOk: typeof job.nameOk === 'string' ? job.nameOk : undefined, approvedAt: Date.now(), mode: 'review', consent: p.consent && Object.assign({}, p.consent, { kind: p.all && allow && allow.all ? p.consent.kind : 'job' }), look: !p.consent || undefined, show: { place: String(job.place || '').slice(0, 100), pay: String(job.pay || '').slice(0, 100), feed: job.feed }, about: here(p) }, facts(), p.tomorrow, me && me.picked);      // picked: the private choices are their own, made where empty is the default
         if (mines[p.id] !== p || p.out) return; no = (r.refused || [])[0] || (r.ok ? null : r);
         if (no) p.posted = no.reason === 'busy' || no.reason === 'closing'; if (!no || !/^(busy|closing)$/.test(no.reason)) break; await look(); if (mines[p.id] !== p || p.out) return;         // it has this one already, or is still closing the last try
         if (i >= 6) { p.reason = 'closing'; p.why = 'Our server is still closing the last try. Press Try again in a minute.'; break; } await new Promise(function (ok) { setTimeout(ok, 3000); }); if (mines[p.id] !== p || p.out) return; }
         if (no && no.reason === 'name') p.on = String(no.on || ''); if (no) p.reason = no.reason === 'name' ? no.sure ? 'name' : 'who' : no.reason === 'fields' && no.field === 'title' ? 'title' : WAY[no.reason] ? no.reason : 'server'; if (!p.why) { if (no && no.reason === 'daily') { p.full = true; p.why = full(r.next); if (!(view === 'apply' && now === p.id)) o.say(p.why + ' ' + name(p) + ' is not sent.', [['Keep it for tomorrow', function () { keepIt(p); }]], true); } else if (no && p.consent && /^(fields|off)$/.test(no.reason) && await other(p)) { p.box = true; p.why = allow ? 'The words next to the box have changed. Nothing was sent. Read them again, or leave the box empty and we ask you first.' : 'Sending without asking you is switched off right now. Nothing was sent. Press Try again and we ask you before it goes out.'; }
         else if (no) p.why = p.reason === 'name' ? 'This resume says \u201c' + p.on + '\u201d, and that is not your name. Nothing was sent.' : p.reason === 'who' ? (p.on ? 'This resume says \u201c' + p.on + '\u201d. Is that you? Nothing was sent.' : 'We can\u2019t read a name on this resume. Is it yours? Nothing was sent.') : NO[p.reason] || 'Our server could not take this one. Nothing was sent.'; else { jobs = jobs.filter(function (z) { return z.id !== p.id; }).concat(r.jobs || []); born[p.id] = Date.now(); delete mines[p.id]; if (p.consent && card(p.id) && !card(p.id).consent && MOVING.indexOf(card(p.id).state) >= 0) o.say('Sending without asking you is off now. We ask you before ' + name(p) + ' goes out.'); } }
       } catch (e) { fell(p, e); } paint(); soon();
+    }
+    // What is only true for this company. "Did you work here before?" is looked up in all their resumes: not there is No, there is Yes with the company and the year. It stands on the screen before Send, with the way to
+    // change it; who lets us send without that look is asked instead. A name that stands there in another way is asked too
+    function here(p) {
+      var a = p.job.feed ? { heard: 'ATSHack' } : {}, w = p.known && p.known.worked; if (w && w.is !== 'maybe' && !p.consent && !(allow && allow.all) && !(p.job.answers || []).some(function (z) { return K.topic(z.ask) === 'worked'; })) { a.worked = w.is === 'no' ? 'never' : w.now ? 'now' : 'before'; if (w.at) a.workedAt = w.at; } return Object.keys(a).length ? a : undefined;
     }
     // Taken out while it was on its way to our server: said there at once, also when this page is closed right after it. What our server says about it is kept for ended()
     function atOnce(p) { if (p && p.posted && !card(p.id) && !p.early) { p.early = o.calls.remove(p.id); p.early.catch(function () {}); } }
@@ -348,7 +384,7 @@
     }
     /** A resume or a letter was changed: the applications that are not sent yet and carry it are filled in again with the new one. */
     function edited(rid) { jobs.forEach(function (x) { var w = with_[x.id]; if (w && (w.resume === rid || w.letter === rid) && /^(queued|working|check)$/.test(x.state) && !busy[x.id] && !mines[x.id]) again(x); }); }
-    function again(x, asItIs) { var j = o.store.get(x.id), w = with_[x.id], had = card(x.id) && { answers: answersOf(x), show: true }; if (mines[x.id]) { mines[x.id].job.retry = true; if (asItIs) { mines[x.id].job.tailor = mines[x.id].job.letter = false; } } start(Object.assign({}, had, w && { own: w.own, letter: !!w.letter, paper: w.letter }, mines[x.id] ? mines[x.id].job : { title: x.title, company: x.company, place: x.place, pay: x.pay, url: x.link || (j && j.url), feed: x.feed, resume: w && w.resume || (j && j.resumeId) || o.best() }, { id: x.id })); }
+    function again(x, asItIs, said) { var j = o.store.get(x.id), w = with_[x.id], had = card(x.id) && { answers: answersOf(x).filter(function (z) { return !said || z.ask !== said.ask; }).concat(said || []), show: true }; if (mines[x.id]) { mines[x.id].job.retry = true; if (asItIs) { mines[x.id].job.tailor = mines[x.id].job.letter = false; } } start(Object.assign({}, had, w && { own: w.own, letter: !!(w.letter || w.late), paper: w.letter || w.paper }, mines[x.id] ? mines[x.id].job : { title: x.title, company: x.company, place: x.place, pay: x.pay, url: x.link || (j && j.url), feed: x.feed, resume: w && w.resume || (j && j.resumeId) || o.best() }, { id: x.id })); }
 
     // ================================================================ the short line over the list, and the button on a saved job
     // While a code runs out (its last SOON minutes) and they are somewhere else: one small card at the bottom right, with a way to close it. Everything else is said by the number on Applications
@@ -364,7 +400,7 @@
     function title(code) { var t = code ? 'Code needed' + (minutes(code) ? ' (' + minutes(code).toLowerCase() + ')' : '') + ': ' + (code.company || 'your application') : ''; if (!titleWas && t) titleWas = document.title; if (t) { if (document.title !== t) document.title = t; } else if (titleWas) { document.title = titleWas; titleWas = ''; } }
 
     // ================================================================ #applying: every application that is not over, in one list
-    function waitsFor(x) {
+    function waitsFor(x) { if (x.state && letterOf(x) === 'wait') return 'Waiting for your cover letter';
       if (x.unsure) return 'We don\u2019t know yet if it started. We keep checking.'; if (x.tailoring && !x.why) return ''; if (x.state !== 'queued' && !inLine(x) || !card(x.id)) return ''; if (later(x)) return (x.state === 'sending' ? 'It goes out ' : 'We start it ') + dayOf(x.from); var t = x.waitTo > 0 ? x.waitFrom > 0 && x.waitFrom < x.waitTo ? 'about ' + x.waitFrom + ' to ' + n(x.waitTo, 'minute') : 'about ' + n(x.waitTo, 'minute') : '';
       return [x.waits === 'company' ? 'After your other one at this company' : x.line === 1 ? 'Next in line' : x.line > 1 ? 'Number ' + x.line + ' in line' : '', t].filter(Boolean).join(', ');
     }
@@ -407,10 +443,10 @@
     // For the board of Applications (assets/jobs-page.js): every application in our hands, and the sent ones, each with what stands on its card
     function cards() {
       var P = root.ATSAutopilotPage; return openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).map(function (x) {
-        var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
+        var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', s = state(x), code = wants(x), k = card(x.id) ? blank(x) : (x.need || []).length;
         return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_, since: w[1] === 'run' && x.tailoring && !x.why && !card(x.id) ? x.at : 0,
           word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? 'Tailoring your resume' : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Starting' : w[0],
-          go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
+          go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' && letterOf(x) === 'ask' ? 'Send or wait' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
       });
     }
     function today() { return !day ? '' : day.used >= day.limit ? full() : day.limit - day.used <= 5 ? n(day.limit - day.used, 'application') + ' left today.' : ''; }
@@ -424,7 +460,7 @@
     function route() {
       var h = root.location.hash, m = /^#apply\/([\w-]+)$/.exec(h), to = m ? 'apply' : h === '#answers' ? 'answers' : ''; if (to === view && (!m || m[1] === now)) return;
       report(); if (to && !view) { y = root.scrollY; focusBack = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key; }
-      if (to) { if (to === 'answers') o.view.classList.remove('pn', 'pn--in'); view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^Added: /); return to === 'answers' ? answers(true) : page(true); }
+      if (to) { if (to === 'answers') o.view.classList.remove('pn', 'pn--in'); view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^(Added: |We\u2019re on it)/); return to === 'answers' ? answers(true) : page(true); }
       view = ''; now = ''; form = null; if (/^(apply|answers)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#(feed|jobs)|^$/.test(h) && !side()) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
       var b = focusBack && document.querySelector('[data-key="' + focusBack + '"]'); if (b) b.focus({ preventScroll: true });
     }
@@ -474,9 +510,15 @@
       return /^(are|do|does|did|have|has|can|could|will|would|is) (you|your)\b/i.test(t) && !/\bor\b(?! (older|more|future|in the future))|\bhow\b|\bwhat\b|\bwhen\b/i.test(t) ? ['Yes', 'No'] : [];
     }
     /** Three amounts near the pay of this posting, in its own unit. A posting without one gives no taps. */
+    function payOf(x) {
+      var m = payRange(x); if (!m) return null; return { low: m[0], high: m[1], mid: Math.round((m[0] + m[1]) / 2 / (m[1] > 1000 ? 1000 : .5)) * (m[1] > 1000 ? 1000 : .5), unit: m[1] > 1000 ? 'year' : 'hour' };
+    }
+    function payRange(x) {
+      var j = o.store.get(x.id), m = /\$\s?(\d{1,3}(?:,\d{3})+|\d{2,3}(?:\.\d\d)?)(k)?\s*(?:-|\u2013|\u2014|to)\s*\$?\s?(\d{1,3}(?:,\d{3})+|\d{2,3}(?:\.\d\d)?)(k)?/i.exec([x.pay, j && j.posting].filter(Boolean).join('\n')); if (!m) return null;
+      function amount(v, k) { v = +v.replace(/,/g, ''); return k ? v * 1000 : v; } var b = amount(m[3], m[4]), a = amount(m[1], m[2] || m[4] && +m[1] < 1000 && m[4]); return b > a ? [a, b] : null;
+    }
     function payPicks(x, bare, r) {
-      var j = o.store.get(x.id), m = /\$\s?(\d{1,3}(?:,\d{3})+|\d{2,3}(?:\.\d\d)?)(k)?\s*(?:-|\u2013|\u2014|to)\s*\$?\s?(\d{1,3}(?:,\d{3})+|\d{2,3}(?:\.\d\d)?)(k)?/i.exec([x.pay, j && j.posting].filter(Boolean).join('\n')); if (!m) return [];
-      function amount(v, k) { v = +v.replace(/,/g, ''); return k ? v * 1000 : v; } var b = amount(m[3], m[4]), a = amount(m[1], m[2] || m[4] && +m[1] < 1000 && m[4]), step = b > 1000 ? 1000 : .5, mid = Math.round((a + b) / 2 / step) * step; if (!(b > a)) return [];
+      var m = payRange(x); if (!m) return []; var a = m[0], b = m[1], step = b > 1000 ? 1000 : .5, mid = Math.round((a + b) / 2 / step) * step;
       function say_(v) { return bare ? String(v) : '$' + v.toLocaleString('en-US', v % 1 ? { minimumFractionDigits: 2 } : {}) + (b > 1000 ? '' : ' an hour'); } return [a, mid, b].filter(function (v, i, l) { return l.indexOf(v) === i && (!bare || (r.min === undefined || v >= r.min) && (r.max === undefined || v <= r.max)); }).map(say_);
     }
     /** A written question opens with lines of their own resume when it says something about it (o.draft). Theirs to change or to say yes to; what they typed is never touched. Nothing found: it is just asked. */
@@ -510,9 +552,12 @@
     function answered(x, what, key, stays) {
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
       if (!stays && !todo(x).length && state(x) !== 'check') onward(x.id);
+      var L_ = what.remember && K.learn(what); if (L_ && L_.profile) { saveProfile(L_.profile); what = Object.assign({}, what, { remember: false }); }      // a name or a town has its own place in My answers
       if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); d.was = d.was || {}; Object.keys(f_).forEach(function (k) { if (!(k in d.was)) d.was[k] = me.facts && me.facts[k]; }); me.facts = Object.assign({}, me.facts, f_); } }
       keepLink(what); hand_(x, what, key); if (what.remember && what.ask) others(x, what);
     }
+    // on top of what our server has right now, after the answers that are on their way
+    function saveProfile(more) { chain = chain.then(readMe).then(function () { me = Object.assign({ facts: {}, yes: null }, me); me.profile = Object.assign({}, me.profile, more); return o.calls.saveMe(me); }).catch(function () {}); }
     // the same lasting question, word for word with the same choices, that other companies wait for right now: answered once is answered. Never one about a company, their health or their past (keeps)
     function others(x, what) {
       jobs.forEach(function (y) {
@@ -538,6 +583,7 @@
     }
     // two answers every form asks for in its own words: kept as what they mean, so the next form does not ask again. Only when the words leave no doubt
     function known(w) {
+      var L = K.learn(w); if (L && L.facts) return L.facts;
       if (ownWords(w)) return String(w.answer).length <= 200 ? { avail: String(w.answer) } : null;
       var t = String(w.ask), yes = w.answer === 'Yes', no = w.answer === 'No', f = null, us = /\b(in the (U\.?S\.?A?\.?|United States))(?=\W|$)/i.test(t);
       if ((yes || no) && us && /\b(authori[sz]ed|allowed|eligible) to (legally |lawfully )?work\b/i.test(t) && !/sponsor|without|not\b/i.test(t)) f = { workUS: yes ? 'yes' : 'no' }; if (no && /sponsor/i.test(t) && /\bnow or in the future\b/i.test(t) && !/without|not\b/i.test(t)) f = { sponsor: 'never' };
@@ -561,14 +607,15 @@
       }
     }
     // everything that is still open for one job, once, on one screen, in groups. A tap is kept with the application right away; what they agree to only counts when they press the button at the end
-    var sheets = {}, GROUPS = ['company', 'facts', 'words', 'agree'];
+    var sheets = {}, GROUPS = ['legal', 'open', 'done', 'agree'];
     function keyOf(it) { return it.q ? it.q.ask : it.a.id + it.a.text; }
-    function sheetFor(x, left) {      // null: nothing open, or one thing alone (that has its own screen)
+    function sheetFor(x, left) {      // null: nothing open
       var sh = sheets[x.id]; if (['queued', 'working', 'check'].indexOf(state(x)) < 0) { delete sheets[x.id]; return null; }
       if (sh && sh.over) { if (!left.length) return null; delete sheets[x.id]; sh = null; }
-      if (!sh) { if (left.length < 2) return null; sh = sheets[x.id] = { items: [], over: false, keep: true, all: false }; }
+      if (!sh) { if (!left.length) return null; sh = sheets[x.id] = { items: [], over: false, keep: true, all: false }; }
       var d = draft(x), now_ = (x.asks || []).map(function (q) { return q.ask; }).concat((x.agrees || []).map(function (a) { return a.id + a.text; })), has = {};
-      sh.items = sh.items.filter(function (it) { return now_.indexOf(keyOf(it)) >= 0 || d.done[keyOf(it)]; }); sh.items.forEach(function (it) { has[keyOf(it)] = 1; if (it.q) renew(x, d, it); }); left.forEach(function (it) { if (!has[keyOf(it)]) sh.items.push(it); }); return sh;
+      sh.items = sh.items.filter(function (it) { return now_.indexOf(keyOf(it)) >= 0 || d.done[keyOf(it)]; }); sh.items.forEach(function (it) { has[keyOf(it)] = 1; if (it.q) renew(x, d, it); }); left.forEach(function (it) { if (has[keyOf(it)]) return; sh.items.push(it); var q = it.q, v = q && d.typing[q.ask] === undefined && d.answers[q.ask] === undefined && preOf(x, q), t = q && K.topic(q.ask); if (v) { d.typing[q.ask] = it.pre = v.value; it.from = v.from; } it.place = it.a ? 'agree' : v ? 'done' : K.LEGAL.indexOf(t) >= 0 ? 'legal' : 'open';
+        if (t === 'follow') { var at = (x.asks || []).findIndex(function (z) { return z.ask === q.ask; }), up = at > 0 && x.asks[at - 1]; if (up && (up.kind === 'yesno' || (up.options || []).some(function (z) { return /^no\b/i.test(z); })) && !(q.options || []).length) it.under = up.ask; } }); return sh;
     }
     // their form asks it with other choices now, or as another kind of field: those are shown, and an answer that is not among them is none
     function shape(q) { return JSON.stringify([q.kind || '', q.options || [], q.picks || [], q.input || '', q.number || 0, q.max || 0]); }
@@ -577,9 +624,11 @@
       v = d.typing[q.ask] !== undefined ? d.typing[q.ask] : d.answers[q.ask]; if (v === undefined || (q.kind === 'many') !== Array.isArray(v) || (q.options || []).length && ![].concat(v).every(function (z) { return q.options.indexOf(z) >= 0; })) { delete d.typing[q.ask]; delete d.answers[q.ask]; delete d.done[q.ask]; }
     }
     function sheet(x, sh, c, h) {
-      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', 'Next', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [], parts = [], pages = 1, FEW = root.ATS_ASK_FEW || 1;      // FEW: one question at a time (the page tests put all of them on one screen). What they agree to stands together, at the end
-      h.textContent = 'What ' + co + ' still asks'; count.setAttribute('role', 'status');
-      function kept(q) { return keeps(q) || ownWords(q) || q.remember === true; }
+      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', ready ? 'Send' : 'Next', done, ready ? 'send' : 'over'), heads = { legal: 'Only you know these', open: sh.items.some(function (it) { return it.place === 'legal'; }) ? 'Also still open' : 'Still open', done: 'Filled in for you', agree: 'Things to agree to' }, notes_ = { legal: 'We never guess them. Your answers are kept for the next form.', done: 'Change what is not right.' }, no = 0, nodes = [], parts = [], pages = 1, FEW = root.ATS_ASK_FEW || 99;      // everything on one screen (01-01). A small FEW shows that many at a time
+      var empty_ = sh.items.filter(function (it) { return it.place !== 'done' && !it.under; }).length; h.textContent = !ready ? 'What ' + co + ' still asks' : empty_ ? n(empty_, 'question') + ', then send' : 'Check it and send'; count.setAttribute('role', 'status');
+      function kept(q) { return keeps(q) || ownWords(q) || q.remember === true || /^(preferred|place|pay|adult|workUS|sponsor)$/.test(K.topic(q.ask)); }
+      // "If yes, who?" under a No is not asked: it says N/A, as their form wants something there
+      function unders() { nodes.forEach(function (z) { if (!z.it.under) return; var up = sh.items.filter(function (i) { return i.q && i.q.ask === z.it.under; })[0], v = up ? val(up) : d.answers[z.it.under], no = /^no\b/i.test(v || ''), q = z.it.q.ask; z.node.hidden = !/^yes\b/i.test(v || ''); if (no && d.typing[q] !== 'N/A') { d.typing[q] = 'N/A'; z.it.na = true; } else if (!no && z.it.na) { z.it.na = false; d.typing[q] = ''; var f = z.node.querySelector('input,textarea'); if (f) f.value = ''; } }); }
       function val(it) { var v = it.q ? d.typing[it.q.ask] : it.v; return it.q && v === undefined ? d.answers[it.q.ask] : v; }
       function wrong(it) { if (it.skip) return false; var v = val(it), r = it.q && it.q.input === 'number' && it.q.number, m; if (it.a) return it.a.kind === 'tick' || !it.a.kind ? v !== true : !v; if (!v || !v.length) return true; if (it.q.input !== 'number') return false; m = /^\d+(\.\d+)?$/.test(String(v)); return !m || r && (r.min !== undefined && +v < r.min || r.max !== undefined && +v > r.max); }
       function save(it) {      // one answer, kept on our server; the same one is not sent twice
@@ -591,12 +640,12 @@
         var q = it.q, had = { ask: q.ask, answer: d.answers[q.ask], options: q.options, kind: q.kind }; it.sent = undefined; delete d.answers[q.ask]; delete d.done[q.ask];
         hand_(x, { ask: q.ask, answer: '', remember: kept(q) && sh.keep }, q.ask); if (known(had)) chain = chain.then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); });
       }
-      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : root.ATS_APPLY_GO === true && sentBefore() && !byKey(EACH) ? 'That is everything. It goes out when you press Next.' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', pages > 1 ? nodes.some(function (z) { return z.page === (sh.at || 0) && wrong(z.it); }) : !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
+      function tell() { unders(); var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : root.ATS_APPLY_GO === true && sentBefore() && !byKey(EACH) ? 'That is everything. It goes out when you press Next.' : ready ? 'Everything is filled in.' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', pages > 1 ? nodes.some(function (z) { return z.page === (sh.at || 0) && wrong(z.it); }) : !!k); nodes.forEach(function (z) { if (z.from) z.from.hidden = JSON.stringify(val(z.it)) !== JSON.stringify(z.it.pre); if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
       function ask_(it, node, id) {
         var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), picks = options.length ? [] : picksFor(q, x), f;
         if (v === undefined) { v = q.now || (ownWords(q) && me && me.facts && me.facts.avail) || (many ? [] : ''); if (v.length) d.typing[q.ask] = v; }
         if (q.now) node.append(el('p', 'ck__empty', 'The company\u2019s page filled this in. Is it right?')); if (many) node.append(el('p', 'ck__empty', 'Choose all that fit.'));
-        function set(w) { d.typing[q.ask] = w; if (w && w.length) it.skip = false; tell(); } function tap(w) { set(w); save(it); } function tapOn(w) { tap(w); onward_(); } function onward_() { var at_ = sh.at; clearTimeout(sh.next); sh.next = setTimeout(function () { if (sh.at === at_ && sheets[x.id] === sh && view === 'apply' && now === x.id && node.isConnected) done(); }, 260); }      // one tap answers and the next one comes. Back is there
+        function set(w) { d.typing[q.ask] = w; if (w && w.length) it.skip = false; tell(); } function tap(w) { set(w); save(it); } function tapOn(w) { tap(w); onward_(); } function onward_() { if (pages < 2) return; var at_ = sh.at; clearTimeout(sh.next); sh.next = setTimeout(function () { if (sh.at === at_ && sheets[x.id] === sh && view === 'apply' && now === x.id && node.isConnected) done(); }, 260); }      // one tap answers and the next one comes. Back is there
         function typed(k) { f = field(id + 'f', k, typeof v === 'string' ? v : '', set); f.dataset.key = id + 'f'; f.addEventListener('change', function () { save(it); tell(); }); if (q.input !== 'number') setTimeout(function () { wording(f, q, x, node, tap); }); return f; }
         if (!many && options.length && options.length <= 8) node.append(big(options, v, tapOn, id));
         else if (many || options.length) { f = field(id + 'f', q, v, tap); node.append(f); }
@@ -622,26 +671,51 @@
         var open_ = nodes.filter(function (z) { return wrong(z.it) && (last() || z.page === sh.at); }); nodes.forEach(function (z) { var on = open_.indexOf(z) >= 0; z.node.classList.toggle('is-open', on); z.bad.hidden = !on; });
         if (open_.length) { if (open_[0].page !== sh.at) turn(open_[0].page, true); open_[0].node.scrollIntoView({ block: 'center', behavior: gently() }); var f = open_[0].node.querySelector('input,textarea,select,button'); if (f) f.focus({ preventScroll: true }); return; }
         if (!last()) { nodes.forEach(function (z) { if (z.page === sh.at && z.it.q) save(z.it); }); return turn(sh.at + 1); }
-        sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); sh.over = true; if (sh.all) forAll(); report();      // then everything once more on one page, with the resume and the letter: only there is Send
+        sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); sh.over = true; if (sh.all) forAll(); report(); if (ready) { var z_ = card(x.id) || x; if (state(z_) === 'check') return void sendNow(z_); }      // then everything once more on one page, with the resume and the letter: only there is Send
        
         shown = ''; paint(); var y = card(x.id); if (view === 'apply' && now === x.id && y && !todo(y).length && state(y) !== 'check') onward(x.id);
       }
       add(c, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), h);
       [''].concat(GROUPS).forEach(function (g) {
-        var list = sh.items.filter(function (it) { return (it.a ? 'agree' : GROUPS.indexOf(it.q.group) >= 0 ? it.q.group : '') === g; }); if (!list.length) return;
-        var part = add(el('section', 'ap-sheet'), heads[g] && el('h2', '', heads[g]));
-        list.forEach(function (it) { var id = 'apq' + no++, node = el('div', 'ap-q'), words = el('p', 'ap-q__w', String(it.q ? it.q.ask : it.a.text)), r = it.q && it.q.number || {}, bad = el('p', 'jf-bad', it.a ? 'This one is still open.' : it.q.input === 'number' ? 'Type a number' + (r.min !== undefined && r.max !== undefined ? ' from ' + r.min + ' to ' + r.max : '') + '.' : 'This one needs an answer.'); words.id = id; bad.hidden = true; node.append(words); if (it.q) ask_(it, node, id); else agree_(it, node, id); node.append(bad); var little = it.q && !(it.q.options || []).length && it.q.kind !== 'yesno' && it.q.input !== 'number' ? el('p', 'ap-thin') : null; if (little) { little.hidden = true; node.append(little); } nodes.push({ it: it, node: node, bad: bad, thin: little }); part.append(node); }); parts.push({ node: part, of: nodes.slice(-list.length) }); c.append(part);
+        var list = sh.items.filter(function (it) { return (it.place || '') === g; }); if (!list.length) return;
+        var part = add(el('section', 'ap-sheet'), heads[g] && el('h2', '', heads[g]), notes_[g] && el('p', 'ap-why', notes_[g])); part.dataset.group = g;
+        list.forEach(function (it) { var id = 'apq' + no++, node = el('div', 'ap-q'), words = el('p', 'ap-q__w', String(it.q ? it.q.ask : it.a.text)), r = it.q && it.q.number || {}, bad = el('p', 'jf-bad', it.a ? 'This one is still open.' : it.q.input === 'number' ? 'Type a number' + (r.min !== undefined && r.max !== undefined ? ' from ' + r.min + ' to ' + r.max : '') + '.' : 'This one needs an answer.'); words.id = id; bad.hidden = true; node.append(words); var from = it.from && !it.was ? el('p', 'ap-from', it.from) : null; if (from) node.append(from); if (it.q && K.private_(it.q.ask)) node.append(el('p', 'ap-from', 'Their form needs an answer here. It is for this form only.')); if (it.q) ask_(it, node, id); else agree_(it, node, id); node.append(bad); var little = it.q && !(it.q.options || []).length && it.q.kind !== 'yesno' && it.q.input !== 'number' ? el('p', 'ap-thin') : null; if (little) { little.hidden = true; node.append(little); } nodes.push({ it: it, node: node, bad: bad, thin: little, from: from }); part.append(node); }); parts.push({ node: part, of: nodes.slice(-list.length) }); c.append(part);
       });
+      if (ready) { var given = sh.items.map(function (it) { return it.q && it.q.ask; }), rest = (x.rows || []).filter(function (r) { return given.indexOf(r[0]) < 0; }).map(rowOf); gainOf(x); guessed(x, c, rest); var all_ = el('section', 'ap-sheet ap-all_'); all_.append(el('h2', '', 'Everything else we send')); allOf(x, all_, rest); c.append(all_); }
       if (sh.items.some(function (it) { return it.q && kept(it.q); })) { var keep = tickBox('Remember my answers for the next company', sh.keep); keep.box.addEventListener('change', function () { sh.keep = keep.box.checked; sh.items.forEach(function (it) { if (!it.q || !kept(it.q) || it.sent === undefined) return; if (sh.keep) save(it); else { it.sent = JSON.stringify(val(it)) + false; var had = { ask: it.q.ask, answer: val(it), options: it.q.options, kind: it.q.kind }; if ((d.open || {})[had.ask]) hand_(x, Object.assign({}, had, { remember: false }), had.ask);      // not taken yet: it goes without the word to remember it
         chain = chain.then(function () { return o.calls.forget(had.ask); }).then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); }); } }); }); keep.title = 'Answers about ' + co + ' itself are never kept.'; keep.dataset.last = ''; add(c, keep); }
       var asks_ = nodes.filter(function (z) { return z.it.q; }), few = FEW < 9 && asks_.length + (nodes.length > asks_.length ? 1 : 0) > 1, step_ = null, back_ = null; asks_.forEach(function (z, i) { z.page = few ? Math.floor(i / FEW) : 0; }); pages = few ? Math.ceil(asks_.length / FEW) + (nodes.length > asks_.length ? 1 : 0) : 1; nodes.forEach(function (z) { if (z.it.a) z.page = pages - 1; });
       if (few) { step_ = el('p', 'ap-count'); h.before(step_); back_ = button('jf-plain', 'Back', function () { turn(sh.at - 1); }, 'before'); }
       if (few) parts.forEach(function (z) { var g_ = z.node.querySelector('h2'); if (g_ && !z.of.some(function (y) { return y.it.a; })) g_.remove(); });      // one at a time needs no heading over each
-      c.one = few; turn(sh.at || 0, true); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, back_, button('jf-second ap-later', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
+      c.one = few; turn(sh.at || 0, true); return add(foot, more(x.id), count, ready && noLetter(x, go_), ready && goesTo(x), add(el('div', 'jf-acts'), go_, back_, ready && waitFor(x) || button('jf-second ap-later', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
+    }
+    function noLetter(x, send) { if (letterOf(x) !== 'ask') return null; send.textContent = 'Send without it'; return el('p', 'ap-noletter', 'Your cover letter is not ready yet. Nothing was sent.'); }
+    function waitFor(x) { return letterOf(x) === 'ask' && button('jf-second', 'Wait for it', function () { noteWith(x.id, Object.assign({}, with_[x.id], { late: Date.now() })); o.say('We wait for your cover letter and add it.'); shown = ''; paint(); page(true); }, 'letter-wait'); }
+    function goesTo(x) { var co = x.company || 'the company', p = el('p', 'ap-goes', x.practice ? 'This is a test. When you press Send, it goes to our own practice form.' : x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.'); p.id = 'ckGoes'; return p; }
+    /** "Did you work here before?" as we looked it up. It stands on its own, says where it is from, and the other answer is one tap: then the form is filled in once more with it. */
+    function guessed(x, c, rows) {
+      var k = knows_[x.id], w = k && k.worked, d = draft(x); if (!w || w.is === 'maybe') return; rows.slice().forEach(function (r) {
+        if (K.topic(r[0]) !== 'worked' || !(w.is === 'no' ? /^no\b/i : /^yes\b/i).test(r[1])) return; rows.splice(rows.indexOf(r), 1); var id = 'apw' + rows.length, box = add(el('div', 'ap-q'), el('p', 'ap-q__w', r[0]), el('p', 'ap-from', w.is === 'no' ? 'Not on any of your resumes' : 'From your resume: ' + w.at)); box.firstChild.id = id;
+        box.append(big(['Yes', 'No'], w.is === 'no' ? 'No' : 'Yes', function (v) { if (/^yes/i.test(r[1]) === (v === 'Yes') || d.redo) return; d.redo = 1; delete sheets[x.id]; o.say('Changed to ' + v + '. We fill their form in again with it.'); again(x, false, { ask: r[0], answer: v }); }, id));
+        var at = c.querySelector('[data-group=done]'); if (!at) { at = add(el('section', 'ap-sheet'), el('h2', '', 'Filled in for you'), el('p', 'ap-why', 'Change what is not right.')); at.dataset.group = 'done'; var ag = c.querySelector('[data-group=agree]'); if (ag) ag.before(at); else c.append(at); } at.append(box);
+      });
+    }
+    /** Once, before the first application: the four private questions, each on "Prefer not to say". One button. Nothing about them is read from anywhere. Later it is in My answers. */
+    function privAsks() { return !privGone && meState !== 'wait' && meState !== 'bad' && (meState === 'ok' || me) && !(me && (me.picked || me.approved)) && !!K.privateBox; }
+    function privStep(c, h) {
+      var f = Object.assign({}, me && me.facts), go_; K.FOUR.forEach(function (k) { if (!f[k]) f[k] = 'decline'; }); if (f.race === 'decline') f.hispanic = 'decline';
+      h.textContent = 'Four optional questions'; add(c, h, el('p', '', 'Many forms ask these. You don\u2019t have to answer, and we never guess. We ask you only once.'), K.privateBox(privData, f), el('p', 'ck__empty', 'Stored locked, used only for these questions on forms. Change it any time in My answers.'));
+      go_ = button('submit-btn', 'Go on', function () {
+        privGone = true; me = Object.assign({ profile: {}, yes: null }, me, { facts: Object.assign({}, me && me.facts, f), picked: true }); var mine = {}; K.FOUR.concat('hispanic').forEach(function (k) { if (f[k] !== undefined) mine[k] = f[k]; });
+        chain = chain.then(readMe).then(function () { me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts, mine); me.picked = true; return o.calls.saveMe(me); }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { o.say('Your choices were not saved. They stay empty on forms. You can set them in My answers.', null, true); });
+        // chosen after this form was filled in: once more, with it
+        if (card(now) || mines[now] && mines[now].posted) { privRedo = now; var id_ = now; chain.then(function () { soon(); var x = card(id_); if (x && state(x) === 'check' && privRedo === id_) { privRedo = ''; o.say('We add your choices to this form. It takes a moment.'); again(x); } }); }
+        o.view.dataset.key = ''; shown = ''; paint(); page(true);
+      }, 'private'); add(c, add(el('div', 'jf-acts'), go_));
     }
     function forAll() { me = Object.assign({ profile: {}, facts: {} }, me, { yes: { words: yesWords, at: Date.now() } }); o.calls.saveMe(me).then(function (r) { if (!r.ok) throw 0; }).catch(function () { me.yes = null; o.say('That was not saved for your other applications. You can turn it on in My answers.', null, true); }); }
     // the steps in the order our server takes them for this application, and the one it is at: progress() below, the same as in the circle on the Jobs page and on the card of the board
-    var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']], STEP_OF = { opening: STEPS[0][1], answers: STEPS[1][1], resume: STEPS[2][1], sending: STEPS[3][1] };
+    var STEPS = [['open', 'Opening their form'], ['fill', 'Filling in your answers'], ['attach', 'Adding your resume'], ['submit', 'Sending it']], STEP_OF = { opening: STEPS[0][1], answers: STEPS[1][1], resume: STEPS[2][1], sending: STEPS[3][1], letter: 'Waiting for your cover letter' };
     function steps(x) { var p = progress(x.id), l = el('ol', 'ap-steps'), i = p ? p.order.indexOf(p.step) : -1; if (x.tailoring) { var t_ = el('li', 'is-now', 'Tailoring your resume' + (x.job && x.job.letter ? ' and writing your letter' : '')); t_.setAttribute('aria-current', 'step'); l.append(t_); } (p ? p.order : ['opening', 'answers', 'resume', 'sending']).forEach(function (s, k) { var li = el('li', k < i ? 'is-done' : k === i ? 'is-now' : '', STEP_OF[s]); if (k === i) li.setAttribute('aria-current', 'step'); l.append(li); }); return l; }
     function table(rows) { var dl = el('dl', 'ap__sent'); rows.forEach(function (r) { dl.append(add(el('div'), el('dt', '', String(r[0])), el('dd', String(r[1] || '') ? '' : 'is-empty', String(r[1] || '') || 'Left empty'))); }); return dl; }
 
@@ -657,13 +731,16 @@
       return [main, p.reason === 'who' && button('jf-second', 'Choose another resume', there, 'other-resume'), p.reason === 'name' && button('jf-second', 'My name is different', function () { go('#answers'); }, 'my-name'), p.reason === 'tailor' && button('jf-second', 'Use my resume as it is', function () { again(p, true); }), /^(fields|link)$/.test(p.reason) && button('jf-second', 'Try again', function () { again(p); }), /^(tailor|fields|server)$/.test(p.reason) && !p.posted && button('jf-second', 'Change what we send', there), button('jf-plain', p.maybe ? 'Take it out' : 'Not now', function () { leave(); undo(p); }, 'notnow')];
     }
     function page(top, note) {
-      var x = card(now), p = !x && mines[now] || null, left = x ? todo(x) : [], sh = x ? sheetFor(x, left) : null, s = sh ? 'ask' : left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s].concat(sh ? ['sheet', !!yesWords, state(x) === 'check'].concat(sh.items.map(function (it) { return keyOf(it) + (it.q ? shape(it.q) : ''); })) : s === 'ask' ? left[0].q ? left[0].q.ask + shape(left[0].q) : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why, !!x.consent, s === 'queued' ? waitsFor(x) : ''] : p ? ['', p.why, !!p.unsure, !!p.tailoring] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
-      var y_ = side() ? o.view.scrollTop : root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check|') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
-      var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
+      var x = card(now), p = !x && mines[now] || null, priv = (x && /^(queued|working|check)$/.test(state(x)) && !x.consent || p && !p.why && !p.need.length && !p.consent) && privAsks(); if (priv && !privData) { file_('/extension/src-apply/apply/questions-data.js', function () { return root.applyQuestionData; }).then(function () { privData = root.applyQuestionData.SETTINGS; }, function () { privGone = true; }).then(function () { shown = ''; paint(); page(true); }); priv = false; }
+      if (x && state(x) === 'check' && !priv) { knowCard(x); if (!(knows_[x.id] || {}).ok) { if (o.view.dataset.key === 'know|' + now) return; o.view.dataset.key = 'know|' + now; o.view.replaceChildren(headOf(x), add(el('div', 'ck'), add(el('section', 'ck__card ck__done'), el('p', 'ck__empty', 'One moment')))); return; } }
+      var left = x ? todo(x) : [], sh = x ? sheetFor(x, left) : null, s = priv ? 'private' : sh ? 'ask' : left.length ? 'ask' : x ? state(x) : p ? p.why ? 'refused' : p.need.length ? 'who' : 'queued' : '', key = [now, s, x ? letterOf(x) : ''].concat(priv ? [] : sh ? ['sheet', !!yesWords, state(x) === 'check'].concat(sh.items.map(function (it) { return keyOf(it) + (it.q ? shape(it.q) : ''); })) : s === 'ask' ? left[0].q ? left[0].q.ask + shape(left[0].q) : left[0].a.text + !!yesWords : s === 'who' ? p.need.length : s === 'check' ? x.seen : s === 'code' ? [x.codeTries || 0, x.codeNew || 0, x.codeSays || '', !!x.codeAgain, !!x.live, x.codeSentTo, (codes[now] || {}).note || ''] : x ? ['', x.step, x.live, x.copy, x.picture, x.why, !!x.consent, s === 'queued' ? waitsFor(x) : ''] : p ? ['', p.why, !!p.unsure, !!p.tailoring] : ['', loaded, trouble]).join('|'), said_ = notes[now]; if (said_ && x && x.state === 'check' && !busy[now]) { note = note || said_; delete notes[now]; } var same = o.view.dataset.key === key && !note; if (same && !top) return;
+      var y_ = side() ? o.view.scrollTop : root.scrollY, was = o.view.dataset.key || ''; if (!top && !waits && s === 'check' && !note && o.view.dataset.seen && o.view.dataset.seen !== x.seen && was.indexOf(now + '|check||') === 0) note = NO.changed; o.view.dataset.seen = x ? x.seen : ''; o.view.dataset.key = key;
+      var ck = el('div', 'ck'), c = el('section', 'ck__card' + (/^(check|ask|who|code|private)$/.test(s) ? '' : ' ck__done')), j = x || p || {}, h = el('h1'), acts = el('div', 'jf-acts'), co = j.company || 'the company', url = safe(j.link || j.url), foot = null; h.tabIndex = -1;
       var facts = el('p', 'ck__facts', [j.title, /^(ask|who)$/.test(s) && j.company].filter(Boolean).join(', ')); function words(t) { h.textContent = t; }
       if (!s) {
         words(loaded ? 'This application is not here any more' : trouble ? 'This did not load' : 'One moment'); add(c, h, el('p', '', loaded ? 'You can look it up in Applications.' : trouble || 'Looking up your application.')); if (trouble && !signedOut) acts.append(button('submit-btn', 'Try again', look)); if (signedOut) { var a = el('a', 'submit-btn submit-btn--inline', 'Sign in'); a.href = '/login.html'; acts.append(a); } add(c, acts);
-      } else if (s === 'who') {
+      } else if (priv) privStep(c, h);
+      else if (s === 'who') {
         var k = p.need[0]; c.append(facts); c.append(el('p', 'ap-count', n(p.need.length, 'question') + ' left'), h); question(c, h, { ask: { firstName: 'What is your first name?', lastName: 'What is your last name?', email: 'What is your email?', phone: 'What is your phone number?', city: 'What city do you live in?', state: 'What state do you live in?' }[k[0]], kind: 'text', options: k[0] === 'state' ? STATES : [], local: true, hold: p.typing, type: { email: 'email', phone: 'tel' }[k[0]], auto: k[2] }, function (v) {
           if (k[0] === 'email' && !/^\S+@\S+\.\S{2,}$/.test(v) || k[0] === 'phone' && v.replace(/\D/g, '').length < 10) return o.say(k[0] === 'email' ? 'That email looks incomplete.' : 'That phone number looks incomplete.');
           tell_(k[0], v); });
@@ -699,7 +776,7 @@
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
       if (x && x.practice && s !== 'sent') c.prepend(el('p', 'ln__why', 'Test: this goes to our own practice form. ' + (x.company || 'The company') + ' gets nothing.'));
-      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); if (passed && passed.to === now) { var ps_ = el('p', 'ap-passed', passed.words); ps_.setAttribute('role', 'status'); ck.append(ps_); } if (!c.one) ck.append(add(el('div', 'pn-top'), chipOf(j, s), c.clock)); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.classList.add('pn', 'pn--in'); o.view.replaceChildren(headOf(j), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
+      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); if (passed && passed.to === now) { var ps_ = el('p', 'ap-passed', passed.words); ps_.setAttribute('role', 'status'); ck.append(ps_); } if (!c.one && !priv) ck.append(add(el('div', 'pn-top'), chipOf(j, s), c.clock)); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.classList.add('pn', 'pn--in'); o.view.replaceChildren(headOf(j), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
     }
     function rowOf(r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; }
     var gains = {}, unfolded = {};      // gains: what tailoring did to the match, in real numbers (account.html counts it with the Jobs page's own count)
@@ -710,9 +787,12 @@
       if (P && x.resume && /\.pdf$/i.test(x.resume)) c.append(P.papers({ kind: 'resume', id: w.resume, title: 'Your resume', name: (saved_ ? saved_.name : x.resume) + (gains[x.id] ? '. ' + gains[x.id] : ''), files: async function () { return { resume_pdf_base64: (await o.calls.resume(x.id)).pdf }; }, paper: o.paper, edit: saved_ && o.edit, say: o.say }));
       else if (x.resume) c.append(add(el('div', 'ck__resume ck__resume--own'), add(el('span'), el('b', '', 'Your resume'), el('small', '', x.resume)), button('jf-second', 'Open', function (b) { showResume(b, x); })));
       if (P && x.letter) c.append(P.papers({ kind: 'letter', id: w.letter, title: 'Your cover letter', name: x.letter, files: async function () { return { cover_pdf_base64: (await o.calls.letter(x.id)).pdf }; }, letter: function () { return ''; }, paper: o.paper, say: o.say }));      // the very file our server sends. No Edit here: a change would only reach the saved copy
-      else if (x.letterPlace === false) c.append(el('p', 'ck__empty', 'Their form has no place for a cover letter, so none goes along.'));
+      else if (x.letterAsked && (!with_[x.id] || w.none)) c.append(el('p', 'ck__empty', 'No cover letter goes along.'));
+      else if (x.letterPlace === false || x.letterAsked === false && w.late) c.append(el('p', 'ck__empty', 'Their form has no place for a cover letter, so none goes along.'));
+      var quiet_ = rows.filter(function (r) { return K.private_(r[0]) && r[1]; }); rows = rows.filter(function (r) { return quiet_.indexOf(r) < 0; });
       differs(rows).forEach(function (t) { c.append(el('p', 'ap-thin', t)); }); var fresh_ = new_ ? rows.filter(new_) : rows, old_ = new_ ? rows.filter(function (r) { return !new_(r); }) : []; if (fresh_.length) c.append(table(fresh_));
       if (old_.length) { var fold = add(el('details', 'ap-saved'), el('summary', '', 'Contact details and saved answers'), table(old_)); fold.open = unfolded[x.id] !== false; fold.firstChild.dataset.key = 'saved-rows'; fold.addEventListener('toggle', function () { unfolded[x.id] = fold.open; }); c.append(fold); }
+      if (quiet_.length) { var said_ = quiet_.map(function (r) { return r[1]; }).filter(function (v, i, l) { return l.indexOf(v) === i; }), fold_ = add(el('details', 'ap-quiet'), el('summary', '', 'Private questions: ' + (said_.length === 1 ? said_[0] : 'as you chose')), table(quiet_)); fold_.firstChild.dataset.key = 'private-rows'; c.append(fold_); }
       (x.later || []).forEach(function (t) { c.append(el('p', 'ck__empty', 'After Send, on the company\u2019s page: ' + t)); });
     }
     function check(x, c, h, note) {
@@ -720,14 +800,15 @@
       gainOf(x); (x.agrees || []).forEach(function (g) { var v = d.agreed[g.id]; if (v && !rows.some(function (r) { return r[0] === String(g.text); })) rows.push([String(g.text), v === true ? 'I agree' : String(v)]); });      // what they agreed to goes along, so it stands here too
       if (x.consentStop) note = note || 'We did not send it by itself, because the company asks for something only you can decide: ' + x.consentStop; h.textContent = 'Ready to send'; send.setAttribute('aria-describedby', 'ckGoes');
       add(c, note || x.fileOut && x.why ? el('p', 'ln__why', note || x.why) : null, h, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), el('p', '', 'This is everything we send.'));
-      allOf(x, c, rows, function (r) { return r[1] && Object.keys(d.done).some(function (k) { return k === r[0] || k.slice(-r[0].length) === r[0] && /^\d+$/.test(k.slice(0, -r[0].length)); }); }); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
+      guessed(x, c, rows); allOf(x, c, rows, function (r) { return r[1] && Object.keys(d.done).some(function (k) { return k === r[0] || k.slice(-r[0].length) === r[0] && /^\d+$/.test(k.slice(0, -r[0].length)); }); }); rows.filter(thin).slice(0, 3).forEach(function (r) { c.append(thinBox(x, r)); });
       c.append(add(el('p', 'ck__empty'), document.createTextNode('Something not right? '), button('jf-plain', 'Change it in My answers', function () { go('#answers'); }), document.createTextNode(', then '), button('jf-plain', 'fill it in again', function () { again(x); }), document.createTextNode('.')));
       if (root.ATS_APPLY_GO === true && !x.practice) { var each = tickBox('Show me each one before it goes', byKey(EACH)); each.box.dataset.key = 'each'; each.box.addEventListener('change', function () { setKey(EACH, each.box.checked); }); c.append(add(el('div', 'ap-each'), each, el('p', 'ck__empty', 'Off: from the next one on, an application goes out as soon as every answer is known.'))); }
-      var goes = el('p', 'ap-goes', x.practice ? 'This is a test. When you press Send, it goes to our own practice form.' : x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.'); goes.id = 'ckGoes';
-      return add(foot, more(x.id), goes, add(el('div', 'jf-acts'), send, button('jf-second', 'Later', leave), button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
+      var goes = goesTo(x);
+      return add(foot, more(x.id), noLetter(x, send), goes, add(el('div', 'jf-acts'), send, waitFor(x) || button('jf-second', 'Later', leave), button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));
     }
     async function sendNow(x, tomorrow, self) {
-      if (busy[x.id]) return;      // one press is enough
+      if (busy[x.id] || letterOf(x) === 'wait') return;      // one press is enough
+      if (letterOf(x) === 'ask') noteWith(x.id, Object.assign({}, with_[x.id], { late: 0, none: 1 }));      // the button said so: without the letter
       if (self) { busy[x.id] = 'send'; shown = ''; paint(); if (!(await hold(x))) { delete busy[x.id]; shown = ''; paint(); return o.say('Not sent. Look it over and press Send when it is right.', view === 'apply' && now === x.id ? null : [['Open it', function () { open(x.id); }]]); } x = card(x.id) || x; if (x.state !== 'check') { delete busy[x.id]; return; } }
       var d = draft(x), answers = {}, agreed = {}, a, why;
       (x.asks || []).forEach(function (q) { answers[q.ask] = d.answers[q.ask]; }); (x.agrees || []).forEach(function (g) { agreed[g.id] = d.agreed[g.id]; }); report(); busy[x.id] = 'send'; paint(); if (nextUp(x.id).length) { passed = { to: nextUp(x.id)[0].id, words: 'Sending to ' + (x.company || 'the company') + '. Here is the next one.' }; onward(x.id); } await chain; var seen_ = d.seen || x.seen, left_ = root.navigator.onLine !== false;
@@ -810,7 +891,7 @@
     function stepOf(x) { var t = todo(x)[0]; return t ? t.q ? 'ask' : 'agree' : wants(x) ? 'code' : 'check'; }
     function touch(taps) { seenAt = Date.now(); if (taps && counting()) spent.taps += taps; }
     function report(input) { var s = spent; quiet = 0; if (!s.of || !(s.seconds || s.taps || input)) return; spent = { seconds: 0, taps: 0 }; o.calls.effort(s.of, { seconds: s.seconds, taps: s.taps, step: s.step || 'check', input: input || undefined }).catch(function () {}); }
-    setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); if (o.tick) o.tick(); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
+    setInterval(function () { letters(); if (jobs.some(wants)) { line(); kept_.forEach(drawRows); if (o.tick) o.tick(); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: assets/answers-page.js draws them, what they are stays here
     var answers = root.ATSAnswersPage.make({ o: o, bar: bar, choice: choice, facts: facts, about: about, forSetup: forSetup, readMe: readMe, paint: paint, leave: leave, look: look, lookFirst: lookFirst, gently: gently, each: function (v) { if (v !== undefined) setKey(EACH, v); return byKey(EACH); }, signedOut: NO.link, CONTACT: CONTACT, STATES: STATES, PRIVATE: PRIVATE,
@@ -845,11 +926,12 @@
       else if (later(x)) { step = 'later'; words = 'Kept for ' + dayOf(x.from); }
       else if (s === 'sending' && x.state === 'check') { step = 'line'; words = 'Handing it over'; }      // Send was pressed, our server has not said yes yet
       else if (inLine(x) || s === 'queued') { step = 'line'; words = waitsFor(x) || 'Starting'; }
+      else if (letterOf(x) === 'wait') { step = 'letter'; order = ['opening', 'answers', 'letter', 'sending']; words = STEP_OF.letter; }
       else if (s === 'working') { step = { fill: first ? 'resume' : 'answers', attach: first ? 'answers' : 'resume' }[x.step] || 'opening'; words = STEP_OF[step]; }
       else if (s === 'sending') { step = x.step === 'attach' || x.step === 'fill' ? first ? 'answers' : 'resume' : x.step === 'open' ? 'opening' : 'sending'; words = STEP_OF[step]; }
       else if (s === 'checking') { step = 'sending'; words = 'Checking the code'; }
       else if (wants(x)) { step = 'needs-you'; words = 'Type the code they emailed you'; }
-      else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : 'Look it over and send it'; }
+      else if (s === 'check') { step = 'needs-you'; words = ask ? 'Answer ' + n(ask, 'question') : letterOf(x) === 'ask' ? 'Your cover letter is not ready yet' : 'Look it over and send it'; }
       else if (s === 'failed') { step = 'failed'; words = x.why || 'It did not go through.'; }
       else { step = 'needs-you'; words = x.why || 'It needs you'; }
       return { id: x.id, feed: +(x.feed || x.job && x.job.feed) || 0, step: step, done: step === 'line' || step === 'later' ? 0 : step === 'confirmed' ? 4 : order.indexOf(step), of: 4, order: order, names: order.map(function (k) { return STEP_OF[k]; }), words: words, ask: ask, stale: !!trouble };
