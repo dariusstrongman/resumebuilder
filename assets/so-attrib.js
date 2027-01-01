@@ -45,7 +45,8 @@
     addEventListener('scroll', function () { if (scrollY > 24) let_go(); }, { passive: true });
     addEventListener('load', function () { setTimeout(let_go, 300); });
   }
-  var kept = [], came = who();
+  // held: a page that opened signed out got a sign-in later (the link in a sign-up mail). What is drawn from then on is that person's, so after the sign-out nothing of it may be kept as "out".
+  var kept = [], came = who(), held = false, later = came === 'out' && new MutationObserver(function () { if (who() !== 'out') { held = true; later.disconnect(); } });
   // what this tab kept belongs to one sign-in: signed out, or somebody else signed in without a sign-out, and it goes. The name stands at the front, so a long frame is not read for it
   function framesGone() { var me = who(); try { Object.keys(sessionStorage).forEach(function (k) { var m; if (k.indexOf(KEEP) === 0 && !((m = /^\{"at":\d+,"who":("(?:[^"\\]|\\.)*")/.exec(load(k).slice(0, 300))) && JSON.parse(m[1]) === me)) store(k, null); }); } catch (e) {} }
   framesGone();
@@ -85,7 +86,7 @@
       || [].some.call(el.querySelectorAll('[role=alert], [data-fail], .is-err, [class*="--error"], [data-tone=err]'), seen);
   }
   function save() {
-    var rest = came === who() && !kept.some(function (k) { return unsettled(k.el); });   // after a sign-out nothing of that person is kept
+    var rest = !held && came === who() && !kept.some(function (k) { return unsettled(k.el); });   // after a sign-out nothing of that person is kept
     store(Y, scrollY > 24 ? String(Math.round(scrollY)) : null);
     var now = location.pathname + location.search + location.hash;      // the address a refresh will have: a tab or a job opened since then is part of it
     kept.forEach(function (k) {
@@ -113,7 +114,7 @@
       var el = document.querySelector(selector); if (!el) return false;
       var key = KEEP + here + ' ' + selector, page = sum(el.innerHTML), old = null;
       el.querySelectorAll('button:disabled').forEach(function (b) { b.setAttribute('data-off-at-rest', ''); });   // off in the page's own HTML (Undo)
-      kept.push({ el: el, key: key, page: page, of: selector });
+      kept.push({ el: el, key: key, page: page, of: selector }); if (later && !held) later.observe(el, { childList: true, subtree: true, characterData: true, attributes: true });
       try { old = again && JSON.parse(load(key)); } catch (e) {}
       // only for the same sign-in, the same version of the page, and at most 30 minutes old
       if (!old || old.who !== who() || old.page !== page || Date.now() - old.at > 1800000) return false;
