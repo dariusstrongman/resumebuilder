@@ -3,8 +3,9 @@
 // LIMITS LIVE HERE AND IN THE DATABASE, never on the page: a free person gets their few jobs of the day in full and, for the rest, one true number.
 // The employer's text is never sent to be shown: the page gets our short facts, our own list of what it asks for and the link to the posting.
 import { closeness, find, levelTier, mix, nearness, typeOf } from './find.mjs';
-import { like, titlesOf } from './say.mjs';
-import { firm, spots } from './sources.mjs';
+import { alone, like, titlesOf } from './say.mjs';
+import { TITLES } from './titles.mjs';
+import { firm, spots, townLike } from './sources.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
@@ -16,7 +17,25 @@ export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230i'
 const sought = (title, mine) => { const { families, types: _, ...rest } = find(title, { mine }); return { families, find: rest }; }, flat = (o) => JSON.stringify(o, Object.keys(o || {}).sort());
 /** Nothing fits every part of the search: the closest jobs there are (steps 9 and 10 of job_feed_fit). 'work': the same work, farther, remote or for other pay. 'place': other work, near them. */
 const closestOf = (jobs) => { const step = jobs.length ? jobs[0].step : 0; return step >= 10 ? 'place' : step >= 9 ? 'work' : undefined; };
-const toldClosest = (closest, prefs) => (closest === 'work' ? 'Nothing fits every part of your search today. These are the closest jobs for the same work.' : `We have no jobs for "${prefs.title}" today. These are ${prefs.remote === 'only' || !prefs.place ? 'other remote jobs' : 'other jobs near ' + String(prefs.place).split(',')[0]}.`);
+const money = (p) => '$' + p.pay.toLocaleString('en-US') + (p.pay_unit === 'hour' ? ' an hour' : ' a year'), YEAR = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
+/** What was asked for, in quotation marks when it is short enough to be read. */
+const quoted = (looks, prefs) => (looks.titles.length > 2 || looks.broad || prefs.title.length > 44 ? 'jobs like this' : `jobs for "${prefs.title}"`);
+/** Says which part of the search was let go, and nothing more: the pay, "only remote", or how far. jobs: what is shown instead. */
+export function toldClosest(closest, prefs, looks, jobs) {
+  const town = String(prefs.place || '').split(',')[0], what = quoted(looks, prefs);
+  if (closest === 'place') return `We have no ${what} today. These are ${prefs.remote === 'only' || !town ? 'other remote jobs' : 'other jobs near ' + town}.`;
+  const own = jobs.some((j) => wanted(typeOf(looks, j.title), j) >= .6), these = own ? 'These' : 'These are similar jobs. They', floor = prefs.pay ? prefs.pay * YEAR[prefs.pay_unit] : 0;
+  const less = floor ? jobs.filter((j) => j.pay_unit && (j.pay_max || j.pay_min || 0) * YEAR[j.pay_unit] < floor) : [], where = (j) => (j.remote ? prefs.remote !== 'no' : prefs.remote !== 'only' && (miles(prefs, j) ?? 9999) <= 600), only = less.some(where);
+  if (only) return `We have no ${what} that pay ${money(prefs)} today. ${these} pay less.`;
+  if (prefs.remote === 'only') return `We have no remote ${what} today. ${these} are not remote${town ? ', the nearest first' : ''}.`;
+  const away = jobs.some((j) => !j.remote), home = jobs.some((j) => j.remote);
+  return `We have no ${what} near ${town} today. ${these} are ${away && home ? 'farther away or remote' : home ? 'remote' : 'farther away'}.`;
+}
+/** Titles to tap when nothing fits: the near ones of find.mjs first, then known ones with the same word. Never a guess, and never one that was typed. */
+export function offered(looks, prefs, mine) {
+  const typed = new Set([prefs.title.trim().toLowerCase(), ...looks.titles, ...looks.say]), near = String(looks.near || '').split(' or ').filter((x) => !/ -/.test(x) && (x.includes(' ') || alone(x)) && (TITLES.get(x) || 0) >= 30);
+  return [...new Set([...near.slice(0, 4), ...like(prefs.title, 4), ...looks.words.split(' or ').filter((x) => !/ -/.test(x)).flatMap((x) => like(x, 2)), ...mine, ...(looks.offer || [])])].filter((x) => !typed.has(x)).map(shown).slice(0, 5);
+}
 /** One plain line under the search: what was added, and how a slip was read. '' when there is nothing to say. */
 export function told(looks, { total, near = 0, far = 0, same = null }, miles) {
   const say = [], name = looks.titles.length > 2 || looks.broad ? '' : looks.say.join(' or ').replace(/\b(ai|it|hr|rn|lpn|cna|hvac|cdl|ux|ui|qa|ml|rbt|emt)\b/g, (x) => x.toUpperCase()), n = (x) => x.toLocaleString('en-US'), exact = looks.level && same !== null ? same : total - near - far, more = total - far - exact, wide = far || near || (looks.level && same !== null && same < 20);
@@ -133,7 +152,7 @@ export async function answer(ctx, user, body) {
     const p = body.prefs || {}, title = (Array.isArray(p.titles) ? p.titles.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim()).join(', ') : typeof p.title === 'string' ? p.title : '').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s+/g, ' ').trim(), place = typeof p.place === 'string' ? p.place.trim().slice(0, 80) : '';
     if (Array.isArray(p.titles) && (p.titles.length > 6 || p.titles.some((t) => typeof t !== 'string' || t.trim().length > 60))) return bad(p.titles.length > 6 ? 'titles' : 'title');      // said, never cut in silence
     if (title.length < 2 || title.length > (/[,;/\n]/.test(title) ? 400 : 120) || !/[\p{L}\p{N}]/u.test(title)) return bad('title');
-    const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', spot = place ? await firstOf(spots(place), (q) => rpc('job_feed_place', { q })) : null;
+    const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', placed = (q) => rpc('job_feed_place', { q }), spot = place ? await firstOf(spots(place), placed) || await firstOf([townLike(place)].filter(Boolean), placed) : null;      // a town typed with a slip: the larger town that is meant
     if (!spot && remote !== 'only') return bad('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);
     if (pay !== null && !(pay > 0 && pay < 10000000)) return bad('pay');
@@ -166,7 +185,7 @@ export async function answer(ctx, user, body) {
     const s = await scores(pool.jobs), levels = (j) => levelsOf(looks.types ? typeOf(looks, j.title).title : looks.titles.join(', ')), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0));
     const away = (j) => { const m = j.remote ? null : miles(who.prefs, j); return { miles: m, far: j.step > 2 ? m : undefined }; };
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
-    const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, closest = closestOf(pool.jobs), text = closest ? toldClosest(closest, who.prefs) : told(looks, { ...pool, same }, who.prefs.miles), base = { prefs, note: text || undefined, closest, offer: closest !== 'work' && looks.offer && !(pool.total - pool.near - pool.far) ? looks.offer.map(shown) : pool.total && closest !== 'place' ? undefined : [...new Set([...like(who.prefs.title, 4), ...looks.words.split(' or ').flatMap((x) => like(x, 2)), ...mine].filter((x) => x !== who.prefs.title.trim().toLowerCase()).map(shown))].slice(0, 5), wider: !closest && (pool.near || pool.far) ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
+    const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, closest = closestOf(pool.jobs), text = closest ? toldClosest(closest, who.prefs, looks, pool.jobs) : told(looks, { ...pool, same }, who.prefs.miles), base = { prefs, note: text || undefined, closest, offer: pool.total - pool.near - pool.far > 0 && closest !== 'place' || closest === 'work' ? undefined : offered(looks, who.prefs, mine), wider: !closest && (pool.near || pool.far) ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
     const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks, since), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks, since)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = kinds ? kinds.inTurn(sorted, (list) => (from_ === 'all' ? turns(list) : list)).map((x) => x[0]) : (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]), tag = (j) => (kinds ? { type: kinds.of(j) } : {});
     if (kinds) { base.types = types.map((t, key) => ({ key, title: shown(t.title), counts: kinds.counts[key], ...(resumes.length && kinds.weak(key, s.of) && { noResume: true }) })); if (kinds.type !== null) base.type = kinds.type; }
     if (who.pro) {

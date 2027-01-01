@@ -13,6 +13,7 @@ import { jobsFor, kindOf, real } from './demo_jobs.mjs';
 import { spots } from '../supabase/functions/_shared/job-feed/sources.mjs';
 import { paper } from './dash_people.mjs';
 import { pdfOf } from './invented_pdf.mjs';
+import { demoMail } from './demo_mail.mjs';
 const PORT = +process.argv[2] || 4800, ORIGIN = 'http://127.0.0.1:' + PORT, DAY = 864e5, at = (n = 0) => new Date(Date.now() + n * DAY).toISOString();
 process.on('unhandledRejection', (e) => console.error('demo:', e && e.code || e && e.message)); process.on('uncaughtException', (e) => console.error('demo:', e && e.code || e && e.message));
 
@@ -22,7 +23,7 @@ function jobOf(text, id) {
   const a = id && w.t.applications.find((x) => x.id === id); if (a) return { title: clean(a.role), company: clean(a.company), needs: needsOf(text || a.posting_text) };
   const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
 }
-const needsOf = (t) => (String(t || '').split(/requirements/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years/.test(x)).slice(0, 6);
+const needsOf = (t) => (String(t || '').split(/requirements:?/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years/.test(x)).slice(0, 6);
 function resumeOf(j) {
   const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, '');
   return ['**Jordan Sample**', j.title, 'Dallas, TX | 214-555-0142 | sample.person@example.com', '', 'PROFESSIONAL SUMMARY',
@@ -133,12 +134,13 @@ function pay(c) {
   return { to: c.kind === 'pro' ? '/account.html?upgrade=1&session_id=' + c.id : '/success.html?' + (c.kind === 'pack' ? 'pack=1&' : '') + 'session_id=' + c.id };
 }
 const shell = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATSHack dashboard demo</title><link rel="icon" href="/favicon.svg"><style>@font-face{font-family:Fig;src:url(/assets/fonts/figtree.woff2);font-weight:300 900}*{box-sizing:border-box}html,body{height:100%}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#F6F7F9;font:600 14px/1.4 Fig,system-ui,sans-serif}iframe{flex:1;min-height:0;width:100%;border:0}
-#s{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;background:#2B2140;color:#E9E2F7}#s span{margin-right:auto;font-weight:500}#s button{min-height:32px;padding:5px 12px;border:1px solid #6B5A93;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}#s button:hover{background:#43345F}#s button:focus-visible{outline:2px solid #FFB547;outline-offset:1px}#s.shut{min-height:24px;padding:0 14px}#s.shut button:not(#h),#s.shut span{display:none}#s.shut #h{min-height:24px;margin-left:auto;padding:0 10px;border:0;font-size:12px}@media(max-width:700px){#s span{display:none}#s{gap:6px;padding:6px 8px}#s #n{margin-right:auto}#s button{padding:5px 9px;font-size:13px}}</style></head><body>
-<iframe id="f" title="The dashboard"></iframe><div id="s"><span>Demo strip, not part of the site. Made-up people and jobs; nothing is bought or sent.</span><button id="n">Start over as a new person</button><button id="p"></button><button id="h" aria-expanded="true">Hide</button></div>
+#s{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;background:#2B2140;color:#E9E2F7}#s span{margin-right:auto;font-weight:500}#s button{min-height:32px;padding:5px 12px;border:1px solid #6B5A93;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}#s button:hover{background:#43345F}#s button:focus-visible{outline:2px solid #FFB547;outline-offset:1px}#s.shut{min-height:24px;padding:0 14px}#s.shut button:not(#h),#s.shut span{display:none}#s.shut #h{min-height:24px;margin-left:auto;padding:0 10px;border:0;font-size:12px}@media(max-width:1000px){#s:not(.shut) span{display:none}#s #n{margin-right:auto}}@media(max-width:700px){#s{gap:6px;padding:6px 8px}#s #n{margin-right:0}#s button{padding:5px 9px;font-size:13px}#s:not(.shut){flex-wrap:wrap}}</style></head><body>
+<iframe id="f" title="The dashboard"></iframe><div id="s"><span>Demo strip, not part of the site. Made-up people and jobs; nothing is bought or sent.</span><button id="n">Start over as a new person</button><button id="p"></button><button id="m">Their emails</button><button id="h" aria-expanded="true">Hide</button></div>
 <script>const f=document.getElementById('f'),s=document.getElementById('s'),p=document.getElementById('p'),h=document.getElementById('h'),KEY='demo:at';let pro=${pro()};
 const word=()=>{p.textContent=pro?'See it as free':'See it as Pro'},shut=(on)=>{s.classList.toggle('shut',on);h.textContent=on?'Show demo strip':'Hide';h.setAttribute('aria-expanded',!on);try{localStorage.setItem('demo:shut',on?'1':'')}catch(e){}};word();shut(localStorage.getItem('demo:shut')==='1');h.onclick=()=>shut(!s.classList.contains('shut'));
 const ask=(what)=>fetch('/demo-state',{method:'POST',body:what}).then(r=>r.json()),go=(to)=>{f.src='about:blank';setTimeout(()=>{f.src=to},60)};
 document.getElementById('n').onclick=async()=>{const k=localStorage.getItem('demo:shut');const r=await ask('new');localStorage.clear();sessionStorage.clear();if(k)localStorage.setItem('demo:shut',k);pro=r.pro;word();go('/account.html')};
+const m=document.getElementById('m'),onMail=()=>{try{return f.contentWindow.location.pathname==='/demo-mail'}catch(e){return false}},mailWord=()=>{m.textContent=onMail()?'Back to the dashboard':'Their emails'};m.onclick=()=>{f.src=onMail()?'/account.html':'/demo-mail'};f.addEventListener('load',mailWord);
 p.onclick=async()=>{const r=await ask(pro?'free':'pro');pro=r.pro;word();let to='/account.html';try{const l=f.contentWindow.location;if(l.pathname==='/account.html')to+=l.hash}catch(e){}for(const k of ['atsPlan','resumegoProStatus'])localStorage.removeItem(k);go(to)};
 setInterval(async()=>{try{const l=f.contentWindow.location;if(l.pathname!=='blank'&&l.origin===location.origin)sessionStorage.setItem(KEY,l.pathname+l.search+l.hash)}catch(e){}},500);f.onload=()=>ask('').then(r=>{pro=r.pro;word()});
 f.src=sessionStorage.getItem(KEY)||'/account.html';</script></body></html>`;
@@ -157,6 +159,7 @@ async function page(path, q) {
     const rows = (w.t[path.slice(8)] || []).filter((r) => [...url.searchParams].every(([k, v]) => ['select', 'order', 'limit'].includes(k) || (v.startsWith('eq.') ? String(r[k]) === v.slice(3) : v.startsWith('gt.') ? r[k] > +v.slice(3) : true)));
     return { type: 'application/json', body: JSON.stringify(rows.slice(0, +url.searchParams.get('limit') || 100)) };
   }
+  if (path.startsWith('/demo-mail')) { const last = w.t.resumes.filter((r) => r.target_role && r.title !== 'Cleaned-up resume').pop(); return demoMail(path, url.searchParams.get('look'), { email: w.user.email, first: w.user.user_metadata.display_name.split(' ')[0], role: last ? last.target_role : 'Office Administrator' }); }
   if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the month'}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
   return null;
 }
