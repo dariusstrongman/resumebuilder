@@ -38,7 +38,7 @@ export function paper(text) {
   for (const z of [14.38, 13.7, 13, 12.35, 11.7, 11, 10.4, 9.6, 8.8]) {
     const L = z * 1.42; let y = 42.8, top = true, after = false; out = [];
     const put = (t, x, size, b, h, dark = '0.106') => { out.push(`${dark} g BT /${b ? 'B' : 'R'} ${size.toFixed(2)} Tf ${x.toFixed(2)} ${(792 - y - h / 2 - size * .345).toFixed(2)} Td (${t.replace(/[\\()]/g, '\\$&')}) Tj ET`); y += h; };
-    const wrap = (t, b, x = X, first = x) => { let l = '', at = first; for (const w of t.match(/ ?[^ -]*-+| ?[^ -]+/g)) { if (l && at + wide(l + w, z, b) > X + IN) { put(l, at, z, b, L); at = x; l = w.trim(); } else l += l ? w : w.trim(); } if (l) put(l, at, z, b, L); }, mid = (t, size, b, h, dark) => put(t, Math.max(X, (612 - wide(t, size, b)) / 2), size, b, h, dark);
+    const wrap = (t, b, x = X, first = x) => { let l = '', at = first; for (const w of t.match(/ ?[^ -]*-+| ?[^ -]+/g)) { if (l && at + wide(l + w, z, b) > X + IN) { put(l, at, z, b, L); at = x; l = w.trim(); } else l += l ? w : w.trim(); } if (l) put(l, at, z, b, L); }, mid = (t, full, b, h, dark) => { const size = Math.min(full, full * IN / wide(t, full, b)); put(t, (612 - wide(t, size, b)) / 2, size, b, h, dark); };      // a long line of contact details gets smaller: cut off at the edge, a link lost its last letters
     lines.forEach((raw, i) => {
       const t = plain(raw.replace(/\*\*/g, '')), caps = t === t.toUpperCase() && /[A-Z]{3}/.test(t), bullet = /^[-*]\s+(.*)$/.exec(t), head = i && caps && t.length < 60 && !/[|@]/.test(t);
       if (!i) return mid(t, z * 2.298, true, z * 2.298 * 1.2);

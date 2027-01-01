@@ -40,4 +40,17 @@
     return (await window.ATSPaper.pages(host, { pdf: base64(u), text: text, label: row.name })).ok;
   }
   window.ATSOwnFile = { put: put, show: show };
+  // somebody trying the demo has no resume at hand, and on a phone no file at all: one press gives the made-up person's own
+  function sample(d) {
+    var file = d.querySelector('input[type=file]'), acts = d.querySelector('.own-acts'); if (!file || !acts || d.querySelector('.demo-cv')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'demo-cv'; b.textContent = 'Demo: use Jordan\u2019s resume';
+    b.style.cssText = 'display:block;margin:12px auto 0;min-height:44px;padding:8px 16px;border:1px dashed #6B5A93;border-radius:10px;background:#F6F2FF;color:#43345F;font:inherit;font-weight:600;cursor:pointer';
+    b.onclick = async function () {
+      b.disabled = true;
+      try { var r = await fetch('/demo-resume'); if (!r.ok) throw new Error('no file'); var t = new DataTransfer(); t.items.add(new File([await r.blob()], 'Jordan Sample resume.pdf', { type: 'application/pdf' })); file.files = t.files; file.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { b.textContent = 'That did not work. Press again'; }
+      b.disabled = false;
+    };
+    acts.after(b);
+  }
+  new MutationObserver(function () { [].forEach.call(document.querySelectorAll('dialog.own-box[open]'), sample); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
 })();
