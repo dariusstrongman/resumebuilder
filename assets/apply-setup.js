@@ -219,7 +219,7 @@
       function ready(r) { f = !o.edit && draft || make(o.me, collect(r.list), o.who || {}, o.yesWords); paint(r); }
       // asked once, for all of it: not the name, the email, the phone and the town one after the other
       function whose(all, r) {
-        pct.textContent = 'One question first'; var box = el('div', 'su__who'); all.forEach(function (x) { var b = button('su__whob', '', function () { o.pick(x.name); ready(Object.assign({}, r, { list: r.list.filter(function (y) { return !y.who || o.same(y.who, x.name); }) })); h.focus({ preventScroll: true }); }); add(b, el('b', '', x.name), el('small', '', x.of.slice(0, 2).join(', ') + (x.of.length > 2 ? ' and ' + (x.of.length - 2) + ' more' : ''))); box.append(b); });
+        pct.textContent = 'One question first'; var box = el('div', 'su__who'); all.forEach(function (x) { var b = button('su__whob', '', function () { o.pick(x.name); ready(Object.assign({}, r, { list: r.list.filter(function (y) { return !y.who || o.same(y.who, x.name); }) })); h.focus({ preventScroll: true }); }); add(b, el('b', '', x.name === x.name.toUpperCase() ? x.name.toLowerCase().replace(/(^|[\s'\u2019-])\p{L}/gu, function (c) { return c.toUpperCase(); }) : x.name), el('small', '', x.of.slice(0, 2).join(', ') + (x.of.length > 2 ? ' and ' + (x.of.length - 2) + ' more' : ''))); box.append(b); });
         body.replaceChildren(h, el('p', 'su__p', 'Your saved resumes carry more than one name. Which one is you? We leave the others out.'), box); foot.replaceChildren();
       }
     }

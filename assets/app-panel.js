@@ -112,7 +112,7 @@
     box.addEventListener('pointerdown', function (e) { pressed = outside(e); }); box.addEventListener('click', function (e) { if (pressed && outside(e)) close(); pressed = false; });
     root.addEventListener('popstate', function (e) {
       if (leaving) { leaving = false; if (wantPush) { wantPush = false; if (cur) push(); } return; }
-      if (cur && !(e.state && e.state.atsPanel)) { ours = false; hide(); }
+      if (cur && !inn && !(e.state && e.state.atsPanel)) { ours = false; hide(); }      // one that stands in the page goes with the address, not with this: after an old #job/ link this came late and left it empty
     });
     root.addEventListener('online', function () { offLine(); look(); }); root.addEventListener('offline', offLine);
     doc.addEventListener('visibilitychange', function () { if (cur && !doc.hidden) look(); });
