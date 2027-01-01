@@ -56,6 +56,7 @@ function showTailorFailure(form, info, acts, o) {
 }
 function showTailorError(form, error, paste, o) {
     if (!error) return showTailorFailure(form, null);
+    if (error.file && uploadedFile) reportFile(error, uploadedFile, 'tailor');
     var act = paste ? function() { showTailorFailure(form, null); paste(); } : undefined;
     showTailorFailure(form, ATSFail.read(error, Object.assign({ paste: !!paste }, o)), { paste: act }, o);
 }
@@ -532,17 +533,18 @@ if (uploadZone) {
 }
 
 function handleFile(file) {
+    if (!window.ATSReader) { fileReader().then(function() { handleFile(file); }, function(err) { showTailorError(form, err, useTailorPaste); }); return; }
     var validTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (validTypes.indexOf(file.type) === -1 && !file.name.match(/\.(pdf|doc|docx)$/i)) {
-        showTailorError(form, 'Choose a PDF or Word file for your resume.', useTailorPaste);
+        showTailorError(form, ATSReader.error('type'), useTailorPaste);
         return;
     }
     if (file.size > 5 * 1024 * 1024) {
-        showTailorError(form, 'That file is over 5 MB. Choose a smaller file.', useTailorPaste);
+        showTailorError(form, ATSReader.error('size'), useTailorPaste);
         return;
     }
     if (/\.doc$/i.test(file.name)) {
-        showTailorError(form, 'Save this Word file as .docx or PDF.', useTailorPaste);
+        showTailorError(form, ATSReader.error('doc'), useTailorPaste);
         return;
     }
     showTailorError(form, '');
@@ -592,9 +594,19 @@ function handleFile(file) {
     if (input.files && input.files.length) handleGraderFile(input.files[0]); // picked before this script had loaded
 
     function handleGraderFile(file) {
-        var problem = graderFileProblem(file);
-        if (problem) { if (window.ATSNeed) ATSNeed.say(document.getElementById('graderBtn'), problem, { fields: [{ box: zone, focus: input }], filled: function() { return graderMode === 'paste' || !!graderFile; } }); else toast(problem, 'error'); return; }
+        if (!window.ATSReader) {
+            picked(file); // kept and named, so a press now reads it or says why not, never "choose a file"
+            fileReader().then(function() { if (graderFile === file) handleGraderFile(file); }, function(err) { if (graderFile === file) graderNote(err, graderPaste); });
+            return;
+        }
+        var problem = ATSReader.check(file);
+        if (problem) { if (window.ATSNeed) ATSNeed.clear(document.getElementById('graderBtn')); ATSReader.report(problem, file, 'grader'); graderNote(problem, graderPaste); return; }
+        ATSReader.take(file); // its bytes now, so a file that moves or changes before the press can still be read
+        picked(file);
+    }
+    function picked(file) {
         graderFile = file;
+        graderNote('');
         if (window.ATSNeed) ATSNeed.clear(document.getElementById('graderBtn'));
         nameEl.textContent = file.name;
         def.style.display = 'none';
@@ -609,24 +621,6 @@ function graderSay(words) {
     if (el) el.textContent = words;
 }
 
-// Why a grader file cannot be used, in plain words ('' = fine). Same rules as the tailor upload: PDF or .docx only.
-function graderFileProblem(file) {
-    var name = (file && file.name) || '';
-    if (/\.doc$/i.test(name)) return 'Save this Word file as .docx or PDF.';
-    if (!/\.(pdf|docx)$/i.test(name)) return 'Please upload a PDF or Word document.';
-    if (file.size > 5 * 1024 * 1024) return 'File is too large. The limit is 5 MB.';
-    return '';
-}
-// The specific reason a file could not be read (scanned PDF, unreadable Word file...), never a raw error.
-function graderReadMessage(err) {
-    var m = String((err && err.message) || '');
-    if (/scanned|image-based/i.test(m)) return 'This PDF has no readable text layer. It may be scanned. Please paste your resume text instead.';
-    if (/\.doc format/i.test(m)) return 'Please save your .doc file as .docx or PDF, or paste your text.';
-    if (/Word/i.test(m)) return 'This Word file could not be read. Please paste your text instead.';
-    if (/couldn't read this PDF|Could not parse PDF|PDF parser/i.test(m)) return 'We could not read this file. Try saving it again, or paste your resume text.';
-    return 'Could not read the file. Try the Paste text tab.';
-}
-
 // ========== GRADER SUBMIT ==========
 // Why a grade failed stays under the button until the next try, in the shared failed state (fail.js).
 function graderNote(error, paste) {
@@ -638,9 +632,10 @@ function graderNote(error, paste) {
         document.getElementById('graderBtn').insertAdjacentElement('afterend', host);
     }
     if (!window.ATSFail) { host.textContent = error ? ATSFriendlyError(error, 'grade') : ''; return; }
-    ATSFail.show(host, error ? ATSFail.read(error, { free: true, paste: !!paste }) : null, { paste: paste, retry: function() { graderNote(''); gradeResume(); } });
+    ATSFail.show(host, error ? ATSFail.read(error, { free: true, paste: !!paste }) : null, { paste: paste, retry: gradeResume });
     if (error) host.style.marginTop = '12px';
 }
+function graderPaste() { graderNote(''); switchGraderTab('paste'); document.getElementById('graderResumeText').focus(); }
 // The form comes back first, so the message has a place on the screen to be read and to take the focus.
 function graderFailed(error) {
     document.getElementById('graderLoading').style.display = 'none';
@@ -663,8 +658,11 @@ function graderNeed(words) {
         filled: function() { return graderMode === 'paste' ? text.value.trim().length >= 50 : !!graderFile; }
     });
 }
+// A message from the last try stays where it is until the answer differs, and the button is busy for at least 600 ms, so pressing again never
+// makes the page flash or jump (12-31). The waiting panel takes the place of the form only when the answer takes longer than that.
 function gradeResume() {
-    graderNote('');
+    var began = Date.now(), panel = 0;
+    function settle(then) { clearTimeout(panel); setTimeout(then, Math.max(0, 600 - (Date.now() - began))); }
     var btn = document.getElementById('graderBtn');
     if (window.ATSNeed) ATSNeed.clear(btn);
     btn.disabled = true;
@@ -673,8 +671,8 @@ function gradeResume() {
     function submit(text) {
         if (!text || text.length < 50) {
             resetGraderBtn();
-            if (graderMode === 'paste') graderNeed(text ? 'That is too short to grade. Paste your whole resume.' : 'Paste your resume first.');
-            else graderNote('Paste or upload a resume (at least 50 characters).');
+            graderNote('');
+            graderNeed(text ? 'That is too short to grade. Paste your whole resume.' : 'Paste your resume first.');
             return;
         }
         if (text.length > MAX_GRADE_CHARS) {
@@ -685,10 +683,13 @@ function gradeResume() {
         window._graderResumeText = text;
         window._graderResumeFile = graderFile;
 
-        document.getElementById('graderInput').style.display = 'none';
-        document.getElementById('graderLoading').style.display = 'block';
-        graderWait(text);
         graderSay('Reading your resume.');
+        panel = setTimeout(function() {
+            graderNote('');
+            document.getElementById('graderInput').style.display = 'none';
+            document.getElementById('graderLoading').style.display = 'block';
+            graderWait(text);
+        }, Math.max(0, 600 - (Date.now() - began)));
 
         // A hung server must not leave the spinner up forever: give up after 90 seconds.
         var gradeCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -705,14 +706,18 @@ function gradeResume() {
         .then(function(r) { return r.json(); })
         .then(function(data) {
             clearTimeout(gradeTimer);
+            settle(function() {
             document.getElementById('graderLoading').style.display = 'none';
             if (data && data.not_resume) { showGraderRefusal(data); return; }
             if (data && data.error) { graderFailed(data.error); return; }
+            graderNote('');
+            document.getElementById('graderInput').style.display = 'none';
             renderGraderResult(data);
+            });
         })
         .catch(function(error) {
             clearTimeout(gradeTimer);
-            graderFailed(error);
+            settle(function() { graderFailed(error); });
         });
     }
 
@@ -721,12 +726,14 @@ function gradeResume() {
     } else {
         if (!graderFile) {
             resetGraderBtn();
+            graderNote('');
             graderNeed('Choose your resume file first.');
             return;
         }
-        extractTextFromFile(graderFile).then(submit).catch(function(err) {
-            resetGraderBtn();
-            graderNote(graderReadMessage(err), function() { graderNote(''); switchGraderTab('paste'); document.getElementById('graderResumeText').focus(); });
+        var file = graderFile;
+        extractTextFromFile(file).then(submit, function(err) {
+            reportFile(err, file, 'grader');
+            settle(function() { resetGraderBtn(); graderNote(err, graderPaste); });
         });
     }
 }
@@ -1273,7 +1280,7 @@ if (form) {
             readTailorUpload().then(function(text) {
                 if (!text || text.length < 50) {
                     resetBtn(btn);
-                    showTailorError(form, 'We could not read enough text from your file.', function() {
+                    showTailorError(form, window.ATSReader ? ATSReader.error('scan') : 'We could not read enough text from your file.', function() {
                         useTailorPaste(text);
                     });
                     return;
@@ -1284,9 +1291,9 @@ if (form) {
                 btn.innerHTML = '<span class="spinner"></span>Preparing your resume...';
                 sendPayload({ resume: text, job_posting: job, include_cover_letter: wantCover }, btn, 'upload', promo);
             }).catch(function(err) {
-                console.error('File extraction error:', err.message);
+                if (window.ATSReader) err = ATSReader.known(err);
                 resetBtn(btn);
-                showTailorError(form, 'We could not read your file.', function() {
+                showTailorError(form, err, function() {
                     useTailorPaste(err.resumeText);
                 });
             });
@@ -1294,141 +1301,31 @@ if (form) {
     });
 }
 
-// Detects PDFs whose text was extracted as positioned single letters
-// ("B P - C E O" style). These come from graphic-tool exports (Canva,
-// InDesign, etc.) and from kerned/letter-spaced layouts. The text looks
-// long enough to pass a length check but is unusable downstream.
-function looksLikeBrokenExtraction(text) {
-    if (!text) return true;
-    // Strongest signal: PDFs with letter-positioned text leak null bytes
-    // and other control chars into the extraction. Real text never has these.
-    var ctrlMatches = text.match(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g);
-    if (ctrlMatches && ctrlMatches.length >= 5) return true;
-    function score(t) {
-        var words = t.split(/\s+/).filter(function(w) { return w.length > 0; });
-        if (words.length < 8) return null;
-        var single = 0, totalLen = 0, maxRun = 0, currentRun = 0;
-        for (var i = 0; i < words.length; i++) {
-            var w = words[i];
-            if (w.length === 1 && /[A-Za-z]/.test(w)) {
-                single++;
-                currentRun++;
-                if (currentRun > maxRun) maxRun = currentRun;
-            } else {
-                currentRun = 0;
-            }
-            totalLen += w.length;
-        }
-        return { ratio: single / words.length, avg: totalLen / words.length, maxRun: maxRun, words: words.length };
-    }
-    // Check the whole document — catches PDFs that are broken throughout
-    var whole = score(text);
-    if (whole && whole.words >= 20) {
-        if (whole.ratio > 0.25 || whole.avg < 2.8 || whole.maxRun >= 5) return true;
-    }
-    // Check just the first 400 chars — catches PDFs where the header/name
-    // is letter-positioned (Canva/InDesign style) even if the body parses fine.
-    // A real resume header has a name + contact line in continuous text.
-    var head = score(text.substring(0, 400));
-    if (head && (head.ratio > 0.30 || head.maxRun >= 4)) return true;
-    // Final signal: count runs of 5+ consecutive whitespace chars in first
-    // 600 chars. Real text never has these. Letter-positioned PDFs have
-    // them everywhere because each letter sits at its own x-coordinate.
-    var headRaw = text.substring(0, 600);
-    var bigGaps = (headRaw.match(/\s{5,}/g) || []).length;
-    if (bigGaps >= 3) return true;
-    return false;
-}
-
-// Rebuilds a PDF page's lines from PDF.js text items (same rule as assets/tailor-resume-file.js pdfPageText).
-// Every resume upload must send text WITH line breaks: the tailor engine cannot read a flat one-line resume.
-function pdfItemsToLines(items) {
-    var lines = [], line = '', prior = null;
-    (items || []).forEach(function(item) {
-        if (!('str' in item)) return;
-        if (!item.str.trim() && !item.hasEOL) return;
-        var height = Math.abs(item.height) || 10;
-        var x = item.transform[4], y = item.transform[5];
-        if (prior && Math.abs(y - prior.y) > Math.min(2.5, height * 0.22)) { lines.push(line.trim()); line = ''; }
-        if (line && prior && x - prior.end > height * 0.08 && !/\s$/.test(line) && !/^\s/.test(item.str)) line += ' ';
-        line += item.str;
-        prior = { y: y, end: x + item.width };
-        if (item.hasEOL) { lines.push(line.trim()); line = ''; prior = null; }
-    });
-    if (line.trim()) lines.push(line.trim());
-    return lines.join('\n').trim();
-}
-
+// The text of a PDF or Word file, with its line breaks. Opening it, and every reason it can fail: assets/file-reader.js.
 function extractTextFromFile(file) {
+    return fileReader().then(function(reader) { return reader.read(file); }).then(function(got) { return got.text; });
+}
+// An older copy of a page can run with this script and without file-reader.js, or that file did not arrive: fetch it now, each time it is asked for.
+function fileReader() {
+    if (window.ATSReader) return Promise.resolve(window.ATSReader);
     return new Promise(function(resolve, reject) {
-        function rejectExtraction(message, text) {
-            reject(Object.assign(new Error(message), { resumeText: text }));
+        var s = document.createElement('script'), timer = setTimeout(done, 15000);
+        function done() {
+            clearTimeout(timer);
+            if (window.ATSReader) return resolve(window.ATSReader);
+            s.remove();
+            var title = 'The file reader did not load.', line = 'Check your connection, or paste the text.';
+            reject(Object.assign(new Error(title + ' ' + line), { file: 'reader', title: title, line: line }));
         }
-
-        var reader = new FileReader();
-        reader.onerror = function() { reject(new Error('Could not read file')); };
-        reader.onload = function() {
-            var arrayBuffer = reader.result;
-
-            if (file.name.match(/\.pdf$/i)) {
-                if (window.pdfjsLib) {
-                    try {
-                        var loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-                        loadingTask.promise.then(function(pdf) {
-                            var pages = [];
-                            var done = 0;
-                            var total = pdf.numPages;
-                            if (total === 0) { reject(new Error('PDF has no pages')); return; }
-                            for (var i = 1; i <= total; i++) {
-                                (function(pageNum) {
-                                    pdf.getPage(pageNum).then(function(page) {
-                                        page.getTextContent().then(function(content) {
-                                            // 12-15 (stupid-proof #1, RESUME_TEXT_HAS_LINES): keep the PDF's line breaks; the engine fails on flat text
-                                            var text = pdfItemsToLines(content.items);
-                                            pages[pageNum - 1] = text;
-                                            done++;
-                                            if (done === total) {
-                                                var result = pages.join('\n\n').trim();
-                                                if (result.length <= 50) {
-                                                    rejectExtraction('PDF appears to be scanned or image-based. Please use the Paste Text tab.', result);
-                                                } else if (looksLikeBrokenExtraction(result)) {
-                                                    rejectExtraction("We couldn't read this PDF cleanly (looks like it was designed in Canva or a similar tool that positions every letter). Please paste the text in the Paste Text tab, or re-export your resume from Word as PDF and try again.", result);
-                                                } else {
-                                                    resolve(result);
-                                                }
-                                            }
-                                        }).catch(function() { done++; pages[pageNum-1] = ''; if (done === total) resolve(pages.join('\n\n').trim()); });
-                                    }).catch(function() { done++; pages[pageNum-1] = ''; if (done === total) resolve(pages.join('\n\n').trim()); });
-                                })(i);
-                            }
-                        }).catch(function(e) { reject(new Error('Could not parse PDF: ' + (e.message || e))); });
-                    } catch(e) { reject(new Error('PDF parser error: ' + e.message)); }
-                } else {
-                    reject(new Error('PDF reader not loaded. Try refreshing the page, or use the Paste Text tab.'));
-                }
-            } else if (file.name.match(/\.docx$/i)) {
-                if (window.mammoth) {
-                    mammoth.extractRawText({ arrayBuffer: arrayBuffer }).then(function(result) {
-                        var text = (result.value || '').trim();
-                        if (text.length <= 50) {
-                            rejectExtraction('Could not extract text from Word document', text);
-                        } else if (looksLikeBrokenExtraction(text)) {
-                            rejectExtraction("We couldn't read this Word file cleanly. Please paste the text in the Paste Text tab instead.", text);
-                        } else {
-                            resolve(text);
-                        }
-                    }).catch(function(e) { reject(new Error('Word parser error: ' + (e.message || e))); });
-                } else {
-                    reject(new Error('Word reader not loaded. Try refreshing the page, or use the Paste Text tab.'));
-                }
-            } else if (file.name.match(/\.doc$/i)) {
-                reject(new Error('.doc format is not supported. Please save as .docx or PDF, or use the Paste Text tab.'));
-            } else {
-                reject(new Error('Unsupported file type. Please upload a PDF or .docx file.'));
-            }
-        };
-        reader.readAsArrayBuffer(file);
+        s.onload = s.onerror = done;
+        s.src = '/assets/file-reader.js?v=1231read';
+        document.head.appendChild(s);
     });
+}
+function reportFile(err, file, tool) {
+    if (window.ATSReader) return ATSReader.report(err, file, tool);
+    var type = /\.(pdf|docx|doc)$/i.exec(file.name || '');
+    track('file_read_failed', { reason: 'reader', file_type: type ? type[1].toLowerCase() : 'other', tool: tool });
 }
 
 async function sendPayload(data, btn, inputMethod, promo) {
@@ -1471,10 +1368,10 @@ async function sendPayload(data, btn, inputMethod, promo) {
     var progress;
     var leaving = false;
     try {
-        var flow = await import('/assets/tailor-flow.js?v=1231pages');
+        var flow = await import('/assets/tailor-flow.js?v=1231read');
         if (!promo) await planAnswer();
         if (promo || isProUnderCap()) {
-            var view = await import('/assets/tailor-progress.js?v=1231pages');
+            var view = await import('/assets/tailor-progress.js?v=1231read');
             progress = view.showWorkspaceProgress(data, true, { file: uploadedFile });
         }
         var resp = await flow.requestTailoring(data);
