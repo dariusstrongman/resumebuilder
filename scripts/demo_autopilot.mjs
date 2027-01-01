@@ -16,7 +16,7 @@ export function demoAutopilot(S, d, o) {
     await d.person({ ...p, resumes: p.resumes.map((x) => ({ ...x, id: ids.get(x.id) || (ids.set(x.id, o.id()), ids.get(x.id)) })), id: shadow, pro: true }); await o.stock(prefs); const saved = await d.ask(shadow, { action: 'save', prefs }); if (saved.status >= 400) throw new Error('rules ' + JSON.stringify(saved.body));
     const page = async (n) => { for (let i = 0; i < 40; i++) { const a = await d.ask(shadow, { action: 'list', can: 'only', page: n }); if (!a.body.checking) return a.body; } return {}; }, a = await page(0), rest = []; for (let n = 1, x = a; x.more && n < 12; n++) rest.push(...((x = await page(n)).jobs || []));
     const skip = (r.skip || []).map((x) => x.toLowerCase()), gone = new Set([...sent.values()].map((x) => x.url)), jobs = [...(a.jobs || []), ...rest].filter((j) => j.url && !gone.has(j.url) && !skip.some((x) => j.company.toLowerCase().includes(x)) && (typeof j.pct !== 'number' || j.pct >= r.match));
-    const out = { all: a.counts ? a.counts.all : 0, can: jobs.length, strong: jobs.filter((j) => j.pct >= r.alone).length, jobs: jobs.map((j) => ({ id: o.id(), feed: j.id, title: j.title, company: j.company, place: j.remote ? 'Remote' : j.place, remote: j.remote, miles: j.miles, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, pct: j.pct, url: j.url })) };
+    const out = { all: a.counts ? a.counts.all : 0, can: jobs.length, strong: jobs.filter((j) => j.pct >= r.alone).length, jobs: jobs.map((j) => ({ id: o.id(), feed: j.id, title: j.title, company: j.company, place: j.remote ? 'Remote' : j.place, remote: j.remote, miles: j.miles, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, est: j.est, pct: j.pct, url: j.url })) };
     const all = await d.ask(shadow, { action: 'list', can: 'mark' }); if (all.body.total) out.all = all.body.counts.all; seen.set(key, out); return out;
   }
   const real = {
@@ -24,9 +24,9 @@ export function demoAutopilot(S, d, o) {
     ask: (y, n) => [...(me && me.facts && me.facts.workUS ? [] : [PERMIT]), ...(n === 2 ? [WEEKEND] : [])],      // the second company asks the one thing nobody but the person can know
     sent(y) { const to = S.mail ? S.mail.at() : ''; if (to) S.mail.sent({ id: y.id, title: y.title, company: y.company, place: y.place, at: Date.now(), address: to }); const x = { ...o.made(y, to), to }; sent.set(y.id, { ...y, ...x }); },
     copy(id) { const x = sent.get(id), p = me && me.profile || {}, f = me && me.facts || {}; return { at: Date.now(), link: x.url, files: [x.file], answers: [['First name', p.firstName || ''], ['Last name', p.lastName || ''], ['Email', x.to || p.email || ''], ['Phone', p.phone || ''], ['City', [p.city, p.state].filter(Boolean).join(', ')], [PERMIT.ask, f.workUS === 'no' ? 'No' : 'Yes'], ...Object.entries(x.said && x.said.answers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v)]), ['Resume', x.file]] }; },
-    resume: (id) => o.pdf(sent.get(id).text),
+    resume: (id) => o.pdf(sent.get(id).text), month: o.month,
   };
-  const A = autopilotStub(S, { real, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 3 } }), inner = S.answer;
+  const A = autopilotStub(S, { real, speed: 2, maxDay: 10, before: o.before, state: o.rules ? 'running' : 'new', rules: o.rules, log: { sent: (o.before || []).slice(), yours: [], asks: [], skipped: [], going: [], more: null }, start: { titles: [], place: '', miles: 25, remote: 'also', unsaid: 'apply', match: 40, mode: 'auto', most: 5 } }), inner = S.answer;
   S.answer = async (method, path, body) => { const a = await inner(method, path, body); if (/^me$/.test(path.split('?')[0])) me = method === 'GET' ? a.body.me : body && body.me || null; return a; };
   if (o.rules) S.answer('GET', 'me').then(() => real.first(A.rules)).then((q) => { A.queue = q; A.drive(); }).catch((e) => console.error('autopilot', e.message));
   return A;
