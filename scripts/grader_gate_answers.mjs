@@ -15,9 +15,9 @@ Skills
 Microsoft Office, communication, teamwork`;
 const FIX = { before: 'Responsible for training new staff on the register and opening routine', after: 'Trained new staff on the register and the opening routine', why: 'It opens with what you did, not with what you were responsible for.' };
 const PROBLEMS = [
-  { title: 'Duties without results', severity: 'high', description: 'The three Shift Lead lines say what the job was, not what came of it; add one thing that got better because of you, such as fewer stock-outs or faster openings.' },
-  { title: 'No size of the team or the shop', severity: 'high', description: 'A reader cannot tell how big the job was. State how many people you led and how many customers came in on a busy day.' },
-  { title: 'Skills anyone could list', severity: 'medium', description: '"Communication" and "teamwork" do not tell you apart; replace them with tools and tasks you can show, such as the register system and stock ordering.' },
+  { title: 'Duties without results', severity: 'high', quote: 'Handled customer complaints', description: 'The three Shift Lead lines say what the job was, not what came of it; add one thing that got better because of you, such as fewer stock-outs or faster openings.' },
+  { title: 'No size of the team or the shop', severity: 'high', quote: 'Shift Lead, Copper Kettle Cafe, Tulsa March 2021 - Present', description: 'A reader cannot tell how big the job was. State how many people you led and how many customers came in on a busy day.' },
+  { title: 'Skills anyone could list', severity: 'medium', quote: 'Microsoft Office, communication, teamwork', description: '"Communication" and "teamwork" do not tell you apart; replace them with tools and tasks you can show, such as the register system and stock ordering.' },
   { title: 'The barista job has one line', severity: 'low', description: 'Two years are covered by a single line; add a second one about the busiest shift or a task you were trusted with.' },
   { title: 'Months missing on the older job', severity: 'medium', description: 'The barista job shows years only; write the month you started and the month you left.' },
   { title: 'No opening summary', severity: 'medium', description: 'The page starts with the job list; write two lines on the job you want and the experience you bring to it.' },

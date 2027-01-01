@@ -76,6 +76,7 @@
 .grader-details-col .grader-issue-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 4px;font-size:17px;line-height:1.35;color:var(--ink)}
 .grader-issue-tag{font-size:14px;font-weight:600;color:var(--ink-2)}
 .grader-issue-tag.is-high{color:var(--bad)}
+.grader-details-col .grader-issue-line{margin:0 0 6px;padding-left:10px;border-left:3px solid var(--line);color:var(--ink);overflow-wrap:anywhere}
 .grader-details-col .grader-issue-step{color:var(--ink)}
 .grader-issues li p+.grader-issue-step,.grader-top p+.grader-issue-step{margin-top:6px}
 .grader-issues .grader-list-note{margin:-6px 0 12px}

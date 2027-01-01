@@ -44,7 +44,7 @@ body {
 .workspace-heading p { margin: 0; color: var(--ink-2); }
 .workspace-grid {
   display: grid;
-  grid-template: "resume action posting" 1fr / minmax(0, 1fr) clamp(280px, 25vw, 376px) minmax(0, 1fr);
+  grid-template: "resume posting action" 1fr / minmax(0, 1fr) minmax(0, 1fr) clamp(300px, 28vw, 410px);  /* 01-01: in the order people work: resume, posting, checkout */
   flex: 1;
   gap: clamp(12px, 1.4vw, 20px);
 }
