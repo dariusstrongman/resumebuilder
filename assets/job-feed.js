@@ -346,7 +346,7 @@
     }
     function change() { return button('g-btn jf-change', 'Change search', function () { form(wanted()); }); }
     // other titles, when we did not understand the words or found nothing: one tap looks for that one instead
-    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); list_.slice(0, 5).forEach(function (t) { d.append(button('g-btn', String(t), function () { var had = kinds(list) ? titles(list.prefs).slice(0, 5) : []; had.push(String(t)); widen({ title: had.join(', '), titles: had }); })); }); return d; }
+    function offers(list_) { if (!Array.isArray(list_) || !list_.length) return null; var d = el('div', 'jf-offer'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Other job titles'); d.append(el('span', '', 'Or look for:')); list_.slice(0, 5).forEach(function (t) { d.append(button('g-btn', String(t), function () { var had = kinds(list) ? titles(list.prefs).slice(0, 5) : []; had.push(String(t)); widen({ title: had.join(', '), titles: had }); })); }); return d; }
     function away(j) { if (j.remote) return ''; if (typeof j.miles === 'number' && j.miles >= 0) return j.miles < 1 ? 'under a mile away' : many(Math.round(j.miles), 'mile') + ' away'; return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
     // the match number, when the server gives one: words, number and a thin bar, so it reads without the colour too. Without it the count stands there as before
     function pctOf(x) { return x && typeof x.pct === 'number' && x.pct >= 0 && x.pct <= 100 ? Math.round(x.pct) : null; }
@@ -471,9 +471,10 @@
     }
     var drawnAs = '', drawnFor = null;      // the order and the list that are on the page
     function draw(calm, turned) {
-      if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = roll_ && kept_ ? roll_.scrollTop : !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false); host.classList.toggle('is-free', !list.pro);
+      if (!list || editing) return; var roll_ = roller(), in_ = calm === true && onPage() && (!phone() || !open && !G.classList.contains('is-one')), down = roll_ && kept_ ? roll_.scrollTop : !roll_ || calm !== true || list.sorted !== drawnAs ? 0 : turned ? Math.min(roll_.scrollTop, (roll_.querySelector('.jf-ways') || {}).offsetHeight || 0) : roll_.scrollTop, first = calm === true && list.sorted !== drawnAs ? phone() ? Math.ceil((root.scrollY + root.innerHeight) / 72) + 2 : 14 : 0; drawnAs = list.sorted; drawnFor = list; single(false); var none = list.closest || list.total > 0 && list.wider && !list.wider.exact;      // none: nothing is just what they asked for
+       host.classList.toggle('is-free', !list.pro);
       var l = list, p = l.prefs, shown = l.jobs, wrap = el('div', 'jf-title'), two = sides(l), at = sideOf(l), some = kinds(l), kind = kindOf(l), mine = some && kind !== null ? some.filter(function (x) { return x.key === kind; })[0] : null;
-      add(wrap, add(el('h1', '', l.closest ? 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !l.closest ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
+      add(wrap, add(el('h1', '', none ? 'The closest jobs' : l.total ? many(l.total, at === 'remote' ? 'remote job' : 'job') : 'No jobs fit yet'), l.total && !none ? el('span', '', at === 'near' ? ' near you' : ' for you') : null), chips(p));
       var put_ = function () { head.replaceChildren(wrap, change()); }; if (!(in_ && headed(wrap))) put_(); oneLine();
       if (l.note) head.append(el('p', 'jf-note' + (at === 'all' ? '' : ' is-off'), l.note)); var offer = offers(l.offer); if (offer && shown.length) head.append(offer);      // the note is about All; on the other sides its room stays, so the cards keep their place
       if (!shown.length && !l.loaded_at) { head.replaceChildren(add(el('div', 'jf-title'), el('h1', '', 'Jobs for you'), chips(p)), change()); fill(box('The job list is being filled', 'Your search is saved. Look again in an hour.', [button(NAVY, 'Look again', function () { load(); })])); return; }
@@ -719,10 +720,18 @@
       if (p.step === 'confirmed') return { kind: 'ok', words: 'Sent', name: 'Sent. Their page confirmed it. See this application', say: 'Their page confirmed it', press: see };
       if (p.step === 'needs-you') { var code = /code/i.test(p.words), q = /^Answer \d/.test(p.words); return { kind: 'ask', words: code ? 'Type the code' : q ? p.words : /^Look it over/.test(p.words) ? 'Look it over' : 'Finish it', say: last || (code ? 'They emailed you a code' : q ? 'Then we go on' : p.words.length < 44 ? p.words : 'It needs you'), press: see }; }
       if (SHORT[p.step]) return { kind: 'end', words: p.step === 'unknown' ? 'See how it stands' : 'See what happened', say: last || (/don.t know yet/.test(p.words) ? 'Not known yet' : SHORT[p.step]), press: see };
-      var line = p.step === 'line' || p.step === 'later', say = p.step === 'line' ? (/^Handing/.test(p.words) ? p.words : 'Waiting its turn') : p.words;
+      var line = p.step === 'line' || p.step === 'later', say = p.step === 'line' ? (/^(Handing|Tailoring)/.test(p.words) ? p.words : 'Waiting its turn') : p.words;
       return { kind: 'run' + (line ? ' is-line' : ''), words: 'Applying', name: say + (line ? '' : ', step ' + (p.done + 1) + ' of ' + p.of) + '. See this application', say: last || say, done: p.done, now: line ? -1 : p.done, still: p.stale, press: see };
     }
-    function canApply(url, resume, have) { var ap = o.apply && o.apply(); return !!(ap && list && list.pro && url && ap.takes(url) && o.store && resume && !owns(resume) && (!have || have.stage === 'saved')); }
+    function canApply(url, resume, have) { var ap = o.apply && o.apply(); return !!(ap && list && list.pro && url && ap.takes(url) && o.store && resume && (!have || have.stage === 'saved')); }
+    // no resume yet: Apply asks for the one thing we need, and goes on by itself
+    function asksFirst(url, resume, have) { var ap = o.apply && o.apply(); return !resume && !!(o.own && ap && list && list.pro && url && ap.takes(url) && o.store && (!have || have.stage === 'saved')); }
+    // one press: it is handed over, and this page goes on. tailor_: the resume is tailored first, in this page
+    function applies(j, r, url, have, tailor_) { return works('', async function () {
+      var ap = o.apply(), bar = host.querySelector('.jf-bar'), agree = bar && bar.agree, id = j.id, resume = resumeFor(j, r), posting = ''; if (!resume) { if (!await o.own.add()) return; resume = o.own.row() && o.own.row().id; if (!resume) return; }
+      address(id); starting[id] = 1; again();      // the address: a reload in the middle comes back to this job
+      try { if (tailor_) posting = (await needs(j)).posting; await ap.press({ agree: agree, fresh: !have, feed: id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, posting: posting, tailor: !!tailor_, row: function () { return keep(j, url, resume); } }); } finally { delete starting[id]; marks(); if (open === id) rebar(id); }
+    }); }
     function matchOf(r, resume) { return r.matches.filter(function (x) { return x.resume === resume; })[0] || null; }
     // what tailoring can do here, from the match alone. made: this resume is the one made for this job
     function caseOf(j, r, resume) { var m = matchOf(r, resume); return !m ? 'none' : madeFor(j, r) === resume ? 'made' : !m.total ? 'few' : m.have.length >= m.total ? 'fit' : m.near.length ? 'help' : 'gap'; }
@@ -736,13 +745,12 @@
       if (ap && known === 'lost' && url && ap.takes(url)) return { kind: 'end', words: 'Try again', say: 'We cannot see your applications right now', press: works('Trying', function () { return ap.look(); }) };
       if (have && have.stage !== 'saved') return { kind: 'end', words: 'See it in Applications', press: function () { root.location.hash = '#job/' + encodeURIComponent(have.id); } };
       var can = canApply(url, resume, have), on = wants(j, r, resume, url), d = deal(), made = caseOf(j, r, resume) === 'made';
+      if (asksFirst(url, resume, have)) return { words: 'Apply', press: applies(j, r, url, have) };
       if (on && !list.pro) return { words: (made ? 'Tailor it again' : 'Tailor my resume for this job') + costs(), press: works('Opening', function () { return toTailor(j, url, resume); }) };      // free: one button that says what it does and what it costs; the company's page is the quiet one under it
+      if (on && can && !d.price && ap.tailors) return { words: 'Tailor and apply', press: applies(j, r, url, have, true) };      // included: nothing to pay, so nothing to go to
       if (on) return { words: !made && can && d.price ? 'Tailor for ' + d.price + ' and apply' : (made ? 'Tailor again' : can ? 'Tailor and apply' : 'Tailor my resume') + (d.price ? ', ' + d.price : ''), press: works('Opening', function () { return toTailor(j, url, resume); }) };
       if (!can) return { words: 'Apply on their site', url: url };
-      return { words: 'Apply', press: works('', async function () {
-        var bar = host.querySelector('.jf-bar'), agree = bar && bar.agree, id = j.id; address(id); starting[id] = 1; again();      // the address: a reload in the middle comes back to this job
-        try { await ap.press({ agree: agree, fresh: !have, feed: id, title: r.job.original || j.title, company: j.company, place: where(j), pay: pay(j), url: url, resume: resume, row: function () { return keep(j, url, resume); } }); } finally { delete starting[id]; marks(); if (open === id) rebar(id); }
-      }) };
+      return { words: 'Apply', press: applies(j, r, url, have) };
     }
     // to the Tailor page with this job; its way back leads to this very job (assets/from-dash.js takes the address of the page they left)
     async function toTailor(j, url, resume) { address(j.id); if (o.store && url) { var id = await keep(j, url, resume); await o.tailor({ job: o.store.get(id), posting: (await needs(j)).posting, resume: resume || undefined }); } else await o.tailor({ posting: (await needs(j)).posting, resume: resume || undefined }); }
@@ -779,7 +787,7 @@
       bar.dataset.now = nowOf(j, url);
       function busy(b, say, f) { return async function () { if (b.disabled) return; var was = b.textContent; b.style.minWidth = b.offsetWidth + 'px'; b.disabled = true; b.textContent = say; try { await f(); } catch (e) { o.say(offline() ? 'You are offline. Connect to the internet, then try again.' : 'That did not work. Try again.'); } b.disabled = false; b.textContent = was; b.style.minWidth = ''; }; }
       if (p) {      // it is on its way, or over: the offer makes room for what is going on, in full words
-        var run = /^(opening|answers|resume|sending)$/.test(p.step), full = p.stale && p.step !== 'confirmed' ? 'We cannot reach our server right now. The last we know: ' + p.words.replace(/\.$/, '') + '.' : p.step === 'confirmed' ? 'Their page confirmed it. You find it under Applications.' : run ? 'You can leave this page. It goes on, and we tell you when it needs you.' : /^Handing/.test(p.words) ? 'Keep this page open for a moment, until our server has it.' : p.step === 'line' ? p.words + '. You can leave this page, it keeps its place.' : p.step === 'later' ? p.words + ', because today\u2019s limit is reached. It starts by itself.' : p.step === 'needs-you' ? 'It waits for you: ' + p.words.charAt(0).toLowerCase() + p.words.slice(1).replace(/\.$/, '') + '.' : p.words;
+        var run = /^(opening|answers|resume|sending)$/.test(p.step), full = p.stale && p.step !== 'confirmed' ? 'We cannot reach our server right now. The last we know: ' + p.words.replace(/\.$/, '') + '.' : p.step === 'confirmed' ? 'Their page confirmed it. You find it under Applications.' : run ? 'You can leave this page. It goes on, and we tell you when it needs you.' : /^Tailoring/.test(p.words) ? 'We tailor your resume first, about a minute. Look at other jobs, just keep this page open until then.' : /^Handing/.test(p.words) ? 'Keep this page open for a moment, until our server has it.' : p.step === 'line' ? p.words + '. You can leave this page, it keeps its place.' : p.step === 'later' ? p.words + ', because today\u2019s limit is reached. It starts by itself.' : p.step === 'needs-you' ? 'It waits for you: ' + p.words.charAt(0).toLowerCase() + p.words.slice(1).replace(/\.$/, '') + '.' : p.words;
         up.classList.add('is-go', p.step === 'confirmed' ? 'is-fit' : p.step === 'needs-you' ? 'is-help' : 'is-calm'); add(words, el('b', '', 'Your application'), el('p', '', full)); add(up, words, button('g-btn', 'See it', function () { ap.open(p.id); }));
       } else if (past_) up = null;
       else {
@@ -792,18 +800,26 @@
       }
       function tail() {
         var on = wants(j, r, resume, url), can = !p && canApply(url, resume, have), save = null, held = keep_.contains(document.activeElement); keep_.replaceChildren(); acts.replaceChildren(); under.replaceChildren(); bar.agree = null;
+        var first_ = asksFirst(url, resume, have), ours = !p && !past_ && url && !list.pro && o.launched && o.launched() && /^https:\/\/(job-boards|boards)\.greenhouse\.io\//.test(url);      // ours: a form we can fill in for them, on Pro
         if (on && !can && !p && !past_ && url) acts.append(out('g-btn', 'Apply on their site', url));
         if (o.store && url && !have) { save = button('g-btn', 'Save'); save.addEventListener('click', busy(save, 'Saving', async function () { var id = await keep(j, url, resume); marks(); rebar(j.id); again(); var a = host.querySelector('.jf-saved'); if (a) a.focus({ preventScroll: true }); live.textContent = 'Saved to Applications.';
           if (o.store.drop) o.say('Saved to your list', [['Undo', function () { var x = o.store.get(id); if (!x || x.stage !== 'saved') return; var gone_ = o.store.drop(id); marks(); rebar(j.id); again(); live.textContent = 'Removed from your list.'; Promise.resolve(gone_).catch(function () { marks(); rebar(j.id); again(); o.say('It was not removed. Try again.'); }); }]]); })); }
         else if (have && !past_ && !p) { save = el('a', 'g-btn jf-saved', 'Saved'); save.href = '#job/' + encodeURIComponent(have.id); save.setAttribute('aria-label', 'Saved. See this job in Applications'); }
-        if (save) { keep_.append(save); acts.append(keep_); } acts.hidden = !acts.firstChild;
-        if (can && !on) {      // what goes along, and their yes, before the press
-          var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
-        } else if (can) {}
-        else if (!p && !past_ && url && !list.pro && o.launched && o.launched()) under.append(add(button('jf-pro', null, o.plan), el('i', '', 'Pro'), 'We fill in and send it for you'));
+        if (save) { keep_.append(save); acts.append(keep_); } if (ours) acts.append(add(button('g-btn jf-pro', 'Apply for me', function () { forMe(j); }), el('i', '', 'Pro'))); acts.hidden = !acts.firstChild;
+        if (can && (!on || !d.price) || first_) {      // what goes along, and their yes, before the press
+          var agree = ap.agree && ap.agree({ company: j.company }), mine = el('a', '', 'My answers'); mine.href = '#answers'; bar.agree = agree; add(under, agree, add(el('p', 'jf-small jf-kept'), first_ ? 'We ask for your resume, then fill in their form with it and ' : on ? 'We tailor your resume, then fill in the form with it and ' : 'We fill in the form with your resume and ', mine, agree ? '.' : '. You press Send.'));
+        }
         if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. Their own page says so.')); under.hidden = !under.firstChild; deed.hidden = acts.hidden && under.hidden; if (held && save) save.focus({ preventScroll: true });
       }
       tail(); add(deed, acts, under); return add(bar, up);
+    }
+    // without Pro: what Apply for me does and what it costs, said once, calmly. Their own way stands right beside it
+    function forMe(j) {
+      var d = el('dialog', 'jf-ask'), h = el('h2', '', 'We can apply for you'), who = j.company || 'the company', p = o.prices ? o.prices() : ['$15', '$99'], x = button('jf-ask__x', '', shut), ul = el('ol'), from = document.activeElement, down = null; h.id = 'jfAsk'; h.tabIndex = -1; d.setAttribute('aria-labelledby', h.id); x.setAttribute('aria-label', 'Close'); function shut() { d.close(); }
+      x.append(draw_('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, [draw_('path', { d: 'M6 6l12 12M18 6L6 18' })]));
+      [['We fill in their form', 'With your resume. You can look at other jobs while we do.'], ['You answer what we can\u2019t know', 'Like your shifts. We remember it for the next job.'], ['You check it and press Send', 'Nothing goes to ' + who + ' before that.']].forEach(function (t) { ul.append(add(el('li'), add(el('div'), el('b', '', t[0]), el('span', '', t[1])))); });
+      add(d, add(el('header'), h, x), ul, add(el('p', 'jf-ask__p'), el('b', '', p[0] + ' a month'), ' or ' + p[1] + ' a year. Every job, and 50 tailored resumes a month. Cancel anytime.'), add(el('div', 'jf-acts'), button(NAVY, 'See Pro', function () { shut(); o.plan(); }), button('g-btn', 'Not now', shut)));
+      d.addEventListener('pointerdown', function (e) { down = e.target; }); d.addEventListener('click', function (e) { if (e.target === d && down === d) shut(); }); d.addEventListener('close', function () { d.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); }); host.append(d); d.showModal(); h.focus({ preventScroll: true });
     }
     // the part under the facts again, when something about it changed. The rest of the job stays where it is
     function rebar(id) {

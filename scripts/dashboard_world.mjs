@@ -73,7 +73,7 @@ export async function world(seed = {}) {
   const server = createServer((q, s) => answer(q, s).catch((e) => { if (e.code !== 'ECONNRESET') throw e; s.destroy(); }));
   async function answer(q, s) {
     const path = decodeURIComponent(q.url.split('?')[0]), send = (type, body, code = 200, more = {}) => { s.writeHead(code, { ...more, 'Content-Type': type, 'Cache-Control': 'no-store', 'Content-Security-Policy': HERE }); s.end(body); };
-    if (w.page) { const a = await w.page(path, q); if (a) { if (a.to) { s.writeHead(302, { location: a.to, 'cache-control': 'no-store' }); return s.end(); } return send(a.type || TYPES['.html'], a.body); } }      // the demo's own pages (scripts/demo_all.mjs)
+    if (typeof w.page === 'function') { const a = await w.page(path, q); if (a) { if (a.to) { s.writeHead(302, { location: a.to, 'cache-control': 'no-store' }); return s.end(); } return send(a.type || TYPES['.html'], a.body); } }      // the demo's own pages (scripts/demo_all.mjs)
     if (path === '/__db' || path === '/__order') {
       let raw = ''; for await (const c of q) raw += c; const body = JSON.parse(raw || '{}'); w.log.push({ path, ...body });
       if (path === '/__order' && w.delay && w.delay(body)) await wait(w.delay(body));

@@ -5,7 +5,7 @@
 import { closeness, find, levelTier, mix, nearness, typeOf } from './find.mjs';
 import { alone, like, titlesOf } from './say.mjs';
 import { TITLES } from './titles.mjs';
-import { firm, spots, townLike } from './sources.mjs';
+import { firm, spots, townOf } from './sources.mjs';
 import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
@@ -38,9 +38,9 @@ export function offered(looks, prefs, mine) {
 }
 /** One plain line under the search: what was added, and how a slip was read. '' when there is nothing to say. */
 export function told(looks, { total, near = 0, far = 0, same = null }, miles) {
-  const say = [], name = looks.titles.length > 2 || looks.broad ? '' : looks.say.join(' or ').replace(/\b(ai|it|hr|rn|lpn|cna|hvac|cdl|ux|ui|qa|ml|rbt|emt)\b/g, (x) => x.toUpperCase()), n = (x) => x.toLocaleString('en-US'), exact = looks.level && same !== null ? same : total - near - far, more = total - far - exact, wide = far || near || (looks.level && same !== null && same < 20);
+  const say = [], n = (x) => x.toLocaleString('en-US'), exact = looks.level && same !== null ? same : total - near - far, more = total - far - exact, wide = far || near || (looks.level && same !== null && same < 20);
   if (looks.fixed) say.push(`We read ${looks.fixed.map((x) => `"${x[0]}" as ${x[1].replace(/\b(ai|it|hr|rn|lpn|cna|hvac|cdl|ux|ui|qa|ml|rbt|emt)\b/g, (y) => y.toUpperCase())}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.`); if (looks.more) say.push(`We look for 6 kinds of work at a time. Left out: ${looks.more.join(', ')}.`); if (looks.broad && total) say.push(`We looked for ${looks.titles.slice(0, 4).join(', ')}.`);
-  if (wide && total) { say.push(exact ? `${n(exact)} exact ${exact === 1 ? 'match' : 'matches'}.` : 'No exact match today.'); const add = []; if (more > 0) add.push(`${n(more)} similar ${name ? name + ' ' : ''}${more === 1 ? 'job' : 'jobs'}`); if (far) add.push(`${n(far)} more than ${miles} miles away`); if (add.length) say.push(`We added ${add.join(' and ')}.`); }
+  if (wide && total) { say.push(exact ? `${n(exact)} exact ${exact === 1 ? 'match' : 'matches'}.` : far && !looks.level ? `No exact match within ${miles} miles today.` : 'No exact match today.'); const add = []; if (more > 0) add.push(`${n(more)} similar ${more === 1 ? 'job' : 'jobs'}`); if (far) add.push(`${n(far)} ${more > 0 ? '' : far === 1 ? 'job ' : 'jobs '}farther away`); if (add.length) say.push(`We added ${add.join(' and ')}.`); }
   return say.join(' ');
 }
 const MILES = [10, 25, 50, 100], bad = (why, status = 400) => ({ status, body: { ok: false, why } });
@@ -104,7 +104,7 @@ export function turns(list, close = 3) {
   return out;
 }
 const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company: j.company, place: j.city ? j.city + ', ' + j.state : j.state && !j.remote ? j.state : '', remote: j.remote, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, posted: j.posted,
-  have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: j.step % 2 === 0 || undefined, easy: easy(j) || undefined, ...extra });
+  have: score && score.total ? score.have : null, total: score ? score.total : null, pct: score ? score.pct : null, gaps: score && score.gaps.length ? score.gaps : undefined, unsure: score && score.unsure.length ? score.unsure : undefined, over: (score && score.over) || undefined, kind: j.kind, shift: j.shift, few: !j.needs || undefined, near: (j.step % 2 === 0 && j.step < 9) || undefined, easy: easy(j) || undefined, ...extra });
 
 /** Did this row of the applications table really go out? Everything but Saved, as assets/jobs.js reads it (toJob): Saved is 'saved', or 'applied' with our own line "Stage: Saved" in the notes.
  *  saved: that line is there. The notes themselves are never read here: they can hold whole postings. */
@@ -152,7 +152,7 @@ export async function answer(ctx, user, body) {
     const p = body.prefs || {}, title = (Array.isArray(p.titles) ? p.titles.filter((t) => typeof t === 'string' && t.trim()).map((t) => t.trim()).join(', ') : typeof p.title === 'string' ? p.title : '').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s+/g, ' ').trim(), place = typeof p.place === 'string' ? p.place.trim().slice(0, 80) : '';
     if (Array.isArray(p.titles) && (p.titles.length > 6 || p.titles.some((t) => typeof t !== 'string' || t.trim().length > 60))) return bad(p.titles.length > 6 ? 'titles' : 'title');      // said, never cut in silence
     if (title.length < 2 || title.length > (/[,;/\n]/.test(title) ? 400 : 120) || !/[\p{L}\p{N}]/u.test(title)) return bad('title');
-    const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', placed = (q) => rpc('job_feed_place', { q }), spot = place ? await firstOf(spots(place), placed) || await firstOf([townLike(place)].filter(Boolean), placed) : null;      // a town typed with a slip: the larger town that is meant
+    const remote = ['no', 'also', 'only'].includes(p.remote) ? p.remote : 'also', spot = place ? await townOf(place, (q) => rpc('job_feed_place', { q }), (q) => rpc('job_feed_places_like', { q })) : null;      // a town typed with a slip: the larger town that is meant
     if (!spot && remote !== 'only') return bad('place');
     const pay = p.pay === null || p.pay === undefined || p.pay === '' ? null : Number(p.pay);
     if (pay !== null && !(pay > 0 && pay < 10000000)) return bad('pay');
@@ -185,7 +185,7 @@ export async function answer(ctx, user, body) {
     const s = await scores(pool.jobs), levels = (j) => levelsOf(looks.types ? typeOf(looks, j.title).title : looks.titles.join(', ')), page = Math.min(1000, Math.max(0, Math.floor(+body.page) || 0));
     const away = (j) => { const m = j.remote ? null : miles(who.prefs, j); return { miles: m, far: j.step > 2 ? m : undefined }; };
     if (s.left) return good({ checking: s.left });                       // the page asks again; nothing is shown half-checked
-    const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, closest = closestOf(pool.jobs), text = closest ? toldClosest(closest, who.prefs, looks, pool.jobs) : told(looks, { ...pool, same }, who.prefs.miles), base = { prefs, note: text || undefined, closest, offer: pool.total - pool.near - pool.far > 0 && closest !== 'place' || closest === 'work' ? undefined : offered(looks, who.prefs, mine), wider: !closest && (pool.near || pool.far) ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
+    const same = looks.level ? pool.jobs.filter((j) => j.step === 1 && levelTier(looks, j.title) === 0).length : null, closest = closestOf(pool.jobs), text = closest ? toldClosest(closest, who.prefs, looks, pool.jobs) : [told(looks, { ...pool, same }, who.prefs.miles), who.prefs.pay && pool.jobs.length && !pool.jobs.some((j) => j.pay_unit) && (pool.jobs.length > 1 ? 'None of these jobs lists its pay.' : 'This job does not list its pay.')].filter(Boolean).join(' '), base = { prefs, note: text || undefined, closest, offer: pool.total - pool.near - pool.far > 0 && closest !== 'place' || closest === 'work' ? undefined : offered(looks, who.prefs, mine), wider: !closest && (pool.near || pool.far) ? { exact: pool.total - (pool.near || 0) - (pool.far || 0), near: pool.near, far: pool.far } : undefined, pro: who.pro, total: pool.counts[where], where, counts: pool.counts, resumes: resumes.map((r) => r.id), loaded_at: who.loaded_at };
     const sorted = pool.jobs.map((j) => { const m = s.of.get(j.id), fit = levelFit(levels(j), j.title); return [j, rank(m, j, fit, looks, since), j.step, !!(m && (m.low || m.miss)) || !!(j.hard && j.hard.sr), rank(m, { ...j, posted: null }, fit, looks, since)]; }).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0].id - b[0].id), mixed = mix(sorted, looks, (x) => x[2], (x) => x[0].title), order = kinds ? kinds.inTurn(sorted, (list) => (from_ === 'all' ? turns(list) : list)).map((x) => x[0]) : (from_ === 'all' ? turns(mixed) : mixed).map((x) => x[0]), tag = (j) => (kinds ? { type: kinds.of(j) } : {});
     if (kinds) { base.types = types.map((t, key) => ({ key, title: shown(t.title), counts: kinds.counts[key], ...(resumes.length && kinds.weak(key, s.of) && { noResume: true }) })); if (kinds.type !== null) base.type = kinds.type; }
     if (who.pro) {

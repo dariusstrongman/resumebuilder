@@ -17,3 +17,6 @@
 #resumesView .own:not([hidden])~#resumeHost .svr-empty--none{min-height:0;padding:22px 20px;gap:10px;background:none}#resumesView .own.is-empty~#resumeHost .svr-empty--none .svr-btn{border-color:transparent;background:none;color:var(--ink);box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 @media (hover:none){.own-here{display:none}}      /* nothing to drag on a phone */
 @media (max-width:640px){.has-page.own-box--look{width:100vw;max-width:none;height:100dvh;max-height:none;padding:16px 12px;border-radius:0}.has-page .own-text{padding:0;overflow:visible;background:none}.own{margin-bottom:0;padding:20px 18px}.own-row{flex-wrap:wrap;gap:12px 14px}.own-row .own-acts{flex:1 1 100%}.own-row .own-acts .g-btn{flex:1}.own-drop{padding:20px 14px}.own-drop .own-acts .g-btn{flex:1 1 100%}.own-box{padding:20px 18px 22px}}
+/* its room, before it is known: nothing under it moves when it comes */
+.own.is-wait{min-height:141px}.own.is-wait.is-empty{min-height:259px}
+@media (max-width:640px){.own.is-wait{min-height:189px}.own.is-wait.is-empty{min-height:263px}}

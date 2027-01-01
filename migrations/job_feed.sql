@@ -148,8 +148,8 @@ begin
   end if;
   if got = 0 and p.remote <> 'only' and p.lat is not null then
     select coalesce(array_agg(distinct s.state), '{}') into near_states from job_feed_places s where s.lat between p.lat - 1.5 and p.lat + 1.5 and s.lon between p.lon - 2 and p.lon + 2;
-    return query select x.id, x.posted, 10, false from (select j.id, j.posted, 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) as away
-      from job_feed_jobs j where j.closed_at is null and not (j.id = any (p_not)) and not j.remote and j.state = any (near_states) and j.lat between p.lat - 1.5 and p.lat + 1.5 and j.lon between p.lon - 2 and p.lon + 2) x order by x.away, x.posted desc nulls last, x.id limit 20;
+    return query select y.id, y.posted, 10, false from (select x.*, row_number() over (partition by x.work order by x.away, x.posted desc nulls last, x.id) as turn from (select j.id, j.posted, coalesce(j.family, lower(j.title)) as work, 3959 * acos(least(1, sin(radians(p.lat)) * sin(radians(j.lat)) + cos(radians(p.lat)) * cos(radians(j.lat)) * cos(radians(j.lon - p.lon)))) as away
+      from job_feed_jobs j where j.closed_at is null and not (j.id = any (p_not)) and not j.remote and j.state = any (near_states) and j.lat between p.lat - 1.5 and p.lat + 1.5 and j.lon between p.lon - 2 and p.lon + 2) x) y order by y.turn, y.away, y.posted desc nulls last, y.id limit 20;      -- the kinds of work take turns: 20 warehouse jobs say nothing to a florist
     get diagnostics got = row_count;
   end if;
   if got = 0 and p.remote <> 'no' then
