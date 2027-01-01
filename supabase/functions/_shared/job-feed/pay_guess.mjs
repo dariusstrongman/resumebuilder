@@ -94,7 +94,7 @@ const q = (v, p) => { const i = (v.length - 1) * p, a = Math.floor(i); return v[
 const areasOf = (wages, j) => { const s = spotOf(wages, j); return [s?.metro ? s.key : null, !j.remote && j.state ? j.state : null, 'US'].filter(Boolean); };
 
 /** Circumstances that move the pay of the same work: only what the title or the posting's own fields say */
-const tagsOf = (j) => { const t = String(j.title || '').toLowerCase(), o = []; if (BUILDING.test(t)) o.push('center'); if (j.kind === 'Part time' || /part[- ]?time/.test(t)) o.push('part'); if (/\b(prn|per ?diem|as needed|on[- ]?call)\b/.test(t)) o.push('prn'); if (/\btravel(ing|er)?\b/.test(t)) o.push('travel'); if (/\b(nights?|noc|overnight|3rd shift|third shift|graveyard)\b/.test(t) || /night/i.test(j.shift || '')) o.push('night'); if (/\bunion\b/.test(t) && !/credit union/.test(t)) o.push('union'); if (/\b(seasonal|temporary|temp)\b/.test(t)) o.push('season'); if (/\b(ii|2)\b/.test(t)) o.push('two'); if (/\b(iii|iv|3|4)\b/.test(t)) o.push('three'); if (/\bi\b/.test(t)) o.push('one'); if (/\bsupervisor\b/.test(t)) o.push('sup'); return o; };
+const tagsOf = (j) => { const t = String(j.title || '').toLowerCase(), o = []; if (j.kind === 'Part time' || /part[- ]?time/.test(t)) o.push('part'); if (/\b(prn|per ?diem|as needed|on[- ]?call)\b/.test(t)) o.push('prn'); if (/\btravel(ing|er)?\b/.test(t)) o.push('travel'); if (/\b(nights?|noc|overnight|3rd shift|third shift|graveyard)\b/.test(t) || /night/i.test(j.shift || '')) o.push('night'); if (/\bunion\b/.test(t) && !/credit union/.test(t)) o.push('union'); if (/\b(seasonal|temporary|temp)\b/.test(t)) o.push('season'); if (/\b(ii|2)\b/.test(t)) o.push('two'); if (/\b(iii|iv|3|4)\b/.test(t)) o.push('three'); if (/\bi\b/.test(t)) o.push('one'); if (/\bsupervisor\b/.test(t)) o.push('sup'); return o; };
 const extraOf = (table, j) => { let v = 1; if (table.extra) for (const k of tagsOf(j)) v *= table.extra[k] || 1; return v; };
 const middle = (v) => v.sort((a, b) => a - b)[v.length >> 1];
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
@@ -135,6 +135,12 @@ function ownTable(all, base, rule) {
   for (const [k, l] of by) { const g = ownOf(l, base, rule); if (g) own[k] = g; let n = 0; for (const x of l) { if (n++ > 2) break; const rest = l.filter((z) => z.j.city + z.j.state !== x.j.city + x.j.state), o = rest.length ? ownOf(rest, base, rule) : null; if (!o) continue; const by_ = halfway(base, x.j) * 100; seen[0]++; seen[1] += x.real >= o[0] * by_ * .9 && x.real <= o[1] * by_ * 1.1 ? 1 : 0; } }
   return { own: seen[0] >= 200 && seen[1] / seen[0] >= rule.ownKeep ? own : {}, seen };
 }
+// Data center titles: few list their pay and it runs above the same words elsewhere (1-1: a fifth, over 98 companies). Hidden companies say how far to move the range and how wide it must be, three times the low end at most; else none
+function centerOf(parts, all) {
+  const firms = {}, l = []; for (const x of all) { if (!BUILDING.test(x.j.title) || (firms[x.j.firm] = (firms[x.j.firm] || 0) + 1) > 4) continue; const g = found(parts[x.part], x.j); if (g) l.push([Math.log(x.real / Math.sqrt(g.at[0] * g.at[1])), x.j.firm]); }
+  const by = {}; for (const [e, f] of l) (by[f] ||= []).push(e); const v = Object.values(by).map(middle); if (v.length < 20) return null; const move = middle(v) * v.length / (v.length + 30);
+  for (const wide of [2, 2.25, 2.5, 2.75, 3]) if (l.filter(([e]) => Math.abs(e - move) <= Math.log(wide) / 2 + Math.log(1.1)).length >= l.length * .8) return [Math.round(Math.exp(move) * 1000) / 1000, wide]; return null;
+}
 /** rows: open jobs with listed pay { title, firm, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family }; wages: server/job-feed/wages.json.
  *  It tests itself: every fifth of the companies is hidden once. Work whose real pay falls outside the narrow range too often gets the wide one; outside the wide one too often, nothing that day. */
 export function build(all_, wages, rule = RULE) {
@@ -149,7 +155,7 @@ export function build(all_, wages, rule = RULE) {
   table.off = weak(tally(narrow, (g, j) => sortOf(j)), 15, rule.keep); for (const t of parts) t.off = table.off;
   for (let i = 0; i < 3; i++) { const more = weak(tally((t, j) => (narrow(t, j) ? null : broad(t, j)), (g, j) => g.kind + '|' + rankOf(j.title)), 12, rule.least).filter((k) => !table.offWide.includes(k)); if (!more.length) break; table.offWide.push(...more); for (const t of parts) t.offWide = table.offWide; }      // a kind that goes sends its jobs to the next one: looked at again
   for (let i = 0; i < 4; i++) { const more = weak(tally((t, j) => (narrow(t, j) || broad(t, j) ? null : widest(t, j)), (g) => g.kind + '|' + g.level), 12, rule.last).filter((k) => !table.offLast.includes(k)); if (!more.length) break; table.offLast.push(...more); for (const t of parts) t.offLast = table.offLast; }
-  const mine = ownTable(all, base, rule); table.own = mine.own;
+  table.center = centerOf(parts, all); const mine = ownTable(all, base, rule); for (const t of parts) t.center = table.center; table.own = mine.own;
   const both = tally(guess, (g) => g.step), sum = (s) => both[s] || [0, 0]; table.test = { own: mine.seen, asked: some.length, one: sum(1), two: sum(2), three: sum(3), jobs: sum(1)[0] + sum(2)[0] + sum(3)[0], good: sum(1)[1] + sum(2)[1] + sum(3)[1] };
   return table;
 }
@@ -181,8 +187,12 @@ function widest(table, job) {
   for (const k of lastOf(job.title, job.family, job.city)) for (const level of [rank, about(rank)]) { if (table.offLast.includes(k + '|' + level)) continue; for (const a of areas) { const g = table.last[k + '|' + level + '|' + a]; if (g) return shown(table, job, g, table.last[k + '|' + level + '|US'] || g, a, { step: 3, kind: k, level }); } }
   return null;
 }
+const found = (table, job) => narrow(table, job) || (table.wide ? broad(table, job) : null) || (table.last ? widest(table, job) : null);
 /** job: { title, family, city, state, lat, lon, remote }. null: not enough jobs like it, or their pay differs too much even for a wide range. */
-export const guess = (table, job) => (!table || !table.groups || !table.wages ? null : same(table, job) || narrow(table, job) || (table.wide ? broad(table, job) : null) || (table.last ? widest(table, job) : null));
+export function guess(table, job) {
+  if (!table || !table.groups || !table.wages) return null; const own = same(table, job); if (own) return own; const g = found(table, job); if (!g || !BUILDING.test(job.title)) return g; if (!table.center) return null;
+  const mid = Math.sqrt(g.at[0] * g.at[1]) * table.center[0], half = Math.sqrt(table.center[1]); return inUnit({ ...g, at: [mid / half, mid * half], step: 3 }, g.unit);
+}
 /** For the jobs of one answer: what goes to the page for each job without listed pay, as { min, max, unit, from }, or undefined.
  *  around: the jobs of the same search. Where three or more of the same sort of work list their pay, the estimate speaks their unit, so nobody compares an hour with a year. */
 export function guesser(table, around = []) {
