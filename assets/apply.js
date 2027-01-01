@@ -506,13 +506,16 @@
     function drafted(f, q, x, node, put, says, skip) {
       if (q.kind !== 'long' && !(q.kind === 'text' && f.tagName === 'TEXTAREA') || !o.draft) return;      // a one-line box of a form can ask for a few sentences too
       var k = x.id + q.ask, D = drafted_[k]; if (f.value.trim() && !D) return; if (!D) D = drafted_[k] = { texts: null, at: 0, more: 2, taps: [], tap: null };
-      function get(avoid) { return Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume, max: q.max, avoid: avoid, required: q.optional !== true, taps: D.taps.concat(toldBefore(q.ask)).slice(0, 4) })).catch(function () { return null; }).then(function (r) { D.suggested = D.suggested || !!(r && r.suggested); D.tap = !avoid && r && r.tap && (r.tap.choices || []).length > 1 ? r.tap : null; D.why = r && r.why || ''; var before = !avoid && !D.tap && saidBefore(q.ask); if (before) D.suggested = true; return (before ? [before] : []).concat(r && r.texts || []).map(fit).filter(function (t, i, l) { if (l.indexOf(t) < i) return false; return t && (!D.texts || D.texts.indexOf(t) < 0); }); }); }
+      function get(avoid) { return Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume, max: q.max, avoid: avoid, required: q.optional !== true, taps: D.taps.concat(toldBefore(q.ask)).slice(0, 4) })).catch(function () { return null; }).then(function (r) { D.suggested = D.suggested || !!(r && r.suggested); D.tap = !avoid && r && r.tap && (r.tap.choices || []).length > 1 ? r.tap : null; D.why = r && r.why || ''; var before = !avoid && !D.taps.length && fit(saidBefore(q.ask));
+        // what they said at another company comes first, and nothing is asked again. Another one then leaves the tap out, where that can be done
+        if (before) { D.suggested = true; D.before = before; if (D.tap) { if (D.tap.skip) D.taps.unshift({ ask: D.tap.ask, answer: D.tap.skip, what: '', skill: D.tap.skill || '' }); else D.more = 0; D.tap = null; } }
+        return (before ? [before] : []).concat(r && r.texts || []).map(fit).filter(function (t, i, l) { if (l.indexOf(t) < i || D.before && t !== D.before && D.before.indexOf(t) === 0) return false; return t && (!D.texts || D.texts.indexOf(t) < 0); }); }); }
       function fit(t) { return q.max && t.length > q.max ? (t.slice(0, q.max + 1).match(/^[\s\S]*[.!?](?=\s|$)/) || [''])[0].trim().slice(0, q.max) : t; }      // cut after a whole sentence, or not at all
       var tag = el('p', 'ap-draft', 'Looking in your resume'), other = button('jf-plain ap-other', 'Show me another', another); tag.setAttribute('role', 'status'); f.before(tag); f.classList.add('is-draft'); f.after(other); other.hidden = true;
       function ours() { return !!D.texts && D.texts[D.at] === f.value; }
       function tell_() { var on = ours(); other.style.visibility = on ? '' : 'hidden'; if (says) says(on); }
       function show() { f.value = D.texts[D.at]; f.scrollTop = 0; put(f.value); label(); }
-      function label() { tag.textContent = D.suggested ? 'Suggested. Change anything you like.' : 'From your resume'; f.setAttribute('aria-describedby', tag.id = 'apDraft' + Object.keys(drafted_).indexOf(k)); other.hidden = !D.suggested || D.texts.length < 2 && !D.more; tell_(); }
+      function label() { tag.textContent = D.before && D.texts[D.at] === D.before ? 'Your answer from last time. Change anything you like.' : D.suggested ? 'Suggested. Change anything you like.' : 'From your resume'; f.setAttribute('aria-describedby', tag.id = 'apDraft' + Object.keys(drafted_).indexOf(k)); other.hidden = !D.suggested || D.texts.length < 2 && !D.more; tell_(); }
       function another() {
         if (D.at + 1 < D.texts.length) { D.at++; return show(); } if (!D.more) { D.at = 0; return show(); } D.more--; var was = f.value; other.setAttribute('aria-disabled', 'true');
         get(D.texts).then(function (l) { other.removeAttribute('aria-disabled'); if (!l.length) D.more = 0; D.texts = D.texts.concat(l); if (f.value !== was) return tell_(); D.at = l.length ? D.at + 1 : 0; if (D.texts.length < 2) { other.hidden = true; return; } show(); });
@@ -546,7 +549,7 @@
     }
     function saidBefore(ask) { var k = lasting(ask); return k && me && me.facts && me.facts.said && me.facts.said[k] || ''; }
     function keepSaid(x, what) {
-      var k = what.skip || typeof what.answer !== 'string' ? '' : lasting(what.ask || ''), t = k ? what.answer.trim() : '', firm = String(x.company || '').toLowerCase(); if (t.length < 20 || firm && t.toLowerCase().indexOf(firm) >= 0 || saidBefore(what.ask) === t) return;
+      if (root.ATS_SUGGEST !== true || (what.options || []).length) return; var k = what.skip || typeof what.answer !== 'string' ? '' : lasting(what.ask || ''), t = k ? what.answer.trim() : '', firm = String(x.company || '').toLowerCase(); if (t.length < 20 || firm && t.toLowerCase().indexOf(firm) >= 0 || saidBefore(what.ask) === t) return;
       me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts); me.facts.said = Object.assign({}, me.facts.said); me.facts.said[k] = t; o.calls.saveMe(me).catch(function () {});
     }
     function keepTold(t) {
@@ -575,7 +578,7 @@
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
       if (!stays && !todo(x).length && state(x) !== 'check') onward(x.id);
       if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); d.was = d.was || {}; Object.keys(f_).forEach(function (k) { if (!(k in d.was)) d.was[k] = me.facts && me.facts[k]; }); me.facts = Object.assign({}, me.facts, f_); } }
-      keepLink(what); hand_(x, what, key); if (what.remember && what.ask) others(x, what);
+      keepLink(what); keepSaid(x, what); hand_(x, what, key); if (what.remember && what.ask) others(x, what);
     }
     // the same lasting question, word for word with the same choices, that other companies wait for right now: answered once is answered. Never one about a company, their health or their past (keeps)
     function others(x, what) {
