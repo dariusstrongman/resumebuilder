@@ -267,11 +267,14 @@ begin
     'opened', to_jsonb(array(select m from unnest(r.opened) m where m = any (live) and not m = any (p_not))), 'used', least(used, p_cap), 'left', greatest(0, 3 - cardinality(r.searches)), 'late', late);
 end $$;
 -- Opening is the one step that counts: the text, the link and the match of a job are only handed over after this said yes.
-create or replace function public.job_feed_open(p_user uuid, p_id bigint, p_cap int) returns boolean language plpgsql set search_path = public as $$
+-- p_first: nobody pressed, the page opens the day's first job by itself. That is given once a day, under the same lock, so two tabs, a refresh or another order never use a second one.
+drop function if exists public.job_feed_open(uuid, bigint, int);
+create or replace function public.job_feed_open(p_user uuid, p_id bigint, p_cap int, p_first boolean default false) returns boolean language plpgsql set search_path = public as $$
 declare d date := (now() at time zone 'America/Chicago')::date; r job_feed_days;
 begin
   select * into r from job_feed_days where user_id = p_user and day = d for update; if not found then return false; end if;
   if p_id = any (r.opened) then return true; end if;
+  if p_first and cardinality(r.opened) > 0 then return false; end if;
   if not p_id = any (r.slots) or (select count(*) from job_feed_jobs j where j.id = any (r.opened) and j.closed_at is null) >= p_cap then return false; end if;
   update job_feed_days set opened = r.opened || p_id where user_id = p_user and day = d; return true;
 end $$;
