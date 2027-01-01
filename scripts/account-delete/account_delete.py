@@ -33,7 +33,7 @@ TOOLS = Path(os.environ.get("ATSHACK_TOOLS") or HERE.parents[3] / "_tools")   # 
 UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 WAIT = 65
 # every table of ours, and every column of an order. A new one stops the tool until somebody has decided whether there is a person in it
-KNOWN = set("""applications atshack_order_pages atshack_report_limits builder_unlocks career_outlooks grader_leads profiles resumego_packs resumego_sessions resumes own_resumes star_sessions
+KNOWN = set("""applications atshack_order_pages atshack_report_limits builder_unlocks career_outlooks grader_leads profiles resumego_packs resumego_sessions resumes own_resumes did_this star_sessions
     subscriptions usage_log star_questions atshack_kept_files atshack_rate_hits atshack_paid_orders
     atshack_alerts atshack_left_notes atshack_order_counts atshack_path_counts n8n_timings autopilot_key""".split())     # the last line: counts and notes without a person
 ORDER = set("""id stripe_session_id user_email resume_text job_posting include_cover_letter resume_result cover_letter_result status user_id created_at recovery_sent_at renderer
@@ -154,7 +154,7 @@ class Delete:
 
     def counts(self):
         uid, mail = lit(self.uid), self.mail
-        own = [r["t"] for r in self.p.sql("select table_name t from information_schema.tables where table_schema = 'public' and table_name = 'own_resumes'")]      # migrations/own_resumes.sql may not be live yet
+        own = [r["t"] for r in self.p.sql("select table_name t from information_schema.tables where table_schema = 'public' and table_name in ('own_resumes', 'did_this')")]      # migrations/own_resumes.sql and did_this.sql may not be live yet
         cascade = ["resumes", "applications", "subscriptions", "profiles", "usage_log", "star_sessions", "career_outlooks"] + own
         parts = {"sign-in": "select count(*) from auth.users where id = %s" % uid, **{t: "select count(*) from %s where %s = %s" % (t, "id" if t == "profiles" else "user_id", uid) for t in cascade}}
         parts["career_outlooks"] = "select count(*) from career_outlooks where user_id = %s or (user_id is null and lower(email) = %s)" % (uid, mail)

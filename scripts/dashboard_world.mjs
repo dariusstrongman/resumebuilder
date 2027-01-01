@@ -46,7 +46,7 @@ function client() {
 
 export async function world(seed = {}) {
   const w = { user: { id: 'u-1', email: 'riley@example.com', user_metadata: {} }, t: { profiles: [], subscriptions: [], resumes: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t }, fail: null, delay: null, log: [], clock: 0, ...seed };
-  delete w.seed; w.t = { profiles: [], subscriptions: [], resumes: [], own_resumes: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t };
+  delete w.seed; w.t = { profiles: [], subscriptions: [], resumes: [], own_resumes: [], did_this: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t };
   const stamp = () => new Date(Date.now() + ++w.clock).toISOString();
   function db(q) {
     const mine = (r) => (q.table === 'profiles' ? r.id : r.user_id) === w.user.id;
@@ -65,7 +65,7 @@ export async function world(seed = {}) {
     }
     // migrations/applications_free.sql: without Pro no new day to follow up is set, the rest of the row is saved
     if (q.table === 'applications' && w.reminderRule && !w.t.subscriptions.filter(mine).slice(-1).some((s) => /^pro_(monthly|yearly)$/.test(s.plan) && s.status === 'active')) for (const v of [].concat(q.v || [])) if (v.follow_up_at) { if (q.act === 'insert') v.follow_up_at = null; else delete v.follow_up_at; }
-    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id || q.table === 'own_resumes' && x.user_id === r.user_id) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
+    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id || q.table === 'own_resumes' && x.user_id === r.user_id || q.table === 'did_this' && x.user_id === r.user_id && x.thing.toLowerCase() === r.thing.toLowerCase()) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
     if (q.act === 'upsert') { let r = T.find((x) => x.id === q.v.id); if (r) Object.assign(r, q.v); else T.push(r = { ...q.v }); out = [r]; }
     if (q.act === 'update') { out = T.filter(hit); for (const r of out) { const e = bad({ ...r, ...q.v }); if (e) return { data: null, error: e }; } out.forEach((r) => Object.assign(r, q.v)); }
     if (q.act === 'delete') { out = T.filter(hit); w.t[q.table] = T.filter((r) => !out.includes(r)); }

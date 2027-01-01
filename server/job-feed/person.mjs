@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto';
 const md5 = (t) => createHash('md5').update(t, 'utf8').digest('hex'), left = (t, n) => (t.length <= n ? t : [...t].slice(0, n).join(''));
 const trimmed = (t) => [...String(t ?? '').replace(/^ +| +$/g, '')].length >= 50;   // the same test as length(trim(...)) >= 50 in SQL
 
+/** What the person told us they have done (migrations/did_this.sql), beside the resume and never in it. The stamp changes with it, so the kept numbers are counted again. */
+export const withSaid = (resumes, said) => (said.length ? resumes.map((r) => ({ ...r, said, stamp: md5(r.stamp + '\n' + said.join('\n')) })) : resumes);
+
 const BYTES = 3e6;
 export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
   async function ask(path, token, most) {
@@ -25,15 +28,17 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
     async own(user, token, id) {
       try { const [r] = await ask(`/rest/v1/own_resumes?select=id,body&user_id=eq.${user}${id ? '&id=eq.' + encodeURIComponent(id) : ''}&limit=1`, token); return r && trimmed(r.body) ? { id: r.id, text: left(r.body, 50000), stamp: md5(r.body) } : null; } catch (e) { if (e.code === 'supabase-404') return null; throw e; }
     },
+    /** the table is not there (yet): the same as nothing said */
+    async said(user, token) { try { return (await ask(`/rest/v1/did_this?select=thing&user_id=eq.${user}&order=created_at.desc&limit=200`, token)).map((r) => String(r.thing).slice(0, 120)).sort(); } catch (e) { if (e.code === 'supabase-404') return []; throw e; } },
     // their own stands first and always counts, then the newest we made
     async resumes(user, token, want) {
-      const mine = this.own(user, token); mine.catch(() => {}); const good = [];
+      const mine = this.own(user, token), said = this.said(user, token); mine.catch(() => {}); said.catch(() => {}); const good = [];
       for (let from = 0; good.length < want && from < 200; from += 10) {
         const part = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&tailored_resume_text=not.is.null&order=created_at.desc&limit=10&offset=${from}`, token);
         for (const r of part) if (good.length < want && trimmed(r.tailored_resume_text)) good.push({ id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) });
         if (part.length < 10) break;
       }
-      const own = await mine; return (own ? [own, ...good] : good).slice(0, want);
+      const own = await mine; return withSaid((own ? [own, ...good] : good).slice(0, want), await said);
     },
     /** The person's own applications, newest first: read for one request, never stored, never logged. Not the notes, they can hold whole postings: Supabase only says which rows have our line "Stage: Saved". */
     async applications(user, token) {
@@ -41,6 +46,6 @@ export function supabase(url, key, { get = fetch, ms = 8000 } = {}) {
       const [rows, saved] = await Promise.all([ask(`/rest/v1/applications?select=id,company,role,source_url,status&${mine}`, token, BYTES), ask(`/rest/v1/applications?select=id&status=eq.applied&notes=like.${encodeURIComponent('*[Job details kept by ATSHack]*\nStage: Saved*')}&${mine}`, token, BYTES)]), kept = new Set(saved.map((r) => r.id));
       return rows.map((r) => ({ company: cut(r.company, 300), role: cut(r.role, 300), source_url: cut(r.source_url, 1500), status: r.status, saved: kept.has(r.id) }));
     },
-    async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); return r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : r ? null : this.own(user, token, id); }
+    async resume(user, token, id) { const [r] = await ask(`/rest/v1/resumes?select=id,tailored_resume_text&user_id=eq.${user}&id=eq.${encodeURIComponent(id)}&limit=1`, token); const x = r && trimmed(r.tailored_resume_text) ? { id: r.id, text: left(r.tailored_resume_text, 50000), stamp: md5(r.tailored_resume_text) } : r ? null : await this.own(user, token, id); return x && withSaid([x], await this.said(user, token))[0]; }
   };
 }

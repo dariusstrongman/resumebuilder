@@ -91,13 +91,52 @@ function startTool(always = true) {
 let jobLink = null;
 const flat = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 const linkedJob = () => { const now = flat(job.value); return jobLink && (now.startsWith(jobLink.start) || now.endsWith(jobLink.end)) ? jobLink.id : ''; };
+// ALSO_USING (01-01): what they told us once that they have done ("I have done this", assets/did-this.js), where this posting asks for it and the resume does not show it.
+// One quiet line, each with its remove. What stands there is what goes into the order, and a remove here is for this order only.
+const also = select('[data-also]');
+let things = null, using = [], left = { of: '', list: [] }, alsoTimer = 0, alsoTurn = 0;
+const postingIs = () => flat(job.value).slice(0, 200);
+async function findAlso() {
+  const turn = ++alsoTurn;
+  let found = [];
+  try {
+    things ??= await (window.ATSDidThis?.read() ?? []);
+    if (things.length && window.getResumeMode() === 'tailor' && resumeThere() && postingLength() >= 50) {
+      if (!window.ATSPosting) await new Promise((yes, no) => { const code = document.createElement('script'); code.src = '/assets/posting-match.js?v=1231read'; code.onload = yes; code.onerror = no; document.head.append(code); });
+      found = window.ATSDidThis.asked(window.ATSPosting.check, job.value, things, editor.hidden ? text : cv.value);
+    }
+  } catch (_) {}      // nobody could say: nothing is shown and nothing is added
+  if (turn !== alsoTurn) return;
+  using = found.filter((thing) => left.of !== postingIs() || !left.list.includes(thing));
+  const shown = using.join('\n');
+  if (also.dataset.shows === shown) return;
+  also.dataset.shows = shown;
+  also.replaceChildren('Also using: ', ...using.map((thing) => {
+    const item = document.createElement('span'), remove = document.createElement('button');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Leave out ' + thing);
+    remove.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    remove.addEventListener('click', async () => {
+      left = { of: postingIs(), list: (left.of === postingIs() ? left.list : []).concat(thing) };
+      saveDraft();
+      await findAlso();
+      (also.querySelector('button') || editButton).focus({ preventScroll: true });
+    });
+    item.append(thing, remove);
+    return item;
+  }));
+  also.hidden = !using.length;
+}
+const alsoSoon = () => { clearTimeout(alsoTimer); alsoTimer = setTimeout(findAlso, 250); };
+const withAlso = (value) => (using.length ? window.ATSDidThis.put(value, using) : value);
 function saveDraft() {
   lengthNote.soon();
+  alsoSoon();
   if (document.querySelector('.handoff-choice[open]')) return;
   session.setDraft(draftKey, {
     text, displayText, fileName, accountText, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
-    cover: cover.checked, pages: pages.value, promo: window.isOwnPack?.(promo.value) ? '' : promo.value, promoOpen: !promoWrap.hidden && !window.isOwnPack?.(promo.value), jobLink
+    cover: cover.checked, pages: pages.value, promo: window.isOwnPack?.(promo.value) ? '' : promo.value, promoOpen: !promoWrap.hidden && !window.isOwnPack?.(promo.value), jobLink, left
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
   syncReady();
 }
@@ -496,6 +535,8 @@ form.addEventListener('submit', async (event) => {
     pressError('You are offline. Reconnect, then try again.', [], again);
     return;
   }
+  clearTimeout(alsoTimer);
+  await findAlso();      // the line is up to date with both boxes before anything is sent
   const address = email.value;
   const inputMethod = fileName ? 'upload' : 'paste';
   saveDraft();
@@ -511,7 +552,7 @@ form.addEventListener('submit', async (event) => {
     if (!code) { await window.planAnswer?.(); code = window.getPromoCode(); }   // their own 10-pack may have arrived while the plan was read
     if (!code && !window.isProUnderCap()) {
       // STRAIGHT_TO_STRIPE (12-30): one press, one page. The checkout is asked for here instead of on a second page of ours in between.
-      const order = buildTailorBody({ resume: text.slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address, jobId: posting && linkedJob() });
+      const order = buildTailorBody({ resume: withAlso(text).slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address, jobId: posting && linkedJob() });
       const slow = setTimeout(() => working('Still opening Stripe...'), 8000);
       const answer = await requestTailoring(order).finally(() => clearTimeout(slow));
       if (answer?.payment_url) {
@@ -526,7 +567,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
     const body = buildTailorBody({
-      resume: text, job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code, jobId: posting && linkedJob()
+      resume: withAlso(text), job: posting, cover: wantsCover, pages: pages.value, email: address, promo: code, jobId: posting && linkedJob()
     });
     progress = showWorkspaceProgress(body, true, { file: originalFile });
     window.addEventListener('beforeunload', warnLeaving);
@@ -616,6 +657,7 @@ if (saved) {
     recoveringAsPaste = !!saved.recoveringAsPaste;
   }
   jobLink = saved.jobLink || null;
+  left = saved.left || left;
   job.value = saved.job;
   job.dispatchEvent(new Event('input'));
   email.value = saved.email;
@@ -629,6 +671,7 @@ pages.addEventListener('change', () => {
   lengthNote.show();
 });
 lengthNote.now();
+alsoSoon();
 // a code from the pack mail's button comes in the address after '#', is taken out of it at once (so-attrib.js), and wins over an older draft
 const code = window.__atsCode || (saved ? saved.promo : query.get('promo'));
 if (saved?.promoOpen || code) {

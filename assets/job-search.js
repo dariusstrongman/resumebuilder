@@ -122,12 +122,12 @@
       }
 
       // ---- where
-      var s2 = part('Where?'), place = text(had ? 'City or ZIP code' : 'Like Dallas, TX', 80, 'City or ZIP code'), towns = el('datalist'), badPlace = field('place', place), empty = el('p', 'js-amber', 'Add a city or ZIP code to see jobs near you.'), sides = group('js-seg js-seg--wide', 'Near you or remote'), far = el('div', 'js-far'); towns.id = id('towns'); place.setAttribute('list', towns.id); place.value = d.place; place.className = 'js-place';
+      var s2 = part('Where?'), cityHint = had ? 'City or ZIP code' : 'Like Dallas, TX', place = text(cityHint, 80, 'City or ZIP code'), towns = el('datalist'), badPlace = field('place', place), empty = el('p', 'js-amber', 'Add a city or ZIP code to see jobs near you.'), sides = group('js-seg js-seg--wide', 'Near you or remote'), far = el('div', 'js-far'); towns.id = id('towns'); place.setAttribute('list', towns.id); place.value = d.place; place.className = 'js-place';
       [['no', 'Near me'], ['also', 'Near me and remote'], ['only', 'Only remote']].forEach(function (x) { var b = hit('', x[1], function () { if (d.remote === x[0]) return; d.remote = x[0]; glide(s2, where); wrong(''); moved(0); }); b.dataset.c = x[0]; sides.append(b); });
       var miles = dial({ name: 'miles', label: 'How far', value: d.miles, min: 1, max: 250, slide: 150, after: 'miles', change: function (v) { d.miles = v; moved(); } }), four = group('js-chips', 'How far'), fourBox = add(el('div'), el('h3', '', 'How far'), four);
       add(s2, place, towns, badPlace, empty, sides, had && add(far, miles.node, fourBox)); if (!had) add(far, miles.node, fourBox);
-      function where() {      // only remote: the city and the distance are not shown at all, and what was typed comes back when they switch back
-        var only = d.remote === 'only'; place.hidden = far.hidden = only; if (only) badPlace.hidden = true; empty.hidden = only || !!d.place || !uses('nowhere'); sides.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.remote)); });
+      function where() {      // only remote: the city and the distance stay where they are, grey and off, so nothing under the finger moves; what was typed comes back when they switch back
+        var only = d.remote === 'only'; place.disabled = far.inert = only; far.classList.toggle('is-off', only); if (only) place.value = ''; else if (!place.value) place.value = d.place; place.placeholder = only ? 'No city needed for remote jobs' : cityHint; if (only) badPlace.hidden = true; empty.hidden = only || !!d.place || !uses('nowhere'); sides.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === d.remote)); });
       }
       function choice(g, all, on, press) { g.replaceChildren(); all.forEach(function (x) { var b = hit('', x[1], function () { press(x[0]); g.querySelectorAll('button').forEach(function (e, i) { e.setAttribute('aria-pressed', String(on(all[i][0]))); }); moved(0); }); b.setAttribute('aria-pressed', String(on(x[0]))); g.append(b); }); return g; }
       var asked, lastTown = ''; place.addEventListener('input', function () {
