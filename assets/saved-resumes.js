@@ -546,7 +546,7 @@
    Needs: ats-tokens.css, glide.css, saved-resumes.css, glide-resumes.css, paper.css, paper.js. All stored text goes in as text, never as HTML. */
 (function (root) {
   'use strict';
-  var SEARCH_FROM = 8, ROOM = 240, UNDO = 10000, SLOW = 12000, LIMIT = 60000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
+  var SEARCH_FROM = 8, ROOM = 240, UNDO = 10000, SLOW = 12000, LIMIT = 60000, PATIENCE = 8000, KEEP_DAYS = 30, SOON_DAYS = 7, DAY = 86400000, count = 0;
   var lib = root.ATSSavedResumes;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
@@ -560,7 +560,7 @@
   }
   function textOf(r) { var t = r && (r.tailored_resume_text || r.resume_text); return typeof t === 'string' ? t : ''; }
   // what the picture of the first page depends on: the words and the choice of one page or two (assets/resume-pictures.js)
-  function stampOf(r) { return textOf(r) + '\n\u0000' + str(r && r.page_pref); }
+  function stampOf(r) { return textOf(r) + '\n\u0000' + (r && r.page_pref || ''); }
   function letterOf(r) { return r && typeof r.cover_letter_text === 'string' ? r.cover_letter_text.trim() : ''; }
   function postingOf(r) { var t = r && (r.posting_text || r.job_posting || r.job_description); return typeof t === 'string' ? t : ''; }
   function many(n) { return n + (n === 1 ? ' resume' : ' resumes'); }
@@ -742,32 +742,34 @@
     }
 
     /* ---- the pictures: a card asks for its file, and a line draws its words, only when it comes near the screen ---- */
-    var waits = [], asking_ = 0, eye = root.IntersectionObserver ? new root.IntersectionObserver(function (seen) { seen.forEach(function (e) { var row = e.target.__row; if (e.isIntersecting && row && !row.seen) { eye.unobserve(e.target); near(row); } }); }, { rootMargin: ROOM + 'px 0px' }) : null;
+    var waits = [], asking_ = 0, stuck = false, eye = root.IntersectionObserver ? new root.IntersectionObserver(function (seen) { seen.forEach(function (e) { var row = e.target.__row; if (e.isIntersecting && row && !row.seen) { eye.unobserve(e.target); near(row); } }); }, { rootMargin: ROOM + 'px 0px' }) : null;
     function look(row) { if (row.seen) return; if (eye) { eye.unobserve(row.node); eye.observe(row.node); } else near(row); }
     function near(row) {
       row.seen = true; var x = row.x, words = textOf(x.r);
       if (x.line) { if (words.trim()) row.pic.replaceChildren(sheet(words, 40)); else if (!x.r.waiting) row.pic.replaceChildren(nothing()); return; }
-      if (files()) { waits.push(row); nextPage(); }
+      if (files()) { if (stuck && !row.pic.__kept) words_(row.pic, x); waits.push(row); nextPage(); }
     }
     function files() { return can('page') && !!root.ATSPaper; }
     // there is no file to show: the words instead of the empty page
-    function words_(pic, x) { var b = pic.querySelector('.svr-pic__blank'); pic.__none = true; if (b && !x.r.waiting) b.replaceWith(picture(textOf(x.r), false).firstChild); }
+    function words_(pic, x) { var b = pic.querySelector('.svr-pic__blank'); pic.__none = true; if (b && !x.r.waiting && !pic.querySelector('.svr-pic__file.is-in')) b.replaceWith(picture(textOf(x.r), false).firstChild); }
     // the page of the last visit, from the first moment
     function remembered(pic, r) { var page = o.pictures && o.pictures.take(r.id, stampOf(r)); if (!page) return; var over = el('span', 'svr-pic__file is-in'); over.append(page); pic.append(over); pic.__kept = true; }
     // the file's own first page over the empty one, in the same place, once. No file, or one that can't be drawn: the words. It goes only into the picture it was asked for.
+    // No answer after 8 seconds: the words, in this card and in all that wait behind it, and the next one is asked for. A file that still comes takes their place, once.
     // A remembered page stays as it is: the file is still asked for, so opening and downloading are as quick as before, and what is drawn now is what the next visit shows.
     function nextPage() {
       if (asking_ > 1 || dead) return; var row = waits.shift(); if (!row) return; var pic = row.pic; if (rows[row.id] !== row || pic.__asked) return nextPage();
-      pic.__asked = true; asking_++; function done() { asking_--; nextPage(); }
+      pic.__asked = true; asking_++; var held = true, clock = setTimeout(function () { stuck = true; no(); waits.forEach(function (w) { if (!w.pic.__kept) words_(w.pic, w.x); }); free_(); }, PATIENCE);
+      function free_() { clearTimeout(clock); if (held) { held = false; asking_--; nextPage(); } }
       function no() { if (!pic.__kept) words_(pic, row.x); }
       settle(function () { return o.page(row.id); }).then(function (a) {
         var pdf = a.ok && a.value && a.value.resume_pdf_base64; if (dead || row.pic !== pic) return; if (!pdf) return no();
         var over = el('span', 'svr-pic__file'), of = row.x.r; pic.append(over);
         return root.ATSPaper.pages(over, { pdf: pdf, label: 'Your resume', first: true, small: true }).then(function (b) {
-          if (!b.ok) { over.remove(); return no(); } var page = over.querySelector('canvas'); if (o.pictures && page && !of.waiting && !dead && row.pic === pic) o.pictures.put(of.id, stampOf(of), page);
+          if (!b.ok) { over.remove(); return no(); } stuck = false; var page = over.querySelector('canvas'); if (o.pictures && page && !of.waiting && !dead && row.pic === pic) o.pictures.put(of.id, stampOf(of), page);
           if (pic.__kept) over.remove(); else over.classList.add('is-in');
         });
-      }).then(done, done);
+      }).then(free_, free_);
     }
     function rowFor(x) {
       var row = rows[x.r.id];

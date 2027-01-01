@@ -46,14 +46,11 @@
     addEventListener('load', function () { setTimeout(let_go, 300); });
   }
   var kept = [], came = who();
+  // what this tab kept belongs to one sign-in: signed out, or somebody else signed in without a sign-out, and it goes. The name stands at the front, so a long frame is not read for it
+  function framesGone() { var me = who(); try { Object.keys(sessionStorage).forEach(function (k) { var m; if (k.indexOf(KEEP) === 0 && !((m = /^\{"at":\d+,"who":("(?:[^"\\]|\\.)*")/.exec(load(k).slice(0, 300))) && JSON.parse(m[1]) === me)) store(k, null); }); } catch (e) {} }
+  framesGone();
   // the resume pages in the kept frame, decoded while the rest of the head loads: Safari draws a picture that is new to it one moment late
   var drawn = {}; if (again) try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf(KEEP + here + ' ') === 0) (JSON.parse(load(k)).html.match(/data:image\/(?:webp|png);base64,[\w+\/=]+/g) || []).forEach(function (u) { (drawn[u] = new Image()).src = u; }); }); } catch (e) {}
-  function shot(from) {
-    try {
-      if (from.tagName === 'IMG') return from.src; var w = Math.min(from.width, 800), c = document.createElement('canvas'), pen; c.width = w; c.height = Math.round(from.height * w / from.width);
-      pen = c.getContext('2d', { alpha: false }); pen.imageSmoothingQuality = 'high'; pen.drawImage(from, 0, 0, c.width, c.height); return c.toDataURL('image/webp', .9);
-    } catch (e) { return ''; }
-  }
   function freeze(el) {   // the element's HTML with what was typed and chosen written into it
     var copy = el.cloneNode(true), a = el.querySelectorAll('input,textarea,select'), b = copy.querySelectorAll('input,textarea,select');
     for (var i = 0; i < a.length; i++) {
@@ -64,11 +61,12 @@
       else if (f.type !== 'password' && f.type !== 'file') t.setAttribute('value', f.value);
     }
     var c = el.querySelectorAll('.jf-roll,.jf-one'), d = copy.querySelectorAll('.jf-roll,.jf-one'); for (var k = 0; k < c.length; k++) if (c[k].scrollTop > 0) d[k].setAttribute('data-at', Math.round(c[k].scrollTop));      // how far the list and the job were scrolled (assets/job-feed.js)
-    // the first page on a resume card is a drawing, and a drawing has no HTML: a picture of it goes along while it is on the screen, else the empty page under it is what is kept
-    var e = el.querySelectorAll('.svr-pic__file'), g = copy.querySelectorAll('.svr-pic__file'), room = 700000;
+    // the first page on a resume card is a drawing, and a drawing has no HTML: the picture of it that
+    // assets/resume-pictures.js made beforehand goes along while it is on the screen (making one here held the page for 0.3 s), else the empty page under it is what is kept
+    var e = el.querySelectorAll('.svr-pic__file'), g = copy.querySelectorAll('.svr-pic__file'), room = 700000, shots = [];
     for (var m = 0; m < e.length; m++) {
-      var from = e[m].querySelector('canvas,img'), as = ''; if (from && e[m].classList.contains('is-in') && from.getClientRects().length) as = shot(from);
-      if (as && as.length < room) { room -= as.length; var img = document.createElement('img'); img.className = 'paper__page'; img.alt = ''; img.setAttribute('decoding', 'sync'); img.src = as; g[m].replaceChildren(img); } else g[m].remove();
+      var from = e[m].querySelector('canvas,img'), as = ''; if (from && e[m].classList.contains('is-in') && from.getClientRects().length) as = from.tagName === 'IMG' ? from.src : from.__shot || '';
+      if (as && as.length < room) { room -= as.length; var img = document.createElement('img'); img.className = 'paper__page'; img.alt = ''; img.setAttribute('decoding', 'sync'); img.setAttribute('data-shot', shots.push(as) - 1); if (from.__of) { g[m].setAttribute('data-of', from.__of); g[m].setAttribute('data-stamp', from.__stamp); } g[m].replaceChildren(img); } else g[m].remove();
     }
     copy.querySelectorAll('script,dialog,.toast,#whyLeft').forEach(function (n) { n.remove(); });
     copy.querySelectorAll('[data-never-kept]').forEach(function (n) { n.textContent = ''; });       // an API key that is shown once stays out of storage
@@ -76,7 +74,7 @@
     copy.querySelectorAll('[aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
     copy.querySelectorAll('[data-behind]').forEach(function (n) { n.remove(); });       // a part made behind its own picture is not ready: the picture goes on (assets/jobs-page.js)
     copy.querySelectorAll('[data-picture]').forEach(function (n) { ['data-picture', 'inert', 'aria-hidden'].forEach(function (a) { n.removeAttribute(a); }); });
-    return copy.innerHTML;
+    return copy.innerHTML.replace(/ data-shot="(\d+)"/g, function (all, i) { return shots[i] ? ' src="' + shots[i] + '"' : all; });      // put in as text: an img with it would be decoded right here
   }
   // Only a page at rest is kept (12-29). Anything that was in the middle of something (a button switched off while it works, a wait) or that
   // showed a problem is left out as a whole, so the next page starts fresh. When in doubt nothing is kept: a short redraw beats a dead button.
@@ -100,14 +98,14 @@
   // The first pages of the saved resumes that this browser remembers (assets/resume-pictures.js) belong to one sign-in. Whichever way it ended (Sign out, here or in another tab, a sign-in that
   // ran out, a deleted account, somebody else): all of them go. -> Promise, never waits longer than a second.
   function picturesGone() {
-    var of; try { of = localStorage.getItem('atsPictures'); if (!of || of === who()) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
+    var of; try { var k = JSON.parse(localStorage.getItem('atsPictureOf')); if (k && k.user !== who()) localStorage.removeItem('atsPictureOf'); } catch (e) {}
+    try { of = localStorage.getItem('atsPictures'); if (!of || of === who()) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
     return new Promise(function (done) {
       setTimeout(done, 1000);
       try { var q = indexedDB.deleteDatabase('atshack-pictures'); q.onerror = done; q.onsuccess = function () { try { if (localStorage.getItem('atsPictures') === of) localStorage.removeItem('atsPictures'); } catch (e) {} done(); }; } catch (e) { done(); }
     });
   }
-  window.ATSPicturesGone = picturesGone; picturesGone(); addEventListener('storage', function (e) { if (!e.key || /auth-token$/.test(e.key)) picturesGone(); });
-  if (who() === 'out') try { Object.keys(sessionStorage).forEach(function (k) { var v; if (k.indexOf(KEEP) === 0 && (v = JSON.parse(load(k))) && v.who !== 'out') store(k, null); }); } catch (e) {}
+  window.ATSPicturesGone = picturesGone; picturesGone(); addEventListener('storage', function (e) { if (!e.key || /auth-token$/.test(e.key)) { framesGone(); picturesGone(); } });
   window.ATSFirstFrame = {
     again: again,
     painted: false,
@@ -120,6 +118,8 @@
       // only for the same sign-in, the same version of the page, and at most 30 minutes old
       if (!old || old.who !== who() || old.page !== page || Date.now() - old.at > 1800000) return false;
       el.innerHTML = old.html.replace(/ loading="lazy"/g, '').replace(/ decoding="async"/g, ' decoding="sync"');   // pictures that were there are drawn with the frame
+      // a resume whose words this browser knows to be others by now (saved in another tab): the empty page, never the old one
+      try { var known = JSON.parse(localStorage.getItem('atsPictureOf')) || {}; if (known.user === who()) el.querySelectorAll('.svr-pic__file[data-of]').forEach(function (n) { var s = known.of[n.getAttribute('data-of')]; if (s && s !== n.getAttribute('data-stamp')) n.remove(); }); } catch (e) {}
       el.querySelectorAll('.svr-pic__file img').forEach(function (n) { var had = drawn[n.src]; if (!had) return; had.className = n.className; had.alt = ''; had.decoding = 'sync'; delete drawn[n.src]; n.replaceWith(had); }); drawn = {};
       old.attrs.forEach(function (x) { if (el.getAttribute(x[0]) !== x[1]) el.setAttribute(x[0], x[1]); });
       [].slice.call(el.attributes).forEach(function (x) { if (!old.attrs.some(function (o) { return o[0] === x.name; })) el.removeAttribute(x.name); });

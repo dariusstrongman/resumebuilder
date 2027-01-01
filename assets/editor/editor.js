@@ -418,6 +418,7 @@
       var q = await S.sb.from('resumes').update({ tailored_resume_text: text, page_pref: pref }).eq('id', S.id).eq('user_id', S.session.user.id).select('id');
       if (q.error || !q.data || !q.data.length) throw q.error || new Error('not saved');
       S.base = text; S.clash = 0; good = true;
+      try { window.ATSResumePictures.say(S.session.user.id, S.id, window.ATSSavedResumes.stampOf({ tailored_resume_text: text, page_pref: pref })); } catch (x) {}      // another tab that shows this resume does not start with its old page
       if (ownText(true) !== text || S.pref !== pref) setState('dirty', 'Unsaved');      // typed on while it was saving: those words are not saved yet
       else { clean_(); setState('saved', 'Saved'); toast('Saved.'); }
       if (window.parent !== window) window.parent.postMessage({ ats: 'resume-saved', id: S.id }, location.origin);
