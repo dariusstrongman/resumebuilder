@@ -10,7 +10,7 @@ Everything in it is made up. Nothing is live, bought or sent.
 3. **Resumes: add a PDF or Word file, then View.** It shows the person's own layout. Jobs then shows a match %, and Tailor is filled in.
 4. **"See it as Pro" in the strip, then Apply** on a few jobs in a row. What needs an answer waits under Needs you in Applications.
 5. **"A week later" in the strip:** applications moving, an interview, a question, a no, a closed job.
-6. **"Their emails" in the strip.**
+6. **"Their emails" in the strip.** The order, 10-pack and password emails are the live ones.
 
 ## One problem on the live site, found here
 **A person who owns a 10-pack can be charged $1 by mistake.** Jobs says "Uses 1 of your 10", but Tailor only opens the box for the code and does not fill it in. Whoever just presses the yellow button goes to a $1 checkout. The demo uses the pack by itself. The fix is in `app.js` on this branch; it is worth releasing on its own.
@@ -53,8 +53,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 2. **Keep the original file of a resume?** Recommended: not yet, only its words (`original-file.md`).
 3. **The offer "10 resumes for $5" in the top bar** is now quiet, and hidden on Jobs and Plan. Calmer, and it may sell less.
 4. **Ask a free person "Did you apply?"** The question exists but shows only with the list, which is part of Pro.
-5. **The password email:** done. The live one already had the new look; the old copy in the demo is replaced.
-6. **The first job opens by itself and uses 1 of 3.** Decided, but the critic felt it was taken from them. "Opened for you" could help.
+5. **The first job opens by itself and uses 1 of 3.** Decided, but the critic felt it was taken from them. "Opened for you" could help.
 
 ## Before any of it goes live
 - The job server needs the new search files, and the changed `job_feed_fit` in `migrations/job_feed.sql`. `own_resumes.sql` is not applied either.
