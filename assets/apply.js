@@ -80,7 +80,7 @@
       var list = jobs.filter(function (x) { return x.state !== 'sent' && !(x.state === 'not confirmed' && (o.store.get(x.id) || {}).stage === 'applied') && busy[x.id] !== 'out'; }).concat(locals()), of = function (x) { return wants(x) ? 0 : { you: 1, ask: 2, bad: 3, wait: 4, run: 5, later: 6 }[wordOf(x)[1]]; };
       return list.map(function (x, i) { return [x, of(x), wants(x) ? x.codeTill || 0 : x.line || 0, i]; }).sort(function (a, b) { return a[1] - b[1] || a[2] - b[2] || a[3] - b[3]; }).map(function (a) { return a[0]; });
     }
-    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.tailoring && !x.why ? ['Tailoring your resume', 'run'] : x.maybe ? ['Not sure yet', 'ask'] : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : x.unsure ? ['Checking', 'run'] : WORDS.queued; }
+    function wordOf(x) { return card(x.id) || x.state ? word(x) : x.tailoring && !x.why ? ['Tailoring', 'run'] : x.maybe ? ['Not sure yet', 'ask'] : x.why ? ['Not sent', 'bad'] : x.need.length ? [n(x.need.length, 'question') + ' left', 'you'] : x.unsure ? ['Checking', 'run'] : WORDS.queued; }
     // the next one the person can finish without waiting: a code, open questions, or ready to send
     function nextUp(not) { return openOnes().filter(function (x) { return x.id !== not && wordOf(x)[1] === 'you'; }); }
 
@@ -94,10 +94,10 @@
     }
     // what only this page knows yet (the tailoring, the handing over) is noted in this tab, so a reload goes on with it. Names and numbers of the job only, never an answer or a word of the resume
     var GOING = 'atshack:going', wokenUp = false;
-    function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
+    function noteGoing() { try { var l = locals().filter(function (p) { return !p.why && !p.out && !p.consent && !p.tomorrow; }).map(function (p) { var j = p.job; return { id: p.id, title: j.title, company: j.company, place: j.place, pay: j.pay, url: j.url, feed: j.feed, resume: p.from || j.resume, tailor: !!j.tailor, posting: j.tailor ? String(j.posting || '').slice(0, 50000) : '', at: p.at }; }); if (l.length) root.sessionStorage.setItem(GOING, JSON.stringify({ me: o.me || '', jobs: l })); else root.sessionStorage.removeItem(GOING); } catch (e) {} }
     function wakeUp() {
       if (wokenUp) return; wokenUp = true; var k = null; try { k = JSON.parse(root.sessionStorage.getItem(GOING) || 'null'); } catch (e) {}
-      if (!k || k.me !== (o.me || '') || !Array.isArray(k.jobs)) return; k.jobs.forEach(function (j) { var mine = j && o.store.get(j.id); if (!mine || mine.stage !== 'saved' || card(j.id) || mines[j.id] || Date.now() - j.at > 15 * 60000) return; start(Object.assign({}, j, { posting: mine.posting || '', retry: true, still: true })); });
+      if (!k || k.me !== (o.me || '') || !Array.isArray(k.jobs)) return; k.jobs.forEach(function (j) { var mine = j && o.store.get(j.id); if (!mine || mine.stage !== 'saved' || card(j.id) || mines[j.id] || Date.now() - j.at > 15 * 60000) return; start(Object.assign({}, j, { posting: j.posting || mine.posting || '', retry: true, still: true })); });
     }
     function look() { if (asking) return asking; asking = ask().then(function () { asking = null; }); return asking; }
     async function ask() {
@@ -332,7 +332,7 @@
       var P = root.ATSAutopilotPage; return openOnes().concat(jobs.filter(function (x) { return x.state === 'sent'; })).map(function (x) {
         var w = wordOf(x), pr = progress(x.id), at_ = w[1] === 'run' && pr ? pr.order.indexOf(pr.step) : -1, you = w[1] === 'you', need = you && auto(x) && P && P.need && x.need ? P.need(x.need) : '', s = state(x), code = wants(x), k = card(x.id) ? todo(x).length : (x.need || []).length;
         return { id: x.id, title: x.title, company: x.company || '', kind: w[1], at: x.at, href: (auto(x) && !code ? '#autopilot/do/' : '#apply/') + x.id, open: function () { doIt(x); }, step: at_,
-          word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? w[0] : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Waiting its turn' : w[0],
+          word: code ? 'They emailed you a code' : you && k ? n(k, 'quick question') : auto(x) && you ? 'One step only you can do' : at_ >= 0 ? pr.words : x.tailoring && !x.why && !card(x.id) ? 'Tailoring your resume' : w[1] === 'run' && (x.state === 'queued' || !card(x.id)) ? 'Waiting its turn' : w[0],
           go: (!k && need) || (code ? 'Enter the code' : k ? 'Answer now' : s === 'check' ? 'Check it and send' : you ? 'Finish it' : w[1] === 'ask' ? 'Did it arrive?' : 'Look at it'), more: code || you || at_ >= 0 ? '' : waitsFor(x) || untilDay(x) };
       });
     }
@@ -362,6 +362,7 @@
     // over the board of Applications an application stands in a panel at the side of a wide screen (assets/apps-board.css): then the panel scrolls, not the page
     function side() { return /^(jobs|feed)$/.test(html.getAttribute('data-tab')) && root.matchMedia('(min-width:861px)').matches; }
     function roll(to) { if (side()) o.view.scrollTop = to; else root.scrollTo(0, to); }
+    var passed = null;      // said in the panel itself, over the next one: a message on top of it would cover the first question
     var left_at = 0;      // two quick taps on Back are one
     function leave() { if (Date.now() - left_at < 500) return; left_at = Date.now(); if (came) root.history.back(); else root.location.hash = html.getAttribute('data-tab') === 'feed' ? '#feed' : '#jobs'; }
     function bar(label, more) { o.view.setAttribute('aria-label', label); return add(el('div', 'view__bar'), chevron(button('view__back', 'Back', leave)), more); }
@@ -412,7 +413,14 @@
       var d = draft(x); d.done[key] = 1; shown = ''; paint();
       if (!stays && !todo(x).length && state(x) !== 'check') onward(x.id);
       if (what.remember) { var f_ = known(what); if (f_) { what.facts = f_; me = Object.assign({ profile: {}, yes: null }, me); d.was = d.was || {}; Object.keys(f_).forEach(function (k) { if (!(k in d.was)) d.was[k] = me.facts && me.facts[k]; }); me.facts = Object.assign({}, me.facts, f_); } }
-      hand_(x, what, key);
+      hand_(x, what, key); if (what.remember && what.ask) others(x, what);
+    }
+    // the same lasting question, word for word with the same choices, that other companies wait for right now: answered once is answered. Never one about a company, their health or their past (keeps)
+    function others(x, what) {
+      jobs.forEach(function (y) {
+        if (y.id === x.id || busy[y.id]) return; var t = todo(y).filter(function (z) { return z.q && z.q.ask === what.ask && keeps(z.q) && JSON.stringify(z.q.options || []) === JSON.stringify(what.options || []); })[0]; if (!t) return;
+        var d = draft(y); d.answers[what.ask] = what.answer; d.done[what.ask] = 1; hand_(y, { ask: what.ask, answer: what.answer, remember: false, kind: what.kind, options: what.options }, what.ask);
+      });
     }
     // one answer to our server, one after the other. What it did not take is held here and tried again: until then nobody says that nothing is lost
     function hand_(x, what, key, again_) {
@@ -554,8 +562,8 @@
       else if (s === 'sent' && x.practice) {
         words('Test, nothing was sent'); add(c, h, facts, el('p', '', 'This was a test with our own practice form. ' + co + ' did not get anything.'), add(acts, button('submit-btn', 'Done', leave)));
       } else if (s === 'sent') {
-        words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
-        add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + heard(x.proof) + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'You find it under Sent, with what we sent.'), said);
+        words('Sent to ' + co); var said = el('div', 'ap-copy'), see = button('jf-second', 'See what was sent', async function (b) { b.disabled = true; b.textContent = 'Opening'; try { var got = copies[x.id] = copies[x.id] || await o.calls.copy(x.id); if (!said.firstChild) add(said, el('h2', 'ap-left', 'What was sent'), x.resume && el('p', '', 'Resume: ' + x.resume), table(sentRows(got)), emptyOf(got).length && el('h2', 'ap-left', 'Left empty'), emptyOf(got).length && table(emptyOf(got).map(function (q) { return [q, '']; }))); b.remove(); } catch (e) { b.disabled = false; b.textContent = 'See what was sent'; o.say('It did not open. Try again.', null, true); } });
+        add(c, h, facts, el('p', 'ap-proof', x.proof ? 'The company\u2019s page said: \u201c' + heard(x.proof) + '\u201d' : 'The company\u2019s page confirmed it.'), add(acts, button('submit-btn', 'Done', leave), x.copy && see, x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); })), el('p', 'ck__empty', 'It stays in Applications, with everything we sent.'), said); if (x.copy) see.click();      // what was sent stands there at once; the button is only left when it did not load
       } else if (s === 'not confirmed') {
         words('We are not sure it went through'); add(c, h, facts, el('p', '', x.why || 'We pressed Submit, but the company\u2019s page showed no confirmation.'), el('p', '', 'Look in your email for a message from ' + co + '. We will not send it a second time.'), add(acts, button('submit-btn', 'It went through', function () { settle(x, true); }), x.picture && button('jf-second', 'See the company\u2019s page', function (b) { picture(b, x); }), url && out('jf-second', 'Open the job', url)));
       } else if (s === 'code') typeCode(x, c, h, facts, co);
@@ -572,7 +580,7 @@
         words('This one needs you'); add(c, h, facts, el('p', '', x.why || 'We could not finish this form.'), el('p', '', 'On the company\u2019s page the form starts empty.'), add(acts, url && out('submit-btn submit-btn--inline', 'Open the company\u2019s page', url), button('jf-second', 'I sent it myself', function () { settle(x, true); }), button('jf-plain', 'Leave it', function () { settle(x, false); })));
       }
       if (x && x.practice && s !== 'sent') c.prepend(el('p', 'ln__why', 'Test: this goes to our own practice form. ' + (x.company || 'The company') + ' gets nothing.'));
-      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); var chip_ = add(el('div', 'pn-top'), chipOf(j, s), c.clock); ck.append(chip_); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.classList.add('pn', 'pn--in'); o.view.replaceChildren(headOf(j), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
+      if (s) { var t_ = el('p', 'ln__why ap-trouble', trouble); t_.hidden = !trouble; t_.setAttribute('role', 'status'); ck.append(t_); if (passed && passed.to === now) { var ps_ = el('p', 'ap-passed', passed.words); ps_.setAttribute('role', 'status'); ck.append(ps_); } var chip_ = add(el('div', 'pn-top'), chipOf(j, s), c.clock); ck.append(chip_); } add(ck, c, foot); var held = sh && !top && o.view.contains(document.activeElement) && document.activeElement.dataset.key; o.view.classList.add('pn', 'pn--in'); o.view.replaceChildren(headOf(j), ck); if (held) { var f_ = o.view.querySelector('[data-key="' + held + '"]'); if (f_) f_.focus({ preventScroll: true }); } if (top || was.split('|').slice(0, 3).join() !== key.split('|').slice(0, 3).join()) { roll(0); h.focus({ preventScroll: true }); } else roll(note ? 0 : y_);
     }
     function rowOf(r) { return [String(r[0]), Array.isArray(r[1]) ? r[1].join(', ') : String(r[1] || '')]; }
     // the resume, then every line of the form
@@ -592,7 +600,7 @@
     async function sendNow(x, tomorrow) {
       if (busy[x.id]) return;      // one press is enough
       var d = draft(x), answers = {}, agreed = {}, a, why;
-      (x.asks || []).forEach(function (q) { answers[q.ask] = d.answers[q.ask]; }); (x.agrees || []).forEach(function (g) { agreed[g.id] = d.agreed[g.id]; }); report(); busy[x.id] = 'send'; paint(); if (nextUp(x.id).length) { o.say('Sending to ' + (x.company || 'the company') + '. Here is the next one.'); onward(x.id); } await chain; var seen_ = d.seen || x.seen, left_ = root.navigator.onLine !== false;
+      (x.asks || []).forEach(function (q) { answers[q.ask] = d.answers[q.ask]; }); (x.agrees || []).forEach(function (g) { agreed[g.id] = d.agreed[g.id]; }); report(); busy[x.id] = 'send'; paint(); if (nextUp(x.id).length) { passed = { to: nextUp(x.id)[0].id, words: 'Sending to ' + (x.company || 'the company') + '. Here is the next one.' }; onward(x.id); } await chain; var seen_ = d.seen || x.seen, left_ = root.navigator.onLine !== false;
       try { a = await o.calls.send(x.id, { seen: seen_, answers: answers, agreed: agreed, tomorrow: tomorrow || undefined }); } catch (e) { a = /signed-out/.test(e.message) ? { why: NO.link } : root.navigator.onLine === false && e.message === 'Failed to fetch' && e.name === 'TypeError' && !left_ ? { why: 'No connection. It was not sent.' } : { ok: true }; }
       if (a.ok) { if (a.from) o.say('Kept. It goes out ' + dayOf(a.from) + '.'); gone[x.id] = { seen: seen_, at: Date.now() }; return soon(); }        // also when the answer got lost: the next look says how it stands
       if (a.reason !== 'daily') d.seen = ''; delete busy[x.id]; why = a.why || (a.reason === 'daily' ? full(a.next) : '') || (a.reason === 'closed' ? 'The company\u2019s form is not open any more. Fill it in again.' : NO[a.reason]) || 'It was not sent. Look at it once more.'; if (a.job && a.job.id === x.id) { jobs = jobs.map(function (z) { return z.id === x.id ? a.job : z; }); reopen(a.job, a.reason === 'questions'); }

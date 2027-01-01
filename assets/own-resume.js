@@ -42,7 +42,14 @@
       if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error('not saved');
       row = r.data[0]; words = body; if (root.ATSOwnFile) await root.ATSOwnFile.put(row, file).catch(function () {}); changed(); return 'saved';      // without its file View shows the words
     }
-    async function remove() { var r = await mine(o.sb.from(TABLE).delete()).select('id'); if (r.error) throw r.error; row = words = null; changed(); }
+    async function remove() { var r = await mine(o.sb.from(TABLE).delete()).select('id'); if (r.error) throw r.error; row = words = null; forget(); changed(); }
+    // Tailor in this tab may still hold its words: the picture it kept for going back, and the draft as long as nobody changed it
+    function forget() {
+      try {
+        Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ats:keep:/tailor') === 0) sessionStorage.removeItem(k); });
+        var K = 'atshack:tailor:workspace-draft', d = JSON.parse(sessionStorage.getItem(K) || 'null'); if (d && d.accountText && d.text === d.accountText && !d.editing) { d.text = d.displayText = d.accountText = d.fileName = d.editorText = ''; sessionStorage.setItem(K, JSON.stringify(d)); }
+      } catch (e) {}
+    }
 
     // ---- choose or drop a file: the same form on the Resumes page and in the box. Only files, no text box (12-31). One sentence says what is wrong and what to do
     var WRONG = {

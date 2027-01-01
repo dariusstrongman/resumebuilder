@@ -89,6 +89,8 @@
     line.append(back); document.getElementById('submitBtn').before(line);
   }
   function redraw() { if (window.applyModeUI) window.applyModeUI(); else if (window.refreshPriceLabel) window.refreshPriceLabel(); if (box) draw(); }
+  var MEMBER = false; try { var t_ = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token') || 'null'); t_ = t_ && (t_.currentSession || t_); MEMBER = !!(t_ && t_.access_token); } catch (e) {}      // who is signed in is not told that no account is needed
+  if (MEMBER) document.querySelectorAll('[data-once]').forEach(function (x) { x.hidden = true; });
   var NOTES = {
     single: 'No account needed. Nothing renews.',
     letter: 'With the letter that is $1.50. All 10 with letters are $5.',
@@ -116,7 +118,7 @@
     box.toggleAttribute('data-covered', code);    // a code covers it: the cards give way to "Code applied, 9 left"
     var pick = ATSSell.pick() || 'single', letter = form.querySelector('#coverLetter');
     var note = box.querySelector('.buy__note'), had = note.contains(document.activeElement);
-    note.textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick === 'pro' && yearly ? 'year' : pick];
+    note.textContent = NOTES[pick === 'single' && letter && letter.checked ? 'letter' : pick === 'pack' && alone() ? 'alone' : pick === 'pro' && yearly ? 'year' : pick]; if (MEMBER) note.textContent = note.textContent.replace('No account needed. ', '');
     if (pick === 'pro') {   // month or year: one small press under the list, and the Pro row says what was picked
       var other = document.createElement('button'); other.type = 'button'; other.className = 'buy__back'; other.textContent = yearly ? 'Pay $15 a month instead' : 'Pay $99 a year instead';
       other.addEventListener('click', function () { yearly = !yearly; ATSSell.count('click', 'choice', { choice: ATSSell.plan() }); redraw(); });

@@ -8,7 +8,7 @@
 (function (root) {
   var number = 0;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function reader() { return root.ATSReader ? root.ATSReader.pdfLib() : import('/assets/file-reader.js?v=1231read').then(function () { return root.ATSReader.pdfLib(); }); }
+  function reader() { return root.ATSReader ? root.ATSReader.pdfLib() : import('/assets/file-reader.js?v=1231lines').then(function () { return root.ATSReader.pdfLib(); }); }
   function bytes(base64) { var b = atob(base64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function limit(promise, ms) { return Promise.race([promise, new Promise(function (_, no) { setTimeout(function () { no(new Error('too slow')); }, ms); })]); }
 
