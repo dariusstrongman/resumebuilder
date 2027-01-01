@@ -180,6 +180,7 @@ body {
   color: var(--field);
   font: 600 26px/1.12 var(--f-disp);
 }
+.resume-paper b.is-next { margin-top: 18px; }
 .resume-paper b {
   display: block;
   border-bottom: 1px solid var(--line-2);

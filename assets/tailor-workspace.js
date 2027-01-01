@@ -204,14 +204,17 @@ function renderResume() {
   if (lines.length === 0) paper.replaceChildren(document.createTextNode(displayText));
   else {
     paper.replaceChildren(heading);
+    let before = '';
     for (const line of lines) {
       if (/^[A-Z][A-Z &/]{3,45}$/.test(line.trim())) {
         const section = document.createElement('b');
         section.textContent = line;
+        if (before.trim()) section.className = 'is-next';   // no empty line over it in the file: it gets its room here
         paper.append(section);
       } else {
         paper.append(document.createTextNode(line + '\n'));
       }
+      before = line;
     }
   }
   source.textContent = fileName || 'Pasted text';
@@ -684,6 +687,7 @@ async function ownResume() {
   if (at !== editIntent || !free() || !own && !(own === false && text) || own && own.text === text) return;
   if (!own) {   // deleted from the account since: it does not stay here either
     text = displayText = accountText = fileName = cv.value = '';
+    select('[data-resume-paper]').replaceChildren();   // its words are not kept in the page out of sight
     source.hidden = true;
     select('[data-resume-count]').hidden = true;
     setView('upload');

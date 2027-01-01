@@ -107,7 +107,7 @@
       if (line && prior && x - prior.end > height * 0.08 && !/\s$/.test(line) && !/^\s/.test(item.str)) line += ' ';
       line += item.str;
       prior = { y: y, end: x + item.width };
-      if (item.hasEOL) { lines.push(line.trim()); line = ''; prior = null; }
+      if (item.hasEOL) { if (line.trim()) lines.push(line.trim()); line = ''; prior = null; }      // an empty end of a line after a line is not an empty line
     });
     if (line.trim()) lines.push(line.trim());
     return lines.join('\n').trim();

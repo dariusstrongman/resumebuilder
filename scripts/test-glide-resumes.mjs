@@ -48,7 +48,7 @@ const MENU = ['Download PDF', 'Download Word', 'Edit', 'Rename'];
 const work = [
   () => at('none', async ({ t, N, shot }) => {
     await t.until("!!document.querySelector('.svr-empty')"); const links = await t.js("[...document.querySelectorAll('#resumesView a, #resumesView button')].filter((x) => x.getClientRects().length).map((x) => x.textContent + ' ' + x.getAttribute('href'))");
-    ok(N + 'one button, to the upload', links.length === 1 && links[0] === 'Make a resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
+    ok(N + 'their own file first, then the way to Tailor', String(links) === 'Choose a file null,Make a resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
     await t.click('.svr-empty a'); await t.until("location.pathname === '/tailor/'"); ok(N + 'it leads there', true); await t.go('about:blank'); await t.js('window.__errs = []; window.__cls = 0');
   }),
   () => at('none-pro', async ({ t, N, text }) => { await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'no price for a member', !/\$1/.test(await text('#resumesView'))); }),

@@ -67,6 +67,7 @@
             }
         } catch (e) { /* keep last known values on failure */ }
     }
+    document.addEventListener('atshack:made', refreshCount);      // a resume was tailored in this page (Tailor and apply): the number left is read again
     function maybeRefreshCount() {
         if (document.visibilityState !== 'visible') return;
         if (Date.now() - lastCount < 5000) return;

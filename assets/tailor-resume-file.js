@@ -3,7 +3,7 @@
 export async function resumeReader() {
   for (const again of ['', '&again=' + Date.now()]) {      // a browser may remember a script that failed, so the second try has an address of its own
     if (window.ATSReader) return window.ATSReader;
-    await import('./file-reader.js?v=1231read' + again).catch(() => {});
+    await import('./file-reader.js?v=1231lines' + again).catch(() => {});
   }
   if (window.ATSReader) return window.ATSReader;
   const title = 'The file reader did not load.', line = 'Check your connection, or paste the text.';
