@@ -89,16 +89,18 @@
     function dueOf(j) { var d = M.dueOf(j, today()); return (noPro || j.tracking === 'off') && d && d.kind !== 'interview' ? null : d; }
     // ================================================================ Tracked or not. What it is today, and all it may promise: we remind them here, on this page, to follow up and to thank after an interview. Nobody reads the company's replies for them:
     // assets/reply-mail.js is not on the site yet. It is on by itself for every application of a Pro member; off, it is the line "Tracking: Off" in the block at the end of the job's own notes (assets/jobs.js). By hand, without Pro, nothing reminds, so nothing is said
+    // "Live tracked" is a promise: this application went out with an address whose mail we read. Only reply-mail.js can say so, for this one job. Until it is on the site, nothing says it
+    function live_(j) { var R = root.ATSReplyMail; return !!(R && R.tracks && R.tracks(j.id) === true); }
     function trackable(j) { return !noPro && /^(applied|interview)$/.test(j.stage); }      // an offer: nothing is left to remind them of
     function tracked(j) { return j.tracking !== 'off' && !quiet(j); }
     function track(j, on) {
       var was = { tracking: j.tracking, follow_up: j.follow_up }, c = on ? quiet(j) ? { tracking: '', follow_up: inAWeek() } : { tracking: '' } : { tracking: 'off' };
-      set(j.id, c, function () { o.say(on ? 'Tracked. We remind you here to follow up.' : 'Not tracked. We don\u2019t remind you about this one.', [['Undo', function () { set(j.id, was); }]]); }, function () { track(store.get(j.id) || j, on); });
+      set(j.id, c, function () { o.say(on ? 'Reminder on. We remind you here to follow up.' : 'Reminder off. We don\u2019t remind you about this one.', [['Undo', function () { set(j.id, was); }]]); }, function () { track(store.get(j.id) || j, on); });
     }
     function trackBox(j) {
       var on = tracked(j), b = el('div', 'pn-track'), p = el('p'), due = j.stage === 'applied' && j.applied && !j.follow_up ? M.moment(j.applied) : null, when = ''; if (due) { due = new Date(+due); due.setDate(due.getDate() + SOON); if (due > new Date()) when = root.ATSDate.format(due); } if (j.follow_up && daysTo(j.follow_up) > 0) when = j.follow_up;
-      p.append(el('b', '', on ? 'Tracked' : 'Not tracked'), on ? (j.stage === 'applied' ? 'We remind you here to follow up' + (when ? ' on ' + short(when) : '') + '.' : j.interview_at ? 'We remind you here of the interview and the thank-you note.' : 'Add the date, and we remind you here of the interview.') : 'We don\u2019t remind you about this one.');
-      b.append(p, go_(on ? 'Stop tracking' : 'Start tracking', function () { track(store.get(j.id) || j, !on); }, 'track')); b.lastChild.className = 'g-btn pn-plain'; return b;
+      p.append(el('b', '', on ? 'Reminder on' : 'Reminder off'), on ? (j.stage === 'applied' ? 'We remind you here to follow up' + (when ? ' on ' + short(when) : '') + '.' : j.interview_at ? 'We remind you here of the interview and the thank-you note.' : 'Add the date, and we remind you here of the interview.') : 'We don\u2019t remind you about this one.');
+      b.append(p, go_(on ? 'Turn off' : 'Turn on', function () { track(store.get(j.id) || j, !on); }, 'track')); b.lastChild.className = 'g-btn pn-plain'; if (live_(j)) { var l = el('p', 'pn-track__live'); l.append(el('b', '', 'Live tracked'), 'We read the company\u2019s replies and move this card for you.'); b.prepend(l); } return b;
     }
     function dueWords(j, d, brief) {
       if (brief && d.kind === 'interview' && j.stage === 'interview') return d.days ? 'Tomorrow' : 'Today';
@@ -177,7 +179,7 @@
     function actFor(j) { var k = doFor(j); return j.stage === 'saved' ? { words: k[1], press: function () { openPanel(j.id); } } : null; }      // open: the whole card opens the job, with "Any news?" inside. A second button for that would only be in the way
     function cardOf(j) {
       var d = dueOf(j), late = d && d.kind !== 'interview', z = { id: j.id, title: titleOf(j), company: j.title ? j.company : '', href: panelHash(j.id), open: function () { openPanel(j.id); }, step: -1, act: actFor(j), at: place(j, d) };
-      if (trackable(j)) { var on_ = tracked(j); z.track = [on_ ? 'Tracked' : 'Not tracked', on_]; if (!on_) z.start = { words: 'Start tracking', press: function () { track(store.get(j.id) || j, true); } }; }
+      if (trackable(j)) { var on_ = tracked(j); z.live = live_(j); z.track = [z.live ? 'Live tracked' : on_ ? 'Reminder on' : 'Reminder off', on_ || z.live]; if (!on_ && !z.live) z.start = { words: 'Remind me', press: function () { track(store.get(j.id) || j, true); } }; }
       if (asked(j)) { z.col = 'needs'; z.reply = true; z.line = 'They asked a question'; z.tag = 'wait'; z.small = ''; z.act = { words: 'I answered', main: true, press: function () { answered(j); } }; z.no = failed(j); return z; }
       z.col = late ? 'needs' : j.stage === 'applied' ? 'sent' : j.stage === 'saved' ? 'saved' : 'talk';
       if (late) { z.line = dueWords(j, d); z.tag = 'wait'; z.due = true; z.act = { words: 'Write it', main: true, press: function () { openMails(j.id); } }; }
