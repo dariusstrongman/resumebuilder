@@ -3,25 +3,12 @@
                                                a plain card with an Open PDF button, never a redrawn copy in another style.
    ATSPaper.wait(host, { text, file, say })    the person's own resume on paper with a light moving down it. Only CSS moves, so it keeps moving
                                                while the page is busy. .say(words) changes the one line of text; .stop() ends the movement.
-   pdf.js is the copy the upload already uses, loaded only when a page is drawn. A page that takes no outside script (order.html) sets
-   window.ATSPaperBase to the same version kept in this repo. */
+   pdf.js is the copy the upload already uses (file-reader.js), loaded only when a page is drawn. A page that takes no outside script
+   (order.html) sets window.ATSPaperBase, and then only that copy is used. */
 (function (root) {
-  var BASE = root.ATSPaperBase || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', loading, number = 0;
+  var number = 0;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function reader() {
-    if (root.pdfjsLib) return Promise.resolve(ready());
-    loading = loading || new Promise(function (resolve, reject) {
-      var s = el('script'); s.src = BASE + 'pdf.min.js';
-      s.onload = function () { root.pdfjsLib ? resolve() : reject(new Error('no reader')); };
-      s.onerror = function () { loading = null; s.remove(); reject(new Error('no reader')); };
-      document.head.append(s);
-    });
-    return loading.then(ready);
-  }
-  function ready() {
-    var o = root.pdfjsLib.GlobalWorkerOptions; if (!o.workerSrc) o.workerSrc = BASE + 'pdf.worker.min.js';
-    return root.pdfjsLib;
-  }
+  function reader() { return root.ATSReader ? root.ATSReader.pdfLib() : import('/assets/file-reader.js?v=1231read').then(function () { return root.ATSReader.pdfLib(); }); }
   function bytes(base64) { var b = atob(base64), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function limit(promise, ms) { return Promise.race([promise, new Promise(function (_, no) { setTimeout(function () { no(new Error('too slow')); }, ms); })]); }
 
@@ -104,7 +91,7 @@
     light.append(el('i'), el('i'), el('i')); light.setAttribute('aria-hidden', 'true');
     frame.append(sheet, light); box.append(frame); host.replaceChildren(box); host.dataset.paper = 'wait';
     // an uploaded PDF is shown as it is, as soon as it is drawn; the words stand there until then
-    if (o.file && /\.pdf$/i.test(o.file.name || '')) o.file.arrayBuffer().then(function (b) { return draw(new Uint8Array(b), Math.min(816, sheet.clientWidth || 640)); }).then(function (c) {
+    if (o.file && /\.pdf$/i.test(o.file.name || '')) (root.ATSReader ? root.ATSReader.bytes(o.file) : o.file.arrayBuffer()).then(function (b) { return draw(new Uint8Array(b), Math.min(816, sheet.clientWidth || 640)); }).then(function (c) {
       if (host.__paperTurn !== turn || !sheet.isConnected) return;
       c[0].setAttribute('aria-hidden', 'true'); sheet.replaceWith(c[0]); sheet = c[0];
     }).catch(function () {});

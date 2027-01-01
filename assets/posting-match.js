@@ -1278,26 +1278,26 @@
       if (!f) return;
       clearNeeds();
       var no = function (m) { file = null; if (!root.ATSNeed) { fileSay.textContent = m; return; } fileSay.textContent = ''; root.ATSNeed.say($('jmPick'), m, { filled: function () { return cv.value.trim().length >= 50; } }); };
-      if (/\.doc$/i.test(f.name)) return no('Save this Word file as .docx or PDF.');
-      if (!/\.(pdf|docx)$/i.test(f.name)) return no('Please choose a PDF or Word file.');
-      if (f.size > 5 * 1024 * 1024) return no('That file is over 5 MB.');
+      // why the file could not be read (words: file-reader.js), with the way to the box
+      var failed = function (e) {
+        var r = root.ATSReader, w = r ? r.known(e) : { title: 'The file reader did not load.', line: 'Check your connection, or paste the text.' }, b = document.createElement('button');
+        if (r) r.report(w, f, 'match');
+        no(w.title + ' ' + w.line);
+        b.type = 'button'; b.textContent = 'Paste text instead'; b.addEventListener('click', function () { clearNeeds(); fileSay.textContent = ''; cv.focus(); });
+        var line = root.ATSNeed ? $('jmPick').previousElementSibling : fileSay;
+        line.insertBefore(b, line.querySelector('.need__x'));
+      };
       fileSay.textContent = 'Reading ' + f.name + '…';
       try {
-        // The Tailor page's own reader. Pages without app.js get the two small helpers it calls.
-        root.extractTextFromFile = root.extractTextFromFile || function (d) {
-          return d.arrayBuffer().then(function (b) { return root.mammoth.extractRawText({ arrayBuffer: b }); }).then(function (x) { return x.value; });
-        };
-        root.looksLikeBrokenExtraction = root.looksLikeBrokenExtraction || function () { return false; };
-        var got = await (await import('/assets/tailor-resume-file.js?v=20261224u')).readResume(f);
+        var got = await (await import('/assets/tailor-resume-file.js?v=1231read')).readResume(f);
         if (id !== readId) return;
         var text = (got.display || got.text || '').trim();
-        if (text.length < 50) return no('This file has no readable text. It may be a scan. Paste the text instead.');
         cv.value = text.slice(0, 50000);
         file = f;
         fileSay.textContent = f.name + ' added.';
         hide();
       } catch (e) {
-        if (id === readId) no('We could not read that file. Paste the text instead.');
+        if (id === readId) failed(e);
       }
     }
 

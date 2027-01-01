@@ -3,6 +3,9 @@
    and offer a check. No codes on screen: the reference goes into the support mail's subject.
    ATSFail.read(error, { run, what })  -> { cause, title, line, act, ref }     run: a code or Pro order (a credit may be involved)
    ATSFail.show(host, info, acts, { slim, focus, close })   acts: { retry, signin, paste, check, reset, upload }
+   error.file (file-reader.js) or { file: true }: a file could not be read. It always says what is wrong with the file and offers the paste box,
+   never "try again in a minute" (12-31: every reader message had fallen through to that one).
+   The same failure shown again changes nothing on the page: no flash, no jump.
    A failure stays until it is solved or closed: every one has a close button, unless it is the whole page (close: false). */
 (function (root) {
   var SAFE = 'Your resume and choices are still here.';
@@ -22,7 +25,9 @@
     function is(re) { return re.test(t); }
     // "Nothing was sent" is said only when that is known: the order stopped before it left (12-29)
     var offline = root.navigator && navigator.onLine === false;
-    if (before || is(/^you are offline/i)) info = { cause: 'offline', title: 'You’re offline.', line: 'Nothing was sent. ' + SAFE + ' Connect and try again.' };
+    if (error && error.file && error.title) info = { cause: 'file', title: error.title, line: error.line, act: 'paste' };
+    else if (o.free && (name === 'SyntaxError' || is(/grading failed|grader (?:response|answer)/i))) info = { cause: 'down', title: 'We couldn’t finish your grade.', line: SAFE + ' Try again in a minute.', act: 'retry' };
+    else if (before || is(/^you are offline/i)) info = { cause: 'offline', title: 'You’re offline.', line: 'Nothing was sent. ' + SAFE + ' Connect and try again.' };
     else if (o.unknown || offline && run && (name === 'TypeError' || name === 'TimeoutError' || name === 'AbortError') || is(/could not confirm whether your resume finished/i)) info = { cause: 'unknown', title: 'We couldn’t confirm this one.', line: 'It may still finish and arrive by email. Please don’t order again yet.', act: 'check' };
     else if (is(/sign in again|must be signed in|sign in to|401/i)) info = { cause: 'signin', title: 'Your sign-in has expired.', line: 'Sign in again to use your account. ' + (run ? 'No credit was used. ' : '') + 'Your resume stays here.', act: 'signin' };
     else if (is(/network has used today|used up for everyone|very busy today/i)) info = { cause: 'limit', title: is(/very busy/i) ? 'Grading is very busy today.' : is(/network/i) ? 'This network used today’s free grades.' : 'Today’s free grades are used up.', line: is(/very busy/i) ? 'Please come back tomorrow, or have your resume tailored for $1.' : 'Sign in to get your own, or come back tomorrow.', act: is(/very busy/i) ? 'tailor' : 'signin' };
@@ -32,10 +37,11 @@
     else if (is(/no uses remaining|no uses left/i)) info = { cause: 'limit', title: 'This code has no uses left.', line: 'Remove it to pay $1, or use another code. ' + SAFE };
     else if (is(/looks like a job posting|holds? a job posting/i)) info = { cause: 'posting', title: 'That looks like a job posting.', line: o.free ? 'Paste or upload your resume instead.' : 'Put your resume in the resume box. The posting goes in the box beside it.' };
     else if (is(/does not look like a resume/i)) info = { cause: 'posting', title: 'That doesn’t look like a resume.', line: 'Paste or upload the whole resume: name, jobs, dates and education.' };
-    else if (is(/scanned|image-based|read (?:enough text|that file|this PDF|this Word|your file)|text-based|could not (?:parse|extract)|Canva/i)) info = { cause: 'file', title: 'We couldn’t read that file.', line: 'It may be a scan or a picture. Paste the text instead, or try a Word file.', act: 'paste' };
-    else if (is(/over 5 ?MB/i)) info = { cause: 'file', title: 'That file is over 5 MB.', line: 'Choose a smaller one, or paste the text.', act: 'paste' };
-    else if (is(/as \.docx|\.doc format|PDF or Word|Unsupported file/i)) info = { cause: 'file', title: 'We need a PDF or a Word .docx.', line: 'Save it as one of those, or paste the text.', act: 'paste' };
-    else if (is(/reader (?:did not|not) load|reader unavailable/i)) info = { cause: 'file', title: 'The file reader didn’t load.', line: 'Check your connection, or paste the text instead.', act: 'paste' };
+    else if (is(/scanned|image-based|read (?:enough text|(?:that|this|the|your) (?:PDF|Word|file))|this Word file could not|text-based|could not (?:parse|extract)|Canva/i)) info = { cause: 'file', title: 'We couldn’t read that file.', line: 'It may be a scan or a picture. Paste the text instead, or try a Word file.', act: 'paste' };
+    else if (is(/over 5 ?MB|file is too large/i)) info = { cause: 'file', title: 'That file is over 5 MB.', line: 'Choose a smaller one, or paste the text.', act: 'paste' };
+    else if (is(/as \.docx|\.doc format|PDF or Word|(?:as|a) PDF|Unsupported file/i)) info = { cause: 'file', title: 'We need a PDF or a Word .docx.', line: 'Save it as one of those, or paste the text.', act: 'paste' };
+    else if (is(/(?:reader|library) (?:did not|not) load|reader unavailable/i)) info = { cause: 'file', title: 'The file reader didn’t load.', line: 'Check your connection, or paste the text instead.', act: 'paste' };
+    else if (o.file) info = { cause: 'file', title: 'We couldn’t read that file.', line: 'Paste the text instead, or try another copy.', act: 'paste' };
     else if (is(/over 50,000|too long/i)) info = { cause: 'long', title: 'That text is too long.', line: 'Keep the resume under 50,000 characters and try again.' };
     else if (is(/over 20,000/i)) info = { cause: 'long', title: 'That posting is too long.', line: 'Paste the main part: title, duties and requirements.' };
     else if (is(/posting text itself|link/i) && is(/posting/i)) info = { cause: 'need', title: 'We need the words, not the link.', line: 'Copy the job posting’s text and paste it in the box.' };
@@ -58,7 +64,11 @@
   function support(info) { return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Help with my resume (ref ' + info.ref + ')'); }
   function show(host, info, acts, o) {
     acts = acts || {}; o = o || {};
-    if (!info) { host.hidden = true; host.replaceChildren(); host.removeAttribute('data-cause'); return; }
+    if (!info) { host.hidden = true; host.replaceChildren(); host.removeAttribute('data-cause'); host._shown = ''; return; }
+    host._acts = acts;
+    var same = [info.cause, info.title, info.line, info.act, !!o.slim, Object.keys(acts).filter(function (k) { return acts[k]; })].join('|');
+    if (!host.hidden && host._shown === same && host.firstChild) { [].forEach.call(host.querySelectorAll('button'), function (b) { b.disabled = false; }); return; }
+    host._shown = same;
     host.classList.add('fail'); host.classList.toggle('fail--slim', !!o.slim); host.setAttribute('role', 'alert'); host.tabIndex = -1; host.dataset.fail = ''; host.dataset.cause = info.cause;
     var icon = el('span', 'fail__icon', '!'), title = el('p', 'fail__title', info.title), line = el('p', 'fail__line', info.line), row = el('span', 'fail__acts');
     icon.setAttribute('aria-hidden', 'true');
@@ -66,7 +76,7 @@
       var run = acts[name], link = name === 'signin' && !run ? '/login.html?next=' + encodeURIComponent(location.pathname + location.search) : name === 'tailor' && !run ? '/tailor/' : '';
       if (!run && !link) return;
       var b = el(link ? 'a' : 'button', 'fail__btn', LABEL[name]);
-      if (link) b.href = link; else { b.type = 'button'; b.onclick = function () { if (b.disabled) return; b.disabled = true; run(b); }; }
+      if (link) b.href = link; else { b.type = 'button'; b.onclick = function () { if (b.disabled) return; b.disabled = true; host._acts[name](b); }; }
       if (o.slim) line.append(' ', b); else row.append(b);
     }
     if (info.act && !(o.slim && info.act === 'retry')) add(info.act);   // a form's own button is its Try again
