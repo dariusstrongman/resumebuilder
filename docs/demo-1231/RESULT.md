@@ -53,7 +53,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 2. **Keep the original file of a resume?** Recommended: not yet, only its words (`original-file.md`).
 3. **The offer "10 resumes for $5" in the top bar** is now quiet, and hidden on Jobs and Plan. Calmer, and it may sell less.
 4. **Ask a free person "Did you apply?"** The question exists but shows only with the list, which is part of Pro.
-5. **The password email** still has the old black and green look and hard-to-read small print. Not changed.
+5. **The password email:** done. The live one already had the new look; the old copy in the demo is replaced.
 6. **The first job opens by itself and uses 1 of 3.** Decided, but the critic felt it was taken from them. "Opened for you" could help.
 
 ## Before any of it goes live

@@ -8,7 +8,7 @@ Open the demo, press **Their emails** in the strip at the bottom. Three emails, 
 | Reset your ATSHack password | The template in `email-templates/reset-password.html`, exactly as it is there. |
 
 ## Worth a look
-- The reset email still has the old look: black, lime button, no logo. It is the only one that does not match, and its small print is hard to read (contrast 3.1; 4.5 is the usual minimum). Shown as it is, not changed.
+- The reset email file here was an old copy. It is now the same text and look as the live one (navy and gold).
 - The order email has no dark version in this repository.
 - The welcome button opens /tailor/, the same place the dashboard's own Tailor links open.
 - Not shown, because their words are not in this repository: confirm your address, receipts, and emailed codes. They are named on the page, not made up.
