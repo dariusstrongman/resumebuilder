@@ -51,7 +51,7 @@ const files = (r) => ({ id: r.id, title: r.title, target_role: r.target_role, ta
 
 // ---- what the made-up companies ask. The first one asks what we cannot know, the next ones only what is new
 const START = { ask: 'When could you start?', kind: 'text', options: ['Right away', 'In two weeks', 'In a month'], group: 'company', input: 'tap' }, WHY = { ask: 'Why do you want to work with us?', kind: 'long', options: [], max: 600, aboutUs: true, group: 'words', input: 'long' };
-Object.assign(KINDS, { demoFirst: { asks: [PERMIT, SPONSOR, START], agrees: [TRUE] }, demoWhy: { asks: [WHY], agrees: [TRUE] }, demoCode: { asks: [], agrees: [], end: { ...KINDS.emailed.end, codeSentTo: 'sample.person@example.com', codeFrom: 'no-reply@mail.example.com' } } });
+Object.assign(KINDS, { demoFirst: { asks: [PERMIT, SPONSOR, START], agrees: [TRUE] }, demoWhy: { asks: [PERMIT, SPONSOR, WHY], agrees: [TRUE] }, demoCode: { asks: [], agrees: [], end: { ...KINDS.emailed.end, codeSentTo: 'sample.person@example.com', codeFrom: 'no-reply@mail.example.com' } } });
 const ASKING = ['demoFirst', 'plain', 'demoWhy', 'plain', 'demoCode', 'plain'];
 // ---- the original file of their own resume, in memory only: it is there as long as its row is (docs/demo-1231/original-file.md)
 let original = null; const holds = (id, when) => !!original && (w.t.own_resumes || []).some((r) => r.user_id === me && r.id === original.id && r.added_at === original.at) && (!id || original.id === id && original.at === when);
