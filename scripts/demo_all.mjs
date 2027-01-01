@@ -150,7 +150,7 @@ async function page(path, q) {
   if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the month'}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
   return null;
 }
-w = {}; w = await world({ ...fresh(), port: PORT, columns: true, mail: true, readers: true, inject: GUARD, ids: randomUUID, order, page, api: null,
+w = {}; w = await world({ ...fresh(), port: PORT, columns: true, mail: true, inject: GUARD, ids: randomUUID, order, page, api: null,
   apply: async (...a) => (w.user.app_metadata.apply ? stub.answer(...a) : { status: 403, body: { ok: false } }), feed: (b) => oneByOne(() => feed(b)) });
 w.api = (...a) => api.answer(...a); setInterval(() => { w.log.length = 0; if (w.asked) w.asked.length = 0; stub.log.length = 0; api.log.length = 0; }, 5000);
 console.log('ready ' + ORIGIN + '/ pid ' + process.pid);
