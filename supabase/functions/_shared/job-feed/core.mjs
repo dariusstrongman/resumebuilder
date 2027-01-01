@@ -88,6 +88,11 @@ const row = (j, score, extra) => ({ id: j.id, title: readable(j.title), company:
 export const wentOut = (row) => row.status !== 'saved' && !(row.status === 'applied' && row.saved === true);
 /** Which kind each title is, remembered for the last few searches: 20,000 titles are sorted once and not with every page. */
 const KINDS = new Map(), kindsOf = (types) => { const k = JSON.stringify(types); let m = KINDS.get(k); KINDS.delete(k); KINDS.set(k, m ||= new Map()); if (KINDS.size > 8) KINDS.delete(KINDS.keys().next().value); if (m.size > 60000) m.clear(); return m; };
+/** One resume against a posting that is not in the list (server/job-feed/score_text.mjs): the same count, the same day and the same search of theirs as in answer() below. */
+export function against(check, j, r, who) {
+  const looks = who.prefs && who.prefs.title ? find(who.prefs.title, {}) : null, since = Math.floor((Date.parse(who.loaded_at) || Date.now()) / 86400000) * 86400000, job = looks ? { ...j, want: wanted(typeOf(looks, j.title), j) } : j;
+  return whole(check, job, r, personOf(r.text, new Date(since))).pct;
+}
 /** A title as a tag: "Junior AI engineer". */
 const shown = (t) => { const x = t.replace(/\b(ai|it|hr|rn|lpn|cna|hvac|cdl|ux|ui|qa|ml|rbt|emt|seo)\b/g, (y) => y.toUpperCase()); return x.charAt(0).toUpperCase() + x.slice(1); };
 export async function answer(ctx, user, body) {
