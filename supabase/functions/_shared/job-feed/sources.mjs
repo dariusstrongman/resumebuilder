@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { belongs, family } from './family.mjs';
 import { apart } from './say.mjs';
 import { TOWNS } from './towns.mjs';
+import { payIn } from './pay_text.mjs';
 
 export const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v.toLowerCase(), k]));
@@ -138,6 +139,8 @@ export function fromStapply(x, { towns, read, known, before = () => null, now = 
   if (x.deadline && +new Date(x.deadline) < now) return null;
   let unit = UNIT[str(x.salary_period).toUpperCase()] || null, min = +x.salary_min || null, max = +x.salary_max || null; const ok = (v) => v === null || (v >= FAIR[unit][0] && v <= FAIR[unit][1]);
   if (!unit || (x.salary_currency && x.salary_currency !== 'USD') || (!min && !max) || !ok(min) || !ok(max)) unit = min = max = null;
+  // no pay in the field: many companies write it in the posting. Their own number, so it counts as listed; only what is certain is read
+  if (!unit && (!x.salary_currency || x.salary_currency === 'USD')) { const said = payIn(x.body); if (said) ({ min, max, unit } = said); }
   if (min && max && min > max) [min, max] = [max, min];
   const needs = old ? old.needs : needsOf(linesOf(x.body, read), read, known, fam, title), posting = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim().slice(0, 15000), j = { title, company, city: at.city, state: at.state, lat: at.lat, lon: at.lon, remote, pay_min: min, pay_max: max, pay_unit: unit, family: fam, ...facts(title, posting, x.employment_type), system: str(x.ats_type), url, posted, needs, posting, firm: firm(company) };
   const spot = at.city + '|' + at.state, same = squeeze(String(x.body || '').slice(0, 1500));

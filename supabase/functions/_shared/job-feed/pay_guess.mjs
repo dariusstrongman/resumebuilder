@@ -2,10 +2,12 @@
 //   build(rows) -> a small table, made once a day with the list.   guess(table, job) -> { lo, hi, unit, area, place, n } or null
 // A group is: kind of work (the words of the title) x level x area (around a large city, then the state, then the US). The estimate is the middle half of what
 // the group lists. Too few jobs, too few companies, or pay that differs too much: no estimate, and the page keeps saying "Not listed".
+// Every pay is first put on one US level, place by place (placeOf), so a small town learns from everywhere without being priced like a large city.
+// Tested on hidden companies and left out (1-1): a number for each occupation in each place, groups by federal occupation, and the federal wage levels themselves (today's listings are within 1 percent of May 2025, and closer to the pay of hidden jobs).
 // It is OURS, never the company's: it lives in its own field (est), and pay_min, pay_max, pay_unit stay empty. Nothing that filters, sorts, matches, applies or writes reads est.
 import { levelOf } from './level.mjs';
 
-export const RULE = { jobs: 10, firms: 5, wide: 1.5, near: .7, keep: .65, split: .3, aim: .76, least: .67, miles: 45 };
+export const RULE = { jobs: 10, firms: 5, wide: 1.55, near: .74, keep: .65, split: .3, aim: .81, least: .7, last: .75, lastAim: .82, own: 1.6, ownKeep: .85, miles: 45 };
 const YEAR = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
 // what nobody earns in a full year of work in the US: a wrong unit, a sign-on bonus or a typing mistake
 const LOW = 15080, HIGH = 600000;
@@ -66,6 +68,11 @@ const fieldsOf = (title) => { const t = String(title || '').toLowerCase().normal
 export const fieldOf = (title) => fieldsOf(title)[0] || null;
 /** The wide kinds, the closest first: the field with the job's own noun ("purchasing ... specialist"), then the field; a title can stand in two ("data center technician"). # marks them */
 export function widerOf(title, family, place) { const p = wordsOf(title, place)[0] || [], last = p[p.length - 1], f = fieldsOf(title); return [...(last ? f.map((x) => '#' + x + '/' + last) : []), ...f.map((x) => '#' + x)]; }
+/** Step 3, the widest groups: the same words and field again, then everybody in a data center, then the job's own noun in any field ("director jobs", marked ^). Nouns that name no work do not count */
+const BUILDING = /\bdata ?cent(er|re)s?\b/i, EMPTY = new Set('member associate specialist representative leader lead expert professional worker helper staff person ambassador coordinator champion innovator partner crew trainee generalist assistant officer agent operations services service support program team'.split(' '));
+export function lastOf(title, family, place) { const p = wordsOf(title, place)[0] || [], noun = p[p.length - 1], dc = BUILDING.test(title); return [...kindsOf(title, family, place), ...widerOf(title, family, place), ...(dc ? ['^data center'] : []), ...(noun && noun.length > 3 && !EMPTY.has(noun) ? ['^' + noun] : [])]; }
+// close levels together, when one level alone has too few jobs: everybody who is led, everybody who leads
+const about = (rank) => (rank === '0' ? '0' : 'jws'.includes(rank) ? 'staff' : 'boss');
 /** j junior, w worker, s senior or lead, 0 intern; then the levels of level.mjs: 3 runs a place, 4 many, 5 the top */
 export function rankOf(title) { const l = levelOf(title); return /\b(junior|jr|entry[- ]level|new grad\w*)\b/i.test(title) ? 'j' : l === null || l === 1 ? 'w' : l === 2 ? 's' : String(l); }
 /** The listed pay as one number a year, or null when it cannot be right */
@@ -74,30 +81,39 @@ export function yearly(j) {
   const y = (a && b ? (a + b) / 2 : a || b) * k; return y >= LOW && y <= HIGH ? y : null;
 }
 const miles = (a, b) => 69 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180));
-/** The large cities of the list itself: the one with the most jobs first, and none inside another's reach */
-export function hubsOf(cities, most = 150) {
-  const out = []; for (const c of [...cities].sort((a, b) => b.n - a.n)) { if (out.length >= most) break; if (c.lat == null) continue; if (!out.some((h) => miles(h, c) < RULE.miles * 1.3)) out.push({ name: c.name, state: c.state, lat: c.lat, lon: c.lon }); } return out;
+/** Where a job is, for pay: { key, metro, state, r } from the wage table (server/job-feed/wages.json): the nearest metro (a larger one reaches farther), else the country parts of its state. Remote or unknown: the US */
+const spots = new WeakMap();
+export function spotOf(wages, j) {
+  if (!wages || j.remote || !j.state) return null; let seen = spots.get(wages); if (!seen) spots.set(wages, seen = new Map()); const key = j.state + (j.lat ?? '') + ',' + (j.lon ?? ''); if (seen.has(key)) return seen.get(key);
+  let best = null, d = 1; if (j.lat != null) for (const m of wages.metros) { const far = m[2] >= 1000 ? 42 : m[2] >= 250 ? 32 : 24; for (const [lat, lon] of m[3]) { if (Math.abs(lat - j.lat) > .8) continue; const x = miles({ lat, lon }, j) / far; if (x < d) { best = m; d = x; } } }
+  const spot = best ? { key: '@' + best[0] + ', ' + best[1], metro: best[0], state: j.state, size: best[2], r: best[4] } : j.lat != null && wages.rural[j.state] ? { key: '~' + j.state, state: j.state, size: 0, r: wages.rural[j.state] } : wages.states[j.state] ? { key: '=' + j.state, state: j.state, r: wages.states[j.state] } : null; seen.set(key, spot); return spot;
 }
-export function hubOf(hubs, j) { if (j.lat == null || j.remote) return null; let best = null, d = RULE.miles; for (const h of hubs) { if (Math.abs(h.lat - j.lat) > 1) continue; const m = miles(h, j); if (m <= d) { best = h; d = m; } } return best; }
+/** What the same work pays there against the whole US: 1.17 in New York, .83 in Abilene. The federal survey's number for the place, corrected by our own listings there (table.place). One number a place did better on hidden companies than a number for each occupation (1-1) */
+const placeOf = (table, j) => { const s = spotOf(table.wages, j); return s ? s.r / 100 * (table.place?.[s.key] || 1) : table.place?.remote || 1; };
 const q = (v, p) => { const i = (v.length - 1) * p, a = Math.floor(i); return v[a] + ((v[a + 1] ?? v[a]) - v[a]) * (i - a); };
-const areasOf = (hubs, j) => { const h = hubOf(hubs, j); return [h && '@' + h.name + ', ' + h.state, !j.remote && j.state ? j.state : null, 'US'].filter(Boolean); };
+const areasOf = (wages, j) => { const s = spotOf(wages, j); return [s?.metro ? s.key : null, !j.remote && j.state ? j.state : null, 'US'].filter(Boolean); };
 
-// The same job pays less in Mississippi than in Washington: when only the whole US has enough jobs, the range is moved by what the person's state pays against the US
+/** Circumstances that move the pay of the same work: only what the title or the posting's own fields say */
+const tagsOf = (j) => { const t = String(j.title || '').toLowerCase(), o = []; if (j.kind === 'Part time' || /part[- ]?time/.test(t)) o.push('part'); if (/\b(prn|per ?diem|as needed|on[- ]?call)\b/.test(t)) o.push('prn'); if (/\btravel(ing|er)?\b/.test(t)) o.push('travel'); if (/\b(nights?|noc|overnight|3rd shift|third shift|graveyard)\b/.test(t) || /night/i.test(j.shift || '')) o.push('night'); if (/\bunion\b/.test(t) && !/credit union/.test(t)) o.push('union'); if (/\b(seasonal|temporary|temp)\b/.test(t)) o.push('season'); if (/\b(ii|2)\b/.test(t)) o.push('two'); if (/\b(iii|iv|3|4)\b/.test(t)) o.push('three'); if (/\bi\b/.test(t)) o.push('one'); if (/\bsupervisor\b/.test(t)) o.push('sup'); return o; };
+const extraOf = (table, j) => { let v = 1; if (table.extra) for (const k of tagsOf(j)) v *= table.extra[k] || 1; return v; };
 const middle = (v) => v.sort((a, b) => a - b)[v.length >> 1];
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
 /** The sort of work a check is counted by: the family, else the last word of the title ("engineer") */
 const sortOf = (j) => j.family || '.' + String((kindsOf(j.title, null, j.city).pop() || '').split(' ').pop());
 
 // Each job read once: [pay a year, level, its kinds (narrow), its kinds (wide), its areas]
-const prep = (rows, hubs) => rows.map((j) => { const y = yearly(j); return y === null ? null : { j, y, rank: rankOf(j.title), kinds: kindsOf(j.title, j.family, j.city), wide: widerOf(j.title, j.family, j.city), areas: areasOf(hubs, j), part: hash(j.firm) % 5 }; }).filter(Boolean);
+const prep = (rows, table) => rows.map((j) => { const real = yearly(j); if (real === null) return null; const rank = rankOf(j.title), here = placeOf(table, j) * extraOf(table, j); return { j, real, y: real / here, rank, kinds: kindsOf(j.title, j.family, j.city), wide: widerOf(j.title, j.family, j.city), last: lastOf(j.title, j.family, j.city), areas: areasOf(table.wages, j), part: hash(j.firm) % 5 }; }).filter(Boolean);
 /** The narrowest range that holds most of the group, no wider than twice its low end. null: even that misses too often */
-function window_(v, rule) {
-  let best = null; for (const r of [1.35, 1.5, 1.65, 1.8, 2]) { let n = 0, at = 0; for (let i = 0, k = 0; i < v.length; i++) { while (k < v.length && v[k] <= v[i] * r) k++; if (k - i > n) { n = k - i; at = i; } }
-    const lo = v[at], hi = Math.min(lo * r, v[at + n - 1]), near = v.filter((x) => x >= lo * .9 && x <= hi * 1.1).length / v.length; best = [lo, hi, near]; if (near >= rule.aim) return best; } return best[2] >= rule.least + (v.length < 25 ? .06 : 0) ? best : null;
+function window_(v, { aim, least }, wides = [1.35, 1.5, 1.65, 1.8, 2]) {
+  let best = null; for (const r of wides) { let n = 0, at = 0; for (let i = 0, k = 0; i < v.length; i++) { while (k < v.length && v[k] <= v[i] * r) k++; if (k - i > n) { n = k - i; at = i; } }
+    const lo = v[at], hi = Math.min(lo * r, v[at + n - 1]), near = v.filter((x) => x >= lo * .9 && x <= hi * 1.1).length / v.length; best = [lo, hi, near]; if (near >= aim) return best; } return best[2] >= least + (v.length < 25 ? .06 : 0) ? best : null;
 }
-function groupsOf(rows, hubs, rule) {
+function groupsOf(rows, rule) {
   const groups = new Map(), add = (k, rank, a, x) => { const key = k + '|' + rank + '|' + a; let g = groups.get(key); if (!g) groups.set(key, g = { f: new Map(), h: 0 }); let own = g.f.get(x.j.firm); if (!own) { g.f.set(x.j.firm, own = new Set()); g.h += YEAR[x.j.pay_unit] > 12 ? 1 : -1; } if (own.size < 6) own.add(Math.round(x.y / 100)); };      // a company with 500 openings at one pay says it once
   for (const x of rows) for (const a of x.areas) { for (const k of x.kinds) add(k, x.rank, a, x); for (const k of x.wide) add(k, x.rank, a, x); }
+  // step 3: as wide as it takes, up to three times the low end; the state and the US only
+  const far = new Map(), last = {}; for (const x of rows) for (const a of x.areas) if (a[0] !== '@') for (const k of x.last) for (const l of [x.rank, about(x.rank)]) { const key = k + '|' + l + '|' + a; let g = far.get(key); if (!g) far.set(key, g = { f: new Map(), h: 0 }); let own = g.f.get(x.j.firm); if (!own) { g.f.set(x.j.firm, own = new Set()); g.h += YEAR[x.j.pay_unit] > 12 ? 1 : -1; } if (own.size < 6) own.add(Math.round(x.y / 100)); }
+  for (const [key, g] of far) { if (g.f.size < rule.firms) continue; const v = [...g.f.values()].flatMap((s) => [...s]).sort((a, b) => a - b); if (v.length < rule.jobs) continue; const w = window_(v, { aim: rule.lastAim, least: rule.last }, [1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]); if (w) last[key] = [Math.round(w[0]), Math.round(w[1]), v.length, g.h >= 0 ? 1 : 0]; }
   const out = {}, wide = {}; for (const [key, g] of groups) {
     if (g.f.size < rule.firms) continue; const v = [...g.f.values()].flatMap((s) => [...s]).sort((a, b) => a - b); if (v.length < rule.jobs) continue; const hour = g.h >= 0 ? 1 : 0, us = key.endsWith('|US');
     const w = window_(v, rule); if (w || us) wide[key] = w ? [Math.round(w[0]), Math.round(w[1]), v.length, hour] : [0, 0, 0, hour]; if (key[0] === '#') continue;
@@ -106,46 +122,73 @@ function groupsOf(rows, hubs, rule) {
   // half of the companies pay it by the hour and half by the year: two sorts of job under one name (a day care teacher and a school teacher). No narrow range, in any area
   const two = new Set(); for (const [key, g] of groups) if (key.endsWith('|US') && Math.abs(g.h) < g.f.size * rule.split) two.add(key.slice(0, -3));
   for (const key in out) if (two.has(key.slice(0, key.lastIndexOf('|')))) out[key][2] = 0;
-  const by = {}; for (const { j, y, rank, kinds } of rows) { if (!j.state || j.remote) continue; for (const k of kinds) { const g = out[k + '|' + rank + '|US']; if (!g || !g[2]) continue; const s = by[j.state] ||= {}; (s[j.firm] ||= []).push(y / ((g[0] + g[1]) * 50)); break; } }
-  const state = {}; for (const s in by) { const v = Object.values(by[s]).map(middle); if (v.length >= 20) state[s] = Math.round(middle(v) * 100) / 100; }
-  return { hubs, groups: out, wide, state, off: [], offWide: [] };
+  return { groups: out, wide, last, off: [], offWide: [], offLast: [] };
 }
-/** rows: open jobs with listed pay { title, firm, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family }; cities: [{ name, state, lat, lon, n }] of the whole list.
+// The same company, the same title and level: what it pays for that job elsewhere, moved half the way to this place (many companies pay one rate everywhere). Hidden places fit 93 times in 100 (1-1)
+const ownKey = (firm, title, city, rank) => { const k = kindsOf(title, null, city)[0]; if (!k || !firm || firm.length < 3) return null; const t = firm + '|' + k + '|' + rank; return hash(t).toString(36) + hash('#' + t).toString(36); };
+function ownOf(list, base, rule) {      // null: one listing says nothing when it is wrong, and pay that differs too much is no answer
+  const at = new Map(); for (const x of list) at.set(x.j.city + x.j.state, x.real / halfway(base, x.j)); const v = [...at.values()].sort((a, b) => a - b), lo = v[Math.floor((v.length - 1) * .15)] * .95, hi = v[Math.ceil((v.length - 1) * .85)] * 1.05; return hi > lo * rule.own ? null : [Math.round(lo / 100), Math.round(hi / 100), v.length, YEAR[list[0].j.pay_unit] > 12 ? 1 : 0];
+}
+const halfway = (table, j) => Math.sqrt(placeOf(table, j));
+function ownTable(all, base, rule) {
+  const by = new Map(); for (const x of all) { const k = ownKey(x.j.firm, x.j.title, x.j.city, x.rank); if (k) (by.get(k) || by.set(k, []).get(k)).push(x); } const own = {}, seen = [0, 0];
+  for (const [k, l] of by) { const g = ownOf(l, base, rule); if (g) own[k] = g; let n = 0; for (const x of l) { if (n++ > 2) break; const rest = l.filter((z) => z.j.city + z.j.state !== x.j.city + x.j.state), o = rest.length ? ownOf(rest, base, rule) : null; if (!o) continue; const by_ = halfway(base, x.j) * 100; seen[0]++; seen[1] += x.real >= o[0] * by_ * .9 && x.real <= o[1] * by_ * 1.1 ? 1 : 0; } }
+  return { own: seen[0] >= 200 && seen[1] / seen[0] >= rule.ownKeep ? own : {}, seen };
+}
+/** rows: open jobs with listed pay { title, firm, city, state, lat, lon, remote, pay_min, pay_max, pay_unit, family }; wages: server/job-feed/wages.json.
  *  It tests itself: every fifth of the companies is hidden once. Work whose real pay falls outside the narrow range too often gets the wide one; outside the wide one too often, nothing that day. */
-export function build(rows, cities, rule = RULE) {
-  const hubs = hubsOf(cities), all = prep(rows, hubs), table = groupsOf(all, hubs, rule), firms = {}, parts = [0, 1, 2, 3, 4].map((f) => groupsOf(all.filter((x) => x.part !== f), hubs, rule)), some = all.filter((x) => (firms[x.j.firm] = (firms[x.j.firm] || 0) + 1) <= 3);
-  const good = (x, g) => { const k = YEAR[g.unit]; return x.y >= g.lo * k * .9 && x.y <= g.hi * k * 1.1 ? 1 : 0; }, tally = (one, name) => { const m = {}; for (const x of some) { const g = one(parts[x.part], x.j); if (!g) continue; const s = m[name(g, x.j)] ||= [0, 0]; s[0]++; s[1] += good(x, g); } return m; }, weak = (m, n, least) => Object.keys(m).filter((k) => m[k][0] >= n && m[k][1] / m[k][0] < least).sort();
+export function build(all_, wages, rule = RULE) {
+  const once = new Set(), rows = all_.filter((j) => { const k = [j.firm, j.title, j.city, j.state, j.pay_min, j.pay_max, j.pay_unit].join('|'); return !once.has(k) && once.add(k); });      // 500 openings of one job are one line
+  const base = { wages, place: null, extra: null }, first = prep(rows, base), rough = groupsOf(first, rule), off_ = [];      // what is left over against the middle of the same work in the US: first the place, then the circumstances
+  for (const x of first) for (const k of x.kinds) { const g = rough.groups[k + '|' + x.rank + '|US']; if (g && g[2]) { off_.push([x, Math.log(x.y / ((g[0] + g[1]) * 50))]); break; } }
+  const gather = (name, half, least) => { const m = {}; for (const [x, e] of off_) for (const k of name(x.j)) ((m[k] ||= {})[x.j.firm] ||= []).push(e); return Object.fromEntries(Object.entries(m).map(([k, f]) => { const v = Object.values(f).map(middle); return [k, v.length < least ? 1 : Math.round(Math.exp(middle(v) * v.length / (v.length + half)) * 1000) / 1000]; }).filter(([, v]) => Math.abs(v - 1) > .005)); };
+  base.place = gather((j) => { const s = spotOf(wages, j); return [s ? s.key : 'remote']; }, 25, 5); for (const o of off_) o[1] -= Math.log(base.place[spotOf(wages, o[0].j)?.key || 'remote'] || 1);
+  base.extra = gather(tagsOf, 30, 30);
+  const all = prep(rows, base), table = Object.assign(groupsOf(all, rule), base), firms = {}, parts = [0, 1, 2, 3, 4].map((f) => Object.assign(groupsOf(all.filter((x) => x.part !== f), rule), base)), some = all.filter((x) => (firms[x.j.firm] = (firms[x.j.firm] || 0) + 1) <= 3);
+  const good = (x, g) => { const k = YEAR[g.unit]; return x.real >= g.lo * k * .9 && x.real <= g.hi * k * 1.1 ? 1 : 0; }, tally = (one, name) => { const m = {}; for (const x of some) { const g = one(parts[x.part], x.j); if (!g) continue; const s = m[name(g, x.j)] ||= [0, 0]; s[0]++; s[1] += good(x, g); } return m; }, weak = (m, n, least) => Object.keys(m).filter((k) => m[k][0] >= n && m[k][1] / m[k][0] < least).sort();
   table.off = weak(tally(narrow, (g, j) => sortOf(j)), 15, rule.keep); for (const t of parts) t.off = table.off;
   for (let i = 0; i < 3; i++) { const more = weak(tally((t, j) => (narrow(t, j) ? null : broad(t, j)), (g, j) => g.kind + '|' + rankOf(j.title)), 12, rule.least).filter((k) => !table.offWide.includes(k)); if (!more.length) break; table.offWide.push(...more); for (const t of parts) t.offWide = table.offWide; }      // a kind that goes sends its jobs to the next one: looked at again
-  const both = tally(guess, (g) => g.step), sum = (s) => both[s] || [0, 0]; table.test = { asked: some.length, one: sum(1), two: sum(2), jobs: sum(1)[0] + sum(2)[0], good: sum(1)[1] + sum(2)[1] };
+  for (let i = 0; i < 4; i++) { const more = weak(tally((t, j) => (narrow(t, j) || broad(t, j) ? null : widest(t, j)), (g) => g.kind + '|' + g.level), 12, rule.last).filter((k) => !table.offLast.includes(k)); if (!more.length) break; table.offLast.push(...more); for (const t of parts) t.offLast = table.offLast; }
+  const mine = ownTable(all, base, rule); table.own = mine.own;
+  const both = tally(guess, (g) => g.step), sum = (s) => both[s] || [0, 0]; table.test = { own: mine.seen, asked: some.length, one: sum(1), two: sum(2), three: sum(3), jobs: sum(1)[0] + sum(2)[0] + sum(3)[0], good: sum(1)[1] + sum(2)[1] + sum(3)[1] };
   return table;
 }
 const step = (v, unit) => (unit === 'hour' ? (v < 60 ? 1 : 5) : v < 60000 ? 1000 : 5000), near = (v, unit) => { const s = step(v, unit); return Math.round(v / s) * s; };
 /** The same range in the other unit, for a list whose listed jobs show that one. Rounded from the exact numbers, never twice. */
-export function inUnit(g, unit) { const lo = near(g.at[0] / YEAR[unit], unit), hi = near(g.at[1] / YEAR[unit], unit); return { ...g, unit, lo, hi: hi > lo ? hi : lo + step(lo, unit) }; }
+export function inUnit(g, unit) {
+  if (g.step === 3) { const s = (v) => (unit === 'hour' ? (v < 20 ? 1 : 5) : v < 50000 ? 5000 : 10000), clean = (v) => Math.round(v / s(v)) * s(v), a = g.at[0] / YEAR[unit], lo = clean(a); let hi = clean(g.at[1] / YEAR[unit]); while (hi > lo * 3.1) hi -= s(hi); return { ...g, unit, lo, hi: hi > lo ? hi : lo + s(lo) }; }      // a wide range in clean numbers: $70k to $180k
+  const lo = near(g.at[0] / YEAR[unit], unit), hi = near(g.at[1] / YEAR[unit], unit); return { ...g, unit, lo, hi: hi > lo ? hi : lo + step(lo, unit) }; }
 // "data center" in a title says the building: what its people earn is not what the same words earn elsewhere (12-31: other groups fit hidden companies' pay less than half of the time). Only groups of data center jobs speak for it; a guard is a guard
 const elsewhere = (job) => { const own = /\bdata ?cent(er|re)s?\b/i.test(job.title) && job.family !== 'security-guard'; return (k) => own && !/datacenter|^#data center/.test(k); };
-const shown = (table, job, g, us, a, more) => { const by = a === 'US' && !job.remote ? table.state[job.state] || 1 : 1; return inUnit({ at: [g[0] * 100 * by, g[1] * 100 * by], area: a[0] === '@' ? 'metro' : a === 'US' ? 'us' : 'state', place: a[0] === '@' ? a.slice(1).split(',')[0] : a === 'US' ? '' : a, moved: by !== 1 ? job.state : '', jobs: g[2], ...more }, us[3] ? 'hour' : 'year'); };
+const shown = (table, job, g, us, a, more) => { const by = placeOf(table, job) * extraOf(table, job), s = spotOf(table.wages, job); const loose = s && s.key[0] === '~' ? 1.03 : 1; return inUnit({ at: [g[0] * 100 * by / loose, g[1] * 100 * by * loose], area: a[0] === '@' ? 'metro' : a === 'US' ? 'us' : 'state', place: a[0] === '@' ? a.slice(1).split(',')[0] : a === 'US' ? '' : a, moved: a === 'US' && s ? s : null, jobs: g[2], ...more }, us[3] ? 'hour' : 'year'); };
+// before all: the company's own pay for the same job
+function same(table, job) { const k = table.own && job.firm ? ownKey(job.firm, job.title, job.city, rankOf(job.title)) : null, g = k && Object.hasOwn(table.own, k) ? table.own[k] : null; if (!g) return null; const by = halfway(table, job) * 100; return inUnit({ at: [g[0] * by, g[1] * by], area: 'own', place: '', moved: null, jobs: g[2], step: 0, kind: 'own' }, g[3] ? 'hour' : 'year'); }
 // step 1: the middle half of much the same jobs
 function narrow(table, job) {
-  if (table.off.includes(sortOf(job))) return null; const rank = rankOf(job.title), areas = areasOf(table.hubs, job);
+  if (table.off.includes(sortOf(job))) return null; const rank = rankOf(job.title), areas = areasOf(table.wages, job);
   const not = elsewhere(job); for (const k of kindsOf(job.title, job.family, job.city)) if (!not(k)) for (const a of areas) { const g = table.groups[k + '|' + rank + '|' + a]; if (g && g[2]) return shown(table, job, g, table.groups[(job.family && job.family !== 'teacher' ? '~' + job.family : k) + '|' + rank + '|US'] || table.groups[k + '|' + rank + '|US'] || g, a, { step: 1, kind: k }); }
   return null;
 }
 // step 2: a wider range, from the same words first, then from the same field of work at the same level
 function broad(table, job) {
-  const rank = rankOf(job.title), areas = areasOf(table.hubs, job), not = elsewhere(job);
+  const rank = rankOf(job.title), areas = areasOf(table.wages, job), not = elsewhere(job);
   for (const k of [...kindsOf(job.title, job.family, job.city), ...widerOf(job.title, job.family, job.city)]) { if (not(k) || table.offWide.includes(k + '|' + rank)) continue; for (const a of areas) { const g = table.wide[k + '|' + rank + '|' + a]; if (g && g[2]) return shown(table, job, g, table.wide[k + '|' + rank + '|US'] || g, a, { step: 2, kind: k }); } }
   return null;
 }
+// step 3: the widest, when neither holds
+function widest(table, job) {
+  const rank = rankOf(job.title), areas = areasOf(table.wages, job).filter((a) => a[0] !== '@');
+  for (const k of lastOf(job.title, job.family, job.city)) for (const level of [rank, about(rank)]) { if (table.offLast.includes(k + '|' + level)) continue; for (const a of areas) { const g = table.last[k + '|' + level + '|' + a]; if (g) return shown(table, job, g, table.last[k + '|' + level + '|US'] || g, a, { step: 3, kind: k, level }); } }
+  return null;
+}
 /** job: { title, family, city, state, lat, lon, remote }. null: not enough jobs like it, or their pay differs too much even for a wide range. */
-export const guess = (table, job) => (!table || !table.groups ? null : narrow(table, job) || (table.wide ? broad(table, job) : null));
+export const guess = (table, job) => (!table || !table.groups || !table.wages ? null : same(table, job) || narrow(table, job) || (table.wide ? broad(table, job) : null) || (table.last ? widest(table, job) : null));
 /** For the jobs of one answer: what goes to the page for each job without listed pay, as { min, max, unit, from }, or undefined.
  *  around: the jobs of the same search. Where three or more of the same sort of work list their pay, the estimate speaks their unit, so nobody compares an hour with a year. */
 export function guesser(table, around = []) {
   const votes = {}; if (table) for (const j of around) if (j.pay_unit) (votes[sortOf(j)] ||= [0, 0])[YEAR[j.pay_unit] > 12 ? 0 : 1]++;
   return (j) => {
     if (!table || j.pay_unit) return undefined; let g = guess(table, j); if (!g) return undefined; const v = votes[sortOf(j)]; if (v && v[0] + v[1] >= 3 && v[0] !== v[1]) g = inUnit(g, v[0] > v[1] ? 'hour' : 'year');
-    return { min: g.lo, max: g.hi, unit: g.unit, of: g.kind[0] === '#' ? g.kind.slice(1).split('/')[0] + ' jobs' : undefined, from: g.area === 'metro' ? 'near ' + g.place : g.area === 'state' ? 'in ' + (NAMES[g.place] || g.place) : 'across the US' + (g.moved ? ', adjusted for ' + (NAMES[g.moved] || g.moved) : '') };
+    return { min: g.lo, max: g.hi, unit: g.unit, of: g.kind === 'own' ? 'this company\u2019s other listings' : /^[#^]/.test(g.kind) ? g.kind.slice(1).split('/')[0] + ' jobs' : undefined, from: g.area === 'own' ? 'for this job' : g.area === 'metro' ? 'near ' + g.place : g.area === 'state' ? 'in ' + (NAMES[g.place] || g.place) : 'across the US' + (g.moved ? ' and federal wage data, adjusted for ' + (g.moved.metro || (g.moved.key[0] === '~' ? 'smaller places in ' : '') + (NAMES[g.moved.state] || g.moved.state)) : '') + (g.step === 3 && fieldOf(j.title) === 'sales' ? '. It may include commission' : '') };
   };
 }
