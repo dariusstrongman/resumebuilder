@@ -109,6 +109,7 @@
     // a shared computer: resumes, drafts and results this tab still holds go with the sign-out
     try { Object.keys(sessionStorage).forEach(function (k) { if (/^(atshack[:-]|resumegoPromo|ats:keep:|atsJobsUnsaved$|atsAddJob$)/.test(k)) sessionStorage.removeItem(k); }); } catch (e4) {}
     try { Object.keys(localStorage).forEach(function (k) { if (/^atshack_edit_draft_/.test(k)) localStorage.removeItem(k); }); } catch (e5) {}      // whole resumes: the editor's unsaved words
+    try { if (window.ATSPicturesGone) await ATSPicturesGone(); } catch (e6) {}      // the remembered first pages (assets/resume-pictures.js)
     window.location.href = '/';
   }
   function close(menu, link) { if (menu && !menu.hidden) { menu.hidden = true; link.setAttribute('aria-expanded', 'false'); } }
