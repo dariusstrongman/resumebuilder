@@ -15,4 +15,4 @@ Where: `assets/phone.css` (the last stylesheet of the dashboard), small parts of
 ## Seen, not mine
 - "Underwater basket weaver" is read as "underwriter banker water", and jobs with that title are shown. An unknown title should stay as typed (search).
 
-In progress: goes over what the others add, every 30 minutes.
+Could not run: `scripts/test-job-feed-page.mjs` needs `supabase/functions/_shared/job-feed/facts.mjs`, which is not in demo/all.
