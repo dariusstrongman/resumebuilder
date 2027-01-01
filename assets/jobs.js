@@ -206,9 +206,12 @@
   function canUse(isPro) { return WHO_CAN_USE_JOBS === 'everyone' || !!isPro; }
 
   var model = { STAGES: STAGES, REASONS: REASONS, MARK: MARK, MAX_POSTING: MAX_POSTING, labelOf: labelOf, toJob: toJob, toPatch: toPatch, toRow: toRow, dueOf: dueOf, dueList: dueList, nextDue: nextDue,
-    matches: matches, newest: newest, nameOf: nameOf, webLink: webLink, readPaste: readPaste, resumeFor: resumeFor, plain: plain, moment: moment, GOOD: 70, fits: fits };
+    matches: matches, newest: newest, nameOf: nameOf, webLink: webLink, readPaste: readPaste, resumeFor: resumeFor, plain: plain, moment: moment, GOOD: 70, WEAK: 40, fits: fits, far: far };
   /** Is this resume right for the job as it is? m: its count from our server { pct, have, total }. 70 is where the Jobs page begins to say \u201cStrong match\u201d (assets/job-feed.js); one that shows everything they ask for is right too, also where the posting names little. */
   function fits(m) { var have = m && (Array.isArray(m.have) ? m.have.length : m.shown); return !!m && typeof m.pct === 'number' && (m.pct >= model.GOOD || m.total > 0 && have >= m.total); }
+
+  /** A long shot: under what the count itself calls weak (40, weak() in supabase/functions/_shared/job-feed/core.mjs), and not half of what they ask for is shown. */
+  function far(m) { var have = m && (Array.isArray(m.have) ? m.have.length : m.shown); return !!m && typeof m.pct === 'number' && m.pct < model.WEAK && !fits(m) && !(m.total > 0 && have * 2 >= m.total); }
 
   // ---------------------------------------------------------------- the server
   var PAGE = 500;

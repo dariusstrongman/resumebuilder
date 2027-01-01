@@ -127,6 +127,7 @@
       else if (tailored && made) { say.append('Your resume for this job is ready.'); var g = gain(o.before(j.id), now_); if (g) say.append(' ', el('b', 'apl-pct', g)); }
       else if (tailored) say.append('We\u2019ll tailor your resume to this job.' + (best === undefined ? '' : mineN > 1 ? ' Your best one matches ' : ' Yours matches '), best === undefined ? '' : el('b', 'apl-pct', best + '%'), best === undefined ? '' : ' now.');
       else { say.append('We\u2019ll send ' + spoken(s, from) + '.'); if (best !== undefined) say.append(' ', el('b', 'apl-pct', best + '% match'), '.'); }
+      if (!wait && far(s)) say.prepend(FAR + ' ');
       if (!wait) { var ch = button('g-btn pn-plain apl-ch', s.change ? 'Close' : 'Change', 'change', function () { s.change = !s.change; draw(s); }); ch.setAttribute('aria-expanded', String(!!s.change)); ch.setAttribute('aria-label', s.change ? 'Close the choices' : 'Change the resume or the letter'); head.append(ch); }
       var what = el('div', 'apl-what'), few = s.letter ? 'With a cover letter.' : s.place === '' ? 'Their form has no place for a cover letter.' : 'Without a cover letter.' + (need && !included && !x.unknown ? ' With one it is ' + BOTH + '.' : ''); add(n, head);
       if (s.change && !wait) n.append(choices(s, made, tailored, letterHere));
@@ -187,7 +188,8 @@
       var s = await weigh(j), made = madeFor(j), pct = s.pct && s.pct[s.from]; if (s.need && !s.own && pct !== undefined) o.keepBefore(j.id, pct);
       return { job: j, from: s.from, tailor: s.need, own: s.own, made: made && made.id, letter: s.letter, say: s.own ? 'We send ' + spoken(s, row(s.from)) + '.' : s.need ? 'We tailor your resume' + (s.letter ? ' and write a letter.' : '.') : 'We send the resume made for it.' };
     }
-    async function preview(j) { var s = await weigh(Object.assign({ id: 'new ' + j.url + j.title, resumeId: '' }, j)), x = offer(), pct = s.pct && s.pct[s.from], many = o.resumes().filter(function (r) { return !(s.out && s.out[r.id]); }).length > 1; return s.own ? 'We\u2019ll send ' + spoken(s, row(s.from)) + '.' + (pct === undefined ? '' : ' ' + pct + '% match.') : 'We\u2019ll tailor your resume to this job.' + (pct === undefined ? '' : (many ? ' Your best one matches ' : ' Yours matches ') + pct + '% now.') + ' Uses 1 of your ' + x.left + '.'; }
+    var FAR = 'This one is a long shot. Most of what they ask for is not on your resume.'; function far(s) { return root.ATSJobs.model.far(s.full && s.full[s.best]); }
+    async function preview(j) { var s = await weigh(Object.assign({ id: 'new ' + j.url + j.title, resumeId: '' }, j)), x = offer(), pct = s.pct && s.pct[s.from], low = far(s), many = o.resumes().filter(function (r) { return !(s.out && s.out[r.id]); }).length > 1; return low && !s.own ? FAR.replace('shot', 'shot (' + pct + '%)') + ' We\u2019ll tailor your resume. Uses 1 of your ' + x.left + '.' : s.own ? (low ? FAR + ' ' : '') + 'We\u2019ll send ' + spoken(s, row(s.from)) + '.' + (pct === undefined ? '' : ' ' + pct + '% match.') : 'We\u2019ll tailor your resume to this job.' + (pct === undefined ? '' : (many ? ' Your best one matches ' : ' Yours matches ') + pct + '% now.') + ' Uses 1 of your ' + x.left + '.'; }
     return { facts: facts, heal: heal, madeFor: madeFor, ready: ready, decide: decide, preview: preview, making: function (id) { return !!(S[id] && S[id].making); },
       node: function (j) { var s = st(j); s.job = j; heal(j); draw(s); if (!s.reading && j.title) { score(s); place(s); } return s.node; } };
   }

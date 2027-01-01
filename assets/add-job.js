@@ -89,7 +89,7 @@
       var acts = el('div', 'aj-go'); if (!job.closed) acts.append(go('Apply', 'apply', true)); acts.append(go('Save for later', 'saved'), go('I already applied', 'applied'));
       var will = el('p', 'aj-will'), p = job.seen && !job.closed && o.plan ? o.plan({ title: job.title, company: job.company, url: job.url || '', posting: posting() }) : null, mine = job; will.id = 'addWill'; will.hidden = !p;      // its room is there from the start, so nothing moves when the words come
       if (p) p.then(function (t) { if (job === mine) will.textContent = t || ''; }, function () {});
-      if (!job.typed) place.append(card, post); if (line.textContent) place.append(line); place.append(fields, note, acts, will, msg, text(job.typed ? 'Paste a link instead' : 'Use another link', 'other', function () { reset(); box.focus(); }));
+      if (!job.typed) place.append(card, post); if (line.textContent) place.append(line); place.append(fields, note, will, acts, msg, text(job.typed ? 'Paste a link instead' : 'Use another link', 'other', function () { reset(); box.focus(); }));
       head(); draft(); place.closest('#addPart').scrollTop = 0; (fields.querySelector('input') || card).focus({ preventScroll: true });
     }
     function go(words, kind, main) { var b = el('button', 'g-btn' + (main ? ' aj-main' : ''), words); b.type = 'button'; b.dataset.key = kind; b.addEventListener('click', function () { choose(kind, b); }); return b; }

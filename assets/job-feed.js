@@ -349,7 +349,7 @@
     function away(j) { if (j.remote) return ''; if (typeof j.miles === 'number' && j.miles >= 0) return j.miles < 1 ? 'under a mile away' : many(Math.round(j.miles), 'mile') + ' away'; return j.far > 0 ? many(Math.round(j.far), 'mile') + ' away' : ''; }
     // the match number, when the server gives one: words, number and a thin bar, so it reads without the colour too. Without it the count stands there as before
     function pctOf(x) { return x && typeof x.pct === 'number' && x.pct >= 0 && x.pct <= 100 ? Math.round(x.pct) : null; }
-    function step(p) { return p >= root.ATSJobs.model.GOOD ? ['strong', 'Strong match'] : p >= 40 ? ['fair', 'Fair match'] : ['low', 'Low match']; }
+    function step(p) { return p >= root.ATSJobs.model.GOOD ? ['strong', 'Strong match'] : p >= root.ATSJobs.model.WEAK ? ['fair', 'Fair match'] : ['low', 'Low match']; }
     // the ring: the number the server gives, or the plain count when it gives none. The words are there for everybody who does not see the colour
     function ring(x, big) {
       var p = pctOf(x), have = Array.isArray(x.have) ? x.have.length : x.have, e, words; if (p === null && !(x.total > 0 && typeof have === 'number')) return null;

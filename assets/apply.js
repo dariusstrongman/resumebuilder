@@ -35,6 +35,19 @@
   function out(cls, words, url) { var a = el('a', cls, words); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
   function n(count, one, more) { return count + ' ' + (count === 1 ? one : more || one + 's'); }
   function flat(t) { return String(t).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  var NONE = /^(?:none\b|n\/a\b|not applicable)/i, SKILL = /experience|skill|technolog|tools?\b|software|languages?|certif|licen[cs]e|proficien|familiar|knowledge|worked with|equipment|machines?/i;
+  // words that are also plain English: only as a name, in a list (\u201cExcel, Word\u201d), never \u201cexcel at\u201d or \u201creact to\u201d
+  var ALSO = /^(?:react|excel|go|word|access|swift|rust|spring|outlook|teams|slack|ruby|express|shift|square|toast|flash|node|spark|c|r)$/i;
+  /** How a resume names a choice: 2 its very words, 1 a part of them, 0 not at all. A line that says they don\u2019t have it, or still learn it, does not count. */
+  function onResume(option, text) {
+    if (NONE.test(option)) return 0; var lines = String(text || '').split('\n').filter(function (l) { return !/\b(?:no|not|never|without|want to|learning|interested in)\b/i.test(l); });
+    function has(w) {
+      w = w.trim(); if (!w || w.length < 2 && !ALSO.test(w)) return false; var plain = ALSO.test(w), x = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/s$/, '') + (/s$/.test(w) ? 's?' : plain ? '' : 's?'), r = new RegExp('(^|[^A-Za-z0-9+#])' + x + (plain ? '(?=\\s*(?:[,;/|)]|$))' : '(?![A-Za-z0-9+#])'), plain ? '' : 'i');
+      return lines.some(function (l) { return r.test(l.trim().replace(/[.]$/, '')); });
+    }
+    if (has(option)) return 2; if (/^\w+ing\b/i.test(option)) return 0;      // \u201cReviewing code\u201d: a duty, only as it stands
+    var every = option.split(/\s*,\s*(?:and\s+)?|\s+and\s+/), hit = every.filter(function (p) { return has(p) || p.split(/\s+or\s+|\//).some(function (z) { return z.trim().length > 2 && has(z); }); }).length; return hit === every.length ? 2 : hit ? 1 : 0;
+  }
   function keeps(q) { var t = String(q.ask).replace(/\b(in|within|for) the (U\.?S\.?A?\.?|United States( of America)?)(?=\W|$)/gi, ''); return !q.aboutUs && q.kind !== 'many' && q.kind !== 'long' && !HERE.test(t) && !OWN.test(t); }
   function lost(e) { return !/signed-out|server|closed|resume|no file/.test(String(e && e.message)) && (root.navigator.onLine === false || (e && (e.name === 'TypeError' || e.name === 'AbortError'))); }
   function gently() { return root.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
@@ -125,7 +138,7 @@
     function byKey(k) { try { return root.localStorage.getItem(k) === (o.me || '1'); } catch (e) { return false; } }
     function setKey(k, on) { try { if (on) root.localStorage.setItem(k, o.me || '1'); else root.localStorage.removeItem(k); } catch (e) {} }
     function sentBefore() { if (byKey(FIRST)) return true; var yes = jobs.some(function (x) { return x.state === 'sent' && !x.practice; }) || o.store.jobs().some(function (j) { return j.stage !== 'saved' && /^(What was sent on |Sent by Autopilot)/m.test(j.notes || ''); }); if (yes) setKey(FIRST, true); return yes; }
-    function goes(x) { var w = with_[x.id], sh = sheets[x.id]; return root.ATS_APPLY_GO === true && !!w && w.go === 1 && !busy[x.id] && !notes[x.id] && state(x) === 'check' && !x.practice && !x.fileOut && !todo(x).length && !(sh && !sh.over) && !unsaved() && !byKey(EACH) && sentBefore(); }
+    function goes(x) { var w = with_[x.id], sh = sheets[x.id]; return root.ATS_APPLY_GO === true && (root.ATS_ONE_YES !== true || !!yesAt()) && !!w && w.go === 1 && !busy[x.id] && !notes[x.id] && state(x) === 'check' && !x.practice && !x.fileOut && !todo(x).length && !(sh && !sh.over) && !unsaved() && !byKey(EACH) && sentBefore(); }
     // "Use this for all my applications" was ticked with words that promise a look before each Send: then there is a look
     function promised() { return !!(me && me.yes && /before I press Send/i.test(me.yes.words || '')); }
     function letGoOut() { var l = jobs.filter(goes); if (!l.length) return; if (meState !== 'ok') return void readMe().then(function () { shown = ''; paint(); }, function () {}); if (!promised()) l.forEach(function (x) { sendNow(x, undefined, true); }); }
@@ -175,9 +188,19 @@
       if (meAsk) return meAsk; meState = 'wait';
       return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
     }
+    // One yes, once, before the first application ever (window.ATS_ONE_YES): what we may do for them, in plain words. Never asked again, and turned off in Settings. An employer's own terms are not in it: those stay theirs to tick
+    var ONE_YES = { version: '1', title: 'ATSHack can apply for me', does: ['Fill in and send applications with my details.', 'Make an account on an employer\u2019s site when it needs one, and keep that password locked for me.', 'Save parts of an application as we go, like Workday does.'] }, YES_AT = 'atshack:yes';
+    function yesAt(v) { try { if (v !== undefined) { if (v) root.localStorage.setItem(YES_AT, JSON.stringify({ me: o.me || '', version: ONE_YES.version, at: v })); else root.localStorage.removeItem(YES_AT); } var k = JSON.parse(root.localStorage.getItem(YES_AT) || 'null'); return k && k.me === (o.me || '') && k.version === ONE_YES.version ? k.at : 0; } catch (e) { return 0; } }
+    function mayApply() {      // -> Promise of true: agreed, now or before
+      if (root.ATS_ONE_YES !== true || yesAt()) return Promise.resolve(true); var d = el('dialog', 'ap-yes'), h = el('h2', '', ONE_YES.title), ul = el('ul'); h.id = 'apYes'; d.setAttribute('aria-labelledby', h.id); ONE_YES.does.forEach(function (t) { ul.append(el('li', '', t)); });
+      return new Promise(function (ok) {
+        function end(yes) { if (yes) yesAt(Date.now()); d.onclose = null; if (d.open) d.close(); d.remove(); ok(yes); } var go_ = button('submit-btn', 'Agree and start', function () { end(true); }, 'agree-all');
+        add(d, h, ul, go_, el('p', 'ck__empty', 'You can turn this off any time in Settings.'), button('jf-plain', 'Not now', function () { end(false); }, 'agree-no')); d.onclose = function () { end(false); }; document.body.append(d); d.showModal(); go_.focus({ preventScroll: true });
+      });
+    }
     async function press(job) {
       if (signedOut) return o.say(NO.link, null, true);
-      if (job.id && stand(job.id)) return void open(job.id);
+      if (job.id && stand(job.id)) return void open(job.id); if (!(await mayApply())) return false;
       // No form before the first application (12-31): it starts right away, and only what this company really asks and we cannot know comes up, once. My answers and Autopilot still have the whole list (setUp)
       return start(job);
     }
@@ -186,7 +209,7 @@
     function wordsFor(company) { return allow.words.replace('<company>', company || 'the company'); }
     // under Apply for me: one box for this job, not ticked. Who chose it for all jobs sees that instead, with the way to change it
     function agreeBox(job) {
-      if (!allow) return null; var w = el('div', 'ap-allow');
+      if (!allow || root.ATS_ONE_YES === true) return null; var w = el('div', 'ap-allow');
       if (allow.all) return add(w, add(el('p'), document.createTextNode('We send this one without asking you again. '), button('jf-plain', 'Change that', function () { go('#answers'); })));
       var l = el('label', 'ap__keep'), i = el('input'), all = el('label', 'ap__keep'), j = el('input'); i.type = j.type = 'checkbox'; add(l, i, el('span', '', wordsFor(job.company))); add(all, j, el('span', '', 'Do this for all my jobs. You can change it in My answers.')); all.hidden = true;
       i.addEventListener('change', function () { all.hidden = !i.checked; if (!i.checked) j.checked = false; w.kind = !i.checked ? '' : j.checked ? 'all' : 'job'; }); w.version = allow.version; w.words = wordsFor(job.company); w.all = allow.words; j.addEventListener('change', function () { w.kind = j.checked ? 'all' : 'job'; }); return add(w, l, all);
@@ -330,7 +353,7 @@
     }
     // what they answered for this job goes along when its form is filled in once more, so nobody is asked twice. Agreeing to a text is not carried: that is theirs to do again
     function answersOf(x) {
-      var d = drafts[x.id] || { answers: {} }, out_ = {}, own = CONTACT.map(function (k) { return flat(k[1]); }); (x.rows || []).forEach(function (r) { var a = Array.isArray(r[1]) ? r[1] : String(r[1] || ''), q = String(r[0]); if (!a.length || own.indexOf(flat(q)) >= 0 || /^(resume|cover letter)$/i.test(q) || /^Decline to answer$/i.test(a) || /^Yes, as you told us/.test(a) || a === 'Yes' && q.length > 160) return; out_[q] = a; });
+      var d = drafts[x.id] || { answers: {} }, out_ = {}, own = CONTACT.map(function (k) { return flat(k[1]); }); (x.rows || []).forEach(function (r) { var a = Array.isArray(r[1]) ? r[1] : String(r[1] || ''), q = String(r[0]); if (!a.length || own.indexOf(flat(q)) >= 0 || /^(resume|cover letter)$/i.test(q) || /^Decline to answer$/i.test(a) || /^\+\d{1,4}$/.test(a) || /^Yes, as you told us/.test(a) || a === 'Yes' && q.length > 160) return; out_[q] = a; });
       Object.keys(d.answers).forEach(function (q) { if (d.done && d.done[q] && (d.answers[q] || '').length) out_[q] = d.answers[q]; }); return Object.keys(out_).map(function (q) { return { ask: q, answer: out_[q] }; });
     }
     /** A resume or a letter was changed: the applications that are not sent yet and carry it are filled in again with the new one. */
@@ -411,7 +434,7 @@
     function route() {
       var h = root.location.hash, m = /^#apply\/([\w-]+)$/.exec(h), to = m ? 'apply' : h === '#answers' ? 'answers' : ''; if (to === view && (!m || m[1] === now)) return;
       report(); if (to && !view) { y = root.scrollY; focusBack = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.key; }
-      if (to) { if (to === 'answers') o.view.classList.remove('pn', 'pn--in'); view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^Added: /); return to === 'answers' ? answers(true) : page(true); }
+      if (to) { if (to === 'answers') o.view.classList.remove('pn', 'pn--in'); view = to; now = m ? m[1] : ''; html.setAttribute('data-view', to); o.view.hidden = false; roll(0); line(); if (o.quiet) o.quiet(/^We\u2019re on it: /); return to === 'answers' ? answers(true) : page(true); }
       view = ''; now = ''; form = null; if (/^(apply|answers)$/.test(html.getAttribute('data-view'))) html.removeAttribute('data-view'); o.view.hidden = true; o.view.replaceChildren(); came = false; line(); if (/^#(feed|jobs)|^$/.test(h) && !side()) root.scrollTo({ top: y, left: 0, behavior: 'instant' });
       var b = focusBack && document.querySelector('[data-key="' + focusBack + '"]'); if (b) b.focus({ preventScroll: true });
     }
@@ -428,7 +451,16 @@
     function draft(x) { var k = x.id; if (!drafts[k]) drafts[k] = { answers: {}, agreed: {}, done: {}, typing: {} }; return drafts[k]; }
     function choice(id, options, value, set, many) {      // options: ['Yes', 'No'] or { id: words }
       var keys = Array.isArray(options) ? options : Object.keys(options), words = function (k) { return Array.isArray(options) ? k : options[k]; }, r = el('div', 'ap__opts' + (keys.length === 2 && keys.map(words).join('').length < 24 ? ' ap__opts--two' : ''));
-      keys.forEach(function (v) { var l = el('label'), i = el('input'); i.type = many ? 'checkbox' : 'radio'; i.name = id; i.value = v; i.checked = many ? (value || []).indexOf(v) >= 0 : v === value; i.addEventListener('change', function () { set(many ? [].filter.call(r.querySelectorAll('input'), function (z) { return z.checked; }).map(function (z) { return z.value; }) : v); }); r.append(add(l, i, el('span', '', words(v)))); }); return r;
+      keys.forEach(function (v) { var l = el('label'), i = el('input'); i.type = many ? 'checkbox' : 'radio'; i.name = id; i.value = v; i.checked = many ? (value || []).indexOf(v) >= 0 : v === value; i.addEventListener('change', function () { r.dataset.touched = '1'; if (many && i.checked) [].forEach.call(r.querySelectorAll('input'), function (z) { if (z !== i && (NONE.test(v) || NONE.test(z.value))) z.checked = false; }); set(many ? [].filter.call(r.querySelectorAll('input'), function (z) { return z.checked; }).map(function (z) { return z.value; }) : v); }); r.append(add(l, i, el('span', '', words(v)))); }); return r;
+    }
+    // "Choose all that fit": what their own resume names stands first and says so. The very word there: ticked already, one tap takes it back. Nothing moves or ticks once they touched it
+    var named_ = {};
+    function theirsFirst(q, x, box, fresh, put) {
+      if (q.kind !== 'many' || !o.mineText || !SKILL.test(q.ask) || OWN.test(q.ask)) return; (named_[x.id] = named_[x.id] || Promise.resolve(o.mineText()).catch(function () { return ''; })).then(function (text) {
+        var all = [].map.call(box.children, function (l, i) { return { l: l, i: i, b: l.querySelector('input'), k: 0 }; }); all.forEach(function (z) { z.k = onResume(z.b.value, text); if (z.k) z.l.querySelector('span').append(el('small', '', 'On your resume')); });
+        if (!all.some(function (z) { return z.k; }) || box.dataset.touched) return; all.sort(function (a, b) { return b.k - a.k || a.i - b.i; }).forEach(function (z) { box.append(z.l); }); if (!fresh) return;
+        var on = all.filter(function (z) { z.b.checked = z.k === 2; return z.b.checked; }).map(function (z) { return z.b.value; }); if (on.length) put(on);
+      });
     }
     function field(id, q, value, set) {
       var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], f;
@@ -466,13 +498,45 @@
       function amount(v, k) { v = +v.replace(/,/g, ''); return k ? v * 1000 : v; } var b = amount(m[3], m[4]), a = amount(m[1], m[2] || m[4] && +m[1] < 1000 && m[4]), step = b > 1000 ? 1000 : .5, mid = Math.round((a + b) / 2 / step) * step; if (!(b > a)) return [];
       function say_(v) { return bare ? String(v) : '$' + v.toLocaleString('en-US', v % 1 ? { minimumFractionDigits: 2 } : {}) + (b > 1000 ? '' : ' an hour'); } return [a, mid, b].filter(function (v, i, l) { return l.indexOf(v) === i && (!bare || (r.min === undefined || v >= r.min) && (r.max === undefined || v <= r.max)); }).map(say_);
     }
-    /** A written question opens with lines of their own resume when it says something about it (o.draft). Theirs to change or to say yes to; what they typed is never touched. Nothing found: it is just asked. */
+    /** A written question opens with an answer in the box: a suggested one (window.ATS_SUGGEST, server/suggest), else lines of their own resume that speak of it. o.draft gives { texts, suggested }.
+     *  Theirs to change or to say yes to: what they typed is never touched, and nothing found leaves the box as it was. says(on): the main button is the yes to it. */
     var drafted_ = {};
-    function drafted(f, q, x, node, put) {
-      if (q.kind !== 'long' || !o.draft || f.value.trim()) return; var k = x.id + q.ask, tag = el('p', 'ap-draft', 'Looking in your resume'); tag.setAttribute('role', 'status'); f.before(tag);
-      (drafted_[k] = drafted_[k] || Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume })).catch(function () { return ''; })).then(function (t) {
-        if (!t || f.value.trim()) { tag.remove(); return; } f.value = q.max ? t.slice(0, q.max) : t; f.classList.add('is-draft'); f.rows = Math.min(9, 2 + Math.ceil(f.value.length / 60)); put(f.value); tag.textContent = 'From your resume'; f.setAttribute('aria-describedby', tag.id = 'apDraft' + Object.keys(drafted_).indexOf(k));
-      });
+    function drafted(f, q, x, node, put, says, skip) {
+      if (q.kind !== 'long' && !(q.kind === 'text' && f.tagName === 'TEXTAREA') || !o.draft) return;      // a one-line box of a form can ask for a few sentences too
+      var k = x.id + q.ask, D = drafted_[k]; if (f.value.trim() && !D) return; if (!D) D = drafted_[k] = { texts: null, at: 0, more: 2, taps: [], tap: null };
+      function get(avoid) { return Promise.resolve(o.draft({ ask: q.ask, job: x.id, resume: (with_[x.id] || {}).resume, max: q.max, avoid: avoid, required: q.optional !== true, taps: D.taps.concat(toldBefore(q.ask)).slice(0, 4) })).catch(function () { return null; }).then(function (r) { D.suggested = D.suggested || !!(r && r.suggested); D.tap = !avoid && r && r.tap && (r.tap.choices || []).length > 1 ? r.tap : null; D.why = r && r.why || ''; return (r && r.texts || []).map(fit).filter(function (t) { return t && (!D.texts || D.texts.indexOf(t) < 0); }); }); }
+      function fit(t) { return q.max && t.length > q.max ? (t.slice(0, q.max + 1).match(/^[\s\S]*[.!?](?=\s|$)/) || [''])[0].trim().slice(0, q.max) : t; }      // cut after a whole sentence, or not at all
+      var tag = el('p', 'ap-draft', 'Looking in your resume'), other = button('jf-plain ap-other', 'Show me another', another); tag.setAttribute('role', 'status'); f.before(tag); f.classList.add('is-draft'); f.after(other); other.hidden = true;
+      function ours() { return !!D.texts && D.texts[D.at] === f.value; }
+      function tell_() { var on = ours(); other.style.visibility = on ? '' : 'hidden'; if (says) says(on); }
+      function show() { f.value = D.texts[D.at]; f.scrollTop = 0; put(f.value); label(); }
+      function label() { tag.textContent = D.suggested ? 'Suggested. Change anything you like.' : 'From your resume'; f.setAttribute('aria-describedby', tag.id = 'apDraft' + Object.keys(drafted_).indexOf(k)); other.hidden = !D.suggested || D.texts.length < 2 && !D.more; tell_(); }
+      function another() {
+        if (D.at + 1 < D.texts.length) { D.at++; return show(); } if (!D.more) { D.at = 0; return show(); } D.more--; var was = f.value; other.setAttribute('aria-disabled', 'true');
+        get(D.texts).then(function (l) { other.removeAttribute('aria-disabled'); if (!l.length) D.more = 0; D.texts = D.texts.concat(l); if (f.value !== was) return tell_(); D.at = l.length ? D.at + 1 : 0; if (D.texts.length < 2) { other.hidden = true; return; } show(); });
+      }
+      f.addEventListener('input', tell_);
+      // a fact is missing: one tap first, and then the answer stands in the box. What they tell is kept, so it is asked once (keepOf in server/suggest/suggest_answer.mjs)
+      var ask_box = null;
+      function shut(own) { if (ask_box) { ask_box.remove(); ask_box = null; } f.hidden = false; if (own) { D.tap = null; clean(); f.focus(); } }
+      function clean() { tag.remove(); other.remove(); f.classList.remove('is-draft'); }
+      function asks() {
+        var t = D.tap, words = el('p', 'ap-tap__q', t.ask), more = el('form', 'ap-tap__more'), what = el('input'), go = el('button', 'jf-second', 'Go on'), said = ''; if (ask_box) ask_box.remove(); tag.textContent = 'One quick question, then we suggest an answer'; f.hidden = true; words.id = f.id || 'apTap' + Object.keys(drafted_).indexOf(k);
+        ask_box = el('div', 'ap-tap'); more.hidden = true; what.type = 'text'; what.maxLength = t.more && t.more.max || 60; what.placeholder = t.more && t.more.hint || ''; what.autocomplete = 'off'; go.type = 'submit'; words.id += 'q'; var l = el('label', '', (t.more && t.more.ask || 'On what?') + ' You can leave this empty.'); l.append(what); add(more, l, go);
+        more.addEventListener('submit', function (e) { e.preventDefault(); tell(said, what.value.trim()); });
+        add(ask_box, words, big(t.choices, '', function (w) { said = w; if (!t.more || /^just learning/i.test(w)) return tell(w, ''); more.hidden = false; what.focus(); }, words.id), more, button('jf-plain ap-mine', 'Write my own', function () { shut(true); })); tag.after(ask_box);
+        function tell(w, on) { var T = { ask: t.ask, answer: w, what: on, skill: t.skill || '' }; D.taps.unshift(T); if (T.skill) keepTold(T); D.tap = null; shut(); f.hidden = true; tag.textContent = 'Writing it from what you said'; get().then(function (l) { D.texts = l; f.hidden = false; then_(true); }); }
+      }
+      function then_(now_) {
+        if (!f.value.trim() && D.texts.length) return show(); var i = D.texts.indexOf(f.value); if (i >= 0) { D.at = i; return label(); } if (D.tap && !f.value.trim()) return asks();
+        clean(); if (now_ && D.why === 'not-done' && skip) skip();      // they have not done it, and the form does not need it
+      }
+      (D.going = D.going || get().then(function (l) { D.texts = l; })).then(function () { then_(); });
+    }
+    // what they told us with a tap ("Where have you used Python?" At work), kept with their answers: the ones about this question first
+    function toldBefore(ask) { return (me && me.facts && me.facts.told || []).filter(function (t) { return t.skill && ask.toLowerCase().indexOf(String(t.skill).toLowerCase()) >= 0; }); }
+    function keepTold(t) {
+      me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts); me.facts.told = (me.facts.told || []).filter(function (z) { return z.ask !== t.ask; }).concat([Object.assign({ where: t.answer, remember: true }, t)]).slice(-20); o.calls.saveMe(me).catch(function () {});
     }
     function question(c, h, q, take) {      // take(answer, remember)
       var options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', own_ = ownWords(q), keep = (keeps(q) || own_) && !q.local ? tickBox(own_ ? 'Remember these words for the next company' : 'Remember my answer', true) : null, hold = q.hold || {}, value = hold[q.ask] || q.value || q.now || (own_ && me && me.facts && me.facts.avail) || '', picks = q.of && !options.length ? picksFor(q, q.of) : [], f, next;
@@ -480,9 +544,9 @@
       if (!many && options.length && options.length <= 8) c.append(big(options, value, go_));
       else {
         if (many) c.append(el('p', 'ck__empty', 'Choose all that fit.')); f = el('form', 'ap-type'); var now_ = value, box = field('ckq', q, value, function (v) { now_ = hold[q.ask] = v; next.disabled = !(v || '').length; }); next = el('button', 'submit-btn', 'Next'); next.type = 'submit'; next.disabled = !(value || '').length; if (q.type) { box.type = q.type; box.autocomplete = q.auto; }
-        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); if (picks.length) { var mine_ = button('jf-plain ap-mine', 'Type my own', function () { f.hidden = false; mine_.hidden = true; box.focus(); }); f.hidden = !value || picks.indexOf(value) >= 0; mine_.hidden = !f.hidden; c.append(big(picks, value, go_), mine_); } if (q.number && q.input === 'number') box.inputMode = 'decimal'; c.append(add(f, box, next)); if (q.of && !many && !options.length) drafted(box, q, q.of, f, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); if (q.of && !many && !options.length) { var under = el('div'); box.after(under); wording(box, q, q.of, under, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); }
+        f.noValidate = true; f.addEventListener('submit', function (e) { e.preventDefault(); if ((now_ || '').length) go_(now_); }); if (picks.length) { var mine_ = button('jf-plain ap-mine', 'Type my own', function () { f.hidden = false; mine_.hidden = true; box.focus(); }); f.hidden = !value || picks.indexOf(value) >= 0; mine_.hidden = !f.hidden; c.append(big(picks, value, go_), mine_); } if (q.number && q.input === 'number') box.inputMode = 'decimal'; c.append(add(f, box, next)); if (many && q.of) theirsFirst(q, q.of, box, !(value || '').length, function (v) { now_ = hold[q.ask] = v; next.disabled = false; }); if (q.of && !many && !options.length) drafted(box, q, q.of, f, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }, function (on) { next.textContent = on ? 'Use this' : 'Next'; }, q.optional === true && q.skip); if (q.of && !many && !options.length) { var under = el('div'); box.after(under); wording(box, q, q.of, under, function (v) { now_ = hold[q.ask] = v; next.disabled = !v; }); }
       }
-      if (q.optional === true && q.skip) c.append(button('jf-plain ap-skip', 'Skip, they do not need it', q.skip)); if (keep) c.append(keep);
+      if (q.optional === true && q.skip) c.append(button('jf-plain ap-skip', many ? 'None of these' : 'Skip, they do not need it', q.skip)); if (keep) c.append(keep);
     }
     function promise(c, h, x, a, take) {      // take(value, forAll)
       h.textContent = (x.company || 'The company') + ' asks you to agree'; h.className = 'ap-ask'; var text = el('p', 'ck__text', String(a.text)), all = a.standing && yesWords ? tickBox('Use this for all my applications', false) : null, hold = draft(x).typing, said = a.kind === 'sign' && hold[a.text] || '', ok; text.id = 'apText'; c.append(text);
@@ -577,19 +641,19 @@
         var q = it.q, had = { ask: q.ask, answer: d.answers[q.ask], options: q.options, kind: q.kind }; it.sent = undefined; delete d.answers[q.ask]; delete d.done[q.ask];
         hand_(x, { ask: q.ask, answer: '', remember: kept(q) && sh.keep }, q.ask); if (known(had)) chain = chain.then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); });
       }
-      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : root.ATS_APPLY_GO === true && sentBefore() && !byKey(EACH) ? 'That is everything. It goes out when you press Next.' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', pages > 1 ? nodes.some(function (z) { return z.page === (sh.at || 0) && wrong(z.it); }) : !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
+      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : root.ATS_APPLY_GO === true && sentBefore() && !byKey(EACH) ? 'That is everything. It goes out when you press Next.' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; var yes_ = pages > 1 && nodes.some(function (z) { return z.page === (sh.at || 0) && z.it.ours; }) ? 'Use this' : 'Next'; if (go_.textContent !== yes_) go_.textContent = yes_; go_.classList.toggle('is-off', pages > 1 ? nodes.some(function (z) { return z.page === (sh.at || 0) && wrong(z.it); }) : !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
       function ask_(it, node, id) {
-        var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), picks = options.length ? [] : picksFor(q, x), f;
+        var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), picks = options.length ? [] : picksFor(q, x), f, sk, fresh = v === undefined, skip_ = many ? 'None of these' : 'Skip, they do not need it', skipped = many ? 'None of these. Undo' : 'Skipped. Undo';
         if (v === undefined) { v = q.now || (ownWords(q) && me && me.facts && me.facts.avail) || (many ? [] : ''); if (v.length) d.typing[q.ask] = v; }
         if (q.now) node.append(el('p', 'ck__empty', 'The company\u2019s page filled this in. Is it right?')); if (many) node.append(el('p', 'ck__empty', 'Choose all that fit.'));
-        function set(w) { d.typing[q.ask] = w; if (w && w.length) it.skip = false; tell(); } function tap(w) { set(w); save(it); } function tapOn(w) { tap(w); onward_(); } function onward_() { var at_ = sh.at; clearTimeout(sh.next); sh.next = setTimeout(function () { if (sh.at === at_ && sheets[x.id] === sh && view === 'apply' && now === x.id && node.isConnected) done(); }, 260); }      // one tap answers and the next one comes. Back is there
+        function set(w) { d.typing[q.ask] = w; if (w && w.length) { it.skip = false; if (sk) sk.textContent = skip_; } tell(); } function tap(w) { set(w); save(it); } function tapOn(w) { tap(w); onward_(); } function onward_() { var at_ = sh.at; clearTimeout(sh.next); sh.next = setTimeout(function () { if (sh.at === at_ && sheets[x.id] === sh && view === 'apply' && now === x.id && node.isConnected) done(); }, 260); }      // one tap answers and the next one comes. Back is there
         function typed(k) { f = field(id + 'f', k, typeof v === 'string' ? v : '', set); f.dataset.key = id + 'f'; f.addEventListener('change', function () { save(it); tell(); }); if (q.input !== 'number') setTimeout(function () { wording(f, q, x, node, tap); }); return f; }
         if (!many && options.length && options.length <= 8) node.append(big(options, v, tapOn, id));
-        else if (many || options.length) { f = field(id + 'f', q, v, tap); node.append(f); }
+        else if (many || options.length) { f = field(id + 'f', q, v, tap); node.append(f); if (many) theirsFirst(q, x, f, fresh && !v.length, set); }
         else if (q.input === 'number' && !(picks = picksFor(q, x)).length) { typed({ ask: q.ask, type: 'text', max: 6 }); f.inputMode = 'decimal'; node.append(add(el('div', 'ap-num'), f, q.number && q.number.unit && el('span', '', q.number.unit))); }
         else if (picks.length) { var own = add(el('div', 'ap-own'), typed(q)), b = big(picks, v, function (w) { f.value = ''; tapOn(w); }, id), show = button('jf-plain ap-mine', 'Type my own', function () { own.hidden = false; show.hidden = true; f.focus(); }); own.hidden = !v || picks.indexOf(v) >= 0; show.hidden = !own.hidden; f.addEventListener('input', function () { [].forEach.call(b.children, function (z) { z.classList.remove('is-on'); }); }); node.append(b, show, own); }
-        else { node.append(typed(q)); drafted(f, q, x, node, function (t) { set(t); }); }
-        if (q.optional === true) { var sk = button('jf-plain ap-skip', it.skip ? 'Skipped. Undo' : 'Skip, they do not need it', function () { it.skip = !it.skip; if (it.skip) { d.typing[q.ask] = ''; if (f) f.value = ''; } sk.textContent = it.skip ? 'Skipped. Undo' : 'Skip, they do not need it'; tell(); if (it.skip) onward_(); }, id + 'skip'); node.append(sk); }
+        else { node.append(typed(q)); drafted(f, q, x, node, function (t) { set(t); }, function (on) { it.ours = on; tell(); }, function () { if (sk && !it.skip) sk.click(); }); }
+        if (q.optional === true && !(many && options.some(function (v) { return NONE.test(v); }))) { sk = button('jf-plain ap-skip', it.skip ? skipped : skip_, function () { it.skip = !it.skip; if (it.skip) { d.typing[q.ask] = many ? [] : ''; if (many) [].forEach.call(f.querySelectorAll('input'), function (z) { z.checked = false; }); else if (f) f.value = ''; } sk.textContent = it.skip ? skipped : skip_; tell(); if (it.skip) onward_(); }, id + 'skip'); node.append(sk); }
         if (q.remember === true) node.append(el('small', 'ap-mind', 'We remember this for the next company.'));
       }
       function agree_(it, node, id) {
@@ -798,7 +862,7 @@
     setInterval(function () { if (jobs.some(wants)) { line(); kept_.forEach(drawRows); if (o.tick) o.tick(); } if (counting()) { var st = stepOf(card(now)); if (spent.of && (spent.of !== now || spent.step !== st)) report(); spent.of = now; spent.step = st; spent.seconds++; } if (++quiet >= 15) report(); }, 1000);
 
     // ================================================================ My answers: assets/answers-page.js draws them, what they are stays here
-    var answers = root.ATSAnswersPage.make({ o: o, bar: bar, choice: choice, facts: facts, about: about, forSetup: forSetup, readMe: readMe, paint: paint, leave: leave, look: look, lookFirst: lookFirst, gently: gently, each: function (v) { if (v !== undefined) setKey(EACH, v); return byKey(EACH); }, signedOut: NO.link, CONTACT: CONTACT, STATES: STATES, PRIVATE: PRIVATE,
+    var answers = root.ATSAnswersPage.make({ o: o, bar: bar, choice: choice, facts: facts, about: about, forSetup: forSetup, readMe: readMe, paint: paint, leave: leave, look: look, lookFirst: lookFirst, gently: gently, yesAt: yesAt, oneYes: ONE_YES, each: function (v) { if (v !== undefined) setKey(EACH, v); return byKey(EACH); }, signedOut: NO.link, CONTACT: CONTACT, STATES: STATES, PRIVATE: PRIVATE,
       now: { get me() { return me; }, set me(v) { me = v; }, get kept() { return kept; }, set kept(v) { kept = v; }, get form() { return form; }, set form(v) { form = v; }, get meState() { return meState; }, set meState(v) { meState = v; }, get jobs() { return jobs; }, set jobs(v) { jobs = v; }, set shown(v) { shown = v; },
         get meAsk() { return meAsk; }, get allow() { return allow; }, get view() { return view; }, get yesWords() { return yesWords; } } });
 
@@ -848,5 +912,5 @@
       // My jobs keeps these out of its own rows, and Jobs for you out of its list: they are in the part on top until they are over
       isOpen: function (id) { return openOnes().some(function (x) { return x.id === id; }); }, feeds: function () { return openOnes().filter(function (x) { return !/^(bad|wait)$/.test(wordOf(x)[1]); }).map(function (x) { return +(x.feed || x.job && x.job.feed) || 0; }).filter(Boolean).slice(0, 60); } };
   }
-  root.ATSApply = { mount: mount };
+  root.ATSApply = { mount: mount, onResume: onResume };
 })(window);
