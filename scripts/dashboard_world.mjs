@@ -2,7 +2,6 @@
 // Used by scripts/test-dashboard.mjs. Nothing leaves this computer: the Supabase library, the order server and every outside address are answered here.
 // The mock keeps each table's rows on this side, filters them by the signed-in person like the real row rules do, and enforces the status rule of
 // migrations/applications.sql, so a write the real table would refuse is refused here too. columns: true is the table after proposed.sql;
-// everyone: true serves assets/jobs.js with its switch the other way.
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -111,7 +110,6 @@ export async function world(seed = {}) {
     if (w.readers && /\/(app|tailor-resume-file|file-reader)\.js$/.test(path)) return send(TYPES['.js'], readFileSync(join(ROOT, normalize(path)), 'utf8').replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\//g, '/assets/vendor/pdfjs-3.11.174/').replace(/https:\/\/unpkg\.com\/mammoth@1\.8\.0\/mammoth\.browser\.min\.js/g, '/__mammoth.js'));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
-    if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (w.links && path === '/assets/read-link.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace('var ON = false;', 'var ON = true;').replace('https://api.atshack.com/job-feed', '/__links'));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
     send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};window.__mail = ${JSON.stringify(w.mail && w.user ? { email: w.user.email, user_metadata: w.user.user_metadata, created_at: w.user.created_at } : {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));

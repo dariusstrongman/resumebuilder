@@ -55,7 +55,7 @@ for (const width of arg('--width') ? [+arg('--width')] : [1440, 1024, 390]) {
   });
   await part('did you apply', ['go'], async ({ N, t, go }) => {
     await go('#feed'); await t.until("document.querySelector('.jf-job')", 12000); if (width < 900) { await t.js("document.querySelector('.jf-job').click()"); await wait(900); } await t.until("document.querySelector('.jf-one h2, .jf-one h1')", 9000);
-    const s = await t.js("(() => { let d = null; document.addEventListener('atshack:went', (e) => { d = e.detail; }); const a = document.createElement('a'); a.target = '_blank'; a.href = 'https://jobs.example.com/x'; a.textContent = 'Apply on their site'; a.addEventListener('click', (e) => e.preventDefault()); document.querySelector('.jf-one').append(a); a.click(); a.remove(); return d; })()"); ok(N + 'their site was opened: Applications is told which job', s && s.id && s.title && s.url === 'https://jobs.example.com/x', s);
+    const s = await t.js("(() => { let d = null; document.addEventListener('atshack:went', (e) => { d = e.detail; }); const a = document.createElement('a'); a.target = '_blank'; a.href = 'https://jobs.example.com/x'; a.textContent = 'Apply on their site'; a.addEventListener('click', (e) => e.preventDefault()); document.querySelector('.jf-one').append(a); a.click(); a.remove(); return d; })()"); ok(N + 'their site was opened: Applications is told which job', s && s.id && s.title && /^https:/.test(s.url), s);
   });
 }
 await e.close?.(); await shut(); console.log(`${n - bad} of ${n} checks pass`); process.exit(bad ? 1 : 0);

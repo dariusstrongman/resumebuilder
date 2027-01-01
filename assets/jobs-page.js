@@ -405,7 +405,7 @@
       var rest = gave ? gave.rest : plainNotes(j.notes), url = M.webLink(j.url), k = doFor(j); if (small_) { small_.destroy(); small_ = null; }
       if (j.stage === 'saved' && matchOn && root.ATSJobMatch && j.posting.trim().length >= 100) { var m = el('div'); part('Your match', m); small_ = root.ATSJobMatch.mount(m, matchJob(j), { resumeText: latest(), small: true }); }
       if (rest) part('Your notes', el('p', 'pn-notes', rest));
-      part('', acts_([url && !(k[0] === 'site' && askSent !== j.id) ? off_('See the posting', url) : null, Object.assign(to_('Open the full page', hash(j.id), 'page'), { className: 'jobs-more' }), noPro ? Object.assign(go_('Remove', function () { remove(j.id); }, 'remove'), { className: 'jobs-more' }) : null]));
+      part('', acts_([url && !(k[0] === 'site' && askSent !== j.id) ? off_('See the posting', url) : null, Object.assign(to_('Open the full page', hash(j.id), 'page'), { className: 'jobs-more' }), noPro ? Object.assign(go_('Remove', function () { leavePanel(); remove(j.id); }, 'remove'), { className: 'jobs-more' }) : null]));
     }
     // one answer of the person: what changes, and what we say
     function news(j, what, day, words) {

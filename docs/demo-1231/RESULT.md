@@ -53,7 +53,7 @@ A critic who had built nothing used the demo as an impatient person (`CRITIC.md`
 1. **Release the 10-pack fix by itself?** Recommended: yes.
 2. **Keep the original file of a resume?** Recommended: not yet, only its words (`original-file.md`).
 3. **The offer "10 resumes for $5" in the top bar** is now quiet, and hidden on Jobs and Plan. Calmer, and it may sell less.
-4. **Ask a free person "Did you apply?"** The question exists but shows only with the list, which is part of Pro.
+4. **Applications without Pro:** decided and built. Everybody with an account has the list and keeps it by hand; Pro applies, updates it and reminds. Before it goes live: run `migrations/applications_free.sql` (reminders stay Pro).
 5. **The first job opens by itself and uses 1 of 3.** Decided, but the critic felt it was taken from them. "Opened for you" could help.
 6. **Show pay estimates?** In its own test 79 of 100 fell in or near the real pay. That also means about 1 in 5 did not. Recommended: show them, as they are marked now.
 
