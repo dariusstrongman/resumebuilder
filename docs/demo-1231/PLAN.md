@@ -5,6 +5,7 @@ Nothing here goes live. Never push main, never open a pull request, never force 
 ## Decided
 - A new person lands on Jobs with the search in the middle. 3 free jobs a day; the first opens by itself and counts; the rest are locked and say so calmly.
 - "Your resume": UPLOAD ONLY (PDF or Word, choose or drop). No text box or paste anywhere in the dashboard, not even after a failed file. A failed file gets one plain sentence saying what is wrong and what to do, with Choose another file right there: a picture or scan, locked, too big, wrong kind; our own failure says it is on our side and offers Try again. The public Tailor and grader pages keep their paste boxes, untouched.
+- Applications (12-31): the list is for everybody with an account. Free is kept by hand, Pro is automatic: we apply, the list updates itself, reminders. Who leaves Pro keeps the whole list, by hand from then on.
 - Free for every plan. View, Replace, Delete. After adding, match % shows on the jobs and Tailor is filled in.
 - Empty search: never send people to other job sites; widen and show the closest jobs, say plainly what was widened; never suggest an odd title for a normal one (purchaser must not give a warehouse merchandiser).
 - Plain words, few words, American English, no em dashes, 12-hour times, one filled button per area. Simple does not mean emptied out. The demo strip (not part of the site) may switch between new person, a week later, free and Pro.

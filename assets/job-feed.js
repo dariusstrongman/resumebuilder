@@ -115,8 +115,9 @@
     var head = el('div', 'jf-head'), body = el('div', 'jf-body'), live = el('p', 'jf-live'); live.setAttribute('role', 'status');
     // a refresh starts with what was on the screen (assets/so-attrib.js put it back): it stays until the new list is here, with nothing to press meanwhile
     var was_ = host.querySelector('.jf-body .jf-job') && [host.querySelector('.jf-head'), host.querySelector('.jf-body')], kept_ = !!(was_ && was_[0]); if (kept_) { head.append.apply(head, was_[0].childNodes); body.append.apply(body, was_[1].childNodes); split(); head.inert = body.inert = true; }
-    // they went to the company's own page: Applications asks "Did you apply?" (assets/jobs-page.js)
-    host.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[target]'), j = a && a.textContent.trim() === 'Apply on their site' && jobOf(open); if (j) document.dispatchEvent(new CustomEvent('atshack:went', { detail: { id: j.id, title: j.title, company: j.company, url: a.href } })); });
+    // they went to the company's own page: "Did you apply?" stands in the job when they come back, and in Applications (assets/jobs-page.js)
+    host.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[target]'), j = a && a.textContent.trim() === 'Apply on their site' && jobOf(open); if (!j) return; document.dispatchEvent(new CustomEvent('atshack:went', { detail: { id: j.id, title: j.title, company: j.company, url: link(j.url || '') || jobs[j.id] && jobs[j.id].data && link(jobs[j.id].data.job.url) || a.href } })); if (o.went && o.went.went(j.id)) setTimeout(function () { if (open === j.id) { rebar(j.id); again(); } }, 300); });
+    var hush = 0; document.addEventListener('atshack:answered', function () { hush = Date.now(); if (open > 0 && !editing && host.querySelector('.jf-bar')) { marks(); rebar(open); again(); } });      // answered here, in Applications or in another tab. hush: that says it already
     host.replaceChildren(head, body, live); var want = {}, starting = {}, going = [];      // want: the switch, as they left it for this job. starting: Apply was pressed, our own row is being made. going: every application, as assets/apply.js told it last
     var phone = function () { return wide.matches; }, tells = { kind: true, shift: true };      // tells: which facts this server sends, so a waiting job keeps room for those only
     host.classList.add('jf');
@@ -284,7 +285,7 @@
     function stay(next, old) { old.jobs.forEach(function (j, i) { if (has(next, j.id) || !stepOf(j)) return; for (var k = i - 1; k >= 0 && !has(next, old.jobs[k].id); k--); next.jobs.splice(k < 0 ? 0 : next.jobs.findIndex(function (x) { return x.id === old.jobs[k].id; }) + 1, 0, j); }); }
     function stepOf(j) { var ap = o.apply && o.apply(), d = jobs[j.id], url = link(j.url || '') || d && d.data && link(d.data.job.url), have = url && o.store && saved(url); return ap && ap.progress && (have && ap.progress(have.id) || ap.progress(0, j.id)) || null; }
     function tell() {
-      if (!left.length || !host.getClientRects().length) return; var x = left[left.length - 1], many_ = left.length > 1, id = x.id; left = [];
+      if (!left.length || !host.getClientRects().length) return; if (Date.now() - hush < 8000) { left = []; return; } var x = left[left.length - 1], many_ = left.length > 1, id = x.id; left = [];
       o.say(many_ ? 'Your applied jobs are in Applications now.' : x.stage === 'closed' ? 'This job is in Applications now, under Closed.' : 'Applied. It\u2019s in Applications now.', [['See it', function () { root.location.hash = many_ ? '#jobs' : '#job/' + encodeURIComponent(id); }]]);
     }
     // a job they saved or started stays in the list and says so, with its next step
@@ -814,7 +815,8 @@
         }
         if (url && r.job.state === 'unknown') under.append(el('p', 'jf-small', 'We could not check if this job is still open. Their own page says so.')); under.hidden = !under.firstChild; deed.hidden = acts.hidden && under.hidden; if (held && save) save.focus({ preventScroll: true });
       }
-      tail(); add(deed, acts, under); return add(bar, up);
+      tail(); var been = o.went && o.went.went(j.id); if (been && !past_) { var ask_ = el('div', 'jf-went'), tell_ = function (yes) { return async function () { ask_.inert = true; await o.went.answer(been, yes); ask_.inert = false; }; }; ask_.setAttribute('role', 'group'); ask_.setAttribute('aria-label', 'Did you apply?'); add(ask_, el('b', '', 'Did you apply?'), add(el('div'), button(NAVY, 'Yes', tell_(true)), button('g-btn', 'Not yet', tell_(false)))); bar.prepend(ask_); }
+      add(deed, acts, under); return add(bar, up);
     }
     // without Pro: what Apply for me does and what it costs, said once, calmly. Their own way stands right beside it
     function forMe(j) {

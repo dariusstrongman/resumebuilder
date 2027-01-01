@@ -270,7 +270,6 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 </section>
                 <section class="apps-none" id="jobsEmpty" aria-labelledby="emptyTitle" hidden><p><b id="emptyTitle">No applications yet.</b> <span id="emptySay">Jobs you apply to or save show up here.</span></p><button type="button" class="g-btn g-btn--main" id="emptyFind">Add a job</button></section>
                 <section class="account-section part find" id="findPart" aria-label="Find jobs like this"><div class="sk-in" aria-hidden="true"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div><div class="part__real" id="findHost"></div></section>
-                <p class="quiet-line" id="proLine" hidden>Keep every job in one list, with its resume, its stage and a day to follow up. It is part of Pro. <a href="#plan">See your plan</a></p>
                 </div>
                 <div id="jobHost" hidden></div>
                 <div class="job-wait" id="jobWait" aria-hidden="true" hidden><i class="sk sk--mid"></i><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--btn"></i></div><div class="account-section"><i class="sk sk--h"></i><i class="sk"></i><i class="sk sk--mid"></i></div></div>
@@ -311,14 +310,14 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                             <li><div><b>A resume tailored to each job</b><p>Give us the posting and we rewrite your resume for that job. 50 a month, as PDF and Word.</p></div><a class="g-link" href="/tailor/" data-pay="covered">Tailor one</a></li>
                             <li><div><b>A cover letter with each one</b><p>Tick the box when you tailor. It is included.</p></div></li>
                             <li><div><b>Every resume saved</b><p>Read it, change it or download it again.</p></div><a class="g-link" href="#resumes">My resumes</a></li>
-                            <li><div><b>One list for all your jobs</b><p>With its resume, its stage and a day to follow up.</p></div><a class="g-link" href="#jobs">My applications</a></li>
+                            <li><div><b>A list that updates itself</b><p>Sent, replies and interviews, with a reminder to follow up.</p></div><a class="g-link" href="#jobs">My applications</a></li>
                         </ul>
                     </section>
                     <section class="buy g-card" id="planCard" aria-labelledby="planCardH">
                         <div class="buy__top"><h2 class="g-h2" id="planCardH">Pro</h2><span class="buy__tag" id="proBest" hidden>Costs least</span></div>
                         <div id="proSell">
                             <p class="buy__price"><strong>$15</strong>a month, or $99 a year</p>
-                            <ul class="buy__list"><li>50 tailored resumes a month, with a cover letter for each</li><li>Every resume saved here, ready to edit or send again</li><li>One list for all your jobs, with a reminder to follow up</li></ul>
+                            <ul class="buy__list"><li>50 tailored resumes a month, with a cover letter for each</li><li>Every resume saved here, ready to edit or send again</li><li>Your Applications list updates itself and reminds you to follow up</li></ul>
                         </div>
                         <dl class="bill" id="bill" hidden><div><dt>You pay</dt><dd id="planDetail"></dd></div><div><dt id="billNextL">Next payment</dt><dd id="billNext"></dd></div></dl>
                         <p class="buy__p" id="planMore" hidden></p>
@@ -940,6 +939,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             left.push(o);
             questions.push({ job: j, resume: hit.resume, yes: function() { link(o, j, hit.resume); }, no: function() { writeOrders(readOrders().map(function(x) { return x.job === o.job ? Object.assign({}, x, { no: (x.no || []).concat(hit.resume.id) }) : x; })); bringResumesHome(); } });
         });
+        if (!isPro && !planFailed) keepTailored(known, questions.map(function(q) { return q.resume.id; }).concat(left.length ? known.filter(function(r) { return left.some(function(o) { return Date.parse(r.created_at) > o.at - 60000; }); }).map(function(r) { return r.id; }) : []));
         writeOrders(left); jobsPage.ask(questions.filter(function(q, i) { return questions.findIndex(function(z) { return z.resume.id === q.resume.id; }) === i; }));
         function link(o, j, r, told) {
             jobStore.save(j.id, { resumeId: r.id }).then(function() {
@@ -949,6 +949,17 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 if (!told) bringResumesHome();
             }, function(e) { writeOrders(readOrders().filter(function(x) { return x.job !== j.id; }).concat(o)); say('The resume was not put with the job yet. ' + ATSFriendlyError(e, 'save'), [['Try again', function() { link(o, j, r, told); }]], true); });
         }
+    }
+    // A resume made for a job on the Tailor page itself: the job goes into their list as saved, once. Its row gets the id of the resume, so two tabs make one row; what they took out stays out
+    function keepTailored(known, asked) {
+        var KEY = 'atshack:homed', done = []; try { var was = JSON.parse(localStorage.getItem(KEY) || 'null'); if (was && was.user === user.id) done = was.ids; } catch (e) {}
+        var jobs = jobStore.jobs(), m = ATSJobs.model, fresh = known.filter(function(r) { return !r.built && r.target_role && !resumeName(r).derived && Date.now() - Date.parse(r.created_at) < 864e5 && done.indexOf(r.id) < 0 && asked.indexOf(r.id) < 0; }); if (!fresh.length) return;
+        fresh.forEach(function(r) {
+            if (jobs.some(function(j) { return j.resumeId === r.id; })) return; var role = ATSSavedResumes.storedRole(r.target_role) || r.target_role;
+            var twin = jobs.filter(function(j) { return m.plain(j.title) === m.plain(role) && m.plain(j.company) === m.plain(r.target_company); })[0];
+            (twin ? twin.resumeId ? Promise.resolve() : jobStore.save(twin.id, { resumeId: r.id }) : jobStore.add(r.id, { title: String(role).slice(0, 200), company: r.target_company || '', stage: 'saved', resumeId: r.id })).catch(function() {});
+        });
+        try { localStorage.setItem(KEY, JSON.stringify({ user: user.id, ids: done.concat(fresh.map(function(r) { return r.id; })).slice(-50) })); } catch (e) {}
     }
     // back on this tab after an order in another one, or with the browser's Back button
     async function lookAgain() { if (!readOrders().length) return; try { await store.refresh(); paintResumes(); bringResumesHome(); } catch (e) {} }
@@ -1015,12 +1026,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         await Promise.all([jobStore.reload(), store.refresh()].map(function(p) { return p.catch(function() {}); })); j = jobStore.get(x.job); var id = r.resume_id || j && j.resumeId !== x.from && j.resumeId; if (!id) throw new Error('tailor'); return id;
     }
     readTexts([lastResume() && lastResume().id]).catch(function() {});
-    var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && canUse && !jobStore.failed), applySoon = applyOn;
+    var applying = null, applyWaits = [], applyOn = !!(window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && isPro && canUse && !jobStore.failed), applySoon = applyOn;
     jobsPage = ATSJobsPage.mount({
         applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; }, spent: function() { return applying && applying.spent ? applying.spent() : ''; },
-        applySlot: window.ATS_APPLY && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
+        applySlot: window.ATS_APPLY && isPro && user.app_metadata && user.app_metadata.apply === true && function(node, job) { if (applying) applying.slot(node, job); else applyWaits.push([node, job]); },
         later: function(tabs, f) { when(tabs).then(f); },
-        store: jobStore, uid: user.id, open: canUse, kept: function() { return ATSJobs.count(sb, user.id); }, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
+        store: jobStore, uid: user.id, open: canUse, unsure: planFailed, trouble: planFailed && !isPro && !ATSJobs.canUse(false) ? 'plan' : '', pro: isPro,
         profile: function() { return profile; }, resumes: function() { return store.rows; }, lastResume: lastResume, nameOf: resumeName,
         texts: function(ids) { return readTexts(ids.concat(lastResume() ? lastResume().id : [])).catch(function() {}); }, text: function(id) { return words[id] || ''; }, has: function(id) { return !id || id in words; },
         hasLetter: function(id) { return !!letters[id]; }, letter: function(id) { return letterWords[id] || ''; },
@@ -1123,7 +1134,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', uses 1 of ' + totalCredits : ' for $1'; },
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one', until: isPro ? newOnes() : '', pack: priceAt('#packSell') }; },
-            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }, prices: function() { var x = document.querySelector('#proSell .buy__price'), all = x && x.textContent.match(/\$\d+/g) || []; return [all[0] || '$15', all[1] || '$99']; }
+            tailor: startTailor, plan: function() { window.location.hash = '#plan'; }, say: say, apply: function() { return applying; }, applySoon: function() { return applySoon; }, launched: function() { return window.ATS_APPLY_LAUNCHED === true; }, went: jobsPage, prices: function() { var x = document.querySelector('#proSell .buy__price'), all = x && x.textContent.match(/\$\d+/g) || []; return [all[0] || '$15', all[1] || '$99']; }
         });
         jobFeed = feed; if (no) return; on(true); document.addEventListener('atshack:tab', pressed); window.addEventListener('hashchange', pressed); store.onChange(function() { feed.stale(); }); own.onChange(function() { feed.stale(true); }); if (canUse && !jobStore.failed) jobStore.onChange(function() { feed.moved(); });
         if (!was && /^#feed/.test(location.hash)) window.ATSDashTabs.again();

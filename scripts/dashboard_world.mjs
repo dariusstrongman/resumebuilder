@@ -64,6 +64,8 @@ export async function world(seed = {}) {
       const count = out.length; if (q.range) out = out.slice(q.range[0], q.range[1] + 1); if (q.limit) out = out.slice(0, q.limit);
       out = out.map(cols); return { data: q.opt?.head ? null : q.one ? out[0] || null : out, count: q.opt?.count ? count : null, error: null };
     }
+    // migrations/applications_free.sql: without Pro no new day to follow up is set, the rest of the row is saved
+    if (q.table === 'applications' && w.reminderRule && !w.t.subscriptions.filter(mine).slice(-1).some((s) => /^pro_(monthly|yearly)$/.test(s.plan) && s.status === 'active')) for (const v of [].concat(q.v || [])) if (v.follow_up_at) { if (q.act === 'insert') v.follow_up_at = null; else delete v.follow_up_at; }
     if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id || q.table === 'own_resumes' && x.user_id === r.user_id) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
     if (q.act === 'upsert') { let r = T.find((x) => x.id === q.v.id); if (r) Object.assign(r, q.v); else T.push(r = { ...q.v }); out = [r]; }
     if (q.act === 'update') { out = T.filter(hit); for (const r of out) { const e = bad({ ...r, ...q.v }); if (e) return { data: null, error: e }; } out.forEach((r) => Object.assign(r, q.v)); }

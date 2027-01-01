@@ -63,7 +63,7 @@ if (!child) {
   same('no company on the resume: ask', fit([R({ target_company: null })]), ['r', false]);
   same('another company, older than the order, already used, or from the Builder: never', [fit([R({ target_company: 'Maple & Main' })]), fit([R({ created_at: '2026-12-30T11:00:00Z' })]), fit([R()], [{ resumeId: 'r' }]), fit([R({ built: true })])], [null, null, null, null]);
   const js = ['jobs.js', 'jobs-page.js', 'apps-board.js'].map((f) => readFileSync(join(ROOT, 'assets', f), 'utf8')), page = readFileSync(join(ROOT, 'account.html'), 'utf8'), sql = readFileSync(join(ROOT, 'reports/dash-final-1230/proposed.sql'), 'utf8');
-  ok('one switch, set to Pro', (js.join('').match(/WHO_CAN_USE_JOBS = 'pro';/g) || []).length === 1);
+  ok('one switch, open to everybody with an account', (js.join('').match(/WHO_CAN_USE_JOBS = 'everyone';/g) || []).length === 1);
   ok('only the store touches the table', !/from\('applications'\)/.test(js[1] + page) && js[0].split('\n').filter((l) => /from\('applications'\)\.(select|update|delete)/.test(l)).every((l) => /user_id/.test(l)));
   ok('stored text is never written as HTML', !/innerHTML|insertAdjacentHTML|outerHTML|document\.write/.test(js.join('').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   ok('no em dash, no word about AI', !/\u2014|&mdash;|\bAI\b/.test(js.join('') + page.slice(page.indexOf('<main')).replace('are never used to train an AI model', '')));      // the promise in Settings is the one place that has to name it
@@ -331,7 +331,7 @@ async function walk(E, width) {
   test('code pack', { t: { ...NAME, ...PACK, resumes: [resume(0)] } }, async (t, w, n) => { await atResumes(t); ok(n + 'credits, not dollars', /Uses 1 of your 7/.test(await t.text('.svr-cost')) && (await t.text('#planTag')) === '7 resumes left', [await t.text('.svr-cost'), await t.text('#planTag')]); });
 
   test('open to everyone', { t: { ...NAME, resumes: [resume(1)], resumego_sessions: sessions(1), applications: many().slice(0, 4) }, everyone: true }, async (t, w, n) => {
-    ok(n + 'the same page with the switch the other way: the board and the price', (await t.js("document.querySelectorAll('.bc').length")) === 4 && !(await t.seen('#proLine')) && (await t.js("document.querySelector('.bc[data-job=j-000] .bc__do').textContent")) === 'Tailor my resume, $1', await t.js("document.querySelector('#board').innerText"));
+    ok(n + 'the same page with the switch the other way: the board and the price', (await t.js("document.querySelectorAll('.bc').length")) === 4 && !(await t.seen('#proLine')) && (await t.js("document.querySelector('.bc[data-job=j-000] .bc__do').textContent")) === 'OpenI applied', await t.js("document.querySelector('#board').innerText"));
     await openJob(t, 'j-000'); ok(n + 'the job has the price too', /Tailor my resume for this job, \$1/.test(await t.text('.jp')));
   }, { shot: 'free-tracker-open' });
 
