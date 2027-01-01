@@ -71,6 +71,7 @@ export async function search(q, { call, pool, check, clock, turn, breathe }) {
   for (;;) {
     const { status, body } = await answer(ctx, user, { action: 'list', page: q.page }); if (!body.ok) return { status, body: { ok: false, why: body.why } };
     if (body.checking) { if (clock() > end) return { status: 503, body: { ok: false, why: 'busy' } }; continue; }
+    if (body.closest) Object.assign(body, { total: 0, more: 0, jobs: [], counts: { all: 0, near: 0, remote: 0 }, types: undefined, note: undefined });      // the closest jobs are for a person to look at, never for what applies by itself
     return { status: 200, body: { ok: true, page: body.page, total: body.total, more: body.more, counts: body.counts, place: body.prefs.place, types: body.types, note: body.note, loaded_at: body.loaded_at,
       jobs: body.jobs.map((j) => ({ id: j.id, url: j.url, title: j.title, company: j.company, place: j.place, remote: j.remote, miles: j.miles ?? null, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, kind: j.kind, shift: j.shift, posted: j.posted, system: known.get(j.id)?.system || '', step: steps.get(j.id) ?? null, type: j.type,      // 1: the typed job, inside the chosen miles
         pct: j.pct, have: j.have, total: j.total, level: j.level })) } };

@@ -30,10 +30,11 @@ function apart(a, b, max) {
   for (let i = 1; i <= a.length; i++) { const now = [i]; let low = i; for (let k = 1; k <= b.length; k++) { let v = Math.min(one[k] + 1, now[k - 1] + 1, one[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (i > 1 && k > 1 && a[i - 1] === b[k - 2] && a[i - 2] === b[k - 1]) v = Math.min(v, two[k - 2] + 1); now[k] = v; if (v < low) low = v; } if (low > max) return 9; two = one; one = now; }
   return one[b.length];
 }
+const REAL = new Set('florist floral zookeeper sommelier locksmith purchaser'.split(' '));      // real jobs, only rare in our list: never a slip of another word
 const COMMON = [...WORDS].filter(([w, n]) => n >= 120 && w.length > 3), sound = (w) => w.replace(/ph/g, 'f').replace(/tion|cian|sion|tian|shun/g, 'sn').replace(/[ck]+|q/g, 'k').replace(/s+|z|ce/g, 's').replace(/[aeiouy]+/g, 'a').replace(/(.)\1/g, '$1'), spelled = new Map();
 /** The word as the job titles write it, or the word itself. */
 export function spell(w, beside = false) {      // beside: stands next to a title we know, so only a plain slip is mended ("underwater welder")
-  if (w.length < 4 || SHORT[w] || SMALL.has(w) || /\d|[+#.]/.test(w)) return w; const mine = WORDS.get(w) || WORDS.get(w.replace(/s$/, '')) || 0; if (mine >= 1500) return w; const key = w + (beside ? '+' : ''); if (spelled.has(key)) return spelled.get(key);
+  if (w.length < 4 || SHORT[w] || REAL.has(w) || SMALL.has(w) || /\d|[+#.]/.test(w)) return w; const mine = WORDS.get(w) || WORDS.get(w.replace(/s$/, '')) || 0; if (mine >= 1500) return w; const key = w + (beside ? '+' : ''); if (spelled.has(key)) return spelled.get(key);
   const max = mine || beside ? 1 : w.length < 6 ? 1 : w.length < 9 ? 2 : 3, s = sound(w); let best = w, top = -1e9;
   for (const [c, n] of COMMON) { if (mine && (n < mine * 150 || c[0] !== w[0] || w.length < 5)) continue; const d = apart(w, c, max); if (d > max) continue; if (d > 2 && sound(c) !== s) continue; const v = Math.log(n) - d * 3.2 - (c[0] !== w[0] ? 3 : 0) + (sound(c) === s ? 3 : 0) + (c.at(-1) === w.at(-1) ? .5 : 0); if (v > top) { top = v; best = c; } }
   if (best === w && !mine && w.length > 7) for (let i = 3; i < w.length - 2; i++) { const a = w.slice(0, i), b = w.slice(i); if ((WORDS.get(a) || 0) > 700 && (WORDS.get(b) || 0) > 700) { best = a + ' ' + b; break; } }      // "truckdriver"
@@ -53,12 +54,16 @@ export function rare(t) {
   const out = []; for (const w of t.split(' ')) { const n = WORDS.get(w) || 0; if (w.length < 4 || SMALL.has(w) || n < 25 || n > 4000) continue; if (LONE.test(w)) out.push(w); out.push(...[...TITLES.keys()].filter((x) => x.startsWith(w + ' ') && /(?:operator|technician|worker|driver|installer|mechanic|helper|attendant|assistant|specialist|inspector)$/.test(x)).slice(0, 4)); }
   return [...new Set(out)].slice(0, 6);
 }
+const VAGUE = /^(?:manager|assistant|associate|specialist|coordinator|supervisor|technician|representative|worker|member|team|lead|senior|junior|part|full|time|shift|clerk|agent|operator|officer|service|services|general)$/;
 /** Titles standing inside a longer sentence. */
 function inside(words) { const out = []; for (let i = 0; i < words.length;) { let k = Math.min(4, words.length - i); for (; k; k--) if (known(words.slice(i, i + k).join(' '))) break; if (k) { out.push(words.slice(i, i + k).join(' ')); i += k; } else i++; } return out; }
-/** Known titles most like the words typed. */
+const SHOP = /\b(?:wm|nabisco|reset|support|boston|florida|texas|dallas|houston|chicago|atlanta|walmart|target|amazon|hilton|marriott|starbucks|costco|kroger|[a-z]|[a-z]*\d\S*)\b/, PLURAL = /(?:men|ers|ors|ists|ants|ents|ians|ives|ates|ses|cs)$/;      // a shop, a town or a heading, not a job a person looks for
+/** Two words of the same work ("purchaser", "purchasing"), or one written with a slip. */
+const akin = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= 5 && i >= Math.min(a.length, b.length) * .7 || a.length > 5 && a[0] === b[0] && apart(a, b, 1) < 2 || a === b; };
+/** Known titles for the same work as the words typed. Nothing is better than an odd one. */
 export function like(text, n = 5) {
   const w = text.toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 2 && !SMALL.has(x)), tri = (x) => { const s = new Set(), t = ' ' + x + ' '; for (let i = 0; i < t.length - 2; i++) s.add(t.slice(i, i + 3)); return s; }, mine = tri(w.join(' ')); if (!w.length) return [];
-  return [...TITLES].filter(([t, c]) => c >= 100 && (t.includes(' ') || LONE.test(t))).map(([t, c]) => { const o = tri(t); let hit = 0; for (const x of mine) if (o.has(x)) hit++; return [t, hit / (mine.size + o.size - hit) + Math.log(c) / 200]; }).filter((x) => x[1] > .2).sort((a, b) => b[1] - a[1]).slice(0, n).map((x) => x[0]);
+  return [...TITLES].filter(([t, c]) => c >= 50 && (t.includes(' ') || LONE.test(t)) && !SHOP.test(t) && !PLURAL.test(t) && t.split(' ').some((x) => w.some((y) => !VAGUE.test(x) && akin(x, y)))).map(([t, c]) => { const o = tri(t); let hit = 0; for (const x of mine) if (o.has(x)) hit++; return [t, hit / (mine.size + o.size - hit) + Math.log(c) / 200]; }).filter((x) => x[1] > .2).sort((a, b) => b[1] - a[1]).slice(0, n).map((x) => x[0]);
 }
 /** Job titles on a resume, newest first: the lines that are, or begin with, a title we know. */
 export function titlesOf(resume) {

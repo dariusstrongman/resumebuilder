@@ -4,10 +4,13 @@
 import { family } from './family.mjs';
 import { levelOf } from './level.mjs';
 import { rare, say as read, tailOf } from './say.mjs';
-export const V = 2;                                                       // raise it when this file changes: saved searches are then worked out again
+export const V = 3;                                                       // raise it when this file changes: saved searches are then worked out again
 
 // [what was typed, other names for the same job, near jobs]. One name a line: all its words must be in the title, in any order
 const KIN = [
+  [/^(?:purchaser|buyer|purchasing|procurement)(?: (?:agent|specialist|coordinator|clerk|associate|assistant|officer|analyst|manager))?$|^(?:assistant|junior|senior) buyer$/, 'purchaser|buyer|purchasing|procurement', 'supply chain|sourcing|materials planner|inventory control'],
+  [/^(?:florist|floral designer|floral clerk)$/, 'florist|floral', 'garden center|greenhouse|nursery associate'],
+  [/^(?:zoo ?keeper|animal keeper)$/, 'zookeeper|animal keeper|animal care', 'kennel|veterinary assistant'],
   [/^(?:(?:applied )?(?:ai|artificial intelligence|gen ?ai|generative ai|agentic ai|llm|ml|machine learning|mlops|deep learning|nlp|computer vision|ai automation|ai agent|ai\/ml|ai ml)(?: (?:software|automation|platform|application|solutions|agent))? (?:engineer|developer|programmer|specialist)|prompt engineer)$/, 'ai engineer|artificial intelligence engineer|machine learning engineer|ml engineer|mlops engineer|llm engineer|genai engineer|generative ai engineer|ai developer|llm developer|machine learning developer|ai automation specialist|prompt engineer|agentic engineer|deep learning engineer|nlp engineer|computer vision engineer', 'automation developer|automation engineer software|data scientist|machine learning scientist|ai scientist|ai architect|python engineer|python developer', '-sales -manager -director -mechanical -structural -civil -electrical -hvac'],
   [/^(?:it |software |test |process |business )?automation (?:engineer|developer)$/, 'automation engineer|automation developer|rpa developer|test automation engineer', 'ai automation|controls engineer|qa engineer|devops engineer'],
   [/^(?:software (?:engineer|developer)|(?:web|full[- ]?stack|front[- ]?end|back[- ]?end|python|java|javascript|react) (?:engineer|developer)|programmer|coder|sde)$/, '', 'software engineer|software developer|web developer|programmer|devops engineer'],
