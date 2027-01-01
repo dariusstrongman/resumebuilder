@@ -84,17 +84,17 @@
 
         </form>
 
-        <form id="signupForm" class="auth-form" novalidate hidden>
+        <!-- autocomplete off on Name and Email: Brave 159 closes itself when its alias hint joins a saved-name or saved-address list here (brave-browser #63176). Back to name/email once Brave 1.102 is out. --><form id="signupForm" class="auth-form" novalidate hidden>
             <h1 class="auth-h">Create your account.</h1>
             <p class="auth-sub">Manage your resumes and plan in one place.</p>
 
             <label class="auth-label">
                 <span>Name</span>
-                <input type="text" name="name" required autocomplete="name">
+                <input type="text" name="name" required autocomplete="off">
             </label>
             <div class="auth-label">
                 <label for="signupEmail">Email</label>
-                <input type="text" inputmode="email" id="signupEmail" name="email" required autocomplete="email" autocapitalize="none" spellcheck="false">
+                <input type="text" inputmode="email" id="signupEmail" name="email" required autocomplete="off" autocapitalize="none" spellcheck="false">
             </div>
             <label class="auth-label">
                 <span>Password</span>
