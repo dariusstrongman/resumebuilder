@@ -527,7 +527,7 @@
       try {
         await sure(yes ? A.yes(ids) : A.no(ids)); pressed(); if (!calmly.matches && top_ && top_.animate) { top_.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (yes ? 70 : -70) + 'px) rotate(' + (yes ? 5 : -5) + 'deg)', opacity: 0 }], { duration: 280, easing: 'cubic-bezier(.22,.9,.3,1)', fill: 'forwards' }); await new Promise(function (y_) { setTimeout(y_, 150); }); }
         if (yes) list(log && log.asks).forEach(function (x) { if (ids.indexOf(x.id) >= 0) x.yes = true; }); else if (log) log.asks = list(log.asks).filter(function (x) { return ids.indexOf(x.id) < 0; });
-        var late = st.state === 'running' && full_() ? 'tomorrow' : 'next', w = !yes ? 'Skipped ' + j.title + '. We leave it out.' : j ? j.title + ' goes out ' + late + '.' : n(ids.length) + ' go out ' + late + '.'; if (at === 'home') paint(); o.say(w); live.textContent = w;
+        var late = st.state === 'running' && full_() ? 'tomorrow' : 'next', w = !yes ? 'Skipped ' + j.title + '. We leave it out.' : j ? j.title + ' goes out ' + late + '.' : n(ids.length) + ' go out ' + late + '.'; if (at === 'home') paint(); o.say(w); live.textContent = w; if (ONE && yes && st.state === 'running') setTimeout(function () { if (at === 'home') running(true); }, 700);      // what they said yes to is seen going out
       } catch (e) { [].forEach.call(all_, function (x) { x.disabled = false; }); if (lent.asks) b.focus({ preventScroll: true }); lent.asks = ''; o.say(e.reason === 'gone' ? 'That job is not open any more.' : why(e), null, true); if (e.reason === 'gone') running(true); } reply.on = false;
     }
 

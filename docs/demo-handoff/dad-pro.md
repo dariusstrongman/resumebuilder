@@ -16,6 +16,7 @@ Branch cloud/dad-pro-0101, from demo/dad-base-0101. Walked in scripts/demo_all.m
 ## Also found and fixed
 - Standard box ("my information is true"): one tick for this and all applications, instead of two ticks.
 - "Authorized to work without sponsorship" is not asked again when both halves are known.
+- The demo's Autopilot went on sending in "Always ask" and "Ask only when unsure". Now the jobs wait under "Waiting for your OK" (three at a time), go out after "Send it", and that is seen at once. Only the demo's stand-in was wrong here; the live server was not looked at.
 - "It goes out when you press Next" stood over a button called "Use this". And "You press Send" was not true after the first application.
 - "They asked a question" had only the button "I answered". Now "Read it", and the question is in the panel, once.
 - Autopilot's list of today named no company: four times "Store Manager".
@@ -31,5 +32,4 @@ Branch cloud/dad-pro-0101, from demo/dad-base-0101. Walked in scripts/demo_all.m
 ## Left
 - The follow-up email has a blank "one thing you have done that fits this job". It could be filled from the resume.
 - The reply address needs its own tick, as it lets us read those replies. The one agreement does not cover that.
-- "Always ask" in the demo stays quiet for a while: no new job comes up for a tap within the first 10 seconds.
 - The tick for the standard box says yes for all applications at once. Before this goes live, someone should check those words.
