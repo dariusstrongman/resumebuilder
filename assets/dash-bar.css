@@ -70,13 +70,11 @@ html:not([data-auto]) #tabAuto{display:none!important}
 .acct__n{position:relative;top:-1.2px;margin-block:-1px;margin-left:auto;padding:1px 8px;border-radius:6px;background:#FFF1D2;color:#8A5200;font:650 13px/1.4 var(--f-text);font-variant-numeric:tabular-nums}
 
 @media (prefers-reduced-motion:no-preference){
-  html[data-moved] .acc-panel:not(.is-leaving),html[data-moved] #autopilotHost{animation:page-in .18s var(--glide) backwards}
+  html[data-moved] .acc-panel,html[data-moved] #autopilotHost{animation:page-in .18s var(--glide) backwards}
   .acct__menu{animation:g-pop .14s var(--glide)}
 }
-/* the page that goes: a picture over the one that comes, for 0.18 s (the tab script in account.html) */
-.is-leaving{position:fixed!important;z-index:2;margin:0!important;pointer-events:none}.is-leaving,.is-leaving *{animation:none!important}
-.is-leaving .au-row:not([hidden]){display:flex!important}html[data-moved] #autopilotHost .au-home.au-in>*{animation:none}      /* the page comes in as one, not twice */
-@keyframes page-in{from{opacity:0;transform:translateY(4px)}}@keyframes g-pop{from{opacity:0;transform:scale(.97) translateY(-4px)}}
+html[data-moved] #autopilotHost .au-home.au-in>*{animation:none}      /* the page comes in as one, not twice */
+@keyframes page-in{from{opacity:.4;transform:translateY(4px)}}@keyframes g-pop{from{opacity:0;transform:scale(.97) translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.glide{transition:none!important}}
 /* Autopilot's page is on its way */
 html[data-tab=auto]:not([data-view]) .acc-body::before{content:"";width:min(720px,100%);height:320px;margin:36px auto 0;border-radius:var(--r-lg);background:#fff}
