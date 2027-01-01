@@ -96,7 +96,7 @@ function saveDraft() {
   session.setDraft(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
-    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden, jobLink
+    cover: cover.checked, pages: pages.value, promo: window.isOwnPack?.(promo.value) ? '' : promo.value, promoOpen: !promoWrap.hidden && !window.isOwnPack?.(promo.value), jobLink
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
   syncReady();
 }
@@ -469,7 +469,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   if (jobAd === 'cancel') return;
-  const code = window.getPromoCode();
+  let code = window.getPromoCode();
   const wantsCover = cover.checked;
   if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) {
     return pressError(email.value.trim() ? 'Check your email address' : 'Add your email to continue', [{ box: email, focus: email, ok: () => window.ATSEmail.check(email.value).ok }]);
@@ -491,7 +491,7 @@ form.addEventListener('submit', async (event) => {
   const releaseLater = () => setTimeout(() => { busy = false; working(''); }, 20000);
   try {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
-    if (!code) await window.planAnswer?.();
+    if (!code) { await window.planAnswer?.(); code = window.getPromoCode(); }   // their own 10-pack may have arrived while the plan was read
     if (!code && !window.isProUnderCap()) {
       // STRAIGHT_TO_STRIPE (12-30): one press, one page. The checkout is asked for here instead of on a second page of ours in between.
       const order = buildTailorBody({ resume: text.slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address, jobId: posting && linkedJob() });
@@ -515,6 +515,7 @@ form.addEventListener('submit', async (event) => {
     window.addEventListener('beforeunload', warnLeaving);
     const result = await requestTailoring(body);
     window.removeEventListener('beforeunload', warnLeaving);
+    window.ownPackUsed?.();
     if (result?.payment_url) {
       progress.close();
       if (!confirmCheckoutPrice(body)) {
