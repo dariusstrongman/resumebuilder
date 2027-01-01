@@ -46,7 +46,7 @@
     var packs = o.packs, totalCredits = o.credits, packTotalUses = packs.reduce(function(s, p) { return s + (p.uses_total || 10); }, 0) || 10;
     var planCta = document.getElementById('planCta'), billGo = document.getElementById('billGo'), marks = user.app_metadata || {};
     // what may be said about applying and about Jobs: only what this account has, or what is open to everybody with Pro
-    var applies = !!window.ATS_APPLY && marks.apply === true || window.ATS_APPLY_LAUNCHED === true, finds = !!window.ATS_JOB_FEED && marks.job_feed === true;
+    var applies = !!window.ATS_APPLY && marks.apply === true || window.ATS_APPLY_LAUNCHED === true, finds = !!window.ATS_JOB_FEED && (window.ATS_JOB_FEED_FOR === 'everyone' || marks.job_feed === true);
 
     // Read the count again on tab return so a tailoring done in another
     // tab (or after navigating back from /success) shows up without a

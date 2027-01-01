@@ -9,6 +9,7 @@ import { levelFit, levelSays, levelsOf } from './level.mjs';
 import { sameJob } from './same.mjs';
 import { systemAt } from './open.mjs';
 import { easy, lift } from './easy.mjs';
+import { LOCKED, locked } from './locked.mjs';
 import { isPaper, judge, personOf, rung } from './hard.mjs';
 export const PAGE = 30, POOL = 400, RESUMES = 5, WORK_MS = 900, ENGINE = '1230i', CHECKED_FOR = 6 * 3600000;   // ENGINE: change it when assets/posting-match.js counts differently
 
@@ -144,12 +145,13 @@ export async function answer(ctx, user, body) {
     if (seen.title.length < 3 || key.length < 2) return bad('job');
     const spot = seen.place ? await rpc('job_feed_place', { q: seen.place.split(',').slice(0, 2).join(',') }) : null, firms = [key]; for (let n = key.length - 1; n >= 6; n--) firms.push(key.slice(0, n));
     const r = sameJob(seen, await rpc('job_feed_firm', { p_firms: firms, p_state: spot ? spot.state : '', p_title: seen.title })), show = (j) => ({ ...row(j, null), url: j.url, system: j.system });
+    if (!who.pro) return good({ answer: r.answer === 'found' || r.answer === 'maybe' ? r.answer : 'only' });      // free: yes or no. The link and the number would be a way to a locked job by guessing its company
     return good(r.answer === 'found' ? { answer: 'found', job: show(r.best) } : r.answer === 'maybe' ? { answer: 'maybe', jobs: r.options.map(show) } : { answer: 'only' });
   }
 
   if (act === 'list') {
     if (!who.prefs) return good({ need: 'search', start: who.start, pro: who.pro });
-    const now_ = Array.isArray(body.not) ? body.not.slice(0, 60).filter((x) => Number.isSafeInteger(x) && x > 0) : [], out = [...new Set([...await appliedTo(rpc('job_feed_applications', { p_user: user })), ...now_])];      // read every time: a job the person just applied to is gone with the next look. not: jobs whose application is running right now, only the page knows them; treated the same for this one answer, nothing kept
+    const now_ = who.pro && Array.isArray(body.not) ? body.not.slice(0, 60).filter((x) => Number.isSafeInteger(x) && x > 0) : [], out = [...new Set([...await appliedTo(rpc('job_feed_applications', { p_user: user })), ...now_])];      // read every time: a job the person just applied to is gone with the next look. not: jobs whose application is running right now, only the page knows them; treated the same for this one answer, nothing kept. Pro only: a free page has none
     const mine = resumes.length ? titlesOf(resumes[0].text) : [], looks = find(who.prefs.title, { mine }), again = sought(who.prefs.title, mine); if (flat(who.prefs.find) !== flat(again.find)) await rpc('job_feed_find_again', { p_user: user, p_title: who.prefs.title, p: again });      // a search saved before find.mjs knew more
     const { find: _, ...prefs } = who.prefs, types = looks.types && !looks.broad && looks.types.length > 1 ? looks.types : null; prefs.titles = types ? types.map((t) => shown(t.title)) : [who.prefs.title];
     // where: all, or only the jobs near the place, or only the remote ones. A side without jobs, or a search that is one-sided anyway, answers as all
@@ -169,9 +171,12 @@ export async function answer(ctx, user, body) {
       if (jobs.length < PAGE_ && pool.total > pool.jobs.length) { const skip = Math.max(from, pool.jobs.length), older = kinds ? await kinds.rows(skip, skip + PAGE_ - jobs.length) : (await rpc('job_feed_pool', { p_user: user, p_max: PAGE_ - jobs.length, p_skip: skip, ...which(where) })).jobs, theirs = await scores(older); of = new Map([...of, ...theirs.of]); jobs = jobs.concat(older); }
       return good({ ...base, sort, page, jobs: jobs.map((j) => row(j, of.get(j.id), { ...tag(j), url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined })), more: Math.max(0, pool.total - from - jobs.length) });
     }
-    // free: the first of the same order, picked once a day
-    const ids = await rpc('job_feed_take', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day, p_not: out }), today = (await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: ids, p_not: out })).filter((j) => (where === 'all' || j.remote === (where === 'remote')) && (!kinds || kinds.type === null || kinds.of(j) === kinds.type)), theirs = await scores(today);
-    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { ...tag(j), url: j.apply_url || j.url, ...away(j), level: levelSays(levels(j), j.title) || undefined, other: j.fits ? undefined : true })), more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day });
+    // free: the first of the same order. Which ones, and how many of the day are left, is said by the database (job_feed_day). Until a job is opened its link stays here; the page opens it with { action: 'job' }
+    const day = await rpc('job_feed_day', { p_user: user, p_best: order.map((j) => j.id), p_cap: who.free_per_day, p_not: out, p_at: who.prefs.updated_at }); if (!day) return good({ checking: 1 });      // another search was saved meanwhile: the page asks again
+    const here = (j) => (where === 'all' || j.remote === (where === 'remote')) && (!kinds || kinds.type === null || kinds.of(j) === kinds.type), opened = new Set(day.opened), mine_ = new Set(day.ids);
+    const today = (await rpc('job_feed_jobs_by_id', { p_user: user, p_ids: day.ids, p_not: out })).filter(here).sort((a, b) => day.ids.indexOf(a.id) - day.ids.indexOf(b.id)), theirs = await scores(today);
+    const rest = locked(order.filter((j) => here(j) && !mine_.has(j.id)), LOCKED).map((j) => ({ title: readable(j.title), remote: j.remote, miles: j.remote ? null : miles(who.prefs, j), pct: s.of.get(j.id)?.pct ?? null }));      // these four words and nothing else ever leave for a locked job
+    return good({ ...base, jobs: today.map((j) => row(j, theirs.of.get(j.id), { ...tag(j), ...(opened.has(j.id) ? { opened: true, url: j.apply_url || j.url } : {}), ...away(j), level: levelSays(levels(j), j.title) || undefined, other: j.fits ? undefined : true })), locked: rest, more: Math.max(0, pool.counts[where] - today.filter((j) => j.fits).length), free: who.free_per_day, day: { opened: day.used, searches: day.left, late: day.late || undefined } });
   }
 
   /** Several kinds of work: every job of the search goes to the one kind its title is nearest to, so the kinds add up to the whole. Then the same as with one kind: the newest first few are scored.
@@ -192,7 +197,7 @@ export async function answer(ctx, user, body) {
 
   if (act === 'job' || act === 'check' || act === 'needs') {
     const id = Number(body.id); if (!Number.isSafeInteger(id)) return bad('job');
-    if (!who.pro && !(await rpc('job_feed_today', { p_user: user })).includes(id) && !((await rpc('job_feed_lately', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad('limit', 403);      // one they applied to still opens for some days, if it was theirs: the person writes the applications table themselves
+    if (!who.pro && !(await rpc('job_feed_open', { p_user: user, p_id: id, p_cap: who.free_per_day })) && !((await rpc('job_feed_opened', { p_user: user })).includes(id) && (await appliedTo(rpc('job_feed_applications', { p_user: user }))).includes(id))) return bad('limit', 403);      // all three hand over what a locked job keeps back, so each of them opens it first. One they applied to still opens for some days, if they had opened it: the person writes the applications table themselves
     const j = await rpc('job_feed_job', { p_id: id }); if (!j) return bad('gone', 404);
     // needs: for the match in My jobs, so its count is the same. posting: the employer's text, for the Tailor order. Asked for only when the person presses a button.
     if (act === 'needs') return good({ needs: j.needs, posting: [j.title + ' at ' + j.company + (j.city ? ', ' + j.city + ', ' + j.state : ''), j.posting || j.needs].filter(Boolean).join('\n\n') });

@@ -262,7 +262,7 @@
         });
         auto('Role', 'target_role', 80, o.role);
         // Chosen accounts only, by the marks our server alone can write (app_metadata)
-        var marks = user.app_metadata || {}, feedOn = !!window.ATS_JOB_FEED && marks.job_feed === true, applyOn = !!window.ATS_APPLY && marks.apply === true;
+        var marks = user.app_metadata || {}, feedOn = !!window.ATS_JOB_FEED && (window.ATS_JOB_FEED_FOR === 'everyone' || marks.job_feed === true), applyOn = !!window.ATS_APPLY && marks.apply === true;
         document.getElementById('setJobs').hidden = !feedOn; document.getElementById('setApply').hidden = document.getElementById('toAnswers').hidden = !applyOn; has.answers = applyOn; if (root.ATSDashTabs && ATSDashTabs.name() === 'settings') openPart();
         if (document.documentElement.hasAttribute('data-auto')) document.getElementById('setFeedWhat').textContent = 'Your Jobs tab uses this. Autopilot has its own rules.';
         if (applyOn) waitForAnswers();
