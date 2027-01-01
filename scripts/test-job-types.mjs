@@ -36,8 +36,8 @@ await d.person(pro); await d.person(free);
 
 { await save(pro, { titles: ['Junior accountant', 'Store manager'] }); const e = await every(pro, { type: 0 }), at = e.jobs.map((j) => /^Senior/.test(j.title)); ok('the level belongs to its own kind: senior accountants last', at.indexOf(true) === -1 || at.lastIndexOf(false) < at.indexOf(true), at.map(Number).join('')); }
 
-{ await save(free, { titles: THREE }); await reset(free); const r = await list(free); same('a free day has one of each kind', r.jobs.map((j) => j.type).sort(), [0, 1, 2]); const ids = new Set(r.jobs.map((j) => j.id)); ok('counts add up for a free member too', adds(r), r.types);
-  for (const type of [undefined, 0, 1, 2]) for (const where of ['all', 'near', 'remote']) for (const j of (await list(free, { type, where, page: 1 })).jobs) ids.add(j.id); same('no tag shows a free member more than 3', ids.size, 3); same('a kind shows its own one', (await list(free, { type: 1 })).jobs.map((j) => j.type), [1]); }
+{ await save(free, { titles: THREE }); await reset(free); const r = await list(free); same('a free member gets a full page with every kind on it', [r.jobs.length, [...new Set(r.jobs.map((j) => j.type))].sort()], [30, [0, 1, 2]]); ok('counts add up for a free member too', adds(r), r.types);
+  { const x = (await list(free, { type: 1 })).jobs; ok('a kind shows only its own', x.length > 1 && x.every((j) => j.type === 1), x.map((j) => j.type)); } }
 
 // running applications named by the page, and one order over the pages at any time of day
 { await save(pro, { titles: THREE }); const all = (await every(pro, {})).jobs.map((j) => j.id), not = [2001, 3003, 1005], { jobs, r } = await every(pro, { not }); ok('named by the page: out of the list, its kind and every count', jobs.length === 147 && !jobs.some((j) => not.includes(j.id)) && adds(r) && r.types.map((t) => t.counts.all).join() === '119,6,22' && r.total === 147, [jobs.length, r.types]);

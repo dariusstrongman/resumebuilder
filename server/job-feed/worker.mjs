@@ -16,7 +16,7 @@ const check = globalThis.ATSPosting.check; delete globalThis.document;
 pg.types.setTypeParser(20, Number); pg.types.setTypeParser(1016, (v) => (v === '{}' ? [] : v.slice(1, -1).split(',').map(Number)));   // job numbers have 52 bits on purpose
 const db = new pg.Pool({ ...workerData.db, max: 8, connectionTimeoutMillis: 20000, idleTimeoutMillis: 60000 }); db.on('error', () => {});   // a restarted database: the next question opens a new line
 const people = supabase(workerData.supabase, workerData.key);
-const MAY = new Set(['who', 'was_here', 'forget', 'place', 'places_like', 'pool', 'jobs_by_id', 'job', 'save_prefs', 'find_again', 'day', 'open', 'opened', 'scores_get', 'scores_put', 'seen', 'firm', 'applied', 'titles', 'rows'].map((n) => 'job_feed_' + n));
+const MAY = new Set(['who', 'was_here', 'forget', 'place', 'places_like', 'pool', 'job', 'save_prefs', 'find_again', 'look', 'open', 'opened', 'scores_get', 'scores_put', 'seen', 'firm', 'applied', 'titles', 'rows'].map((n) => 'job_feed_' + n));
 
 // Counting is the heavy part: one person at a time in each thread, with a breath every 20 ms so that small questions and answers from outside never wait for it
 let line = Promise.resolve(); const turn = () => { let done; const mine = line; line = new Promise((r) => { done = r; }); return mine.then(() => done); }, breathe = () => new Promise((r) => setImmediate(r));

@@ -7,7 +7,7 @@ ATSHack is an AI resume tailoring tool at https://www.atshack.com. The person up
 Key facts that often come up in answers:
 - One resume: $1, paid once through Stripe, no account. A matching cover letter is $0.50 more. The order includes an ATS gap report for that posting.
 - 10-pack code: $5 for 10 resumes, cover letters included. It never expires.
-- Pro: $15/month or $99/year for 50 tailored resumes a month, each with a cover letter and an ATS gap report, and we apply for you, update your list and remind you to follow up. Cancel anytime.
+- Pro: $15/month or $99/year for 50 tailored resumes a month, each with a cover letter and an ATS gap report, and automatic tracking and reminders. Cancel anytime.
 - Free, no sign-up: a resume grade out of 100 (up to 5 a day), a Resume-to-Job Check that compares a resume with one posting, and a bullet analyzer. The grade is ATSHack's own number. No employer sees it, and it is not a match score against a posting.
 - Resume builder, for someone with no resume yet: https://www.atshack.com/builder/ . The PDF is free in the ATSHack look with no watermark. A Word file or another look is $1. No subscription.
 - Refunds: single resumes and 10-pack codes are non-refundable once delivered. If something breaks on ATSHack's end, it is regenerated free or refunded. Annual Pro has a 10-day money-back guarantee. Past months of monthly Pro are not refunded.
@@ -340,7 +340,7 @@ ATSHack is the dollar version of all of this. You paste your resume, you paste t
 
 If you want to check your current resume before you spend anything, the free ATS grader reads it and tells you the top weaknesses. No payment, no account.
 
-If you're in an active job search and tailoring 10+ resumes a month, Pro at $15/mo gets you 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, we apply for you, automatic updates and follow-up reminders for your applications, and saved resume history in the dashboard (files kept while you’re a Pro member). Or choose $99/year with a 10-day money-back guarantee. Cancel anytime.
+If you're in an active job search and tailoring 10+ resumes a month, Pro at $15/mo gets you 50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, automatic tracking and reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). Or choose $99/year with a 10-day money-back guarantee. Cancel anytime.
 
 One thing we won't do: invent experience you don't have. The AI only rewrites what's already on your resume. If you've never used Snowflake, it won't put Snowflake on the page, even if the posting demands it.
 
@@ -622,7 +622,7 @@ For a career change, ATSHack rewrites the experience you have around the new rol
 
 ### 1. ATSHack: $1 per resume, rewritten for you
 
-You upload your resume and paste the job posting. ATSHack rewrites your existing experience to match the posting and emails you a PDF and an editable Word file in about 60 seconds. It costs $1 once, or $5 for ten, with no account and no subscription. An optional Pro plan is $15 a month or $99 a year for up to 50 resumes a month, with a cover letter for each, and we apply for you. Tracking your applications is free with an account.
+You upload your resume and paste the job posting. ATSHack rewrites your existing experience to match the posting and emails you a PDF and an editable Word file in about 60 seconds. It costs $1 once, or $5 for ten, with no account and no subscription. An optional Pro plan is $15 a month or $99 a year for up to 50 resumes a month, with a cover letter for each, and automatic tracking and reminders. Tracking your applications is free with an account.
 
 Where it falls short: it has no template library and does not build a resume from nothing. You need one to start with.
 
@@ -3916,7 +3916,7 @@ Plans, refunds, the 10-pack code.
 
 ##### Why is it so cheap?
 
-Most people need a tailoring tool for a few weeks. So the main product is a one-time payment per resume, with no account and no commitment. Pro is $15 a month for 50 tailored resumes a month, each with a cover letter and ATS gap report, plus we apply for you, update your Applications list and remind you to follow up.
+Most people need a tailoring tool for a few weeks. So the main product is a one-time payment per resume, with no account and no commitment. Pro is $15 a month for 50 tailored resumes a month, each with a cover letter and ATS gap report, and automatic tracking and reminders. We apply for you on jobs marked so.
 
 ##### Can I cancel Pro anytime?
 
@@ -3940,11 +3940,11 @@ The tools in the Pro dashboard.
 
 ##### What does Pro include?
 
-50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, we apply for you, automatic updates and follow-up reminders for your applications, and saved resume history in the dashboard (files kept while you’re a Pro member). $15 a month or $99 a year; annual Pro has a 10-day money-back guarantee. Cancel anytime.
+50 tailored resumes a month, a cover letter with each, an ATS gap report on every tailored resume, automatic tracking and reminders, and saved resume history in the dashboard (files kept while you’re a Pro member). $15 a month or $99 a year; annual Pro has a 10-day money-back guarantee. Cancel anytime.
 
 ##### What is the application tracker?
 
-A list of every job you saved or applied to: company, role, stage, notes, the link and the resume you used. It is free with an account and you keep it up to date yourself. Pro applies for you, updates the list and reminds you to follow up. It is under Applications in your account.
+A list of every job you saved or applied to: company, role, stage, notes, the link and the resume you used. It is free with an account and you keep it up to date yourself. Pro tracks by itself and reminds you to follow up. It is under Applications in your account.
 
 ### Privacy and security
 
@@ -5040,19 +5040,21 @@ For a longer search
 
 ### Pro
 
-Up to 50 tailored resumes a month, and we apply for you.
+50 tailored resumes a month, each with a cover letter.
 
 $15per month
 
 Saved resume history in one dashboard. Cancel anytime.Works out to $8.25/mo, $81 less than paying monthly (45% off). 10-day money-back guarantee. Cancel anytime.
 
-- 50 tailored resumes a month, a cover letter with each
+- 50 tailored resumes a month, each with a cover letter
+
+- Automatic tracking and reminders
 
 - An ATS gap report on every tailored resume
 
-- We apply for you, update your list and remind you to follow up
-
 - Saved resume history (files kept while you’re a Pro member)
+
+- We apply for you on jobs marked so
 
 Paid through Stripe. We never see your card.If something breaks on our end, we regenerate it free or refund the charge.
 
@@ -5078,7 +5080,7 @@ $0.50 each instead of $1, cover letters included, and unused tailorings never ex
 
 From 31 in one month
 
-$15 covers up to 50 a month, and adds a cover letter with each. We also apply for you, update your list and remind you to follow up.
+$15 covers up to 50 a month, each with a cover letter, and adds automatic tracking and reminders.
 
 ### One screen, one charge, no surprises.
 
@@ -5106,9 +5108,11 @@ This is the real checkout step on atshack.com, after you add your resume and the
 
 - Saved resume history (files kept while you’re a Pro member) | No | No | Yes
 
-- Track your applications, free with an account | Yes | Yes | Yes
+- Track your applications by hand, free with an account | Yes | Yes | Yes
 
-- We apply for you, with automatic updates and follow-up reminders | No | No | Yes
+- Automatic tracking and reminders | No | No | Yes
+
+- We apply for you on jobs marked so | No | No | Yes
 
 - Account | Not needed | Email only | Required
 
@@ -5324,7 +5328,7 @@ Source: <https://www.atshack.com/pro.html>
 
 ATSHack Pro · for a longer search
 
-Pro is for a search that runs longer than a week: 50 tailored resumes a month, each with a cover letter and an ATS gap report, and we apply for you, update your Applications list and remind you to follow up.
+Pro is for a search that runs longer than a week. You get 50 tailored resumes a month, each with a cover letter and an ATS gap report, and automatic tracking and reminders. We apply for you on jobs marked so.
 
 Secure checkout by Stripe · Free fix or refund if it breaks · Questions? contact@atshack.com
 
@@ -5334,7 +5338,7 @@ Cancel anytime10-day money-back on annualCover letters included
 
 - ATS gap reporton every tailored resume | Included
 
-- We apply for youwith automatic updates and follow-up reminders | In your dashboard
+- Application trackerwith follow-up reminders | In your dashboard
 
 - Saved resume historyfiles are kept while you’re a Pro member | In your dashboard
 
@@ -5356,9 +5360,9 @@ An ATS gap report on every tailored resume shows which keywords are missing.
 
 Dashboard
 
-#### A list that updates itself
+#### Automatic tracking and reminders
 
-The list itself is free with an account. Pro keeps it up to date and reminds you to follow up.
+The list itself is free with an account. Pro keeps it up to date by itself and reminds you to follow up.
 
 While you’re Pro
 
@@ -5368,25 +5372,27 @@ Return to your saved resume history in the dashboard. Files are kept while you�
 
 ### Monthly or annual. The same tools either way.
 
-50 tailored resumes a month, and we apply for you. Only need one resume? It is $1, with no account.
+50 tailored resumes a month, each with a cover letter. Only need one resume? It is $1, with no account.
 
 For a longer search
 
 #### Pro
 
-Up to 50 tailored resumes a month, and we apply for you.
+50 tailored resumes a month, each with a cover letter.
 
 $15a month
 
 Or $99 a year ($8.25 a month), with a 10-day money-back guarantee.
 
-- 50 tailored resumes a month, a cover letter with each
+- 50 tailored resumes a month, each with a cover letter
+
+- Automatic tracking and reminders
 
 - An ATS gap report on every tailored resume
 
-- We apply for you, update your list and remind you to follow up
-
 - Saved resume history (files kept while you’re a Pro member)
+
+- We apply for you on jobs marked so
 
 ### When is Pro cheaper than paying per resume?
 
@@ -5412,11 +5418,11 @@ A person reads every message and replies within a day. Ask us.
 
 ##### What is the application tracker?
 
-A list of every job you saved or applied to: company, role, stage, notes, the link and the resume you used. It is free with an account and you keep it up to date yourself. Pro applies for you, updates the list and reminds you to follow up. It is under Applications in your account.
+A list of every job you saved or applied to: company, role, stage, notes, the link and the resume you used. It is free with an account and you keep it up to date yourself. Pro tracks by itself and reminds you to follow up. It is under Applications in your account.
 
 ##### Is Pro worth it for a short job search?
 
-Usually not. If you plan to send only a few applications, one resume is $1 and a 10-pack code is $5, with no subscription. Keeping your list of applications is free with an account. Pro makes sense when you apply every week and want us to apply for you, update the list and remind you.
+Usually not. If you plan to send only a few applications, one resume is $1 and a 10-pack code is $5, with no subscription. Keeping your list of applications is free with an account. Pro makes sense when you apply every week and want automatic tracking and reminders.
 
 ##### What is in the ATS gap report?
 
@@ -12146,7 +12152,7 @@ Each Teal feature is paired with ATSHack’s honest counterpart. Taken from the 
 
 - TealResume builderATSHack Bring your own resume. We tailor the one you have.free to bring
 
-- TealApplication tracker and Chrome extensionATSHack Pro applies for you, updates your list and reminds you to follow up. The list itself is free.Pro
+- TealApplication tracker and Chrome extensionATSHack Pro tracks by itself and reminds you to follow up. The list itself is free.Pro
 
 - TealAI cover lettersATSHack A cover letter for $0.50 with a single resume, or included in a 10-pack or Pro.
 
@@ -12176,7 +12182,7 @@ Each Teal feature is paired with ATSHack’s honest counterpart. Taken from the 
 
 Teal+ is $29 every 30 days or $179 a year (yearly price checked December 29, 2026; the others December 30) for unlimited AI tools and a tracker. ATSHack is $1 per resume, or $5 for ten. For one or two openings, paying per resume costs less. If you apply daily and want everything in one dashboard, Teal may suit you better.
 
-ATSHack Pro is $99 a year or $15 a month, with up to 50 tailored resumes a month, a cover letter with each, and we apply for you. Tracking is free with an account. Teal+ costs more but covers more: a full builder, a Chrome extension and LinkedIn tools.
+ATSHack Pro is $99 a year or $15 a month, with up to 50 tailored resumes a month, a cover letter with each, and automatic tracking and reminders. Tracking by hand is free with an account. Teal+ costs more but covers more: a full builder, a Chrome extension and LinkedIn tools.
 
 ### Scope: focused tool vs full job-search platform
 
@@ -12188,7 +12194,7 @@ Teal works inside its own resume builder: your work history goes into its editor
 
 ### Account requirement
 
-Teal requires an email-based account before you can do anything. ATSHack's one-off path has no account: you upload, paste the posting, pay, and download. Tracking your applications is free with an account. The optional Pro plan adds saved history, applies for you, updates your list and reminds you; its monthly and annual rates are listed above.
+Teal requires an email-based account before you can do anything. ATSHack's one-off path has no account: you upload, paste the posting, pay, and download. Tracking your applications is free with an account. The optional Pro plan adds saved history, automatic tracking and reminders; its monthly and annual rates are listed above.
 
 ### Bottom line
 
@@ -12230,7 +12236,7 @@ Yes. A cover letter adds $0.50 to a single tailoring. A 10-pack code and the opt
 
 ##### Can I track applications on ATSHack like I can on Teal?
 
-Yes, and it is free with an account: company, role, stage, notes, the link and the resume you used for each job. You keep it up to date yourself. Pro applies for you, updates the list and reminds you to follow up.
+Yes, and it is free with an account: company, role, stage, notes, the link and the resume you used for each job. You keep it up to date yourself. Pro tracks by itself and reminds you to follow up.
 
 ##### Which tool's output ranks higher on Jobscan?
 

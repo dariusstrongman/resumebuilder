@@ -273,7 +273,7 @@
       catch (e) { back_(); return o.say('That was not saved. ' + trouble(e), ways(e, function () { answerWent(x, yes); }), true); }
       keepWent(); draw(); document.dispatchEvent(new CustomEvent('atshack:answered')); o.say(yes ? 'Applied. It\u2019s in Applications now.' : 'Saved in Applications for later.', [html.getAttribute('data-tab') === 'jobs' ? null : ['See it', function () { location.hash = '#jobs'; }], ['Undo', function () { if (j) store.save(id, was); else store.drop(id).catch(function () {}); back_(); document.dispatchEvent(new CustomEvent('atshack:answered')); }]].filter(Boolean));
     }
-    var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append('Pro applies for you, updates this list and reminds you to follow up.'); a.href = '#plan'; proNote.append(s, a); })();
+    var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append('Pro updates this list by itself, reminds you to follow up, and applies for you on jobs marked so.'); a.href = '#plan'; proNote.append(s, a); })();
 
     function finds(z) { var hay = [z.title, z.company, z.notes].join('\n'); return M.matches({ title: hay, company: '', notes: '', url: '' }, query); }
     // nothing applied, saved or sent yet: the same page with its columns at 0 and one line over them (#jobsEmpty)

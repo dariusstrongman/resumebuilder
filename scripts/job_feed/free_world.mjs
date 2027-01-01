@@ -1,4 +1,4 @@
-// free_world.mjs (12-31): an invented list of jobs and invented people on the free plan, for the preview (scripts/free_jobs_preview.mjs) and the browser check (scripts/test-free-day-page.mjs).
+// free_world.mjs (12-31): an invented list of jobs and invented people on the free plan, for the preview (scripts/free_jobs_preview.mjs) and the browser check (scripts/test-open-jobs-page.mjs).
 // Every company, person and posting is made up; job addresses end in example.com. The server's own code answers, from a real Postgres in this process.
 import { world } from '../dashboard_world.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
