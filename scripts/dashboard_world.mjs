@@ -47,7 +47,7 @@ function client() {
 
 export async function world(seed = {}) {
   const w = { user: { id: 'u-1', email: 'riley@example.com', user_metadata: {} }, t: { profiles: [], subscriptions: [], resumes: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t }, fail: null, delay: null, log: [], clock: 0, ...seed };
-  delete w.seed; w.t = { profiles: [], subscriptions: [], resumes: [], own_resumes: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t };
+  delete w.seed; w.t = { profiles: [], subscriptions: [], resumes: [], own_resumes: [], did_this: [], resumego_sessions: [], resumego_packs: [], applications: [], ...seed.t };
   const stamp = () => new Date(Date.now() + ++w.clock).toISOString();
   function db(q) {
     const mine = (r) => (q.table === 'profiles' ? r.id : r.user_id) === w.user.id;
@@ -64,7 +64,7 @@ export async function world(seed = {}) {
       const count = out.length; if (q.range) out = out.slice(q.range[0], q.range[1] + 1); if (q.limit) out = out.slice(0, q.limit);
       out = out.map(cols); return { data: q.opt?.head ? null : q.one ? out[0] || null : out, count: q.opt?.count ? count : null, error: null };
     }
-    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id || q.table === 'own_resumes' && x.user_id === r.user_id) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
+    if (q.act === 'insert') { out = [].concat(q.v).map((r) => ({ id: w.ids ? w.ids() : 'n-' + ++w.clock, created_at: stamp(), updated_at: stamp(), ...r })); for (const r of out) { const e = bad(r) || (T.some((x) => x.id === r.id || q.table === 'own_resumes' && x.user_id === r.user_id || q.table === 'did_this' && x.user_id === r.user_id && x.thing.toLowerCase() === r.thing.toLowerCase()) && { code: '23505', message: 'duplicate key' }); if (e) return { data: null, error: e }; } T.push(...out); }
     if (q.act === 'upsert') { let r = T.find((x) => x.id === q.v.id); if (r) Object.assign(r, q.v); else T.push(r = { ...q.v }); out = [r]; }
     if (q.act === 'update') { out = T.filter(hit); for (const r of out) { const e = bad({ ...r, ...q.v }); if (e) return { data: null, error: e }; } out.forEach((r) => Object.assign(r, q.v)); }
     if (q.act === 'delete') { out = T.filter(hit); w.t[q.table] = T.filter((r) => !out.includes(r)); }

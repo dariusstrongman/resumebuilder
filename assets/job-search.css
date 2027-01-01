@@ -26,6 +26,7 @@ dialog.js-win::backdrop{background:#11182780}dialog.js-win[open]{animation:js-po
 .js-box ::placeholder{color:#69707F;opacity:1}.js-amber{margin:8px 0 0;font-size:14px;color:#8A5200}.dash .js-box [aria-invalid=true]:not(.js-tags input,.js-dial input),.js-tags:has([aria-invalid=true]),.js-dial__b:has([aria-invalid=true]){border-color:var(--bad)!important}.js-box .jf-bad{margin:8px 0 0}.js-box>.jf-bad{margin:0;padding:12px 26px;border-top:1px solid var(--line)}
 .js-seg{display:flex;border-radius:8px;background:var(--tint)}.js-seg .js-face{border-radius:6px;font-size:14px;font-weight:600;line-height:21px;white-space:nowrap}.js-seg [aria-pressed=true] .js-face{background:#fff;box-shadow:0 1px 4px #0b1f3a26}.js-seg button:hover .js-face{color:#000}
 .js-seg--wide{margin:10px 0 16px;padding:0 3px}.js-seg--wide button{flex:1;align-items:stretch;padding:3px 0}.js-seg--wide .js-face{flex:1;padding:8px 6px}.js-seg--small{padding:0 2px;height:28px;align-items:center}.js-seg--small button{margin-block:-8px}.js-seg--small .js-face{padding:2px 9px;font-size:13px;line-height:20px}
+.dash .js-box input.js-place:disabled{background:#F1F3F7;color:#5A6781;opacity:1;cursor:default}.js-far{transition:opacity .15s}.js-far.is-off{opacity:.4}
 .js-place[hidden]+*+*+*+.js-seg--wide{margin-top:0}
 
 /* one number */

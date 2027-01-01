@@ -34,10 +34,13 @@ function topOf(text) {
   const contact = l[at].split(/\s+[|\u2022\u00b7]\s+/).filter((x) => /@|\d{3}.*\d{4}|, ?[A-Z]{2}\b|linkedin|github|\.\w{2,}/i.test(x)).join(' | ');      // a job title in the same line is not part of it
   return [name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : name, contact || CONTACT];
 }
+/** the line assets/did-this.js puts into the order, and what the live engine is to do with it: always among the skills, and under a job only where that job is this kind of work and the work uses it */
+const saidIn = (text) => (/^Confirmed skills: (.+)$/m.exec(String(text || '')) || ['', ''])[1].split(', ').filter(Boolean);
+const fitting = (x, k, text) => [...k.needs, ...k.duties].some((n) => n.toLowerCase().includes(x.toLowerCase().split(' ')[0])) && String(text).split('\n').some((l) => l.length < 110 && /\b(19|20)\d\d\b/.test(l) && kindOf(l).duties[0] === k.duties[0]);
 function resumeOf(j, text) {
-  const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, ''), [name, contact] = topOf(text);
+  const said = saidIn(text), k = kindOf(j.title), needs = [...new Set([...said, ...[...j.needs, ...k.needs].filter((n) => !said.some((x) => x !== n && x.split(' ').pop().toLowerCase() === n.split(' ').pop().toLowerCase()))])].slice(0, 8 + said.length), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, ''), [name, contact] = topOf(text);
   return resumeText({ name, headline: j.title, contact, summary: `${base} with 6 years of experience in Dallas. Known for ${low(needs[0])} and ${low(needs[1])}, steady work and clear notes.`,
-    jobs: [{ role: base, org: 'Sample Street Group', place: 'Dallas, TX', dates: 'Apr 2022 - Present', bullets: [...k.duties.map((x) => x + '.'), 'Cut repeat errors by 18% with a short daily checklist.', 'Train 4 new people a year.'] },
+    jobs: [{ role: base, org: 'Sample Street Group', place: 'Dallas, TX', dates: 'Apr 2022 - Present', bullets: [...k.duties.map((x) => x + '.'), ...said.filter((x) => fitting(x, k, text)).map((x) => `Used ${low(x)} on the job.`), 'Cut repeat errors by 18% with a short daily checklist.', 'Train 4 new people a year.'] },
       { role: base, org: 'Made-Up Partners', place: 'Irving, TX', dates: 'Jun 2020 - Mar 2022', bullets: [`Used ${low(needs[2] || needs[0])} and ${low(needs[3] || needs[1])} every day.`, 'Answered questions the same day and followed up.', 'Kept records complete for two yearly reviews.', 'Filled in for the team lead during vacations.'] }],
     skills: [['Core', needs.join(', ')], ['Languages', 'Spanish (conversational)']], education: [{ degree: 'Associate degree', school: 'Made-Up Community College', place: 'Dallas, TX', dates: '2020' }] });
 }
@@ -77,7 +80,7 @@ function autopilot(s, more) {
 }
 function fresh() {
   const id = randomUUID(); me = id; later = null; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ASKING, anyCode: true, limit: 10 }); api = apiStub({ key: false, email: 'sample.person@example.com', anyCode: true, checkout: (pack) => buy({ kind: 'credits', pack }).body.payment_url }); stub.given = true; stub.pdf = made(resumeOf({ title: 'Store Manager', company: '', needs: [] })); auto = autopilot(stub);
-  return { user: { id, email: 'sample.person@example.com', user_metadata: { display_name: 'Jordan Sample' }, created_at: at(), app_metadata: { job_feed: true } }, t: { profiles: [{ id, email: 'sample.person@example.com', display_name: 'Jordan Sample' }], subscriptions: [], resumes: [], own_resumes: [], resumego_sessions: [], resumego_packs: [], applications: [] } };
+  return { user: { id, email: 'sample.person@example.com', user_metadata: { display_name: 'Jordan Sample' }, created_at: at(), app_metadata: { job_feed: true } }, t: { profiles: [{ id, email: 'sample.person@example.com', display_name: 'Jordan Sample' }], subscriptions: [], resumes: [], own_resumes: [], did_this: [], resumego_sessions: [], resumego_packs: [], applications: [] } };
 }
 function setPro(on, plan = 'pro_monthly') { const ago = later && on ? (Date.now() - later.since) / DAY : 0; w.t.subscriptions = on ? [{ id: 's-' + randomUUID(), user_id: me, plan, status: 'active', current_period_start: at(-ago), current_period_end: at((plan === 'pro_yearly' ? 365 : 30) - ago), cancel_at_period_end: false, created_at: at(-ago) }] : []; w.user.app_metadata = { job_feed: true, ...(on ? { apply: true } : {}) }; }
 /** the same person after a week, with Pro: seven days of jobs, resumes and answers (scripts/demo_week.mjs) */
@@ -91,6 +94,7 @@ const resumesNow = () => [...w.t.resumes.filter((r) => r.tailored_resume_text), 
 /** what the job server may know of this person: the same tables it reads in the real database */
 async function sync() {
   const p = w.t.profiles[0] || {}; await list.d.sql('update job_feed_settings set can_apply = $1', [CAN_APPLY]); await list.d.person({ id: me, pro: pro(), profile: p, resumes: resumesNow() });      /* their own resume always counts as the first one, however many we made after it */ await list.d.sql('delete from applications where user_id = $1', [me]);
+  await list.d.sql('delete from did_this where user_id = $1', [me]); for (const r of w.t.did_this || []) await list.d.sql('insert into did_this (user_id, thing, created_at) values ($1, $2, $3)', [me, r.thing, r.created_at]);
   for (const a of w.t.applications) await list.d.sql('insert into applications (user_id, company, role, status, source_url, notes) values ($1, $2, $3, $4, $5, $6)', [me, a.company || null, a.role || null, a.status, a.source_url || null, a.notes || null]);
 }
 let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, run));
