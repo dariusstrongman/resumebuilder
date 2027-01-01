@@ -6,6 +6,8 @@
    own.add()         the box, over the page one is on -> Promise of true when one was saved      own.card(host)   the part on the Resumes page
    own.onChange(f)
    ATSOwnResume.read()   the same resume on a page without the dashboard (Tailor): Promise of { name, text }, false when there is none, null when nobody could say
+   window.ATSOwnFile   not there on the site: only the words are kept. The demo brings one (scripts/demo_own_file.js) that also holds the file, so View shows the
+   person's own layout:   put(row, file) -> Promise      show(host, row, text) -> Promise of true, or of false when it has no such file      docs/demo-1231/original-file.md
    Files are read by assets/file-reader.js in the browser. Nothing of the words goes into an address, a log or analytics. */
 (function (root) {
   'use strict';
@@ -32,18 +34,19 @@
       var t = r.data && r.data.body || ''; if (row && row.id === id && row.added_at === at) words = t; return t;
     }
     /** over: the person said yes to replacing. Answers 'there' when one is saved already and nobody was asked */
-    async function save(name, body, over) {
+    async function save(name, body, over, file) {
       var v = { name: name, body: body, added_at: new Date().toISOString() }, r = null;
       if (over) { r = await mine(o.sb.from(TABLE).update(v)).select(META); if (r.error) throw r.error; }
       if (!r || !r.data || !r.data.length) r = await o.sb.from(TABLE).insert(Object.assign({ user_id: o.user.id }, v)).select(META);
       if (r.error && r.error.code === '23505') { await reload(); return 'there'; }
       if (r.error) throw r.error; if (!r.data || !r.data.length) throw new Error('not saved');
-      row = r.data[0]; words = body; changed(); return 'saved';
+      row = r.data[0]; words = body; if (root.ATSOwnFile) await root.ATSOwnFile.put(row, file).catch(function () {}); changed(); return 'saved';      // without its file View shows the words
     }
     async function remove() { var r = await mine(o.sb.from(TABLE).delete()).select('id'); if (r.error) throw r.error; row = words = null; changed(); }
 
     // ---- choose or drop a file: the same form on the Resumes page and in the box. Only files, no text box (12-31). One sentence says what is wrong and what to do
     var WRONG = {
+      picture: 'That is a picture, so choose your resume as a PDF or Word file.',
       type: 'That is not a PDF or Word file, so save your resume as one of those first.',
       doc: 'That is an old Word file (.doc), so save it as a .docx or PDF first.',
       size: 'That file is over the limit of 5 MB, so choose a smaller one.',
@@ -57,9 +60,11 @@
       little: 'There is very little text in that file, so choose your full resume.',
       long: 'That file is longer than 50,000 characters, so choose a shorter resume.'
     }, OURS = 'Something went wrong on our side, so please try again.', OFF = 'You are offline, so connect to the internet and try again.';
-    // our own failures are counted, so a bug shows up: the kind of failure and nothing else, never a word, a name or a file (migrations/own_resumes.sql)
-    function count(why) { try { if (navigator.onLine !== false && o.sb.rpc) Promise.resolve(o.sb.rpc('own_resume_failed', { p_why: why })).catch(function () {}); } catch (e) {} }
-    function form(done, over) {
+    // our own failures are counted where file-reader.js counts its own, so a bug shows up: the kind of failure and nothing else, never a word, a name or a file
+    function count(why) { try { if (navigator.onLine !== false && root.ATSAnalytics) root.ATSAnalytics.track('own_resume_failed', { reason: why }); } catch (e) {} }
+    // is-live: a file is being read or saved, or a question waits for an answer. What another tab saved meanwhile must not take the form away
+    function form(end, over) {
+      function done(yes) { f.classList.remove('is-live'); end(yes); }
       var f = el('div', 'own-form'), pick = el('input'), drop = el('div', 'own-drop'), note = el('div', 'own-note'), acts = el('div', 'own-acts'), busy = false;
       pick.type = 'file'; pick.accept = '.pdf,.docx'; pick.hidden = true; note.setAttribute('role', 'alert'); note.hidden = true;
       var choose = button('g-btn g-btn--main', 'Choose a file', function () { if (!busy) pick.click(); });
@@ -70,28 +75,36 @@
         if (again) acts.prepend(button('g-btn g-btn--main', 'Try again', again));
       }
       function ours(why, again) { if (navigator.onLine === false) return say(OFF, again); count(why); say(OURS, again); }
-      function wait(words_) { busy = !!words_; f.setAttribute('aria-busy', String(busy)); choose.disabled = busy; if (words_) choose.textContent = words_; }
-      async function take(name, body, yes) {
+      function wait(words_) { busy = !!words_; f.classList.toggle('is-live', busy); f.setAttribute('aria-busy', String(busy)); choose.disabled = busy; if (words_) choose.textContent = words_; }
+      async function take(name, body, file, yes) {
         body = body.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').trim();
         if (body.length < MIN) return say(WRONG.little);
         if (body.length > MAX) return say(WRONG.long);
         say(); wait('Saving'); var got = '', bad = false;
-        try { got = await save(name, body, over || yes); } catch (e) { bad = true; }
+        try { got = await save(name, body, over || yes, file); } catch (e) { bad = true; }
         wait();
-        if (bad) return ours('save', function () { take(name, body, yes); });
+        if (bad) return ours('save', function () { take(name, body, file, yes); });
         if (got !== 'there') return done(true);
-        say((row ? row.name : 'A resume') + ' is already in your account.'); acts.replaceChildren(button('g-btn g-btn--main', 'Replace it', function () { take(name, body, true); }), button('g-btn', 'Keep that one', function () { done(false); }));
+        say((row ? row.name : 'A resume') + ' is already in your account.'); f.classList.add('is-live'); acts.replaceChildren(button('g-btn g-btn--main', 'Replace it', function () { take(name, body, file, true); }), button('g-btn', 'Keep that one', function () { done(false); }));
       }
       async function open(file) {
-        if (!file || busy) return; say(); wait('Reading your file'); var got = null, no = null;
+        if (!file || busy) return; if (file.type === 'application/pdf' && !/\.pdf$/i.test(file.name)) file = new File([file], file.name + '.pdf', { type: file.type });      // some phones leave the ending off
+        say(); wait('Reading your file'); var got = null, no = null;
         try { got = await root.ATSReader.read(file); } catch (e) { no = e || {}; }
-        wait(); if (!no) return take(nameOf(file), got.display);
+        wait(); if (!no) return take(nameOf(file), got.display, file);
         try { root.ATSReader.report(no, file, 'own-resume'); } catch (e) {}
         if (!WRONG[no.file]) return ours('read', function () { open(file); });
-        if (no.file === 'broken') count('open'); say(WRONG[no.file]);      // a file that should open and does not may be our bug
+        if (no.file === 'broken') count('open'); say(no.file === 'type' && /^image\//.test(file.type) ? WRONG.picture : WRONG[no.file]);      // a file that should open and does not may be our bug
       }
       pick.addEventListener('change', function () { var x = pick.files[0]; pick.value = ''; open(x); });
-      ['dragover', 'dragleave', 'drop'].forEach(function (k) { drop.addEventListener(k, function (e) { e.preventDefault(); drop.classList.toggle('is-over', k === 'dragover'); if (k === 'drop') open(e.dataTransfer.files[0]); }); });
+      // dropped anywhere on the page counts: next to the box the browser would open the file and leave the page
+      var moves = ['dragover', 'dragleave', 'drop'];
+      function moved(e) {
+        if (!f.isConnected) return moves.forEach(function (k) { document.removeEventListener(k, moved); });
+        if (!f.getClientRects().length || !e.dataTransfer || [].indexOf.call(e.dataTransfer.types, 'Files') < 0) return;
+        e.preventDefault(); drop.classList.toggle('is-over', e.type === 'dragover'); if (e.type === 'drop') open(e.dataTransfer.files[0]);
+      }
+      moves.forEach(function (k) { document.addEventListener(k, moved); });
       return f;
     }
 
@@ -112,8 +125,12 @@
     }
     function thanks(had) { o.say(had ? 'Your new resume is saved.' : 'Your resume is saved. Your jobs now show how well you fit.'); }
     async function look() {
-      var d = box(row.name, 'own-box--look'), p = el('div', 'own-text', 'Opening'); p.tabIndex = 0; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'The text of your resume'); add(d, el('p', 'own-why', 'This is the text we read from it.'), p); d.start();
-      try { p.textContent = await text() || 'This resume is no longer here.'; } catch (e) { count('look'); p.textContent = 'Your resume did not open. Try again in a minute.'; }
+      var d = box(row.name, 'own-box--look'), at = row, p = el('div', 'own-text', 'Opening'); p.tabIndex = 0; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Your resume'); add(d, p); d.start();
+      try {
+        var t = await text(); if (!t) { p.textContent = 'This resume is no longer here.'; return; }
+        if (root.ATSOwnFile) { var page = el('div', 'own-page'); d.classList.add('has-page'); p.textContent = ''; p.append(page); if (await root.ATSOwnFile.show(page, at, t).catch(function () { return false; })) return; d.classList.remove('has-page'); }
+        p.textContent = t; p.before(el('p', 'own-why', 'This is the text we read from it.'));
+      } catch (e) { count('look'); p.textContent = 'Your resume did not open. Try again in a minute.'; }
     }
     function gone() {
       var d = box('Delete your resume?'), oops = el('p', 'own-oops'), yes = button('g-btn own-del', 'Delete it', async function () { yes.disabled = true; oops.textContent = ''; try { await remove(); d.close(); o.say('Your resume is deleted.'); } catch (e) { count('delete'); yes.disabled = false; oops.textContent = 'It was not deleted. Try again in a minute.'; } });
@@ -122,9 +139,9 @@
     function card(host) {
       var last = null;
       function draw() {
-        var key = JSON.stringify(row); if (key === last) return; last = key; host.hidden = !ok; host.classList.toggle('is-empty', !row); if (!ok) return;
+        var key = JSON.stringify(row); if (key === last || host.querySelector('.own-form.is-live')) return; last = key; host.hidden = !ok; host.classList.toggle('is-empty', !row); if (!ok) return;
         var h = el('h2', '', row ? 'Your resume' : 'Add your resume');
-        if (!row) return host.replaceChildren(h, el('p', 'own-why', 'See how well each job fits you, and tailor faster. It is free.'), form(function (yes) { if (yes) thanks(false); }));
+        if (!row) return host.replaceChildren(h, el('p', 'own-why', 'See how well each job fits you, and tailor faster. It is free.'), form(function (yes) { draw(); if (yes) thanks(false); }));
         var day = row.added_at ? 'Added ' + o.fmtDate(row.added_at) : '', w = el('div', 'own-row'), i = el('span', 'own-i'); i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>';
         add(w, i, add(el('div', 'own-what'), el('b', '', row.name), el('span', '', day)), add(el('div', 'own-acts'), button('g-btn', 'View', look), button('g-btn', 'Replace', adding), button('g-btn', 'Delete', gone))); host.replaceChildren(h, w);
       }
