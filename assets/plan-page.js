@@ -67,6 +67,7 @@
             }
         } catch (e) { /* keep last known values on failure */ }
     }
+    document.addEventListener('atshack:made', refreshCount);      // a resume was tailored in this page (Tailor and apply): the number left is read again
     function maybeRefreshCount() {
         if (document.visibilityState !== 'visible') return;
         if (Date.now() - lastCount < 5000) return;
@@ -279,7 +280,7 @@
     // "So far" is everything since the first day, all three counted the same way. What is not known is left out.
     function paintGot() {
         var $ = function(id) { return document.getElementById(id); }, list = null; try { list = o.jobs && o.jobs(); } catch (e) {}
-        var sent = list && list.filter(function(j) { return j.stage !== 'saved'; }).length, talk = list && list.filter(function(j) { return j.stage === 'interview' || j.stage === 'offer' || j.interview_at; }).length;
+        var sent = list && list.filter(function(j) { return j.stage !== 'saved' && (j.stage !== 'closed' || j.applied || j.reason); }).length, talk = list && list.filter(function(j) { return j.stage === 'interview' || j.stage === 'offer' || j.interview_at; }).length;
         $('gotMade').textContent = lifetimeCount; $('gotMadeW').textContent = (lifetimeCount === 1 ? 'resume' : 'resumes') + ' tailored';
         $('gotSentBox').hidden = $('gotTalkBox').hidden = !list; if (!list) return;
         $('gotSent').textContent = sent; $('gotSentW').textContent = (sent === 1 ? 'application' : 'applications') + ' in all'; $('gotTalk').textContent = talk; $('gotTalkW').textContent = talk === 1 ? 'interview' : 'interviews';

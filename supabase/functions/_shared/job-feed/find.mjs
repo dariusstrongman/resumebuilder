@@ -4,7 +4,7 @@
 import { family } from './family.mjs';
 import { levelOf } from './level.mjs';
 import { rare, say as read, tailOf } from './say.mjs';
-export const V = 3;                                                       // raise it when this file changes: saved searches are then worked out again
+export const V = 4;                                                       // raise it when this file changes: saved searches are then worked out again
 
 // [what was typed, other names for the same job, near jobs]. One name a line: all its words must be in the title, in any order
 const KIN = [
@@ -61,6 +61,12 @@ const KIN = [
   [/^(?:optometr(?:y|ic)|ophthalm(?:ic|ology)|optical) (?:assistant|technician|tech)$|^optician$/, 'optometric technician|optometric assistant|ophthalmic technician|ophthalmic assistant|optical assistant|optician|optometry', 'optical|eye care'],
   [/^lead gen(?:eration)?(?: (?:specialist|representative|manager|associate))?$/, 'lead generation', 'sales development representative|business development representative|appointment setter|demand generation'],
   [/^(?:flight attendant|cabin crew|stewardess)$/, 'flight attendant|cabin crew|inflight', 'passenger service|customer service agent airport|ramp agent|gate agent|airport agent|guest service agent airport'], [/^(?:kindergarten|elementary)(?: school)? teacher$/, 'kindergarten teacher|elementary teacher', 'preschool teacher'],
+  [/^(?:police officer|patrol officer|deputy sheriff|sheriff|detective)$/, 'police officer|patrol officer|law enforcement|deputy sheriff|detective', 'corrections officer|correctional officer|public safety officer|security officer'], [/^(?:firefighter|fire fighter)$/, 'firefighter|fire fighter', 'emt|paramedic'],
+  [/^cafeteria (?:worker|attendant|aide|cook|staff)$/, 'cafeteria|food service worker|school nutrition|dietary aide', 'dishwasher|food prep|kitchen helper|cook'], [/^(?:sanitation worker|refuse (?:driver|collector)|waste collector)$/, 'sanitation worker|refuse|waste collector|garbage|trash|recycling', 'sanitation|route driver|general laborer'],
+  [/^mail carrier$/, 'mail carrier|letter carrier|postal', 'mailroom|mail clerk|courier|package delivery'], [/^casino dealer$/, 'casino dealer|table games dealer|blackjack dealer|poker dealer', 'casino|table games|gaming'], [/^(?:flagger|traffic control(?: technician)?)$/, 'flagger|traffic control', 'construction laborer|highway|road construction|general laborer'],
+  [/^tattoo artist$/, 'tattoo', 'piercer|permanent makeup|illustrator|graphic artist'], [/^(?:marine |wildlife |aquatic |fisheries |field )?biologist$/, 'biologist', 'environmental scientist|aquarium|aquatic|fisheries|ecologist|natural resources'], [/^farm worker$/, 'farm worker|farmworker|farm hand|ranch hand|agricultural|harvester', 'greenhouse|nursery worker|landscape laborer|equipment operator'],
+  [/^(?:pet care|dog groomer|pet groomer|groomer)$/, 'pet care|groomer|dog walker|pet sitter', 'kennel|animal care|veterinary assistant|pet sales'], [/^massage therapist$/, 'massage therapist|massage', 'spa|esthetician|chiropractic assistant'], [/^lifeguard$/, 'lifeguard', 'swim instructor|pool attendant|recreation aide'], [/^pest control(?: technician)?$/, 'pest control|exterminator|termite', 'lawn care technician|service technician route'],
+  [/^(?:security guard|security officer)$/, 'security guard|security officer', 'loss prevention|public safety officer|patrol'], [/^(?:pilot|airline pilot)$/, 'pilot -program -plant', 'first officer|flight instructor|flight operations'], [/^astronaut$/, 'astronaut', 'aerospace|flight operations|pilot -program'], [/^photographer$/, 'photographer|photography', 'videographer|photo'],
   [/^(?:delivery driver|driver|courier)$/, 'driver -cdl|courier|delivery driver', 'delivery -manager'], [/^(?:personal trainer|fitness (?:trainer|instructor))$/, 'personal trainer|fitness instructor|fitness trainer|group fitness', 'fitness']
 ];
 // near jobs for the kinds of work family.mjs knows

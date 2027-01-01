@@ -788,7 +788,7 @@
         up.classList.add('is-go', p.step === 'confirmed' ? 'is-fit' : p.step === 'needs-you' ? 'is-help' : 'is-calm'); add(words, el('b', '', 'Your application'), el('p', '', full)); add(up, words, button('g-btn', 'See it', function () { ap.open(p.id); }));
       } else if (past_) up = null;
       else {
-        var m_ = matchOf(r, resume); up.classList.add('is-' + (x[0] || 'calm')); add(words, el('b', '', x[1]), el('p', '', x[2]), m_ && m_.total ? blocks(m_) : null); up.append(words);
+        var m_ = matchOf(r, resume); up.classList.add('is-' + (x[0] || 'calm')); var said_ = el('p', '', x[2]), key_ = 'Add your resume'; if (c === 'none' && x[2].indexOf(key_) >= 0) { var cut_ = x[2].split(key_); said_.replaceChildren(cut_[0], adds('own-link', key_), cut_[1]); } add(words, el('b', '', x[1]), said_, m_ && m_.total ? blocks(m_) : null); up.append(words);
         if (c !== 'none' && url && (list.pro || c === 'made')) {
           var l = el('label', 'jf-switch'), i = el('input'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = wants(j, r, resume, url); up.classList.toggle('is-off', !i.checked); i.addEventListener('change', function () { want[j.id] = { on: i.checked, paid: !!deal().over }; up.classList.toggle('is-off', !i.checked); tail(); again(); room(); });
           add(l, i, add(el('span'), el('b', '', c === 'made' ? 'Tailor it again' : 'Tailor my resume'), d.line && el('small', '', d.line)), el('i')); up.append(add(el('div', 'jf-up__s'), l));

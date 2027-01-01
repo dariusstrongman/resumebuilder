@@ -92,7 +92,7 @@ export async function world(seed = {}) {
       return send('application/json', JSON.stringify(db(body)));
     }
     if (path.startsWith('/__apply/')) {   // our apply server: w.apply(method, path, body) -> { status, body } or { pdf } or { html }
-      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)) + (q.url.includes('?') ? '?' + q.url.split('?')[1] : ''), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
+      let raw = ''; for await (const c of q) raw += c; const a = w.apply ? await w.apply(q.method, decodeURIComponent(path.slice(9)) + (q.url.includes('?') ? '?' + q.url.split('?')[1] : ''), raw ? JSON.parse(raw) : undefined) : { status: 404, body: {} }; if (a.pdf) return send('application/pdf', a.pdf); if (a.file) return send(a.type, a.file); if (a.html) return send('text/html', a.html); return send('application/json', JSON.stringify(a.body), a.status);
     }
     if (path.startsWith('/__v1/')) {      // the API for developers: w.api(method, path, body) -> { status, body }; without it it is not there
       let raw = ''; for await (const c of q) raw += c; const a = w.api ? await w.api(q.method, path.slice(6), raw ? JSON.parse(raw) : undefined) : { status: 500, body: { error: { code: 'down' } } }; w.log.push({ path, method: q.method }); return send('application/json', JSON.stringify(a.body), a.status || 200);
