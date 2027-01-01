@@ -5,14 +5,13 @@
 import { connect, createServer as door } from 'node:net';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { deflateRawSync, crc32 } from 'node:zlib';
 import { free } from './job_feed/free_world.mjs';
 import { world } from './dashboard_world.mjs';
 import { applyStub, KINDS, PERMIT, SPONSOR, TRUE } from './job_feed/apply_stub.mjs';
 import { apiStub } from './job_feed/api_stub.mjs';
 import { kindOf, stocker } from './demo_jobs.mjs';
 import { paper } from './dash_people.mjs';
-import { pdfOf } from './invented_pdf.mjs';
+import { docxFor, fileNames, letterText, pdfFor, resumeText } from './demo_engine.mjs';
 import { demoMail } from './demo_mail.mjs';
 import { week, SEARCH as WEEK_SEARCH } from './demo_week.mjs';
 const PORT = +process.argv[2] || 4800, ORIGIN = 'http://127.0.0.1:' + PORT, DAY = 864e5, at = (n = 0) => new Date(Date.now() + n * DAY).toISOString();
@@ -25,36 +24,29 @@ function jobOf(text, id) {
   const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
 }
 const needsOf = (t) => (String(t || '').split(/requirements:?/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years|what you get|insurance|paid time/i.test(x)).slice(0, 6);
+const CONTACT = 'Dallas, TX | 214-555-0142 | sample.person@example.com', low = (x) => (/^[A-Z]{2}|^[A-Z]\w*[A-Z]|Microsoft|Spanish|Windows|Active/.test(x) ? x : x[0].toLowerCase() + x.slice(1));
 /** the name and the contact line of the resume they gave, so what comes back is theirs at the top; Jordan's when there is none */
 function topOf(text) {
   const own = typeof w === 'object' && w && w.t && (w.t.own_resumes || [])[0], l = String(text || own && own.body || '').replace(/\*\*/g, '').split('\n').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
-  const at = l.findIndex((x) => /\S+@\S+\.\S+|\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.test(x)), name = l[0] || ''; if (at < 1 || l[at].length > 110 || !/^[\p{L}.' -]{4,40}$/u.test(name)) return ['Jordan Sample', 'Dallas, TX | 214-555-0142 | sample.person@example.com'];
-  return [name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : name, l[at]];
+  const at = l.findIndex((x) => /\S+@\S+\.\S+|\b\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.test(x)), name = l[0] || ''; if (at < 1 || l[at].length > 110 || !/^[\p{L}.' -]{4,40}$/u.test(name)) return ['Jordan Sample', CONTACT];
+  const contact = l[at].split(/\s+[|\u2022\u00b7]\s+/).filter((x) => /@|\d{3}.*\d{4}|, ?[A-Z]{2}\b|linkedin|github|\.\w{2,}/i.test(x)).join(' | ');      // a job title in the same line is not part of it
+  return [name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : name, contact || CONTACT];
 }
 function resumeOf(j, text) {
-  const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, '');
-  const top = topOf(text); return ['**' + top[0] + '**', j.title, top[1], '', 'PROFESSIONAL SUMMARY',
-    `${base} with 6 years of experience, ready for the ${j.title} role${j.company ? ' at ' + j.company : ''}. Known for ${needs[0]} and ${needs[1]}, steady work and clear notes.`, '', 'PROFESSIONAL EXPERIENCE',
-    `**${base}, Sample Street Group, Dallas, TX** | Apr 2022 - Present`, ...k.duties.map((x) => '- ' + x + '.'), '- Cut repeat errors by 18% with a short daily checklist.', '- Train 4 new people a year.',
-    `**${base}, Made-Up Partners, Irving, TX** | Jun 2020 - Mar 2022`, `- Used ${needs[2] || needs[0]} and ${needs[3] || needs[1]} every day.`, '- Answered questions the same day and followed up.', '- Kept records complete for two yearly reviews.', '- Filled in for the team lead during vacations.', '',
-    'SKILLS', 'Core: ' + needs.join(', '), 'Languages: Spanish (conversational)', '', 'EDUCATION', 'Associate degree, Made-Up Community College, Dallas, TX, 2020'].join('\n');
+  const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, ''), [name, contact] = topOf(text);
+  return resumeText({ name, headline: j.title, contact, summary: `${base} with 6 years of experience in Dallas. Known for ${low(needs[0])} and ${low(needs[1])}, steady work and clear notes.`,
+    jobs: [{ role: base, org: 'Sample Street Group', place: 'Dallas, TX', dates: 'Apr 2022 - Present', bullets: [...k.duties.map((x) => x + '.'), 'Cut repeat errors by 18% with a short daily checklist.', 'Train 4 new people a year.'] },
+      { role: base, org: 'Made-Up Partners', place: 'Irving, TX', dates: 'Jun 2020 - Mar 2022', bullets: [`Used ${low(needs[2] || needs[0])} and ${low(needs[3] || needs[1])} every day.`, 'Answered questions the same day and followed up.', 'Kept records complete for two yearly reviews.', 'Filled in for the team lead during vacations.'] }],
+    skills: [['Core', needs.join(', ')], ['Languages', 'Spanish (conversational)']], education: [{ degree: 'Associate degree', school: 'Made-Up Community College', place: 'Dallas, TX', dates: '2020' }] });
 }
-const letterOf = (j, text) => { const k = kindOf(j.title), top = topOf(text); return `${top[0]}\n${top[1]}\n\nDear Hiring Manager,\n\nI would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have done this work in Dallas, with ${k.needs[0]} and ${k.needs[1]} in every week of it.\n\nLast year we cut repeat errors by 18% with a short checklist we filled in every morning. I would bring that habit with me, along with a calm way of training new people.\n\nThank you for reading. I would be glad to talk.\n\nSincerely,\n${top[0]}`; };
-// a small, real Word file: stored parts in a zip
-function docx(text) {
-  const x = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), run = (t, b, z) => `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b ? '<w:b/>' : ''}<w:sz w:val="${z}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
-  const rows = String(text || '').split('\n').map((l, i) => { const head = /^[A-Z][A-Z ]{4,}$/.test(l), bullet = /^- /.test(l), bold = head || i === 0 || /^\*\*/.test(l), t = l.replace(/\*\*/g, '').replace(/^- /, '\u2022 '); return `<w:p><w:pPr><w:spacing w:before="${head ? 160 : 0}" w:after="40"/>${bullet ? '<w:ind w:left="300" w:hanging="180"/>' : ''}${i < 3 && !/^Dear/.test(l) ? '<w:jc w:val="center"/>' : ''}</w:pPr>${run(t, bold, i === 0 ? 36 : 20)}</w:p>`; }).join('');
-  const parts = [['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
-    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
-    ['word/document.xml', `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${rows}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="900" w:right="1000" w:bottom="900" w:left="1000"/></w:sectPr></w:body></w:document>`]];
-  const files = [], list = []; let off = 0;
-  for (const [n, body] of parts) { const name = Buffer.from(n), raw = Buffer.from(body), z = deflateRawSync(raw), h = Buffer.alloc(30), c = Buffer.alloc(46), sum = crc32(raw);
-    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(8, 8); h.writeUInt16LE(0x5c21, 12); h.writeUInt32LE(sum, 14); h.writeUInt32LE(z.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(name.length, 26);
-    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); h.copy(c, 10, 8, 30); c.writeUInt32LE(off, 42); files.push(h, name, z); list.push(c, name); off += 30 + name.length + z.length; }
-  const dir = Buffer.concat(list), end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(3, 8); end.writeUInt16LE(3, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(off, 16); return Buffer.concat([...files, dir, end]);
+function letterOf(j, text) {
+  const k = kindOf(j.title), [name, contact] = topOf(text); return letterText({ name, contact, company: j.company, date: new Date(), paragraphs: [`I would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have done this work in Dallas, with ${low(k.needs[0])} and ${low(k.needs[1])} in every week of it.`,
+    'Last year we cut repeat errors by 18% with a short checklist we filled in every morning. I would bring that habit with me, along with a calm way of training new people.', 'Thank you for reading. I would be glad to talk.'] });
 }
 const b64 = (x) => Buffer.from(x).toString('base64');
-const files = (r) => ({ id: r.id, title: r.title, target_role: r.target_role, target_company: r.target_company, resume_text: r.tailored_resume_text, tailored_resume_text: r.tailored_resume_text, resume_pdf_base64: b64(paper(r.tailored_resume_text)), resume_docx_base64: b64(docx(r.tailored_resume_text)), ...(r.cover_letter_text ? { cover_letter_text: r.cover_letter_text, cover_pdf_base64: b64(pdfOf(r.cover_letter_text)), cover_docx_base64: b64(docx(r.cover_letter_text)) } : {}) });
+const made = (text) => pdfFor(text) || paper(text), nameOf = (text) => { const l = String(text).split('\n')[0].replace(/\*\*/g, ''); return l === l.toUpperCase() ? l.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : l; };
+// the fields of the live answers: the files and their names, the letter only when there is one
+const files = (r) => ({ resume_text: r.tailored_resume_text, file_names: fileNames(nameOf(r.tailored_resume_text)), resume_pdf_base64: b64(made(r.tailored_resume_text)), resume_docx_base64: b64(docxFor(r.tailored_resume_text)), ...(r.cover_letter_text ? { cover_letter_text: r.cover_letter_text, cover_pdf_base64: b64(made(r.cover_letter_text)), cover_docx_base64: b64(docxFor(r.cover_letter_text)) } : {}) });
 
 // ---- what the made-up companies ask. The first one asks what we cannot know, the next ones only what is new
 const START = { ask: 'When could you start?', kind: 'text', options: ['Right away', 'In two weeks', 'In a month'], group: 'company', input: 'tap' }, WHY = { ask: 'Why do you want to work with us?', kind: 'long', options: [], max: 600, aboutUs: true, group: 'words', input: 'long' };
@@ -72,7 +64,7 @@ async function ownFile(url, q) {
 const list = await free({ pay: JSON.parse(readFileSync(new URL('job_feed/pay_sample.json', import.meta.url), 'utf8')) }); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets, later = null;      // later: the person after a week (scripts/demo_week.mjs), or null for the new one
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 function fresh() {
-  const id = randomUUID(); me = id; later = null; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ASKING, anyCode: true }); api = apiStub({ key: false }); stub.given = true; stub.pdf = paper(resumeOf({ title: 'Store Manager', company: '', needs: [] }));
+  const id = randomUUID(); me = id; later = null; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ASKING, anyCode: true, limit: 10 }); api = apiStub({ key: false, email: 'sample.person@example.com', anyCode: true, checkout: (pack) => buy({ kind: 'credits', pack }).body.payment_url }); stub.given = true; stub.pdf = made(resumeOf({ title: 'Store Manager', company: '', needs: [] }));
   return { user: { id, email: 'sample.person@example.com', user_metadata: { display_name: 'Jordan Sample' }, created_at: at(), app_metadata: { job_feed: true } }, t: { profiles: [{ id, email: 'sample.person@example.com', display_name: 'Jordan Sample' }], subscriptions: [], resumes: [], own_resumes: [], resumego_sessions: [], resumego_packs: [], applications: [] } };
 }
 function setPro(on, plan = 'pro_monthly') { const ago = later && on ? (Date.now() - later.since) / DAY : 0; w.t.subscriptions = on ? [{ id: 's-' + randomUUID(), user_id: me, plan, status: 'active', current_period_start: at(-ago), current_period_end: at((plan === 'pro_yearly' ? 365 : 30) - ago), cancel_at_period_end: false, created_at: at(-ago) }] : []; w.user.app_metadata = { job_feed: true, ...(on ? { apply: true } : {}) }; }
@@ -81,7 +73,7 @@ async function aWeekLater() {
   await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); await feed({ action: 'save', prefs: WEEK_SEARCH });
   const jobs = await list.d.sql("select id, title, company, url, posting from job_feed_jobs where title ilike $1 and city = 'Dallas' and not remote order by posted desc, id limit 120", ['%' + WEEK_SEARCH.title + '%']);
   const x = week({ jobs, uid: me, id: randomUUID }); later = x; w.t = { ...w.t, ...x.t }; w.t.profiles[0].target_role = 'Store Manager'; w.t.profiles[0].target_location = WEEK_SEARCH.place; w.user.created_at = x.joined;
-  const pdf = stub.pdf; stub = applyStub({ kinds: ASKING, anyCode: true, me: x.me }); stub.pdf = pdf; stub.given = true; for (const c of x.cards) stub.jobs.set(c.id, c); setPro(true); await list.d.sql('update job_feed_jobs set closed_at = now() where id = $1', [x.gone]); oneByOne(() => feed({ action: 'list' })).catch(() => {});      // the match numbers are worked out while the person looks at Applications
+  const pdf = stub.pdf; stub = applyStub({ kinds: ASKING, anyCode: true, limit: 10, me: x.me }); stub.pdf = pdf; stub.given = true; for (const c of x.cards) stub.jobs.set(c.id, c); setPro(true); await list.d.sql('update job_feed_jobs set closed_at = now() where id = $1', [x.gone]); oneByOne(() => feed({ action: 'list' })).catch(() => {});      // the match numbers are worked out while the person looks at Applications
 }
 /** what the job server may know of this person: the same tables it reads in the real database */
 async function sync() {
@@ -94,7 +86,7 @@ let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, r
 const stock = stocker(list.d);
 async function feed(b) {
   await sync();
-  if (b.action === 'save' && b.prefs) { await stock(b.prefs); await list.d.sql("update job_feed_days set searches = '{}', pages = 0 where user_id = $1", [me]); }      // the site stops a free account at 30 different searches a day; the demo does not, so every title can be looked at
+  if (b.action === 'save' && b.prefs) await stock(b.prefs);      // the server's own limit holds here too: without Pro, 30 different searches and 100 opened jobs a day. "New person" starts over
   const r = await list.d.ask(me, b); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
 }
 
@@ -102,36 +94,48 @@ async function feed(b) {
 const buy = (what) => { const id = 'cs_test_' + randomUUID().replace(/-/g, ''); carts.set(id, { id, ...what }); return { body: { payment_url: ORIGIN + '/demo-checkout/' + id } }; };
 function finish(c) {      // the order is paid: make the resume once, save it, tie it to its job
   if (c.done) return c.done; const o = c.order, j = jobOf(o.job_posting, o.job_id), tidy = !o.job_posting;
-  const row = { id: randomUUID(), user_id: me, title: tidy ? 'Cleaned-up resume' : [j.title, j.company].filter(Boolean).join(', '), target_role: j.title, target_company: j.company || null, tailored_resume_text: resumeOf(j, o.resume), cover_letter_text: o.include_cover_letter ? letterOf(j, o.resume) : null, builder_json: null, created_at: at(), updated_at: at() };
-  w.t.resumes.push(row); w.t.resumego_sessions.push({ id: randomUUID(), user_id: me, status: 'complete', stripe_session_id: c.id || 'PRO:' + row.id, result_resume_id: row.id, created_at: at() }); const a = o.job_id && w.t.applications.find((x) => x.id === o.job_id); if (a) a.resume_id = row.id;
-  return c.done = { ...files(row), resume_id: row.id, email: o.user_email || w.user.email, ats_report: undefined };
+  const row = { id: randomUUID(), user_id: me, title: tidy ? 'Cleaned-up resume' : [j.title, j.company].filter(Boolean).join(', '), target_role: j.title, target_company: j.company || null, tailored_resume_text: resumeOf(j, o.resume), cover_letter_text: o.include_cover_letter || o.buy === 'pack' && o.include_cover_letter !== false ? letterOf(j, o.resume) : null, builder_json: null, created_at: at(), updated_at: at() };
+  w.t.resumes.push(row); w.t.resumego_sessions.push({ id: randomUUID(), user_id: me, status: 'complete', stripe_session_id: c.id || (o.promo_code ? 'PROMO:' + o.promo_code + ':' : 'PRO:') + row.id, result_resume_id: row.id, created_at: at() }); const a = o.job_id && w.t.applications.find((x) => x.id === o.job_id); if (a) a.resume_id = row.id;
+  return c.done = { status: 'complete', ...files(row), check_before_send: [], resume_id: row.id, email: o.user_email || w.user.email, ...(c.pack ? { pack_code: c.pack.code, pack_uses_remaining: c.pack.uses_remaining } : {}) };
 }
 const again = new Map(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** the 9 more for $4, as the order server decides it: 24 hours after a $1 or $1.50 order, once for each order, not for somebody with resumes left or Pro. The third such order within 7 days gets the Pro offer instead, once */
+function dealOf(id) {
+  const c = carts.get(id); if (!c || c.kind !== 'tailor' || !c.paid || c.order.buy === 'pack' || c.dealt || pro() || w.t.resumego_packs.some((p) => p.uses_remaining > 0)) return null; const until = c.paid + DAY; if (Date.now() >= until) return null;
+  const bought = [...carts.values()].filter((x) => x.kind === 'tailor' && x.paid > Date.now() - 7 * DAY).length; if (bought >= 3 && (c.proOffer || ![...carts.values()].some((x) => x.proOffer))) { c.proOffer = true; return { pro: { bought } }; }
+  return { deal: { jobs: 9, price: 4, until: new Date(until).toISOString(), letter: !c.order.include_cover_letter && String(c.order.job_posting || '').length >= 10 } };
+}
+const used = () => { const from = sub() ? Date.parse(sub().current_period_start) : 0; return w.t.resumego_sessions.filter((x) => /^PRO:/.test(x.stripe_session_id || '') && Date.parse(x.created_at) >= from).length; };
 async function order(b, to) {
   const ok = (body) => ({ body });
-  if (/export/.test(to)) { const t = b.resume_text || b.text || (w.t.resumes.find((r) => r.id === b.resume_id) || {}).tailored_resume_text || ''; return ok({ ok: true, resume_pdf_base64: b64(paper(t)), resume_docx_base64: b64(docx(t)), pages: 1 }); }
+  if (/export/.test(to)) { const t = b.resume_text || b.text || (w.t.resumes.find((r) => r.id === b.resume_id) || {}).tailored_resume_text || ''; return ok({ ok: true, resume_pdf_base64: b64(made(t)), resume_docx_base64: b64(docxFor(t)), pages: 1 }); }
   if (b.mode === 'tailor') {
     const pack = b.promo_code && w.t.resumego_packs.find((p) => p.code === b.promo_code && p.uses_remaining > 0);
-    if (!pack && !pro()) return buy({ kind: 'tailor', order: b }); const key = [me, b.resume, b.job_posting, !!b.include_cover_letter].join('|'), had = again.get(key); if (had && Date.now() - had.at < 3e5) { await wait(Math.max(0, had.at + 5000 - Date.now())); return ok(had.out || { pending: true }); } const mine = { at: Date.now(), out: null }; again.set(key, mine);      // the same order sent again within five minutes gets the first answer, as on the live server
-    await wait(5000); if (pack) pack.uses_remaining--; const out = mine.out = finish({ order: b }); if (b.result_ticket) tickets.set(b.result_ticket, out); return ok(pack ? { ...out, pack_code: pack.code, pack_uses_remaining: pack.uses_remaining } : out);
+    if (b.promo_code && !pack) return ok({ error: 'This pack code has no uses remaining. Buy another pack to continue.' }); const full = !pack && pro() && used() >= 50;
+    if (!pack && (!pro() || full)) { const a = buy({ kind: 'tailor', order: b }); Object.assign(a.body, { pro_cap_reached: full, pro_used: pro() ? used() : 0, pro_limit: 50 }); return a; } const key = [me, b.resume, b.job_posting, !!b.include_cover_letter].join('|'), had = again.get(key); if (had && Date.now() - had.at < 3e5) { await wait(Math.max(0, had.at + 5000 - Date.now())); return ok(had.out || { pending: true }); } const mine = { at: Date.now(), out: null }; again.set(key, mine);      // the same order sent again within five minutes gets the first answer, as on the live server
+    await wait(5000); if (pack) pack.uses_remaining--; const out = mine.out = finish({ order: b }); if (b.result_ticket) tickets.set(b.result_ticket, out); return ok(pack ? { ...out, promo: true, pack_code: pack.code, pack_uses_remaining: pack.uses_remaining } : { ...out, promo: true, pro_used: used(), pro_limit: 50 });
   }
   if (b.mode === 'tailor_result') return ok(tickets.get(b.result_ticket) || { pending: true });
-  if (b.mode === 'fulfill') { const c = carts.get(b.session_id); if (!c || !c.paid) return ok({ error: 'This order was not paid.' }); return ok(Date.now() - c.paid < 5000 ? { processing: true } : finish(c)); }
+  if (b.mode === 'fulfill') { const c = carts.get(b.session_id); if (!c || !c.paid) return ok({ error: 'Payment not completed.' }); return ok(Date.now() - c.paid < 5000 ? { error: 'Your resume is still processing. Please try again shortly.', processing: true } : finish(c)); }      // live: about a minute
   if (b.mode === 'create_subscription') return buy({ kind: 'pro', plan: b.plan === 'pro_yearly' ? 'pro_yearly' : 'pro_monthly' });
-  if (b.mode === 'fulfill_subscription') { const c = carts.get(b.session_id); if (!c || !c.paid) return ok({ ok: false, error: 'not paid' }); return ok({ ok: true, plan: c.plan }); }
-  if (b.mode === 'buy_pack') return buy({ kind: 'pack', deal: !!b.deal_session });
-  if (b.mode === 'fulfill_pack') { const c = carts.get(b.session_id); return ok(c && c.pack ? { code: c.pack.code, uses_remaining: c.pack.uses_remaining, uses_total: c.pack.uses_total, user_email: w.user.email } : { error: 'This order was not paid.' }); }
-  if (b.mode === 'validate_promo') { const p = w.t.resumego_packs.find((x) => x.code === b.code && x.uses_remaining > 0); return ok(p ? { valid: true, uses_remaining: p.uses_remaining } : { valid: false }); }
-  if (b.mode === 'claim_pack') return ok({ error: 'We could not find that code.' });
-  if (b.mode === 'pack_status') return ok({});
-  if (b.mode === 'customer_portal') return ok({ portal_url: ORIGIN + '/demo-portal' });
+  if (b.mode === 'fulfill_subscription') { const c = carts.get(b.session_id); if (!c || !c.paid) return ok({ error: 'Payment not completed.' }); return ok({ ok: true, plan: c.plan, status: 'active', current_period_end: sub() && sub().current_period_end }); }
+  if (b.mode === 'buy_pack') { if (!b.deal_session) return buy({ kind: 'pack' }); const d = dealOf(b.deal_session); return d && d.deal ? buy({ kind: 'pack', deal: b.deal_session }) : ok({ error: 'This offer has ended. The 10-pack is $5 on the pricing page.', deal_over: true }); }
+  if (b.mode === 'fulfill_pack') { const c = carts.get(b.session_id); return ok(c && c.pack ? { code: c.pack.code, uses_remaining: c.pack.uses_remaining, uses_total: c.pack.uses_total, user_email: w.user.email } : { error: 'Payment not completed.' }); }
+  if (b.mode === 'validate_promo') { const p = w.t.resumego_packs.find((x) => x.code === b.code && x.uses_remaining > 0); return ok(p ? { valid: true, source: 'pack', uses_remaining: p.uses_remaining, uses_total: p.uses_total } : { valid: false, reason: 'unknown' }); }
+  if (b.mode === 'claim_pack') { const code = String(b.code || '').toUpperCase().replace(/\s+/g, ''), p = w.t.resumego_packs.find((x) => x.code === code); return ok(p ? { ok: true, claimed: false, code: p.code, uses_remaining: p.uses_remaining, uses_total: p.uses_total } : { error: /^PACK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code) ? 'That code could not be added. Check it, or it may already be on an account.' : 'That does not look like a pack code (PACK-XXXX-XXXX).' }); }
+  if (b.mode === 'pack_status') { if (b.deal_session) return ok({ deal: null, pro: null, ...dealOf(b.deal_session) }); const packs = w.t.resumego_packs.filter((p) => p.uses_remaining > 0); return ok({ packs, total_credits: packs.reduce((n, p) => n + p.uses_remaining, 0) }); }
+  if (b.mode === 'customer_portal') return ok(sub() ? { portal_url: ORIGIN + '/demo-portal' } : { error: 'No subscription found for this account.' });
   if (b.mode === 'get_resume') {
     const r = w.t.resumes.find((x) => x.id === b.resume_id), mine = !r && (w.t.own_resumes || []).find((x) => x.id === b.resume_id);      // mine: the resume they brought along, as a file again, so Apply can send it
-    if (!mine) return ok(r ? files(r) : { error: 'not found' });
+    if (!mine) return ok(r ? { id: r.id, title: r.title, target_role: r.target_role, target_company: r.target_company, created_at: r.created_at, cover_letter_text: '', ...files(r) } : { error: 'Resume not found.' });
     const file = original && holds(mine.id, mine.added_at) ? original.bytes : null, pdf = file && file.subarray(0, 4).toString() === '%PDF', word = file && !pdf;      // their own file goes as it is. Without it, a plain one from its words
-    return ok({ id: mine.id, own: true, title: mine.name, resume_text: mine.body, ...(word ? {} : { resume_pdf_base64: b64(pdf ? file : paper(mine.body)) }), resume_docx_base64: b64(word ? file : docx(mine.body)) });
+    return ok({ id: mine.id, own: true, title: mine.name, resume_text: mine.body, ...(word ? {} : { resume_pdf_base64: b64(pdf ? file : paper(mine.body)) }), resume_docx_base64: b64(word ? file : docxFor(mine.body)) });
   }
-  if (b.mode === 'grade') return ok(b.gap_report ? { gap_report: { score: 88, grade: 'B+', summary: 'Made-up report for this demo. Your resume now names most of what this job asks for.', issues: [], skills_matched: (() => { const c = carts.get(b.session_id), n = needsOf(c && c.order ? c.order.job_posting : b.job_posting); return n.length ? n : ['Scheduling', 'Customer service']; })(), skills_missing: [], recommendations: [] } } : { score: 71, grade: 'C', summary: 'Made-up score for this demo. The layout is clear; the results need numbers.', issues: ['Add a number to your first two bullets; say how many people or orders.', 'Name the tools you use, like Microsoft Excel.', 'Shorten the summary to two lines.'], strengths: ['Dates are clear', 'One simple column'] });
+  if (b.mode === 'grade' && b.gap_report) {      // like the live one: the words of the posting, looked up in the finished resume. Nothing is called matched that is not there
+    const c = carts.get(b.session_id), r = c && c.done || { resume_text: b.resume }, n = needsOf(c ? c.order.job_posting : b.job_posting), has = n.filter((x) => String(r.resume_text || '').toLowerCase().includes(x.toLowerCase())), not = n.filter((x) => !has.includes(x)); if (!n.length) return ok({ error: 'gap_report_failed' });
+    return ok({ gap_report: { score: Math.round(58 + 34 * has.length / n.length), summary: 'Made-up report for this demo. ' + (not.length ? 'Your resume names part of what this job asks for.' : 'Your resume names everything this job lists.'), skills_matched: has, skills_missing: not, recommendations: not.map((x) => `If you have done it, add ${x} to your skills and to one line of your last job.`) } });
+  }
+  if (b.mode === 'grade') return ok({ document_type: 'resume', score: 71, grade: 'C', summary: 'Made-up score for this demo. Your dates are clear; the results need numbers.', strengths: ['Every job has dates', 'The skills fit the work'], issues: [{ title: 'Few numbers in your first job', severity: 'high', description: 'Your first two bullets say what you did, not how much; say how many people or orders.' }, { title: 'Tools are missing', severity: 'medium', description: 'No tool is named; add the ones you use, like Microsoft Excel.' }, { title: 'Long summary', severity: 'low', description: 'The summary runs over three lines; cut it to two.' }] });
   return ok({ ok: true });
 }
 
@@ -141,16 +145,21 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const sheet = (title, body) => ({ body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>${CSS}</head><body><main><h1>${esc(title)}</h1>${body}</main></body></html>` });
 const back = '<a href="/account.html">Back to the dashboard</a>';
 function checkout(c) {
-  const j = c.order && jobOf(c.order.job_posting, c.order.job_id), what = c.kind === 'pro' ? ['ATSHack Pro, ' + (c.plan === 'pro_yearly' ? 'yearly' : 'monthly'), c.plan === 'pro_yearly' ? '$99.00' : '$15.00'] : c.kind === 'pack' ? [c.deal ? '9 more resumes' : '10-pack of resumes', c.deal ? '$4.00' : '$5.00'] : [(c.order.job_posting ? 'Tailored resume' + (j.title ? ' for ' + j.title : '') : 'Resume cleanup') + (c.order.include_cover_letter ? ' and cover letter' : ''), c.order.include_cover_letter ? '$1.50' : '$1.00'];
-  return sheet('Checkout', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s payment page.${c.kind === 'tailor' ? ' The finished resume here is made up. Only the name and the contact line are taken from yours.' : ''}</p><dl><dt>${esc(what[0])}</dt><dd>${what[1]}</dd></dl><a href="/demo-pay/${c.id}">Continue as if paid</a><button class="l" onclick="history.back()">Go back without paying</button>`);
+  const j = c.order && jobOf(c.order.job_posting, c.order.job_id), all = c.order && c.order.buy === 'pack', letter = c.order && c.order.include_cover_letter, credits = { p10: ['40 API credits', '$10.00'], p25: ['100 API credits', '$25.00'], p50: ['200 API credits', '$50.00'] };      // the names and prices the live checkout shows
+  const what = c.kind === 'pro' ? ['ATSHack Pro, ' + (c.plan === 'pro_yearly' ? 'yearly' : 'monthly'), c.plan === 'pro_yearly' ? '$99.00' : '$15.00'] : c.kind === 'credits' ? credits[c.pack] : c.kind === 'pack' ? (c.deal ? ['9 more tailored resumes', '$4.00'] : ['10-pack code', '$5.00']) : all ? ['10 resumes: this one + 9 more', '$5.00'] : [c.order.job_posting ? 'Resume rewritten for ' + (j.title || 'this job') : 'Your resume, cleaned up and rewritten', letter ? '$1.50' : '$1.00'];
+  return sheet('Checkout', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s payment page.${c.kind === 'tailor' ? ' It takes about a minute there, a few seconds here. The finished resume here is made up: only the name and the contact line are taken from yours, and the live one uses your own jobs.' : ''}</p><dl><dt>${esc(what[0])}</dt><dd>${what[1]}</dd></dl>${letter && !all ? '<p>Cover letter included.</p>' : ''}<a href="/demo-pay/${c.id}">Continue as if paid</a><button class="l" onclick="history.back()">Go back without paying</button>`);
 }
 function pay(c) {
-  if (!c.paid) { c.paid = Date.now(); if (c.kind === 'pro') setPro(true, c.plan); if (c.kind === 'pack') { const n = c.deal ? 9 : 10, x = () => randomUUID().slice(0, 4).toUpperCase(); w.t.resumego_packs.push(c.pack = { id: randomUUID(), user_id: me, code: `PACK-${x()}-${x()}`, uses_remaining: n, uses_total: n, created_at: at() }); } }
-  return { to: c.kind === 'pro' ? '/account.html?upgrade=1&session_id=' + c.id : '/success.html?' + (c.kind === 'pack' ? 'pack=1&' : '') + 'session_id=' + c.id };
+  if (!c.paid) {
+    c.paid = Date.now(); if (c.kind === 'pro') setPro(true, c.plan); if (c.kind === 'credits') api.credit({ p10: 40, p25: 100, p50: 200 }[c.pack]); const all = c.kind === 'tailor' && c.order.buy === 'pack', from = c.deal && carts.get(c.deal); if (from) from.dealt = true;
+    if (from && !from.order.include_cover_letter && from.done && from.order.job_posting) { const r = w.t.resumes.find((x) => x.id === from.done.resume_id); if (r && !r.cover_letter_text) r.cover_letter_text = letterOf(jobOf(from.order.job_posting, from.order.job_id), from.order.resume); }      // the $4 also brings the letter for the first job
+    if (c.kind === 'pack' || all) { const n = c.deal ? 9 : 10, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', x = () => Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join(''); w.t.resumego_packs.push(c.pack = { id: randomUUID(), user_id: me, code: `PACK-${x()}-${x()}`, uses_remaining: all ? 9 : n, uses_total: n, created_at: at() }); }
+  }
+  return { to: c.kind === 'credits' ? '/account.html?credits=1#api' : c.kind === 'pro' ? '/account.html?upgrade=1&session_id=' + c.id : '/success.html?' + (c.kind === 'pack' ? 'pack=1&' : '') + (c.deal && !carts.get(c.deal).order.include_cover_letter ? 'letter=1&' : '') + 'session_id=' + c.id };
 }
 const shell = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATSHack dashboard demo</title><link rel="icon" href="/favicon.svg"><style>@font-face{font-family:Fig;src:url(/assets/fonts/figtree.woff2);font-weight:300 900}*{box-sizing:border-box}html,body{height:100%}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#F6F7F9;font:600 14px/1.4 Fig,system-ui,sans-serif}iframe{flex:1;min-height:0;width:100%;border:0}
 #s{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;background:#2B2140;color:#E9E2F7}#s span{margin-right:auto;font-weight:500}#s button{min-height:32px;padding:5px 12px;border:1px solid #6B5A93;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}#s button:hover{background:#43345F}#s button[aria-pressed=true]{background:#E9E2F7;border-color:#E9E2F7;color:#2B2140}#s button:focus-visible{outline:2px solid #FFB547;outline-offset:1px}#s.shut{min-height:24px;padding:0 14px}#s.shut button:not(#h),#s.shut span{display:none}#s.shut #h{min-height:24px;margin-left:auto;padding:0 10px;border:0;font-size:12px}@media(max-width:1100px){#s:not(.shut) span{display:none}#s #n{margin-left:auto}}@media(max-width:700px){#s{gap:6px;padding:6px 8px}#s #n{margin-left:0}#s button{padding:5px 9px;font-size:13px}#s:not(.shut){flex-wrap:wrap}}</style></head><body>
-<iframe id="f" title="The dashboard"></iframe><div id="s"><span>Demo strip, not part of the site. Made-up people and jobs; nothing is bought or sent.</span><button id="n">New person</button><button id="k">A week later</button><button id="p"></button><button id="m">Their emails</button><button id="h" aria-expanded="true">Hide</button></div>
+<iframe id="f" title="The dashboard"></iframe><div id="s"><span>Demo strip, not part of the site. Jobs, companies and finished resumes are made up; nothing is bought or sent.</span><button id="n">New person</button><button id="k">A week later</button><button id="p"></button><button id="m">Their emails</button><button id="h" aria-expanded="true">Hide</button></div>
 <script>const f=document.getElementById('f'),s=document.getElementById('s'),p=document.getElementById('p'),h=document.getElementById('h'),KEY='demo:at';let pro=${pro()},week=${!!later};
 const word=()=>{p.textContent=pro?'See it as free':'See it as Pro';document.getElementById('n').setAttribute('aria-pressed',!week);document.getElementById('k').setAttribute('aria-pressed',week)},shut=(on)=>{s.classList.toggle('shut',on);h.textContent=on?'Show demo strip':'Hide';h.setAttribute('aria-expanded',!on);try{localStorage.setItem('demo:shut',on?'1':'')}catch(e){}};word();shut(localStorage.getItem('demo:shut')==='1');h.onclick=()=>shut(!s.classList.contains('shut'));
 const ask=(what)=>fetch('/demo-state',{method:'POST',body:what}).then(async r=>{const a=await r.json();if(a.error)alert('The demo could not switch: '+a.error+'. Press New person to start over.');return a}),go=(to)=>{f.src='about:blank';setTimeout(()=>{f.src=to},60)};
