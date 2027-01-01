@@ -288,7 +288,7 @@
       paint(); if (!(view === 'apply' && now === id) && !job.still && !job.show && !job.decide) added(p); firstTime(p); p.going = run(p); return true;
     }
     // the very first one: its panel opens with the small private screen while we start, so the choice is there before the form is filled in
-    function firstTime(p) { if (!K.privateBox || p.consent || privGone) return; p.first = (meState === 'ok' ? Promise.resolve() : readMe()).then(function () { if (privAsks() && mines[p.id] === p && !p.why && !view) { if (o.quiet) o.quiet(/^We\u2019re on it/); open(p.id); } }, function () {}); }
+    function firstTime(p) { if (!K.privateBox || p.consent || privGone) return; p.first = (meState === 'ok' ? Promise.resolve() : readMe()).then(function () { if (privAsks() && mines[p.id] === p && !p.why && !view) { if (o.quiet) o.quiet(/^We\u2019re on it/); open(p.id); return true; } }, function () {}); }
     async function run(p) {
       var id = p.id, job = p.job;
       try {
@@ -342,7 +342,8 @@
       if (p.posted && !/signed-out/.test(e.message)) { p.unsure = 3; paint(); if (p.out) return; if (asking) await asking; return look(); } p.reason = /signed-out/.test(e.message) ? 'link' : /^(resume|title)$/.test(e.message) ? e.message : e.message === 'no file' ? 'resume' : lost(e) ? 'offline' : 'server'; p.why = /^(link|resume|title)$/.test(p.reason) ? NO[p.reason] : e.message === 'letter' ? 'We could not open your cover letter. Nothing was sent.' : lost(e) ? 'No connection. Nothing was sent.' : 'It could not be started. Nothing was sent.'; paint();
     }
     // the four optional questions stand on the screen: the form waits for them, so it is filled in once. Not longer than two minutes, and not when they close it
-    async function forPriv(p) { await p.first; for (var i = 0; i < 480 && !p.consent && !p.out && mines[p.id] === p && view === 'apply' && now === p.id && privAsks(); i++) await new Promise(function (ok) { setTimeout(ok, 250); }); }
+    async function forPriv(p) { if (await p.first) for (var w_ = 0; w_ < 20 && view !== 'apply'; w_++) await new Promise(function (ok) { setTimeout(ok, 50); });      // the address changes first, then the panel stands there
+      for (var i = 0; i < 480 && !p.consent && !p.out && mines[p.id] === p && view === 'apply' && now === p.id && privAsks(); i++) await new Promise(function (ok) { setTimeout(ok, 250); }); }
     async function handOver(p) {
       try {
         await forPriv(p); if (mines[p.id] !== p) return;
@@ -614,7 +615,8 @@
       if (sh && sh.over) { if (!left.length) return null; delete sheets[x.id]; sh = null; }
       if (!sh) { if (!left.length) return null; sh = sheets[x.id] = { items: [], over: false, keep: true, all: false }; }
       var d = draft(x), now_ = (x.asks || []).map(function (q) { return q.ask; }).concat((x.agrees || []).map(function (a) { return a.id + a.text; })), has = {};
-      sh.items = sh.items.filter(function (it) { return now_.indexOf(keyOf(it)) >= 0 || d.done[keyOf(it)]; }); sh.items.forEach(function (it) { has[keyOf(it)] = 1; if (it.q) renew(x, d, it); }); left.forEach(function (it) { if (has[keyOf(it)]) return; sh.items.push(it); var q = it.q, v = q && d.typing[q.ask] === undefined && d.answers[q.ask] === undefined && preOf(x, q), t = q && K.topic(q.ask); if (v) { d.typing[q.ask] = it.pre = v.value; it.from = v.from; } it.place = it.a ? 'agree' : v ? 'done' : K.LEGAL.indexOf(t) >= 0 ? 'legal' : 'open';
+      sh.items = sh.items.filter(function (it) { return now_.indexOf(keyOf(it)) >= 0 || d.done[keyOf(it)]; }); sh.items.forEach(function (it) { has[keyOf(it)] = 1; if (it.q) renew(x, d, it); }); left.forEach(function (it) { if (has[keyOf(it)]) return; sh.items.push(it); var q = it.q, v = q && d.typing[q.ask] === undefined && d.answers[q.ask] === undefined && preOf(x, q), t = q && K.topic(q.ask), pre_ = q && d.pre && d.pre[q.ask]; if (q && !v && pre_ && JSON.stringify(d.typing[q.ask]) === JSON.stringify(pre_.value)) v = pre_;      // the form was filled in once more: what we put there is still ours to explain
+        if (v) { (d.pre = d.pre || {})[q.ask] = { value: v.value, from: v.from }; d.typing[q.ask] = it.pre = v.value; it.from = v.from; } it.place = it.a ? 'agree' : v ? 'done' : K.LEGAL.indexOf(t) >= 0 ? 'legal' : 'open';
         if (t === 'follow') { var at = (x.asks || []).findIndex(function (z) { return z.ask === q.ask; }), up = at > 0 && x.asks[at - 1]; if (up && (up.kind === 'yesno' || (up.options || []).some(function (z) { return /^no\b/i.test(z); })) && !(q.options || []).length) it.under = up.ask; } }); return sh;
     }
     // their form asks it with other choices now, or as another kind of field: those are shown, and an answer that is not among them is none
