@@ -26,8 +26,10 @@
   var files = null;
   function load() {
     function part(at) { return new Promise(function (yes, no) { var x = document.createElement('script'); x.src = ATSFile(at); x.onload = yes; x.onerror = no; document.head.append(x); }); }
+    // the look of the setup comes with it: who loads it first brings both, or Apply opens it bare later
+    function look() { return document.querySelector('link[href*="apply-setup.css"]') ? null : new Promise(function (yes, no) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ATSFile('apply-setup.css'); l.onload = yes; l.onerror = no; document.head.append(l); }); }
     if (root.ATSApplySetupScreen && ATSApplySetupScreen.fields) return Promise.resolve();
-    return files = files || Promise.all([part('/extension/src-apply/apply/questions-data.js'), part('/extension/src-apply/apply/person.js')]).then(function () { return part('apply-setup.js'); }).catch(function (e) { files = null; throw e; });
+    return files = files || Promise.all([part('/extension/src-apply/apply/questions-data.js'), part('/extension/src-apply/apply/person.js'), look()]).then(function () { return part('apply-setup.js'); }).catch(function (e) { files = null; throw e; });
   }
 
   function make(h_) {
