@@ -8,7 +8,7 @@
  *   applied, interview, offer      the same stage
  *   rejected, ghosted, withdrawn   Closed, with the reason kept (Not selected, No reply, I withdrew)
  * What the table has no column for (Saved, Closed with another reason, the posting's text, the interview's day and time, a thank-you note that was
- * sent) is kept in a short, readable block at the end of the row's own notes. Nobody sees the block on the page, and no older record is changed
+ * sent, "Tracking: Off", and "Resume:" the one they chose for a saved job) is kept in a short, readable block at the end of the row's own notes. Nobody sees the block on the page, and no older record is changed
  * until its owner edits it. reports/dash-final-1230/proposed.sql adds the columns; when a row has them they are used, and the block moves over
  * with the next edit of that job.
  *
@@ -60,7 +60,7 @@
     else if (!labelOf(STAGES, st)) stage = 'applied';   // a status this page does not know: shown, and never rewritten unless the person moves it
     return { id: row.id, title: row.role || '', company: row.company || '', stage: stage, reason: reason,
       applied: day(row.applied_at), was: day(n.meta.Applied), follow_up: meet ? '' : day(row.follow_up_at), interview_at: row.interview_at || n.meta.Interview || (meet ? day(row.follow_up_at) : ''),
-      thanked: day(row.thanked_on || n.meta.Thanked), heard: /^\d+$/.test(n.meta.Heard || '') ? n.meta.Heard : '', url: row.source_url || '', posting: row.posting_text || n.posting, notes: n.notes, resumeId: row.resume_id || '', created_at: row.created_at || row.applied_at || '', touched: row.updated_at || row.created_at || '' };
+      thanked: day(row.thanked_on || n.meta.Thanked), heard: /^\d+$/.test(n.meta.Heard || '') ? n.meta.Heard : '', tracking: n.meta.Tracking === 'Off' ? 'off' : '', pick: n.meta.Resume || '', url: row.source_url || '', posting: row.posting_text || n.posting, notes: n.notes, resumeId: row.resume_id || '', created_at: row.created_at || row.applied_at || '', touched: row.updated_at || row.created_at || '' };
   }
   // the columns that must change for these edits, and only those
   function toPatch(row, changes, today, columns) {
@@ -68,6 +68,7 @@
     var old = toJob(row), j = Object.assign({}, old), n = splitNotes(row.notes), meta = Object.assign({}, n.meta), p = {}, posting = n.posting;
     Object.keys(changes).forEach(function (k) { j[k] = changes[k] == null ? '' : changes[k]; });
     if (!Object.keys(j).some(function (k) { return j[k] !== old[k]; })) return {};
+    if (changes.follow_up && !('tracking' in changes)) j.tracking = '';      // who sets a day to follow up wants to hear of it
     var known = {}; if (columns) Object.keys(COLUMNS).forEach(function (k) { known[k] = true; });
     function column(k, v) { v = v || null; if ((row[COLUMNS[k]] || null) !== v) p[COLUMNS[k]] = v; }
     if (j.stage !== old.stage || j.reason !== old.reason) {
@@ -92,6 +93,8 @@
     }
     if (columns) { delete meta.Thanked; if (day(row.thanked_on) !== (j.thanked || '')) p.thanked_on = j.thanked || null; } else if (j.thanked) meta.Thanked = j.thanked; else delete meta.Thanked;
     if (j.heard) meta.Heard = String(j.heard); else delete meta.Heard;      // when the company's email came that moved this job (assets/reply-mail.js): it moves it once, in every browser
+    if (j.tracking === 'off') meta.Tracking = 'Off'; else delete meta.Tracking;      // nothing there: we remind (assets/jobs-page.js, track)
+    if (j.pick) meta.Resume = String(j.pick).replace(/\s+/g, ' ').slice(0, 80); else delete meta.Resume;      // 'tailored', or the id of a resume that goes as it is (assets/apply-plan.js)
     if (j.title !== old.title) p.role = j.title || null;
     if (j.company !== old.company) p.company = j.company || null;
     if (j.url !== old.url) p.source_url = j.url || null;
