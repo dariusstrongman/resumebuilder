@@ -273,7 +273,7 @@
       catch (e) { back_(); return o.say('That was not saved. ' + trouble(e), ways(e, function () { answerWent(x, yes); }), true); }
       keepWent(); draw(); document.dispatchEvent(new CustomEvent('atshack:answered')); o.say(yes ? 'Applied. It\u2019s in Applications now.' : 'Saved in Applications for later.', [html.getAttribute('data-tab') === 'jobs' ? null : ['See it', function () { location.hash = '#jobs'; }], ['Undo', function () { if (j) store.save(id, was); else store.drop(id).catch(function () {}); back_(); document.dispatchEvent(new CustomEvent('atshack:answered')); }]].filter(Boolean));
     }
-    var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append('Pro applies for you and updates this list.'); a.href = '#plan'; proNote.append(s, a); })();
+    var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append(root.ATS_APPLY_LAUNCHED ? 'Pro applies for you and updates this list.' : 'Pro updates this list and reminds you.'); a.href = '#plan'; proNote.append(s, a); })();
 
     function finds(z) { var hay = [z.title, z.company, z.notes].join('\n'); return M.matches({ title: hay, company: '', notes: '', url: '' }, query); }
     // nothing applied, saved or sent yet: the same page with its columns at 0 and one line over them (#jobsEmpty)
@@ -289,7 +289,7 @@
       var due = M.dueList(open_, today()).map(function (x) { return x.job.id; }), rank = {}; due.forEach(function (id, i) { rank[id] = i + 1; });
       var cards = open_.map(function (j) { var z = cardOf(j); z.notes = j.notes; if (z.col === 'needs' && !z.no) z.at = z.reply ? 2e9 + z.at / 1e6 : 1e9 - rank[z.id]; return z; }), items = flying.map(liveCard).concat(cards, asks.map(askCard), noPro ? went.map(wentCard) : []).sort(function (a, b) { return b.at - a.at; }), needs = items.filter(function (z) { return z.col === 'needs'; }).length;
       var hits = query ? items.filter(finds) : items, gone_ = query ? past.filter(function (j) { return M.matches(j, query); }) : past;
-      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { foot: { run: spentLine() }, mine: noPro, note: noPro && root.ATS_APPLY_LAUNCHED && !o.unsure && !none ? proNote : null, all: !!query, talk: 'Interview' }); count(needs); facts(items); saying(items, true); goodNews();
+      $('board').hidden = !hits.length && !!query; if (!$('board').hidden) board.draw(hits, { foot: { run: spentLine() }, mine: noPro, note: noPro && root.ATS_APPLY && !o.unsure && !none ? proNote : null, all: !!query, talk: 'Interview' }); count(needs); facts(items); saying(items, true); goodNews();
       inPast = {}; past.forEach(function (j) { inPast[j.id] = 1; }); pastEl.hidden = !gone_.length; if (gone_.length) drawPast(gone_);
       noneEl.hidden = !query || !!(hits.length + gone_.length); if (!noneEl.hidden) $('jobsNoneWords').textContent = 'No job matches \u201c' + query + '\u201d. ';
     }
