@@ -458,7 +458,7 @@
     function peek(one, j) {
       var left = leftOf(list), f = facts(j, { job: j }, null), b = left && button(NAVY, 'Open this job', function () { may[j.id] = true; if (detail(one, j.id, true) !== 'later') one.scrollTop = 0; live.textContent = j.title + ', ' + j.company + ' is open.'; });
       onJob = 0; ready(one); delete one.of; delete one.dataset.kept; one.dataset.id = j.id; one.dataset.full = 'peek'; one.scrollTop = 0;
-      one.replaceChildren(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), el('h2', '', j.title), el('p', 'jf-sub', [j.company, where(j)].filter(Boolean).join(', '))), ring(j, true)), f, left ? add(el('div', 'jf-peek'), b, el('p', 'jf-uses', 'Uses 1 of your ' + left + ' left today.')) : proPart('You have no free jobs left today. Pro opens every job.'));
+      one.replaceChildren(add(el('div', 'jf-t'), tile(j.company), add(el('div', 'jf-t__w'), el('h2', '', j.title), el('p', 'jf-sub', [j.company, where(j)].filter(Boolean).join(', '))), ring(j, true)), f, left ? add(el('div', 'jf-peek'), b, el('p', 'jf-uses', 'Uses 1 of your ' + left + ' free jobs left today.')) : proPart('You have no free jobs left today. Pro opens every job.'));
     }
     // a job was opened: our server has counted it. The row, the line and the kept lists say the same as the next answer would
     function nowOpen(id, r) {
