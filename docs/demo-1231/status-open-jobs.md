@@ -9,14 +9,17 @@ Demo only. Nothing is live, no database was touched.
 - First search: "Near me and remote" is chosen and in sight. Saved searches stay as they are.
 - Without a resume a job names up to 6 things it asks for, with "Add your resume" and the study line word for word.
 
+## Jobs we can apply to (Pro)
+Apply works on Greenhouse jobs only. In the real list that is about 3 in 100; in the demo it is 1 in 3, so it can be tried. Pro sees "We can apply" on the row and on the job, and "Only jobs we can apply to" over the list. Free sees neither. The rule stands in three places that must stay the same: greenhouse() in assets/apply.js, ours() in core.mjs, job_feed_ours in job_feed.sql.
+
 ## The quiet caps (free only, never shown until reached)
 100 opened jobs, 30 different searches and 400 pages of the list a day. They are columns in job_feed_settings (opens_per_day, searches_per_day, pages_per_day): change one with a single update. A row has no link until its job was opened. The same job or search again costs nothing. Over a cap, one plain sentence.
 
 ## For launch, in this order
-1. Database: run migrations/job_feed.sql (through server/job-feed/schema.mjs on our own server). It adds the three settings, job_feed_days.searches and pages, job_feed_look, and a new job_feed_open. It can run twice. Needs the OK for a database change.
+1. Database: run migrations/job_feed.sql (through server/job-feed/schema.mjs on our own server). It adds the three settings, job_feed_days.searches and pages, job_feed_look, job_feed_ours, a new job_feed_open and a new job_feed_pool (one more setting at its end, so the code before still works). It can run twice. Needs the OK for a database change.
 2. Job server: core.mjs and worker.mjs together (worker.mjs lists which functions may be called). Then server/job-feed/live_check.mjs; its cap check is new and has only been read, not run.
 3. Site: job-feed.js, job-search.js, plan-page.js, jobs-page.js, account.html, pricing.html, pro.html. Server first: the old page on the new server shows every job but no count; the new page on the old server would show 3.
-4. "We apply for you" on pricing.html and pro.html may go out only once applying is open to every Pro member. The Plan tab checks that by itself, the two pages do not.
+4. "We apply for you on jobs marked so" on pricing.html and pro.html may go out only once applying is open to every Pro member. The Plan tab checks that by itself, the two pages do not.
 5. The home page card and llms.txt still describe Pro as a tracker and saved resumes.
 
 ## To switch 3 a day back on

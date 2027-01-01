@@ -259,7 +259,7 @@
       catch (e) { back_(); return o.say('That was not saved. ' + trouble(e), ways(e, function () { answerWent(x, yes); }), true); }
       keepWent(); draw(); o.say(yes ? 'Good. After a week we remind you here to follow up.' : 'Kept in Saved for later.', [['Undo', function () { if (j) store.save(id, was); else store.drop(id).catch(function () {}); back_(); }]]);
     }
-    var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append(el('b', '', 'Tired of filling in forms?'), ' With Pro we apply for you, and track it all.'); a.href = '#plan'; proNote.append(s, a); })();
+    var proNote = el('div', 'bd-pro'); (function () { var s = el('span'), a = el('a', '', 'See Pro'); s.append(el('b', '', 'Applying a lot?'), ' Pro is 50 tailored resumes a month, each with a cover letter, with automatic tracking and reminders.'); a.href = '#plan'; proNote.append(s, a); })();
 
     function finds(z) { var hay = [z.title, z.company, z.notes].join('\n'); return M.matches({ title: hay, company: '', notes: '', url: '' }, query); }
     // nothing applied, saved or sent yet: the same page with its columns at 0 and one line over them (#jobsEmpty). Without the list (no Pro) the line stands under Add a job

@@ -153,3 +153,4 @@
 @media (max-width:640px){.jf-facts>div:has(.jf-est){grid-column:1/-1}}
 /* a free account (12-31) */
 .jf-names{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:0;list-style:none}
+.jf-can{border-top:1px solid var(--jf-row)}.jf-can:first-child{border:0}.jf-mine--can{background:none;box-shadow:inset 0 0 0 1px #C9D3E6;color:#46536B}.jf-t__w .jf-mine--can{display:inline-block;margin-top:6px}
