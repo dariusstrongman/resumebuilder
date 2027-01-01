@@ -12,3 +12,4 @@
 /* the emails and the match in the panel: its own sizes and buttons */
 .pn-more .je-h,.pn-more .jmx-sum{font:680 15px/1.35 var(--f-text)}.pn-more .je-sheet{box-shadow:none;border-radius:10px;border-color:var(--g-line)}.pn-more .je-body{min-height:0;font-size:15px}.pn-more .je-subject{font-size:15px}.pn-more .je-pick{border-width:1px;border-radius:8px;border-color:var(--g-line)}.pn-more .je-pick[aria-pressed=true]{background:var(--g-navy);border-color:var(--g-navy)}.pn-more .je .je-btn{min-height:44px;font-size:15px;border-radius:8px}
 @media(max-width:400px){.apl-way li{font-size:12px}.pn .apl-paper__b .g-btn{padding-inline:7px}}
+.dash .pn-more>.pn-acts a.g-btn{color:var(--g-link,#1D4ED8)}.pn-more .je-h{margin-bottom:10px}

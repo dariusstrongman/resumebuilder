@@ -88,8 +88,8 @@
     }
     function field(name, key, value, tag) { var l = el('label', '', name), i = el(tag || 'input'); if (tag) { i.rows = 7; i.maxLength = 20000; } else { i.type = 'text'; i.maxLength = 200; } i.autocomplete = 'off'; i.value = value || ''; i.dataset.key = key; i.id = 'apl' + key; l.htmlFor = i.id; return { l: l, i: i }; }
     function ask(s, title, words, fields, ok, save) {      // what has to be known first
-      var f = el('form'), bad = el('p', 'pn-bad'), b = el('button', 'g-btn g-btn--main', ok); f.noValidate = true; b.type = 'submit'; b.dataset.key = 'keep'; bad.hidden = true; bad.setAttribute('role', 'alert'); add(f, el('b', 'apl-h', title), words && el('p', 'pn-soft', words)); fields.forEach(function (x) { f.append(x.l, x.i); x.i.addEventListener('input', function () { s.typing = s.typing || {}; s.typing[x.i.dataset.key] = x.i.value; bad.hidden = true; }); }); add(f, bad, add(el('div', 'pn-acts'), b));
-      f.addEventListener('submit', async function (e) { e.preventDefault(); if (b.getAttribute('aria-disabled')) return; var c = save(); if (typeof c === 'string') { bad.textContent = c; bad.hidden = false; return fields[0].i.focus(); } b.setAttribute('aria-disabled', 'true'); b.textContent = 'Saving'; try { await o.save(s.id, c); s.typing = null; s.job = o.get(s.id) || s.job; draw(s); } catch (er) { b.removeAttribute('aria-disabled'); b.textContent = ok; bad.textContent = 'It was not saved. What you typed is still here. ' + (offline() ? 'You are offline.' : 'Try again.'); bad.hidden = false; } }); return f;
+      var f = el('form'), bad = el('p', 'pn-bad', s.bad || ''), b = el('button', 'g-btn g-btn--main', ok); f.noValidate = true; b.type = 'submit'; b.dataset.key = 'keep'; bad.hidden = !s.bad; bad.setAttribute('role', 'alert'); add(f, el('b', 'apl-h', title), words && el('p', 'pn-soft', words)); fields.forEach(function (x) { f.append(x.l, x.i); x.i.addEventListener('input', function () { s.typing = s.typing || {}; s.typing[x.i.dataset.key] = x.i.value; bad.hidden = true; }); }); add(f, bad, add(el('div', 'pn-acts'), b));
+      f.addEventListener('submit', async function (e) { e.preventDefault(); if (b.getAttribute('aria-disabled')) return; var c = save(); if (typeof c === 'string') { bad.textContent = c; bad.hidden = false; return fields[0].i.focus(); } b.setAttribute('aria-disabled', 'true'); b.textContent = 'Saving'; s.bad = ''; var was = s.typing; try { await o.save(s.id, c); s.typing = null; } catch (er) { s.typing = was; s.bad = 'It was not saved. What you typed is still here. ' + (offline() ? 'You are offline.' : 'Try again.'); s.drawn = ''; } s.job = o.get(s.id) || s.job; draw(s); }); return f;
     }
     function typed(s, k, v) { return s.typing && s.typing[k] !== undefined ? s.typing[k] : v; }
 
@@ -116,7 +116,7 @@
       }
 
       // ---- what goes along
-      n.append(way(need || !ours ? 'resume' : 'answers', { letter: s.letter, ours: ours }));
+      n.append(way('resume', { letter: s.letter, ours: ours }));
       var r1 = el('div', 'apl-r'), r2 = el('div', 'apl-r'), from = row(s.from) || {};
       add(r1, el('b', 'apl-n', 'Resume'), choice('Resume', [['tailored', 'Written for this job'], ['own', 'Mine as it is']], tailored ? 'tailored' : 'own', function (v) { s.own = v === 'own'; if (s.own && !letterHere) s.letter = false; else if (!s.own && !made && s.place !== '') s.letter = true; draw(s); }));
       if (tailored && made) r1.append(papers({ kind: 'resume', id: made.id, title: 'Ready', name: 'Written for ' + named(j), files: function () { return o.files(made.id); }, paper: o.paper, edit: o.edit, download: ours ? null : o.download, say: o.say }));

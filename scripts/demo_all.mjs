@@ -27,7 +27,7 @@ function jobOf(text, id) {
   const a = id && w.t.applications.find((x) => x.id === id); if (a) return { title: clean(a.role), company: clean(a.company), needs: needsOf(text || a.posting_text) };
   const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
 }
-const needsOf = (t) => (String(t || '').split(/requirements:?/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years|what you get|insurance|paid time/i.test(x)).slice(0, 6);
+const needsOf = (t) => (String(t || '').split(/requirements:|^\W*requirements\W*$/im)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years|what you get|insurance|paid time/i.test(x)).slice(0, 6);
 const CONTACT = 'Dallas, TX | 214-555-0142 | sample.person@example.com', low = (x) => (/^[A-Z]{2}|^[A-Z]\w*[A-Z]|Microsoft|Spanish|Windows|Active/.test(x) ? x : x[0].toLowerCase() + x.slice(1));
 /** the name and the contact line of the resume they gave, so what comes back is theirs at the top; Jordan's when there is none */
 function topOf(text) {

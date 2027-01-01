@@ -510,7 +510,7 @@
       v = d.typing[q.ask] !== undefined ? d.typing[q.ask] : d.answers[q.ask]; if (v === undefined || (q.kind === 'many') !== Array.isArray(v) || (q.options || []).length && ![].concat(v).every(function (z) { return q.options.indexOf(z) >= 0; })) { delete d.typing[q.ask]; delete d.answers[q.ask]; delete d.done[q.ask]; }
     }
     function sheet(x, sh, c, h) {
-      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', ready ? 'Send' : 'Next', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [], parts = [], pages = 1, FEW = 3;      // FEW: so many questions at a time. What they agree to stands together, at the end
+      var d = draft(x), co = x.company || 'the company', foot = el('div', 'ck__foot'), ready = state(x) === 'check', count = el('p', 'ap-left_'), go_ = button('submit-btn', 'Next', done, 'over'), heads = { company: 'About ' + co, facts: 'About you', words: 'In your own words', agree: 'Things to agree to' }, no = 0, nodes = [], parts = [], pages = 1, FEW = 3;      // FEW: so many questions at a time. What they agree to stands together, at the end
       h.textContent = 'What ' + co + ' still asks'; count.setAttribute('role', 'status');
       function kept(q) { return keeps(q) || ownWords(q) || q.remember === true; }
       function val(it) { var v = it.q ? d.typing[it.q.ask] : it.v; return it.q && v === undefined ? d.answers[it.q.ask] : v; }
@@ -524,7 +524,7 @@
         var q = it.q, had = { ask: q.ask, answer: d.answers[q.ask], options: q.options, kind: q.kind }; it.sent = undefined; delete d.answers[q.ask]; delete d.done[q.ask];
         hand_(x, { ask: q.ask, answer: '', remember: kept(q) && sh.keep }, q.ask); if (known(had)) chain = chain.then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); });
       }
-      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : ready ? (x.fileOut ? co + '\u2019s page already has your resume. Your application goes when you press Send.' : 'Your resume goes to ' + co + ' when you press Send.') : 'That is everything'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
+      function tell() { var k = sh.items.filter(wrong).length, t = k ? n(k, 'answer') + ' to go' : 'That is everything. Next you look it over.'; if (count.textContent !== t) count.textContent = t; go_.classList.toggle('is-off', !!k); nodes.forEach(function (z) { if (!wrong(z.it)) { z.node.classList.remove('is-open'); z.bad.hidden = true; } if (z.thin) { var v = z.it.sent !== undefined && typeof val(z.it) === 'string' ? thin([z.it.q.ask, val(z.it)]) : ''; z.thin.textContent = v; z.thin.hidden = !v; } }); }
       function ask_(it, node, id) {
         var q = it.q, options = (q.options || []).length ? q.options : q.kind === 'yesno' ? ['Yes', 'No'] : [], many = q.kind === 'many', v = val(it), f;
         if (v === undefined) { v = q.now || (ownWords(q) && me && me.facts && me.facts.avail) || (many ? [] : ''); if (v.length) d.typing[q.ask] = v; }
@@ -548,13 +548,14 @@
       function last() { return sh.at >= pages - 1; }
       function turn(k, quiet_) {      // one page of the questions. Nothing is asked or lost by turning it
         sh.at = Math.max(0, Math.min(k, pages - 1)); nodes.forEach(function (z) { z.node.hidden = z.page !== sh.at; }); parts.forEach(function (x) { x.node.hidden = !x.of.some(function (z) { return !z.node.hidden; }); }); [].forEach.call(c.querySelectorAll('[data-last]'), function (z) { z.hidden = !last(); });
-        go_.textContent = last() && ready ? 'Send' : 'Next'; if (back_) back_.hidden = !sh.at; if (step_) step_.textContent = 'Part ' + (sh.at + 1) + ' of ' + pages; tell(); if (!quiet_) { roll(0); h.focus({ preventScroll: true }); }
+        if (back_) back_.hidden = !sh.at; if (step_) step_.textContent = 'Part ' + (sh.at + 1) + ' of ' + pages; tell(); if (!quiet_) { roll(0); h.focus({ preventScroll: true }); }
       }
       function done() {
         var open_ = nodes.filter(function (z) { return wrong(z.it) && (last() || z.page === sh.at); }); nodes.forEach(function (z) { var on = open_.indexOf(z) >= 0; z.node.classList.toggle('is-open', on); z.bad.hidden = !on; });
         if (open_.length) { if (open_[0].page !== sh.at) turn(open_[0].page, true); open_[0].node.scrollIntoView({ block: 'center', behavior: gently() }); var f = open_[0].node.querySelector('input,textarea,select,button'); if (f) f.focus({ preventScroll: true }); return; }
         if (!last()) { nodes.forEach(function (z) { if (z.page === sh.at && z.it.q) save(z.it); }); return turn(sh.at + 1); }
-        sh.over = true; sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); if (sh.all) forAll(); if (ready) return sendNow(card(x.id) || x); report();
+        sh.over = true; sh.items.forEach(function (it) { if (it.q) return save(it); d.agreed[it.a.id] = it.v; answered(x, { agree: it.a.id, value: it.v }, keyOf(it), true); }); if (sh.all) forAll(); report();      // then everything once more on one page, with the resume and the letter: only there is Send
+       
         shown = ''; paint(); var y = card(x.id); if (view === 'apply' && now === x.id && y && !todo(y).length && state(y) !== 'check') onward(x.id);
       }
       add(c, el('p', 'ck__facts', [x.title, x.company].filter(Boolean).join(', ')), h);
@@ -565,7 +566,6 @@
       });
       if (sh.items.some(function (it) { return it.q && kept(it.q); })) { var keep = tickBox('Remember my answers for the next company', sh.keep); keep.box.addEventListener('change', function () { sh.keep = keep.box.checked; sh.items.forEach(function (it) { if (!it.q || !kept(it.q) || it.sent === undefined) return; if (sh.keep) save(it); else { it.sent = JSON.stringify(val(it)) + false; var had = { ask: it.q.ask, answer: val(it), options: it.q.options, kind: it.q.kind }; if ((d.open || {})[had.ask]) hand_(x, Object.assign({}, had, { remember: false }), had.ask);      // not taken yet: it goes without the word to remember it
         chain = chain.then(function () { return o.calls.forget(had.ask); }).then(function () { return unknow(x, had); }).catch(function () { o.say('One answer is still remembered. You can take it out in My answers.', null, true); }); } }); }); keep.title = 'Answers about ' + co + ' itself are never kept.'; keep.dataset.last = ''; add(c, keep); }
-      if (ready) { var rest = add(el('details', 'ap-sheet ap-rest'), el('summary', '', 'Everything else we send')); rest.open = !!sh.rest; rest.addEventListener('toggle', function () { sh.rest = rest.open; }); allOf(x, rest, (x.rows || []).filter(function (r) { return !sh.items.some(function (it) { return keyOf(it) === r[0] || it.a && it.a.text === r[0]; }); }).map(rowOf)); rest.dataset.last = ''; c.append(rest); }
       var asks_ = nodes.filter(function (z) { return z.it.q; }), few = asks_.length > FEW + 1, step_ = null, back_ = null; asks_.forEach(function (z, i) { z.page = few ? Math.floor(i / FEW) : 0; }); pages = few ? Math.ceil(asks_.length / FEW) : 1; nodes.forEach(function (z) { if (z.it.a) z.page = pages - 1; });
       if (few) { step_ = el('p', 'ap-count'); h.before(step_); back_ = button('jf-plain', 'Back', function () { turn(sh.at - 1); }, 'before'); }
       turn(sh.at || 0, true); return add(foot, more(x.id), count, add(el('div', 'jf-acts'), go_, back_, button('jf-second ap-later', 'Later', leave), ready && button('jf-plain', 'Don\u2019t apply', function () { settle(x, false); })));

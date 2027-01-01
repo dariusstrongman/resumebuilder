@@ -188,6 +188,8 @@ export function manyJobs(n) {
 
 // ---- how an application is found on the page since 12-31: on its job in Jobs (its own button and the word in the list), by the number on Applications, and on the board. For the tests of applying
 export const HOW = {
+  // since 01-01 the questions end with Next and Send stands under the last look. A test that says Send goes through it: true when the questions stayed, because one is still open
+  look: async (t) => { if (!await t.js("(() => { const b = [...document.querySelectorAll('#applyHost [data-key=over]')].find((x) => x.getClientRects().length); if (b) b.click(); return !!b; })()")) return false; for (let i = 0; i < 40; i++) { const s = await t.js("document.querySelector('#applyHost .ap-q.is-open') ? 'open' : document.querySelector('#applyHost [data-key=send]') ? 'look' : ''"); if (s === 'look') return false; if (s === 'open') return true; await new Promise((y) => setTimeout(y, 100)); } return true; },
   own: "(() => { const w = document.querySelector('.jf-t:not(.jf-was *) .jf-main:not(.is-wait)'), b = w && w.querySelector('button.jf-go:not([hidden])'); return !!b && /\\bis-(run|ask|end|ok)\\b/.test(w.className) && b.getAttribute('aria-label') !== 'Starting' && b.getAttribute('aria-disabled') !== 'true' && b.getClientRects().length > 0; })()",      // the button of the open job leads to its application
   needs: "+(document.getElementById('appsCount').textContent || 0)",      // the number on Applications: how many need them
   marks: (kinds) => `[...document.querySelectorAll('.jf-job .jf-mine')].filter((x) => /jf-mine--(${kinds})\\b/.test(x.className)).length`,      // the word in the list of Jobs: run, you, later, sent, wait, bad, ask

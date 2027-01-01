@@ -101,3 +101,5 @@ html[data-view][data-tab]:not(#x) .account-main:has(.is-loading.is-stuck){displa
 @media(max-width:700px){.rm{padding:16px}.rm .bc__logo{display:none}.rm li{grid-template-columns:minmax(0,1fr)}}
 /* Add a job (01-01): the link is the field, the rest is read from it */
 .dash .add--side form h2 label{font-weight:650;color:var(--ink)}.add__place{margin:8px 0 0;color:var(--g-soft);font-size:14.5px}.add__place[hidden],.add__when[hidden]{display:none}.dash .add--side .add__did{display:flex;align-items:center;gap:10px;min-height:44px;margin:14px 0 0;color:var(--g-soft);font-weight:500;cursor:pointer}.dash .add--side .add__did input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:var(--g-navy,#0F2140)}.add--side .add__do .btn{flex:1}.add--side #addText{min-height:52px;resize:none}
+.add--side #addFields{margin-top:18px}
+.dash .add--side .add__do .btn{transform:none!important}
