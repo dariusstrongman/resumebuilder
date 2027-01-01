@@ -48,7 +48,7 @@ const MENU = ['Download PDF', 'Download Word', 'Edit', 'Rename'];
 const work = [
   () => at('none', async ({ t, N, shot }) => {
     await t.until("!!document.querySelector('.svr-empty')"); const links = await t.js("[...document.querySelectorAll('#resumesView a, #resumesView button')].filter((x) => x.getClientRects().length).map((x) => x.textContent + ' ' + x.getAttribute('href'))");
-    ok(N + 'one button, to the upload', links.length === 1 && links[0] === 'Upload my resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
+    ok(N + 'one button, to the upload', links.length === 1 && links[0] === 'Make a resume /tailor/', links); ok(N + 'nothing about files yet', !(await t.seen('#retentionNote'))); await shot('none', true);
     await t.click('.svr-empty a'); await t.until("location.pathname === '/tailor/'"); ok(N + 'it leads there', true); await t.go('about:blank'); await t.js('window.__errs = []; window.__cls = 0');
   }),
   () => at('none-pro', async ({ t, N, text }) => { await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'no price for a member', !/\$1/.test(await text('#resumesView'))); }),
@@ -101,7 +101,7 @@ const work = [
   () => at('three-pro', async ({ t, w, N, shot, list, drawn, text }) => {
     await list(3); await drawn(); await from(t, card(1), 'delete'); await list(2); ok(N + 'the next one is the first now', await t.js("!!document.querySelector('.svr-row:first-child.svr-row--new .svr-new')") && /HR Coordinator/.test(await text(card(1)))); await shot('deleted');
     await t.click('.svr-toast__btn'); await list(3); ok(N + 'Undo puts it back on top', /HR Assistant/.test(await text(card(1))) && w.t.resumes.length === 3 && await t.js("document.querySelectorAll('.svr-new').length") === 1);
-    await from(t, card(3), 'delete'); await list(2); await from(t, card(2), 'delete'); await list(1); await from(t, card(1), 'delete'); await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'all gone: the first step, nothing on the band', !(await t.seen('#resumesNew')) && !(await t.seen('.svr-pick')) && (await t.js(SAY)) === 'The ones you make show up here.', await t.js(SAY));
+    await from(t, card(3), 'delete'); await list(2); await from(t, card(2), 'delete'); await list(1); await from(t, card(1), 'delete'); await t.until("!!document.querySelector('.svr-empty')"); ok(N + 'all gone: the first step, nothing on the band', !(await t.seen('#resumesNew')) && !(await t.seen('.svr-pick')) && (await t.js(SAY)) === '', await t.js(SAY));
   }, { as: 'delete', moves: true }),
   // how many: 7, 8, 50, 200
   () => at('seven', async ({ t, w, N, shot, list }) => {

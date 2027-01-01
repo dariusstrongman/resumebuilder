@@ -93,7 +93,7 @@ html[data-view][data-tab]:not(#x) .account-main:has(.is-loading.is-stuck){displa
 @media (max-width:860px){.add--side .add__sent{display:flex}}
 .bd-spent{margin:10px 4px 2px;color:var(--g-soft);font-size:13.5px;line-height:1.45}      /* only on a day that is full */
 /* nothing here yet: the columns stand at 0 and one line lies over them, so nothing moves when the first card comes */
-.bd-over{position:relative}.is-none .bd__none{visibility:hidden}.dash .apps-h p.is-quiet{visibility:hidden}
+.bd-over{position:relative}.is-none .bd__none{visibility:hidden}.dash .apps-h p.is-quiet{visibility:hidden}html:not([data-feed]) .apps-h:has(.is-quiet) #addOpen[aria-expanded=false]{visibility:hidden}
 .apps-none[hidden]{display:none}.apps-none{position:absolute;top:96px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:12px 20px;padding:16px 16px 16px 22px;border-radius:var(--r-lg);background:#fff;box-shadow:var(--bd-card)}.dash .apps-none p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.5}.apps-none b{color:var(--ink);font-weight:650}
 .apps-none--alone{position:static;transform:none;width:auto;max-width:none;flex-direction:column;justify-content:center;gap:14px;min-height:180px;background:var(--bd-col);box-shadow:none;text-align:center}
-@media(max-width:900px){.dash .apps-h p.is-quiet{min-height:0;height:0;margin:0}.apps-none{flex-direction:column;width:min(300px,100% - 20px);padding:20px;text-align:center}.apps-none--alone{width:auto}.apps-none b{display:block}}
+@media(max-width:900px){.dash .apps-h p.is-quiet{min-height:0;height:0;margin:0}.dash .apps-h:has(.is-quiet){min-height:0}.dash .apps-h:has(.is-quiet) .apps-h__say{min-height:0;margin:0}.apps-none{flex-direction:column;width:min(300px,100% - 20px);padding:20px;text-align:center}.apps-none--alone{width:auto}.apps-none b{display:block}}
