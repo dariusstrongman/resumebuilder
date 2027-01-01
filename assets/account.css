@@ -40,7 +40,7 @@ html[data-tab=jobs] #jobsView,html[data-tab=resumes] #resumesView,html[data-tab=
 .is-loading.is-stuck .acc-stuck,.plan-failed .acc-problem{display:flex}
 .plan-failed .plan-cards,.plan-failed #planTrust,.plan-failed .plan-total{display:none}
 
-/* jobs tab (12-30): today, Add a job, the list or the first steps, the last resume, Find jobs like this */
+/* jobs tab (12-30): today, Add a job, the list, the last resume, Find jobs like this */
 .jobs-home{display:flex;flex-direction:column;gap:20px}
 .part{position:relative}
 .dash .part h2{margin:0;font:600 var(--fs-h2)/1.15 var(--f-disp);letter-spacing:-.01em}
@@ -55,13 +55,10 @@ html[data-tab=jobs] #jobsView,html[data-tab=resumes] #resumesView,html[data-tab=
 .is-loading .part{overflow:hidden}
 .is-loading .part__real,.is-loading .quiet-line{display:none}
 .is-loading .today{height:var(--h-today,auto)}
-.is-loading .steps{height:var(--h-steps,auto)}
 .is-loading .board{height:var(--h-list,auto)}
 .is-loading .last{height:var(--h-last,auto)}
 .is-loading .find{height:var(--h-find,auto)}
-.steps__list{list-style:none;margin:0;padding:0}
-html[data-shape] .is-loading .steps[hidden]{display:block!important}
-html[data-gone~=today] .is-loading .today,html[data-gone~=steps] .is-loading .steps[hidden],html[data-gone~=list] .is-loading .board,html[data-gone~=last] .is-loading .last,html[data-gone~=find] .is-loading .find{display:none!important}
+html[data-gone~=today] .is-loading .today,html[data-gone~=list] .is-loading .board,html[data-gone~=last] .is-loading .last,html[data-gone~=find] .is-loading .find{display:none!important}
 html:not([data-shape]) .is-loading .jobs-home .part:not(.board){display:none}
 html[data-job] .is-loading .jobs-home{display:none}
 html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
@@ -126,20 +123,6 @@ html[data-job] .is-loading .job-wait[hidden]{display:flex!important}
 .last__cost{flex:1 0 100%;margin:0;color:var(--ink-2);font-size:14px}
 .last__cost:empty{display:none}
 
-/* the first steps */
-.steps__hide{min-height:44px;margin:-10px -12px -10px 0;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink-2);font:600 14.5px/1 var(--f-text);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px;cursor:pointer;white-space:nowrap}
-.steps__hide:hover{color:var(--ink);text-decoration-color:currentColor}
-.steps{padding-bottom:12px}
-.step{display:flex;align-items:center;gap:16px;min-height:76px;padding:12px 0;border-top:1px solid var(--line)}
-.step__mark{flex:none;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid var(--line-2);border-radius:50%;color:var(--ink-2);font:700 14.5px/1 var(--f-text)}
-.step--done .step__mark{border-color:var(--ok-soft);background:var(--ok-soft);color:var(--ok)}
-.step__text{flex:1;min-width:0;display:grid;gap:2px}
-.step__text strong{font-size:16.5px;line-height:1.35}
-.step__text span{color:var(--ink-2);font-size:15px;line-height:1.45}
-.step--done{min-height:52px;padding:8px 0}
-.step--done .step__text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
-.step--done strong{font-weight:600;color:var(--ink-2)}
-.dash .step .job-btn{min-width:148px}
 
 /* the pieces, in this page's look */
 .dash .fj .fj-h{font:600 var(--fs-h2)/1.15 var(--f-disp);letter-spacing:-.01em}
@@ -251,10 +234,6 @@ body:has(.account-dashboard.is-loading) .dash-foot{visibility:hidden}
   .last .part__real{display:block}
   .last__do{margin-top:14px;max-width:none}
   .last__do .job-btn{flex:1 1 auto}
-  .step{flex-wrap:wrap;gap:4px 14px;padding:14px 0}
-  .step--done{padding:8px 0}
-  .step__text{flex:1 1 calc(100% - 50px)}
-  .dash .step .job-btn{margin:8px 0 0 46px}
   .job-dlg{width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}
   .job-dlg form{max-height:none;height:100%}
   .job-dlg .modal__head{padding:10px 18px}

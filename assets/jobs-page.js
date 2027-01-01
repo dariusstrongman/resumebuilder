@@ -132,7 +132,7 @@
     function showPaste(on) { if (!paste) return; paste.hidden = !on; pasteGo.hidden = on; }
     function showWhen() { if (form.elements.sent.value !== 'yes') whenIn.value = '-1'; else if (+whenIn.value < 0) whenIn.value = '0'; }
     function daysAgo(n) { var d = root.ATSDate.parse(today()); d.setDate(d.getDate() - n); return root.ATSDate.format(d); }
-    function addSide(on) { if (!o.open) return; [$('listPart'), $('jobsEmpty'), $('stepsPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); showWhen(); if (on) { showPaste(!!box.value); setTimeout(function () { if (!addPart.hidden && !addPart.contains(document.activeElement)) (box.value ? box : tIn).focus({ preventScroll: true }); }); } }
+    function addSide(on) { if (!o.open) return; [$('listPart'), $('jobsEmpty'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); showWhen(); if (on) { showPaste(!!box.value); setTimeout(function () { if (!addPart.hidden && !addPart.contains(document.activeElement)) (box.value ? box : tIn).focus({ preventScroll: true }); }); } }
     function openAdd(on) { $('addPart').hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); }
     function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = o.open ? 'yes' : 'no'; readBox(); }
     box.addEventListener('input', readBox);
@@ -423,13 +423,13 @@
     var wantFind = false;      // under Jobs for you when the person has that tab, else at the end of this one
     function drawFind() {
       var part = $('findPart'), feed = document.documentElement.hasAttribute('data-feed'), none = feed && o.noFit && o.noFit(), w = feed ? none || { title: '' } : findWords(), home_ = feed ? $('feedView').parentNode : $('jobsHome'); if (part.parentNode !== home_) { if (feed) $('feedView').after(part); else home_.append(part); }
-      part.hidden = feed ? !none : !w.title && !wantFind || !wantFind && o.steps.on();      // with Jobs for you only when no job fits, with what they searched
+      part.hidden = feed ? !none : !w.title && !wantFind;      // with Jobs for you only when no job fits, with what they searched
       if (part.hidden || !root.ATSFindJobs) return;
       if (finder) finder.update(w); else finder = root.ATSFindJobs.mount($('findHost'), w);
     }
     $('emptyFind').addEventListener('click', function () { if (document.documentElement.hasAttribute('data-feed')) { location.hash = '#feed'; return; } wantFind = true; load('/assets/find-jobs.js').then(function () { drawFind(); var i = $('findHost').querySelector('input'); $('findPart').scrollIntoView({ block: 'center', behavior: 'instant' }); if (i) i.focus({ preventScroll: true }); }, function () { o.say('That did not load. Check your connection and try again.'); }); });
     function draw() {
-      drawList(); o.steps.draw(); drawPanel(); drawFind();
+      drawList(); drawPanel(); drawFind();
       $('proLine').hidden = o.open || !!o.trouble;
       $('jobsEmpty').hidden = !(o.open && !o.trouble && !store.failed && !waiting && listPart.hidden);
     }

@@ -709,7 +709,6 @@ function gradeResume() {
             if (data && data.not_resume) { showGraderRefusal(data); return; }
             if (data && data.error) { graderFailed(data.error); return; }
             renderGraderResult(data);
-            if (data && data.score !== null && data.score !== '' && isFinite(Number(data.score))) import('/assets/grade-who.js?v=20261230w').then(function(m) { return m.noteGrade(); }).catch(function() {});
         })
         .catch(function(error) {
             clearTimeout(gradeTimer);
