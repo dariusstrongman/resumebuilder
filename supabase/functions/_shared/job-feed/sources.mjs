@@ -6,6 +6,8 @@
 //   posting   the posting's own text, handed over only when a person presses Tailor. Never LinkedIn, Indeed, ZipRecruiter or Glassdoor.
 import { createHash } from 'node:crypto';
 import { belongs, family } from './family.mjs';
+import { apart } from './say.mjs';
+import { TOWNS } from './towns.mjs';
 
 export const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v.toLowerCase(), k]));
@@ -159,4 +161,13 @@ export function spots(q, half = false) {
   both(first, '');
   for (let n = 1; n <= 3 && n < words.length; n++) code(words.slice(-n).join(' ')).forEach((st) => both(words.slice(0, -n).join(' '), st));
   return out;
+}
+/** A town typed with a slip, as "Town, ST": "Dalas, TX", "pheonix az", "Huston". '' when no larger town is near enough: nothing is guessed. Asked only after the words as typed found nothing. */
+export function townLike(q) {
+  let best = '', top = -1e9; const fine = (x) => x.toLowerCase().replace(/^(?:st\.?|ste\.?) /, 'saint ').replace(/^ft\.? /, 'fort ').replace(/^mt\.? /, 'mount ').replace(/[^a-z ]/g, '').trim();
+  for (const x of spots(q)) {
+    const [name, state = ''] = x.split(', '), w = fine(name); if (w.length < 4 || /\d/.test(name)) continue;
+    for (const [town, st, n] of TOWNS) { if (state && st !== state) continue; const t = fine(town), d = apart(w, t, w.length < 6 ? 1 : 2); if (d > 2 || !state && (d > 1 && w.length < 8 && n < 25 || n < 8)) continue; const v = Math.log(n) - d * 2.5 - (t[0] !== w[0] ? 3 : 0) + (state ? 3 : 0); if (v > top) { top = v; best = town + ', ' + st; } }
+  }
+  return best;
 }
