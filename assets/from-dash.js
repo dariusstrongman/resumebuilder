@@ -26,8 +26,9 @@
     + '@media (max-width:760px){.fdash__in{flex-wrap:wrap;gap:0 12px;width:calc(100% - 32px);height:103px;align-content:flex-start}.fdash__logo{display:flex;align-items:center;height:56px}.fdash img{width:138px;height:27px}.fdash__back{max-width:calc(100% - 156px);min-height:40px;padding:0 12px}.fdash nav{order:3;flex:1 0 100%;height:47px;align-self:auto;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}.fdash nav a{padding:0 6px;font-size:15.5px}}';
   document.head.appendChild(css); document.documentElement.setAttribute('data-from-dash', '');
   function link(to, words, cls) { var a = document.createElement('a'); a.href = page + to; if (cls) a.className = cls; if (words) a.textContent = words; return a; }
-  var bar = document.createElement('header'), box = document.createElement('div'), logo = link('#jobs', '', 'fdash__logo'), img = document.createElement('img'), nav = document.createElement('nav'), back = link(from.back, '', 'fdash__back'), words = document.createElement('span');
-  bar.className = 'fdash'; box.className = 'fdash__in'; logo.setAttribute('aria-label', 'Your dashboard'); img.src = '/assets/brand/logo-light.svg'; img.alt = 'ATSHack'; img.width = 183; img.height = 36; logo.appendChild(img);
+  var bar = document.createElement('header'), box = document.createElement('div'), logo = link('', '', 'fdash__logo'), img = document.createElement('img'), nav = document.createElement('nav'), back = link(from.back, '', 'fdash__back'), words = document.createElement('span');
+  bar.className = 'fdash'; box.className = 'fdash__in'; logo.href = '/'; logo.setAttribute('aria-label', 'ATSHack home');      // the logo leads to the website, Applications to the dashboard (12-31)
+  img.src = '/assets/brand/logo-light.svg'; img.alt = 'ATSHack'; img.width = 183; img.height = 36; logo.appendChild(img);
   nav.setAttribute('aria-label', 'Your account'); TABS.forEach(function (t) { nav.appendChild(link('#' + t[0], t[1])); });
   back.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   words.textContent = 'Back to ' + name; back.appendChild(words); back.title = 'Back to ' + name;

@@ -38,7 +38,7 @@ function client() {
   } }) };
   const real = window.fetch;
   window.fetch = (u, o) => String(u).includes('/webhook/health') ? real('/__health', o) : String(u).includes('n8n.') ? real('/__order', o) : String(u).startsWith('https://api.atshack.com/v1/') ? real('/__v1/' + String(u).slice(27), o) : String(u) === 'https://api.atshack.com/job-feed' ? real('/__feed', o) : String(u).startsWith('https://api.atshack.com/apply/') ? real('/__apply/' + String(u).slice(30), o) : real(u, o);
-  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {} } })); } catch (e) {}
+  try { localStorage.setItem('sb-jjiizicwjldusuteffnb-auth-token', JSON.stringify({ access_token: 'invented', user: { id: window.__uid, app_metadata: window.__marks || {}, ...(window.__mail || {}) } })); } catch (e) {}
   window.__cls = 0; window.__errs = [];
   addEventListener('error', (e) => window.__errs.push(e.message)); addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + (e.reason && e.reason.message || e.reason)));
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; if (e.value > .01) (window.__clsWhat = window.__clsWhat || []).push(+e.value.toFixed(3) + ' ' + (e.sources || []).map((s) => (s.node && (s.node.id || s.node.className || s.node.nodeName) || 'gone') + ' ' + Math.round(s.previousRect.top) + '>' + Math.round(s.currentRect.top)).join(', ')); })).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}
@@ -101,12 +101,14 @@ export async function world(seed = {}) {
       let raw = ''; for await (const c of q) raw += c; const a = await w.links(JSON.parse(raw).link, q.headers.authorization || ''); if (a.cut) return q.socket.destroy(); return send('application/json', JSON.stringify(a.body), a.status || 200);
     }
     if (path === '/__health') return send('application/json', JSON.stringify(w.resting ? { ok: true, resting: true, message: w.resting } : { ok: true }));
+    if (path === '/__mammoth.js') return send(TYPES['.js'], w.mammoth = w.mammoth || await (await fetch('https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js')).text());      // w.readers: the two libraries that read a resume file, from here; only the public library itself is fetched
+    if (w.readers && /\/(app|tailor-resume-file|file-reader)\.js$/.test(path)) return send(TYPES['.js'], readFileSync(join(ROOT, normalize(path)), 'utf8').replace(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\//g, '/assets/vendor/pdfjs-3.11.174/').replace(/https:\/\/unpkg\.com\/mammoth@1\.8\.0\/mammoth\.browser\.min\.js/g, '/__mammoth.js'));
     if (path === '/__blank') return send('text/html', '<!doctype html><title>blank</title>');
     let f = join(ROOT, normalize(path)); if (/[\\/]$/.test(f)) f += 'index.html'; if (!existsSync(f)) return send('text/plain', 'no', 404);
     if (w.everyone && path === '/assets/jobs.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace("WHO_CAN_USE_JOBS = 'pro'", "WHO_CAN_USE_JOBS = 'everyone'"));
     if (w.links && path === '/assets/read-link.js') return send(TYPES['.js'], readFileSync(f, 'utf8').replace('var ON = false;', 'var ON = true;').replace('https://api.atshack.com/job-feed', '/__links'));
     if (!f.endsWith('.html')) return send(TYPES[extname(f)] || 'application/octet-stream', readFileSync(f));
-    send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
+    send(TYPES['.html'], readFileSync(f, 'utf8').replace('<head>', () => '<head>' + (w.inject || '')).replace(/<script[^>]*src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]*><\/script>/g, `<script>window.__uid = ${JSON.stringify(w.user && w.user.id)};window.__marks = ${JSON.stringify(w.user && w.user.app_metadata || {})};window.__mail = ${JSON.stringify(w.mail && w.user ? { email: w.user.email, user_metadata: w.user.user_metadata } : {})};(${client})()</script>`).replace(/<script[^>]*src="https:\/\/[^>]*><\/script>/g, '').replace(/https:\/\/www\.googletagmanager[^"']*/g, ''));
   }
   await new Promise((r) => server.listen(w.port || 0, '127.0.0.1', r));
   w.url = 'http://127.0.0.1:' + server.address().port; w.close = () => { server.closeAllConnections(); server.close(); };

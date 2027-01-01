@@ -43,13 +43,13 @@
     }
     // a tab or another link of the dashboard, with unsaved words: asked before the address changes, so the tab, the job behind it and the way back stay as they are
     document.addEventListener('click', function (e) {
-      var a = open && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && e.target.closest && e.target.closest('a[href*="#"]');
-      if (!a || a.target === '_blank' || a.pathname !== location.pathname || a.search !== location.search || a.hash === location.hash || !dirty()) return;
-      e.preventDefault(); e.stopPropagation(); var to = a.hash; question(function () { sure = true; location.hash = to; });
+      var a = open && !e.defaultPrevented && !e.button && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return; var away = a.pathname !== location.pathname || a.search !== location.search; if (!away && a.hash === location.hash || !dirty()) return;      // away: the logo and the links in the foot
+      e.preventDefault(); e.stopPropagation(); var to = a.hash, page = a.href; question(function () { sure = true; if (away) location.href = page; else location.hash = to; });
     }, true);
     root.addEventListener('hashchange', route);
     root.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.ats === 'resume-saved' && typeof e.data.id === 'string') o.changed(e.data.id); });
-    root.addEventListener('beforeunload', function (e) { if (open && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+    root.addEventListener('beforeunload', function (e) { if (open && !sure && dirty()) { e.preventDefault(); e.returnValue = ''; } });
     route();
     // signing out: true when there are unsaved words, and then it asks and goes on by itself (assets/account-menu.js)
     root.ATSDashView.hold = function (go) { if (!open || !dirty()) return false; question(go); return true; };
