@@ -326,7 +326,7 @@
         $('tenNum').textContent = totalCredits + ' of ' + packTotalUses + ' resumes left'; $('tenSay').textContent = totalCredits <= 2 ? 'Nearly used up. ' + (totalCredits === 1 ? 'It never expires' : 'They never expire') : 'They never expire'; $('haveGo').href = finds ? '#feed' : '/tailor/';
         $('proLead').textContent = applies ? 'It applies for you, hands-off.' : 'A resume for every job you want.'; $('packLead').textContent = 'For a few jobs.';
         $('proList').innerHTML = (applies ? [A.lead + ' ' + A.scope()] : []).concat('50 tailored resumes a month, each with a cover letter', 'Automatic tracking and reminders', applies ? [] : 'Every resume saved here, ready to edit or send again').map(function(x) { return '<li>' + CHECK + x + '</li>'; }).join('');
-        $('packDetail').textContent = '10 tailored resumes, each with a cover letter. They never expire.';
+        $('packDetail').textContent = '10 tailored resumes, each with a cover letter. They never expire. Your Applications list is free.';
         $('buyPackBtn').textContent = hasPack ? 'Get 10 more' : 'Get 10 resumes';
         // codes: beside the thing they belong to
         var code = $('codePart'), home = member ? $('bill') : $('packCard'), after = member ? null : $('packDetail'); if (code.parentNode !== home) home.insertBefore(code, after); show('packCreditsView', hasPack); $('packCreditsView').textContent = packs.length > 1 ? 'Show my codes' : 'Show my code';
