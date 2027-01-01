@@ -755,9 +755,14 @@ if (window.__graderQueued) { window.__graderQueued = 0; setTimeout(gradeResume, 
 
 // ---------- The result, answer first (12-30): the score and what it means, every issue with its next step, what else the answer holds,
 // what to do now, and only then the optional email. Nothing is held back for the email. Only what the server returned is shown.
+// GRADE_LETTERS (12-31): the normal school scale, worked out from the score on the page. The server's own letter is never shown.
+function graderLetter(score) {
+    return score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F';
+}
 function graderMeaning(score) {
     if (score >= 90) return 'Excellent on its own. Stop polishing and match it to each job.';
-    if (score >= 75) return 'Good. A few fixes would make it stronger.';
+    if (score >= 80) return 'Good. A few fixes would make it stronger.';
+    if (score >= 70) return 'Fair. The base is there, with gaps to fix.';
     if (score >= 60) return 'Mixed. Some parts work, others need a rewrite.';
     if (score >= 40) return 'It needs real work before you send it.';
     return 'It is hard to follow as it stands. Start with the basics.';
@@ -852,24 +857,23 @@ function renderGraderResult(d) {
     // responses used plain strings). Keep only items with real text.
     var issues = (Array.isArray(d.issues) ? d.issues : []).filter(function(it) { return displayText(it) !== ''; });
     var strengths = (Array.isArray(d.strengths) ? d.strengths : []).filter(function(it) { return displayText(it) !== ''; });
-    var gradeLetter = displayText(d.grade);
+    var gradeLetter = d.grade = graderLetter(score); // d also goes into the emailed report
     var summary = displayText(d.summary);
     var fix = graderFix(d); // one of their own weak lines, fixed (12-28). Optional.
-    var gradeClass = score >= 90 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 40 ? 'D' : 'F';
     var CIRC = 2 * Math.PI * 52; // 326.726
 
     resultEl.innerHTML = '<div class="grader-result-grid">'
         + '<div class="grader-gauge-col">'
-          + '<h3 class="grader-sr" id="graderResultHead" tabindex="-1">Your resume scored ' + score + ' out of 100' + (gradeLetter ? ', grade ' + escapeHtml(gradeLetter) : '') + '.</h3>'
+          + '<h3 class="grader-sr" id="graderResultHead" tabindex="-1">Your resume scored ' + score + ' out of 100' + ', grade ' + gradeLetter + '.</h3>'
           + '<div class="gauge" aria-hidden="true">'
             + '<svg viewBox="0 0 120 120" class="gauge-svg">'
               + '<circle cx="60" cy="60" r="52" class="gauge-track"/>'
-              + (score ? '<circle cx="60" cy="60" r="52" class="gauge-fill grade--' + gradeClass + '" style="stroke-dasharray:' + CIRC.toFixed(2) + ';stroke-dashoffset:' + (CIRC * (1 - score / 100)).toFixed(2) + ';"/>' : '')
+              + (score ? '<circle cx="60" cy="60" r="52" class="gauge-fill grade--' + gradeLetter + '" style="stroke-dasharray:' + CIRC.toFixed(2) + ';stroke-dashoffset:' + (CIRC * (1 - score / 100)).toFixed(2) + ';"/>' : '')
             + '</svg>'
             + '<div class="gauge-center"><div class="gauge-score">' + score + '</div><div class="gauge-label">out of 100</div></div>'
           + '</div>'
           + '<div class="grader-read">'
-            + (gradeLetter ? '<div class="gauge-grade-badge" aria-hidden="true">Grade ' + escapeHtml(gradeLetter) + '</div>' : '')
+            + '<div class="gauge-grade-badge" aria-hidden="true">Grade ' + gradeLetter + '</div>'
             + '<p class="grader-meaning">' + graderMeaning(score) + '</p>'
           + '</div>'
           + graderLiftHtml(score)
