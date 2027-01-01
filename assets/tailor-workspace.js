@@ -1,5 +1,5 @@
-import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231read';
-import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231read';
+import { buildTailorBody, CHECKOUT_CANCELED, confirmCheckoutPrice, goToCheckout, pendingRunNote, requestTailoring } from './tailor-flow.js?v=1231pack';
+import { restoreWorkspaceResult, showWorkspaceProgress } from './tailor-progress.js?v=1231pack';
 import { readResume } from './tailor-resume-file.js?v=1231read';
 import { askAboutJobAd } from './job-ad-ask.js?v=20261222a';
 
@@ -96,7 +96,7 @@ function saveDraft() {
   session.setDraft(draftKey, {
     text, displayText, fileName, editing: !editor.hidden, editorText: cv.value, recoveringAsPaste,
     job: job.value, email: email.value, mode: window.getResumeMode(),
-    cover: cover.checked, pages: pages.value, promo: promo.value, promoOpen: !promoWrap.hidden, jobLink
+    cover: cover.checked, pages: pages.value, promo: window.isOwnPack?.(promo.value) ? '' : promo.value, promoOpen: !promoWrap.hidden && !window.isOwnPack?.(promo.value), packOut: !!window.packOut, jobLink
   }, ['text', 'editorText', 'job', 'email', 'mode', 'cover', 'promo']);
   syncReady();
 }
@@ -121,6 +121,7 @@ function sayMissing(list) {
   // the line and the outlines follow what is still missing, and go when nothing is
   need.say(button, words, { fields: list, filled: () => missing().length === 0 });
 }
+const UNSURE = 'We could not check your plan or your 10-pack. Nothing was charged.';
 function pressError(words, fields = [], retry) {
   need.say(button, words, { fields, retry, filled: fields.length ? () => fields.every((item) => item.ok?.()) : undefined });
 }
@@ -469,7 +470,7 @@ form.addEventListener('submit', async (event) => {
     return;
   }
   if (jobAd === 'cancel') return;
-  const code = window.getPromoCode();
+  let code = window.getPromoCode();
   const wantsCover = cover.checked;
   if (!window.ATSEmail.validateForRun(email, { code, cover: wantsCover })) {
     return pressError(email.value.trim() ? 'Check your email address' : 'Add your email to continue', [{ box: email, focus: email, ok: () => window.ATSEmail.check(email.value).ok }]);
@@ -491,13 +492,17 @@ form.addEventListener('submit', async (event) => {
   const releaseLater = () => setTimeout(() => { busy = false; working(''); }, 20000);
   try {
     // a code or a Pro plan runs here (an empty email is fine for them); everyone else pays on the checkout page
-    if (!code) await window.planAnswer?.();
+    if (!code) { await window.planAnswer?.(); code = window.getPromoCode(); }   // their own 10-pack may have arrived while the plan was read
     if (!code && !window.isProUnderCap()) {
+      // only a plan that could not be read is worth asking the server about: it may run the order as Pro
+      if (window.packUnsure?.() && !window.planUnknown()) return pressError(UNSURE, [], again);
       // STRAIGHT_TO_STRIPE (12-30): one press, one page. The checkout is asked for here instead of on a second page of ours in between.
       const order = buildTailorBody({ resume: text.slice(0, window.MAX_RESUME_CHARS), job: posting, cover: wantsCover, pages: pages.value, email: address, jobId: posting && linkedJob() });
       const slow = setTimeout(() => working('Still opening Stripe...'), 8000);
       const answer = await requestTailoring(order).finally(() => clearTimeout(slow));
-      if (answer?.payment_url) {
+      if (answer?.payment_url && !order.buy && window.packUnsure?.()) {
+        pressError(UNSURE, [], again);
+      } else if (answer?.payment_url) {
         leaving = true;
         releaseLater();
         goToCheckout(answer.payment_url, order, inputMethod, window._checkoutSource || 'workspace');
@@ -513,10 +518,20 @@ form.addEventListener('submit', async (event) => {
     });
     progress = showWorkspaceProgress(body, true, { file: originalFile });
     window.addEventListener('beforeunload', warnLeaving);
-    const result = await requestTailoring(body);
+    // a Pro period that is over here may be renewed by now: the server is asked for Pro first, and their pack is used when it says no
+    const proFirst = code && window.planState === 'over' && window.isOwnPack?.(code);
+    let result = await requestTailoring(proFirst ? { ...body, promo_code: undefined } : body);
+    if (proFirst && result?.payment_url) result = await requestTailoring(body);
+    if (!code && result?.payment_url && (body.promo_code = await window.packAfterPro?.())) result = await requestTailoring(body);
+    const unsure = window.packUnsure?.();
     window.removeEventListener('beforeunload', warnLeaving);
+    window.ownPackUsed?.();
     if (result?.payment_url) {
       progress.close();
+      if (unsure) {
+        pressError(UNSURE, [], again);
+        return;
+      }
       if (!confirmCheckoutPrice(body)) {
         setError(CHECKOUT_CANCELED);
         return;
@@ -612,6 +627,7 @@ pages.addEventListener('change', () => {
 });
 lengthNote.now();
 // a code from the pack mail's button comes in the address after '#', is taken out of it at once (so-attrib.js), and wins over an older draft
+window.packOut = !!saved?.packOut;   // they took their 10-pack out of this order: a refresh does not put it back
 const code = window.__atsCode || (saved ? saved.promo : query.get('promo'));
 if (saved?.promoOpen || code) {
   promoWrap.hidden = false;

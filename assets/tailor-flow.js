@@ -68,8 +68,9 @@ async function postTailor(body, timeoutMs = ORDER_TIMEOUT_MS) {
 // ONE_ORDER (12-29): the last order of this tab, so a retry never makes a second one: while it is not known how it ended, the same order
 // asks for that answer first. (The server also answers the same order sent again within 5 minutes with the first result.)
 const orderKey = 'atshack:tailor:order';
+// The code is no part of the order: the last one of a pack is gone when the page comes back, and it is still the same order (12-31).
 function sumOf(body) {
-  const text = [body.resume, body.job_posting, !!body.include_cover_letter, body.page_pref, body.promo_code || ''].join('\u0001');
+  const text = [body.resume, body.job_posting, !!body.include_cover_letter, body.page_pref].join('\u0001');
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) | 0;
   return text.length + '.' + (h >>> 0);
@@ -266,7 +267,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
       }
       const body = buildTailorBody({ ...options, resume: resume.slice(0, window.MAX_RESUME_CHARS) });
       if (body.promo_code || window.isProUnderCap()) {
-        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=1231read');
+        const { showWorkspaceProgress } = await import('./tailor-progress.js?v=1231pack');
         progress = showWorkspaceProgress(body, true, { file: inputMethod === 'upload' ? window.uploadedFile : null });
       }
       const result = await requestTailoring(body);
@@ -282,7 +283,7 @@ export function startWorkspaceCheckout(form, autoSubmit) {
         goToCheckout(result.payment_url, body, inputMethod);
       } else if (result?.resume_text) {
         if (!progress) {
-          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=1231read');
+          const { showWorkspaceProgress } = await import('./tailor-progress.js?v=1231pack');
           progress = showWorkspaceProgress(body, false);
         }
         progress.done(result);
