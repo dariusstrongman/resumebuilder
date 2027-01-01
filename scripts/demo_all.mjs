@@ -8,6 +8,8 @@ import { free } from './job_feed/free_world.mjs';
 import { world } from './dashboard_world.mjs';
 import { applyStub } from './job_feed/apply_stub.mjs';
 import { apiStub } from './job_feed/api_stub.mjs';
+import { jobsFor, kindOf, real } from './demo_jobs.mjs';
+import { spots } from '../supabase/functions/_shared/job-feed/sources.mjs';
 import { paper } from './dash_people.mjs';
 import { pdfOf } from './invented_pdf.mjs';
 const PORT = +process.argv[2] || 4800, ORIGIN = 'http://127.0.0.1:' + PORT, DAY = 864e5, at = (n = 0) => new Date(Date.now() + n * DAY).toISOString();
@@ -17,18 +19,18 @@ process.on('unhandledRejection', (e) => console.error('demo:', e && e.code || e 
 const clean = (t, n = 70) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 function jobOf(text, id) {
   const a = id && w.t.applications.find((x) => x.id === id); if (a) return { title: clean(a.role), company: clean(a.company), needs: needsOf(text || a.posting_text) };
-  const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Store Manager', company: m ? m[2] : '', needs: needsOf(text) };
+  const first = clean(String(text || '').trim().split('\n')[0], 120), m = /^(.{3,70}?) (?:at|with|-|\|) (.{2,60})$/.exec(first); return { title: m ? m[1] : first.length < 60 && first ? first : 'Office Administrator', company: m ? m[2].split(',')[0] : '', needs: needsOf(text) };
 }
 const needsOf = (t) => (String(t || '').split(/requirements/i)[1] || '').split('\n').map((x) => x.replace(/^[-*•\s]+/, '').trim()).filter((x) => x && x.length < 40 && !/years/.test(x)).slice(0, 6);
 function resumeOf(j) {
-  const needs = j.needs.length ? j.needs : ['Scheduling', 'Inventory management', 'Customer service', 'Training'];
+  const k = kindOf(j.title), needs = [...new Set([...j.needs, ...k.needs])].slice(0, 8), base = j.title.replace(/^(senior|lead) /i, '').replace(/,.*$/, '');
   return ['**Jordan Sample**', j.title, 'Dallas, TX | 214-555-0142 | sample.person@example.com', '', 'PROFESSIONAL SUMMARY',
-    `Retail leader with 6 years on busy sales floors, ready to step into the ${j.title} role${j.company ? ' at ' + j.company : ''}. Runs a 12-person team, weekly schedules and stock counts, and keeps regular customers coming back.`, '', 'PROFESSIONAL EXPERIENCE',
-    '**Assistant Store Manager, Sample Street Goods, Dallas, TX** | Apr 2022 - Present', '- Lead a team of 12 across opening and closing shifts.', '- Build weekly schedules inside the payroll budget.', '- Run inventory counts and lowered shrink from 2.1% to 1.5%.', '- Train new associates on cash handling, the POS system and customer service.', '- Open and close the store, balance registers and make the bank deposit.', '- Plan the seasonal floor sets and keep visual standards between visits.',
-    '**Key Holder, Made-Up Market, Irving, TX** | Jun 2020 - Mar 2022', '- Solved customer questions, returns and exchanges on the spot.', '- Set planograms and seasonal displays.', '- Received freight twice a week and kept the back room in order.', '- Coached the evening team to its sales goal 8 months in a row.', '',
-    'SKILLS', 'Store: ' + needs.join(', '), 'Tools: POS systems, Microsoft Excel, Outlook', 'Languages: Spanish (conversational)', '', 'EDUCATION', 'High school diploma, Garland, TX, 2020'].join('\n');
+    `${base} with 6 years of experience, ready for the ${j.title} role${j.company ? ' at ' + j.company : ''}. Known for ${needs[0]} and ${needs[1]}, steady work and clear notes.`, '', 'PROFESSIONAL EXPERIENCE',
+    `**${base}, Sample Street Group, Dallas, TX** | Apr 2022 - Present`, ...k.duties.map((x) => '- ' + x + '.'), '- Cut repeat errors by 18% with a short daily checklist.', '- Train 4 new people a year.',
+    `**${base}, Made-Up Partners, Irving, TX** | Jun 2020 - Mar 2022`, `- Used ${needs[2] || needs[0]} and ${needs[3] || needs[1]} every day.`, '- Answered questions the same day and followed up.', '- Kept records complete for two yearly reviews.', '- Filled in for the team lead during vacations.', '',
+    'SKILLS', 'Core: ' + needs.join(', '), 'Languages: Spanish (conversational)', '', 'EDUCATION', 'Associate degree, Made-Up Community College, Dallas, TX, 2020'].join('\n');
 }
-const letterOf = (j) => `Jordan Sample\nDallas, TX | 214-555-0142 | sample.person@example.com\n\nDear Hiring Manager,\n\nI would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have helped run a busy store in Dallas: 12 people, weekly schedules and steady stock counts.\n\nLast year we lowered shrink from 2.1% to 1.5% by counting the same three shelves every morning. I would bring that habit with me, along with a calm way of training new people.\n\nThank you for reading. I would be glad to talk.\n\nSincerely,\nJordan Sample`;
+const letterOf = (j) => { const k = kindOf(j.title); return `Jordan Sample\nDallas, TX | 214-555-0142 | sample.person@example.com\n\nDear Hiring Manager,\n\nI would like to join ${j.company || 'your team'} as ${/^[aeiou]/i.test(j.title) ? 'an' : 'a'} ${j.title}. For the last four years I have done this work in Dallas, with ${k.needs[0]} and ${k.needs[1]} in every week of it.\n\nLast year we cut repeat errors by 18% with a short checklist we filled in every morning. I would bring that habit with me, along with a calm way of training new people.\n\nThank you for reading. I would be glad to talk.\n\nSincerely,\nJordan Sample`; };
 // a small, real Word file: stored parts in a zip
 function docx(text) {
   const x = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), run = (t, b, z) => `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b ? '<w:b/>' : ''}<w:sz w:val="${z}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
@@ -46,7 +48,7 @@ const b64 = (x) => Buffer.from(x).toString('base64');
 const files = (r) => ({ id: r.id, title: r.title, target_role: r.target_role, target_company: r.target_company, resume_text: r.tailored_resume_text, tailored_resume_text: r.tailored_resume_text, resume_pdf_base64: b64(paper(r.tailored_resume_text)), resume_docx_base64: b64(docx(r.tailored_resume_text)), ...(r.cover_letter_text ? { cover_letter_text: r.cover_letter_text, cover_pdf_base64: b64(pdfOf(r.cover_letter_text)), cover_docx_base64: b64(docx(r.cover_letter_text)) } : {}) });
 
 // ---- the person
-const list = await free(); let w, me, stub, api, carts, tickets;
+const list = await free(), made = new Set(); await list.d.sql('delete from job_feed_jobs'); let w, me, stub, api, carts, tickets;
 const sub = () => w.t.subscriptions[0], pro = () => !!sub() && sub().status === 'active';
 function fresh() {
   const id = randomUUID(); me = id; carts = new Map(); tickets = new Map(); stub = applyStub({ kinds: ['full', 'plain', 'one'] }); api = apiStub({ key: false }); stub.pdf = paper(resumeOf({ title: 'Store Manager', company: '', needs: [] }));
@@ -59,6 +61,23 @@ async function sync() {
   for (const a of w.t.applications) await list.d.sql('insert into applications (user_id, company, role, status, source_url, notes) values ($1, $2, $3, $4, $5, $6)', [me, a.company || null, a.role || null, a.status, a.source_url || null, a.notes || null]);
 }
 let turn = Promise.resolve(); const oneByOne = (run) => (turn = turn.then(run, run));
+
+/** Any job title near any US city: its made-up jobs are put in the list the moment it is searched, and the search is told that they belong to it. */
+const familyOf = (t) => 'demo:' + t.toLowerCase().trim(), titlesIn = (p) => (Array.isArray(p.titles) ? p.titles : String(p.title || '').split(/[,;/\n]+/)).map((t) => String(t).trim()).filter((t) => t && real(t)).slice(0, 6);
+async function stock(prefs) {
+  let spot = null; for (const q of spots(prefs.place || '')) { spot = await list.d.rpc('job_feed_place', { q }); if (spot) break; }
+  if (!spot) spot = { name: 'Dallas', state: 'TX', lat: 32.79, lon: -96.77 }; const a = spot.lat, b = spot.lon;
+  const near = (await list.d.sql("select name, state, lat, lon from job_feed_places where name !~ '^\\d' and lat between $1::real - 0.32 and $1::real + 0.32 and lon between $2::real - 0.38 and $2::real + 0.38 order by size desc limit 9", [a, b])).filter((x) => x.name !== spot.name), zip = /^\d/.test(spot.name), towns = zip ? near.length ? near : [{ ...spot, name: 'Downtown' }] : [spot, ...near];
+  for (const t of titlesIn(prefs)) { const key = t.toLowerCase() + '|' + towns[0].name + towns[0].state; if (made.has(key)) continue; made.add(key); const jobs = jobsFor(t, towns, familyOf(t)).map((j) => ({ ...j, id: j.id + (made.size % 1000) * 4e9 })); for (let i = 0; i < jobs.length; i += 200) await list.d.rpc('job_feed_put', { p: jobs.slice(i, i + 200) }); }
+  await list.d.rpc('job_feed_loaded', {});
+}
+const withFamily = async (name, args) => { if (args && args.p && Array.isArray(args.p.families)) args = { ...args, p: { ...args.p, families: [...args.p.families, ...titlesIn({ title: args.p.title || args.p_title || prefsTitle }).map(familyOf)] } }; return list.d.rpc(name, args); };
+let prefsTitle = '';
+async function feed(b) {
+  await sync();
+  if (b.action === 'save' && b.prefs) { const p = b.prefs; prefsTitle = Array.isArray(p.titles) ? p.titles.join(', ') : p.title || ''; await stock(p); await list.d.sql("update job_feed_days set searches = '{}', job_ids = opened, slots = opened where user_id = $1", [me]); }      // the site stops at 3 different searches a day; the demo does not, so every title can be looked at
+  const r = await list.d.ask(me, b, { rpc: withFamily }); if (r.status >= 400) console.error('feed', b.action, r.status, r.body && r.body.why); return r;
+}
 
 // ---- the order server
 const buy = (what) => { const id = 'cs_test_' + randomUUID().replace(/-/g, ''); carts.set(id, { id, ...what }); return { body: { payment_url: ORIGIN + '/demo-checkout/' + id } }; };
@@ -87,7 +106,7 @@ async function order(b, to) {
   if (b.mode === 'pack_status') return ok({});
   if (b.mode === 'customer_portal') return ok({ portal_url: ORIGIN + '/demo-portal' });
   if (b.mode === 'get_resume') { const r = w.t.resumes.find((x) => x.id === b.resume_id); return ok(r ? files(r) : { error: 'not found' }); }
-  if (b.mode === 'grade') return ok(b.gap_report ? { gap_report: { score: 88, grade: 'B+', summary: 'Made-up report for this demo. Your resume now names most of what this job asks for.', issues: [], matched: [], missing: [] } } : { score: 71, grade: 'C', summary: 'Made-up score for this demo.', issues: [] });
+  if (b.mode === 'grade') return ok(b.gap_report ? { gap_report: { score: 88, grade: 'B+', summary: 'Made-up report for this demo. Your resume now names most of what this job asks for.', issues: [], skills_matched: (() => { const c = carts.get(b.session_id), n = needsOf(c && c.order ? c.order.job_posting : b.job_posting); return n.length ? n : ['Scheduling', 'Customer service']; })(), skills_missing: [], recommendations: [] } } : { score: 71, grade: 'C', summary: 'Made-up score for this demo.', issues: [] });
   return ok({ ok: true });
 }
 
@@ -98,7 +117,7 @@ const sheet = (title, body) => ({ body: `<!doctype html><html lang="en"><head><m
 const back = '<a href="/account.html">Back to the dashboard</a>';
 function checkout(c) {
   const j = c.order && jobOf(c.order.job_posting, c.order.job_id), what = c.kind === 'pro' ? ['ATSHack Pro, ' + (c.plan === 'pro_yearly' ? 'yearly' : 'monthly'), c.plan === 'pro_yearly' ? '$99.00' : '$15.00'] : c.kind === 'pack' ? [c.deal ? '9 more resumes' : '10-pack of resumes', c.deal ? '$4.00' : '$5.00'] : [(c.order.job_posting ? 'Tailored resume' + (j.title ? ' for ' + j.title : '') : 'Resume cleanup') + (c.order.include_cover_letter ? ' and cover letter' : ''), c.order.include_cover_letter ? '$1.50' : '$1.00'];
-  return sheet('Checkout', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s payment page.</p><dl><dt>${esc(what[0])}</dt><dd>${what[1]}</dd></dl><a href="/demo-pay/${c.id}">Continue as if paid</a><button class="l" onclick="history.back()">Go back without paying</button>`);
+  return sheet('Checkout', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s payment page.${c.kind === 'tailor' ? ' The finished resume here is a made-up one for Jordan Sample, whatever you pasted or uploaded.' : ''}</p><dl><dt>${esc(what[0])}</dt><dd>${what[1]}</dd></dl><a href="/demo-pay/${c.id}">Continue as if paid</a><button class="l" onclick="history.back()">Go back without paying</button>`);
 }
 function pay(c) {
   if (!c.paid) { c.paid = Date.now(); if (c.kind === 'pro') setPro(true, c.plan); if (c.kind === 'pack') { const n = c.deal ? 9 : 10, x = () => randomUUID().slice(0, 4).toUpperCase(); w.t.resumego_packs.push(c.pack = { id: randomUUID(), user_id: me, code: `PACK-${x()}-${x()}`, uses_remaining: n, uses_total: n, created_at: at() }); } }
@@ -120,15 +139,19 @@ const body = async (q) => { let s = ''; for await (const c of q) s += c; return 
 async function page(path, q) {
   const url = new URL(q.url, ORIGIN), frame = q.headers['sec-fetch-dest'] === 'iframe';
   if (path === '/' && !frame && !q.headers.referer?.includes('/account.html')) return { body: shell() };
-  if (path === '/demo-state') { const what = await body(q); await oneByOne(async () => { if (what === 'new') { await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); w.t.applications ||= []; } if (what === 'pro') setPro(true); if (what === 'free') setPro(false); }); return { type: 'application/json', body: JSON.stringify({ pro: pro() }) }; }
+  if (path === '/demo-state') { const what = await body(q); await oneByOne(async () => { if (what.startsWith('{')) { const o = JSON.parse(what); me = o.user.id; w.user = o.user; w.t = { ...w.t, ...o.t }; if (o.prefs) await feed({ action: 'save', prefs: o.prefs }); } if (what === 'new') { await list.d.sql('delete from job_feed_prefs where user_id = $1', [me]); Object.assign(w, fresh()); w.t.applications ||= []; } if (what === 'pro') setPro(true); if (what === 'free') setPro(false); }); return { type: 'application/json', body: JSON.stringify({ pro: pro() }) }; }
   if (path === '/' || path === '/index.html') return sheet('The homepage is not part of this demo', '<p>On the live site this leads to the ATSHack homepage.</p>' + back);
   if (path === '/login.html') return sheet('You are signed out', '<p>The sign-in page is not part of this demo. On the live site you would sign in here.</p>' + back.replace('Back to', 'Sign in again and open'));
   if (path === '/demo-outside') return sheet('This opens something outside ATSHack', `<p>On the live site this would open <b style="overflow-wrap:anywhere">${esc(url.searchParams.get('to') || '').slice(0, 300)}</b></p><p>The jobs and companies here are made up, so there is nothing to open.</p><button class="l" onclick="window.opener||history.length<2?window.close():history.back()">Close this page</button>${back}`);
   let m = /^\/demo-(checkout|pay)\/(cs_test_\w+)$/.exec(path); if (m) { const c = carts.get(m[2]); return !c ? sheet('This checkout is over', '<p>Start the order again from the dashboard.</p>' + back) : m[1] === 'pay' ? pay(c) : checkout(c); }
+  if (path.startsWith('/__rest/')) {      // the few plain reads the site's own menu makes of our tables
+    const rows = (w.t[path.slice(8)] || []).filter((r) => [...url.searchParams].every(([k, v]) => ['select', 'order', 'limit'].includes(k) || (v.startsWith('eq.') ? String(r[k]) === v.slice(3) : v.startsWith('gt.') ? r[k] > +v.slice(3) : true)));
+    return { type: 'application/json', body: JSON.stringify(rows.slice(0, +url.searchParams.get('limit') || 100)) };
+  }
   if (path === '/demo-portal') { const a = url.searchParams.get('do'); if (a && sub()) { sub().cancel_at_period_end = a === 'cancel'; return { to: '/account.html#plan' }; } const ends = sub() && sub().cancel_at_period_end; return sheet('Manage billing', `<p class="flag">Demo: no card, nothing is charged.</p><p>On the live site this is Stripe&rsquo;s page for the card, the receipts and canceling.</p><a href="/demo-portal?do=${ends ? 'keep">Keep Pro' : 'cancel">Cancel Pro at the end of the month'}</a><a class="l" href="/account.html#plan">Back to the dashboard</a>`); }
   return null;
 }
 w = {}; w = await world({ ...fresh(), port: PORT, columns: true, mail: true, readers: true, inject: GUARD, ids: randomUUID, order, page, api: null,
-  apply: async (...a) => (w.user.app_metadata.apply ? stub.answer(...a) : { status: 403, body: { ok: false } }), feed: (b) => oneByOne(async () => { await sync(); return list.d.ask(me, b); }) });
+  apply: async (...a) => (w.user.app_metadata.apply ? stub.answer(...a) : { status: 403, body: { ok: false } }), feed: (b) => oneByOne(() => feed(b)) });
 w.api = (...a) => api.answer(...a); setInterval(() => { w.log.length = 0; if (w.asked) w.asked.length = 0; stub.log.length = 0; api.log.length = 0; }, 5000);
 console.log('ready ' + ORIGIN + '/ pid ' + process.pid);
