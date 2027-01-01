@@ -549,7 +549,8 @@
     }
     function saidBefore(ask) { var k = lasting(ask); return k && me && me.facts && me.facts.said && me.facts.said[k] || ''; }
     function keepSaid(x, what) {
-      if (root.ATS_SUGGEST !== true || (what.options || []).length) return; var k = what.skip || typeof what.answer !== 'string' ? '' : lasting(what.ask || ''), t = k ? what.answer.trim() : '', firm = String(x.company || '').toLowerCase(); if (t.length < 20 || firm && t.toLowerCase().indexOf(firm) >= 0 || saidBefore(what.ask) === t) return;
+      if (root.ATS_SUGGEST !== true || (what.options || []).length || draft(x).once) return;      // once: they took "Remember my answers" off
+      var k = what.skip || typeof what.answer !== 'string' ? '' : lasting(what.ask || ''), t = k ? what.answer.trim() : '', firm = String(x.company || '').toLowerCase(); if (t.length < 20 || firm && t.toLowerCase().indexOf(firm) >= 0 || saidBefore(what.ask) === t) return;
       me = Object.assign({ profile: {}, yes: null }, me); me.facts = Object.assign({}, me.facts); me.facts.said = Object.assign({}, me.facts.said); me.facts.said[k] = t; o.calls.saveMe(me).catch(function () {});
     }
     function keepTold(t) {
@@ -650,7 +651,7 @@
       function val(it) { var v = it.q ? d.typing[it.q.ask] : it.v; return it.q && v === undefined ? d.answers[it.q.ask] : v; }
       function wrong(it) { if (it.skip) return false; var v = val(it), r = it.q && it.q.input === 'number' && it.q.number, m; if (it.a) return it.a.kind === 'tick' || !it.a.kind ? v !== true : !v; if (!v || !v.length) return true; if (it.q.input !== 'number') return false; m = /^\d+(\.\d+)?$/.test(String(v)); return !m || r && (r.min !== undefined && +v < r.min || r.max !== undefined && +v > r.max); }
       function save(it) {      // one answer, kept on our server; the same one is not sent twice
-        if (it.skip) { if (it.sent !== 'skip') { it.sent = 'skip'; d.answers[it.q.ask] = ''; answered(x, { ask: it.q.ask, answer: '', skip: true }, it.q.ask, true); } return; } var q = it.q, v = val(it), said = JSON.stringify(v) + (kept(q) && sh.keep); if (wrong(it)) return it.sent === undefined ? undefined : emptied(it); if (it.sent === said) return; var first = it.sent === undefined; it.sent = said; spent.of = x.id; spent.step = 'ask'; d.answers[q.ask] = v; answered(x, { ask: q.ask, answer: v, remember: kept(q) && sh.keep, kind: q.kind, options: q.options }, q.ask, true);
+        if (it.skip) { if (it.sent !== 'skip') { it.sent = 'skip'; d.answers[it.q.ask] = ''; answered(x, { ask: it.q.ask, answer: '', skip: true }, it.q.ask, true); } return; } var q = it.q, v = val(it), said = JSON.stringify(v) + (kept(q) && sh.keep); if (wrong(it)) return it.sent === undefined ? undefined : emptied(it); if (it.sent === said) return; var first = it.sent === undefined; it.sent = said; spent.of = x.id; spent.step = 'ask'; d.answers[q.ask] = v; d.once = !sh.keep; answered(x, { ask: q.ask, answer: v, remember: kept(q) && sh.keep, kind: q.kind, options: q.options }, q.ask, true);
         if (first) report((q.picks || []).indexOf(v) >= 0 ? 'tap' : q.input || ((q.options || []).length || q.kind === 'yesno' ? 'tap' : q.kind === 'long' ? 'long' : 'text'));
       }
       // emptied again, or no number any more: our server opens the question again and lets go of what it had

@@ -12,6 +12,9 @@ Made-up person and companies only. No AI and no key: scripts/demo_suggest.mjs ho
 - A difficult person: the three texts tell the same event in other words. Only the person knows another event.
 - Another resume than the demo person's gets no suggested answers: lines of that resume, or an empty box.
 
+- scripts/test-demo-week.mjs stops at its counts of one being sent and five sent, and at the company's question. It does the same on demo/dad-base-0101 without this work: Autopilot sends in that week too, so its old numbers are wrong. Its why question now has a tap first; that step is brought up to date but the walk does not reach it. The card itself was walked by hand: tap, answer, Use this, at 1440 and 390.
+- The box "I certify" comes back at each company until "Use this for all my applications" is ticked. Not part of this work, but the owner wants one agreement.
+
 ## Question order (agreed)
 ASKING = demoFirst, plain, demoWhy, demoPeople, plain, demoCode, demoSkill. The first job has no written question, the second goes by itself, no job has more than 2 written ones.
 - demoWhy: why do you want to work with us + customer service
