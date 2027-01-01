@@ -124,7 +124,7 @@
     // for the people who have the list the form stands in a panel at the side, with a head and a way out like the others
     // A reload starts from the picture of the last visit (assets/so-attrib.js): what this file had built into it goes first, or it would stand there twice
     [].forEach.call(document.querySelectorAll('#addPart .add-h, #addForm .add__when, #addForm .add__more'), function (n) { n.remove(); }); [].forEach.call(document.querySelectorAll('#addForm .add__paste'), function (n) { n.replaceWith.apply(n, [].slice.call(n.childNodes)); });
-    var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); $('addOpen').focus({ preventScroll: true }); }), whenIn = el('select'), whenBox = el('div', 'field add__when'), paste = null, pasteGo = null;
+    var addPart = $('addPart'), addHead = el('div', 'add-h'), addX = button('x-close', '', function () { openAdd(false); backToAdd(); }), whenIn = el('select'), whenBox = el('div', 'field add__when'), paste = null, pasteGo = null;
     if (o.open) { $('addTitle').firstChild.textContent = 'The posting or its link'; var t_ = el('div'); t_.append(el('b', '', 'Add a job you applied to'), el('span', '', 'So everything is in one place')); addX.setAttribute('aria-label', 'Close'); addX.insertAdjacentHTML('afterbegin', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>'); addHead.append(t_, addX); addPart.prepend(addHead); addPart.classList.add('add--side'); addPart.setAttribute('role', 'dialog'); $('addOpen').addEventListener('click', function () { addSide(!addPart.hidden); });
       var wl = el('label', 'field-label', 'When did you apply?'); wl.htmlFor = whenIn.id = 'addWhen'; [['Today', 0], ['Yesterday', 1], ['2 days ago', 2], ['A week ago or more', 7], ['Not yet, keep it for later', -1]].forEach(function (x) { whenIn.append(new Option(x[0], x[1])); }); whenBox.append(wl, whenIn); form.querySelector('.add__sent').after(whenBox); form.querySelector('.add__sent').hidden = true; whenIn.addEventListener('change', function () { form.elements.sent.value = +whenIn.value < 0 ? 'no' : 'yes'; }); tIn.placeholder = 'Like store manager';
       // the job, the company and the day first. The posting or its link comes on one press, for whoever still has it
@@ -133,6 +133,7 @@
     function showWhen() { if (form.elements.sent.value !== 'yes') whenIn.value = '-1'; else if (+whenIn.value < 0) whenIn.value = '0'; }
     function daysAgo(n) { var d = root.ATSDate.parse(today()); d.setDate(d.getDate() - n); return root.ATSDate.format(d); }
     function addSide(on) { if (!o.open) return; [$('listPart'), document.querySelector('.apps-h'), document.querySelector('.bar'), document.querySelector('.dash-foot')].forEach(function (n) { if (n) n.inert = on; }); if (dim) dim.hidden = !on && !sideHost(); document.documentElement.toggleAttribute('data-adding', on); showWhen(); if (on) { showPaste(!!box.value); setTimeout(function () { if (!addPart.hidden && !addPart.contains(document.activeElement)) (box.value ? box : tIn).focus({ preventScroll: true }); }); } }
+    function backToAdd() { var b = $('addOpen'); (getComputedStyle(b).visibility === 'hidden' ? $('emptyFind') : b).focus({ preventScroll: true }); }
     function openAdd(on) { $('addPart').hidden = !on; $('addOpen').setAttribute('aria-expanded', String(on)); addSide(on); }
     function clearBox() { box.value = tIn.value = cIn.value = ''; mine = { title: false, company: false }; form.elements.sent.value = o.open ? 'yes' : 'no'; readBox(); }
     box.addEventListener('input', readBox);
@@ -258,7 +259,7 @@
 
     function finds(z) { var hay = [z.title, z.company, z.notes].join('\n'); return M.matches({ title: hay, company: '', notes: '', url: '' }, query); }
     // nothing applied, saved or sent yet: the same page with its columns at 0 and one line over them (#jobsEmpty). Without the list (no Pro) the line stands under Add a job
-    var emptyBox = $('jobsEmpty'); if (o.open) $('boardOver').append(emptyBox); else { emptyBox.classList.add('apps-none--alone'); $('emptySay').remove(); $('addPart').after(emptyBox); }
+    var emptyBox = $('jobsEmpty'); if (o.open) $('boardOver').append(emptyBox); else { emptyBox.classList.add('apps-none--alone'); $('emptySay').hidden = true; $('addPart').after(emptyBox); }
     var none_ = false, still_ = false; function bare(none) { none_ = none; still_ = still_ || none; emptyBox.hidden = !none; $('boardOver').classList.toggle('is-none', none); sayAuto.classList.toggle('is-quiet', (none || still_ && matchMedia('(max-width:900px)').matches) && sayAuto.textContent === SAID); $('emptyFind').textContent = document.documentElement.hasAttribute('data-feed') ? 'Find a job' : 'Add a job'; }
     function drawList() {
       var bad = !!(o.trouble || (o.open && store.failed)), flying = applying && o.open ? applying.cards() : [], have = {}; flying = flying.filter(function (x) { var j = store.get(x.id); return x.kind !== 'sent' || !j || j.stage === 'saved'; }); flying.forEach(function (x) { have[x.id] = 1; });
@@ -317,7 +318,7 @@
     }
     ['focusin', 'click'].forEach(function (n) { document.addEventListener(n, function (e) { var b = e.target.closest && e.target.closest('#jobsReal [data-key]'); if (b) lastKey = b.dataset.key; }, true); });      // Safari gives a pressed button no focus
     new MutationObserver(side).observe(html, { attributes: true, attributeFilter: ['data-view', 'data-tab', 'data-do'] }); if (wide.addEventListener) wide.addEventListener('change', side);
-    function away() { if (html.hasAttribute('data-adding')) { openAdd(false); $('addOpen').focus({ preventScroll: true }); return; } var h = overHost(), b = h && h.querySelector('.view__back'); if (h === panel) leavePanel(); else if (b) b.click(); }
+    function away() { if (html.hasAttribute('data-adding')) { openAdd(false); backToAdd(); return; } var h = overHost(), b = h && h.querySelector('.view__back'); if (h === panel) leavePanel(); else if (b) b.click(); }
     dim.addEventListener('click', away);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !html.hasAttribute('data-live') && !document.querySelector('dialog[open]') && (overHost() || html.hasAttribute('data-adding'))) { e.preventDefault(); away(); } }, true);
     // what the person says about a job: one tap, kept at once, with a way back. The panel closes and the card goes to its new place. Good news gets its fireworks, Undo ends them
