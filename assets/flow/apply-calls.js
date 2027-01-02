@@ -61,7 +61,7 @@
       },
       replies: function () { return call('GET', 'replies'); },
       // the person's address for applications (apply-runner/MAIL-CALLS.md). Only assets/reply-mail.js uses these, and only when status() says mail: true
-      mail: { card: function () { return call('GET', 'mail'); }, address: function () { return call('GET', 'mail/address'); }, letter: function (id) { return call('GET', 'mail/letter/' + encodeURIComponent(id)); }, open: function (x) { return call('POST', 'mail/open', x); }, confirm: function (x) { return call('POST', 'mail/confirm', x); }, gmail: function (x) { return call('POST', 'mail/gmail', x); },
+      mail: { card: function () { return call('GET', 'mail'); }, address: function () { return call('GET', 'mail/address'); }, letter: function (id) { return call('GET', 'mail/letter/' + encodeURIComponent(id)); }, open: function (x) { return call('POST', 'mail/open', x); }, confirm: function (x) { return call('POST', 'mail/confirm', x); }, gmail: function (x) { return call('POST', 'mail/gmail', x); }, agree: function (x) { return call('POST', 'mail/agree', x); },
         check: function () { return call('POST', 'mail/check', {}); }, choose: function (x) { return call('POST', 'mail/choose', x); }, end: function () { return call('POST', 'mail/end', {}); }, back: function () { return call('POST', 'mail/back', {}); }, again: function (x) { return call('POST', 'mail/again', x); }, answer: function (x) { return call('POST', 'mail/answer', x); } },
       forget: function (ask) { return sure(call('DELETE', 'answers', ask ? { ask: ask } : { all: true })); }
     };

@@ -32,6 +32,9 @@
   frame();
   // the first paint already has the place of My answers for whoever had it when they signed in: nothing in the menu moves when the account is read
   try { var t = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')); if ((t.currentSession || t).user.app_metadata.apply === true) document.getElementById('toAnswers').hidden = false; } catch (e) {}
+  // and the place of the card where companies reply for whoever had it at the last visit (assets/reply-mail.js keeps its size): the answers under it stay where they are
+  try { var u = JSON.parse(localStorage.getItem('sb-jjiizicwjldusuteffnb-auth-token')), r = (localStorage.getItem('atsReplyCard') || '').split('|'), box = document.getElementById('replyHost'); if (r[0] === (u.currentSession || u).user.id && +r[1] === root_width() && +r[2] > 0 && !box.firstChild) { box.innerHTML = '<div class="g-card" style="height:' + +r[2] + 'px"></div>'; box.hidden = false; } } catch (e) {}
+  function root_width() { return document.documentElement.clientWidth; }
   // Which part is open: the address says it. A part this person does not have opens Account.
   var has = { answers: false };
   function part() { var h = location.hash.slice(1); return PARTS[h] && (h !== 'answers' || has.answers !== false) ? h : 'settings'; }
