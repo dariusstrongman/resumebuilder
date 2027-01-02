@@ -35,7 +35,7 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'apply-calls.js': '0101mail', 'apply.js': '1231dash', 'better-wording.js': '1231dash', 'answers-page.js': '0101mem', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '0101sort', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '0102two', 'job-feed.css': '0102two', 'skills-said.js': '0102two', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '1231rest', 'email-switch.js': '0101mail', 'settings-page.js': '0102tn', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '0102en', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
@@ -898,6 +898,14 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var ORDERS = 'atsJobOrders', ORDER_DAYS = 14;
     function readOrders() { try { var v = JSON.parse(localStorage.getItem(ORDERS) || 'null'); return v && v.user === user.id && Array.isArray(v.list) ? v.list.filter(function(x) { return Date.now() - x.at < ORDER_DAYS * 86400000; }) : []; } catch (e) { return []; } }
     function writeOrders(list) { try { if (list.length) localStorage.setItem(ORDERS, JSON.stringify({ user: user.id, list: list.slice(-20) })); else localStorage.removeItem(ORDERS); } catch (e) {} }
+    // "HAVE YOU DONE THIS?" (assets/skills-said.js): answered once on a job, counted for every job, and put into the resume we make
+    var skills = null, skillsAsk = null;
+    function loadSkills() { return skillsAsk = skillsAsk || new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('skills-said.js'); x.onload = yes; x.onerror = no; document.head.append(x); }).then(function() { skills = ATSSkills.make({ me: user.id, calls: function() { return applyCalls; }, soon: function() { return applySoon; } }); skills.start(); return skills; }, function(e) { skillsAsk = null; throw e; }); }
+    async function saidNow() { try { return (await loadSkills()).yes(); } catch (e) { return []; } }
+    async function factsFor(text, posting, url) {      // what goes on the resume for this job: they said it, this posting asks for it, the resume does not show it, and they did not leave it out
+        try { if (!(await loadSkills()).yes().length) return []; if (!window.ATSPosting) await new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('posting-match.js'); x.onload = yes; x.onerror = no; document.head.append(x); }); return skills.facts(ATSPosting.check, posting, text, ATSJobs.model.webLink(url) || ''); } catch (e) { return []; }
+    }
+    async function withSaid(text, posting, url) { var f = await factsFor(text, posting, url); return f.length ? ATSSkills.put(text, f) : text; }
     async function startTailor(x) {
         if (rests()) return;
         try {
@@ -907,6 +915,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             if (x.resume && !text) return ATSFail.box('This saved resume has no text in it. Open it with Edit, or start from a file on the Tailor page.', 'There is nothing to carry over.');
             if (posting.length < 50) posting = '';
             if (x.job) writeOrders(readOrders().filter(function(o) { return o.job !== x.job.id; }).concat({ job: x.job.id, at: Date.now(), had: x.job.resumeId || '' }));
+            if (text && posting) text = await withSaid(text, posting, x.url || (x.job && x.job.url));
             if (text || posting) await ATSHandoff.putTailor({ source: 'account', mode: 'tailor', resumeText: text, job: posting, jobId: posting && x.job ? x.job.id : '', at: Date.now() });
             window.location.href = '/tailor/';
         } catch (e) { ATSFail.box(ATSFriendlyError(e, 'openResume')); }
@@ -1095,6 +1104,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         async function ask(body) {
             var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
             var stop = new AbortController(), late = false, clock = setTimeout(function() { late = true; stop.abort(); }, body.action === 'status' ? 8000 : 30000), res, r;
+            if (/^(list|job|check)$/.test(body.action)) { var told_ = await saidNow(); if (told_.length) body = Object.assign({}, body, { said: told_ }); }
             try { res = await fetch(window.ATS_JOB_FEED, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal }); try { r = await res.json(); } catch (e) { if (late || res.status !== 503) throw e; r = { ok: false, why: 'busy' }; } if (!res.ok && r) r.after = +res.headers.get('Retry-After') || 0; return r; }      // refused: after = how many seconds our server asks us to wait
             catch (e) { throw late ? Object.assign(new Error('slow'), { why: 'slow' }) : e; } finally { clearTimeout(clock); }
         }
@@ -1114,9 +1124,9 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         await when(['feed', 'settings']);
         // the looks first, then the search form, then the list that uses it
         function file(tag, n) { return new Promise(function(yes, no) { var has = tag === 'link' && document.querySelector('link[rel="stylesheet"][href*="' + n + '"]'), x = has || document.createElement(tag); if (has && has.sheet) return yes(); x.addEventListener('load', yes); x.addEventListener('error', no); if (has) return; if (tag === 'link') { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); document.head.append(x); }); }
-        try { await Promise.all([Promise.all([file('link', 'job-feed.css'), file('link', 'job-search.css')]), file('script', 'job-search.js')]); await file('script', 'job-feed.js'); } catch (e) { return on(false); }
+        try { await Promise.all([Promise.all([file('link', 'job-feed.css'), file('link', 'job-search.css')]), file('script', 'job-search.js')]); await Promise.all([file('script', 'job-feed.js'), loadSkills()]); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
-            host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
+            host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; }, skills: function() { return skills; },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); },
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },

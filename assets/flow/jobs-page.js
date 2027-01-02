@@ -541,7 +541,7 @@
     need(['app-panel.css']).catch(function () {}); (o.later || function (t, f) { f(); })(['jobs', 'job', 'feed'], function () { need(PANEL).catch(function () {}); });      // the panel of assets/apply.js needs its look too, and the first card pressed finds the panel there
     store.onChange(function () { draw(); });
     draw();
-    return { decide: function (j) { var p = plan(); return p ? p.decide(j) : null; }, draw: draw, second: second, went: function (id) { return noPro && went.filter(function (x) { return x.id === String(id); })[0] || null; }, answer: answerWent, live: live, route: function () { route(); routePanel(); }, changed: function () { draw(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); } };
+    return { prepare: function (id, words, from) { openPanel(id); return need(PANEL).then(function () { var p = plan(), j = store.get(id); return p && j ? p.prepare(j, words, from) : null; }); }, decide: function (j, want) { var p = plan(); return p ? p.decide(j, want) : null; }, draw: draw, second: second, went: function (id) { return noPro && went.filter(function (x) { return x.id === String(id); })[0] || null; }, answer: answerWent, live: live, route: function () { route(); routePanel(); }, changed: function () { draw(); }, warm: warm, ask: function (q) { asks = q; drawList(); }, plain: function () { return board.rest() && !kept.past && !query && !shownId && !waiting && $('addPart').hidden; }, refresh: function () { draw(); } };
   }
   root.ATSJobsPage = { mount: mount };
 })(window);
