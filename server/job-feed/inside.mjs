@@ -5,6 +5,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { answer } from '../../supabase/functions/_shared/job-feed/core.mjs';
 import { firm } from '../../supabase/functions/_shared/job-feed/sources.mjs';
+import '../../assets/job-care.js';      // the signs of a fake job: the same file as on the page and on the apply server
 export const PAGE = 100, HOUR = 120, AT_ONCE = 1, BYTES = 1000000, TOP = 20;
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o), REMOTE = ['no', 'also', 'only'];
 const SYSTEMS = new Set('adp amazon apple applicantpro applicantstack applitrack apploi ashby avature bamboohr betterteam brassring breezy career_site careerplug catsone clearcompany comeet cornerstone crelate dayforce edjoin eightfold gem google gr8people greenhouse gusto hireology hiretrue hiringthing icims isolved_hire jazzhr jobscore jobvite lever manatal meta neogov oracle paradox paradox_olivia paycom paycor paylocity pageup peopleadmin phenom pinpoint recruiterbox recruiterflow recruitee rippling smartrecruiters successfactors talentbrew taleo taleo_enterprise teamtailor tesla ukg workable workday zoho_recruit'.split(' '));      // the names in the list; a slip is refused, not answered with nothing
@@ -71,9 +72,11 @@ export async function search(q, { call, pool, check, clock, turn, breathe }) {
   for (;;) {
     const { status, body } = await answer(ctx, user, { action: 'list', page: q.page }); if (!body.ok) return { status, body: { ok: false, why: body.why } };
     if (body.checking) { if (clock() > end) return { status: 503, body: { ok: false, why: 'busy' } }; continue; }
+    // Autopilot never sees the posting's words, so what they say about money, papers and chat apps is looked at here. One that cannot be read is no clean one: it says so, and is left out there
+    const signs = new Map(); for (const j of body.jobs) { const whole = await call('job_feed_job', { p_id: j.id }).catch(() => null); signs.set(j.id, whole ? globalThis.ATSJobCare.signs({ ...whole, text: whole.posting || whole.needs || '' }).map((x) => x.say) : ['Nobody could read its posting.']); if (breathe) await breathe(); }
     return { status: 200, body: { ok: true, page: body.page, total: body.total, more: body.more, counts: body.counts, place: body.prefs.place, types: body.types, note: body.note, loaded_at: body.loaded_at,
       jobs: body.jobs.map((j) => ({ id: j.id, url: j.url, title: j.title, company: j.company, place: j.place, remote: j.remote, miles: j.miles ?? null, pay_min: j.pay_min, pay_max: j.pay_max, pay_unit: j.pay_unit, kind: j.kind, shift: j.shift, posted: j.posted, system: known.get(j.id)?.system || '', step: steps.get(j.id) ?? null, type: j.type,      // 1: the typed job, inside the chosen miles
-        pct: j.pct, have: j.have, total: j.total, level: j.level })) } };
+        pct: j.pct, have: j.have, total: j.total, level: j.level, signs: signs.get(j.id) })) } };
   }
 }
 

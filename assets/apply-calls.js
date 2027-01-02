@@ -42,6 +42,7 @@
       live: function (id) { return call('POST', one(id, 'live')); },
       effort: function (id, spent) { return call('POST', one(id, 'effort'), spent); },
       me: function () { return call('GET', 'me'); },
+      choices: function (x) { return call('PUT', 'choices', x); },      // { mails: the two emails about their applications, on or off }, for every device of theirs
       saveMe: function (me) { return call('PUT', 'me', { me: me }); },
       dropMe: function () { return sure(call('DELETE', 'me')); },
       stop: function () { return call('POST', 'stop'); },
