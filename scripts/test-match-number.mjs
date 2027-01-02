@@ -75,6 +75,17 @@ ok('GED classes are not a GED', P('Guard | Jan 2020 - Present', 'left in 11th gr
 for (const l of ['my cousin is a licensed security guard', 'Got my CDL permit but have NOT passed the road test yet', 'The state HVAC contractor license is my bosses, not mine']) ok('not this person: ' + l, !P('Cook | Jan 2020 - Present', undefined, l).lic.size, [...P('Cook | Jan 2020 - Present', undefined, l).lic]);
 ok('a clearance from the army days', P('Driver | Jan 2020 - Present\nHeld a Secret clearance while serving (not active now).').clear !== true);
 same('RN required', asksOf('Registered Nurse Coordinator', req('RN required'))?.lic, ['rn']);
+// what a heading may do to the lines under it (01-02, from real postings): only a heading, only one that asks for nothing itself, and never to a line that says "is required"
+for (const [text, lic] of [
+  ['Required/Preferred Experience/Skills:\n• RN/LPN/LVN license is required.', ['rn|lpn']], ['Required or Preferred knowledge/skills:\n• Class A CDL', ['cdl']], ['Required & Preferred Experience\n• Class A CDL', ['cdl']], ['Required Qualifications (RN strongly preferred):\n• Class A CDL', ['cdl']],
+  ['Requirements:\nPrevious job experience preferred but not required\n• Class A CDL', ['cdl']], ['Requirements:\nPrevious warehouse experience preferred\n• Class A CDL', ['cdl']], ['Requirements:\nBilingual a plus\n• Class A CDL', ['cdl']],
+  ['Preferred qualifications:\n• RN license is required.', ['rn']], ['Preferred:\n• Must have a Class A CDL', ['cdl']], ['DESIRED PROFESSIONAL SKILLS\nCurrent NP license and certificate to practice in the State of Florida required', ['np']],
+  ...['Preferred but not required', 'Preferred, not required:', 'Preferred — But Not Required', 'Even better (but not required) if you have', 'Nice to have but not required', 'Preferred Qualifications (not required):', 'Qualifications Preferred', 'SKILLS PREFERED:', 'You ideally have (but not required):', 'EXPERIENCE DESIRED'].map((h) => [h + '\n• Class A CDL', undefined]),
+  ['Prioritized Must Have Skills for the Senior Structural Engineer:\n3. Registered Professional Engineer (PE) in one or multiple states.', ['pe']], ['What you have:\n• Valid Professional Engineer (PE) license in Utah\nPreferred Certification(s):\nProfessional Engineer (PE) – Utah (required)\nAdditional state PE licenses (a plus for multi-state operations)', ['pe']],
+  ['Preferred:\n• A CDL is not required', undefined], ['Preferred:\n• A CDL is required only if you drive', undefined]
+]) same('headings: ' + text.replace(/\n•? ?/g, ' / '), asksOf('Worker', text)?.lic, lic);
+same('a question is a heading', asksOf('Worker', 'What Is Required For This Role?\n5 to 10 years designing building structures')?.opt, [[5, 0]]);
+same('a diploma that is required, under "preferred"', asksOf('Worker', 'Education & Experience (Preferred but Not Required)\n• High school diploma or equivalent required.')?.opt, [[0, 1]]);
 for (const [t, l] of [['Pharmacy Technician / Pharm Tech Apprenticeship', ['Pharmacy technician license', 'Must be 18']], ['CNA Trainee', ['CNA certificate']], ['Delivery Driver', ['We will train you', 'CDL A']]]) ok('a place to learn asks for no paper: ' + t, !(asksOf(t, req(...l)) || {}).lic, asksOf(t, req(...l)));
 ok('a degree only preferred, experience in its place', low(asks("Associates degree preferred - In lieu of an associate's degree, directly related experience may be accepted."), 1) === 0);
 ok('No RN required', !asks('No RN required')?.lic && !asks('No CNA required for in-home care')?.lic);

@@ -59,20 +59,32 @@ const CLEAR = /\bts\s?\/\s?sci\b|\b(?:active|current|existing|valid|hold|possess
 
 const HEDGE = /\b(?:whether you|many of our|some of our|most of our|typically|usually|often|might|depending on|based on (?:your |years of |the )?(?:\w+ )?experience|pay (?:range|rate|scale)|starting (?:at|pay|rate))\b|\$\s?\d/i;
 const OTHER_YEARS = /\b(?:lived?|living|resid\w+|driving record|mvr|accidents?|violations?|commit\w*|authoriz\w+|sober|sobriety|convict\w*|felon\w*|dui|background check|retention|stay\w*|tickets?)\b[^.;,]{0,40}$/i, OTHER_AFTER = /^['’]?\s*(?:(?:of|in|as|with|the|a|an|us|u\.s\.|united|states|continuous|legal|clean|safe|no)\s+){0,5}(?:residen(?:c\w+|ts?\b)|residing|living|authoriz\w+|commitment|valid driver|driving record|record\b|accidents?|violations?|sobriety|sober|required residen\w+|driving history|remaining|left on|notice|until)/i;
+// A heading makes what follows optional only when it is a heading, and only when it asks for nothing itself:
+// "Preferred, not required" does, "Required/Preferred Skills" does not (both kinds stand under it), and "Previous job experience preferred" is a line of its own.
+const NOT_REQ = /\b(?:but |and |though |although )?not (?:\w+ )?(?:required|mandatory|necessary|needed)\b/gi, WISH = (h) => /\bpreff?er+e?d\b/i.test(h) || H_PREF.test(h);
+const wishes = (head) => { const h = head.replace(NOT_REQ, ' '); return WISH(h) && !/\brequired\b/i.test(h); };
+const ALONE = /\b(?:preff?er+e?d|desired|desirable|a plus|(?:a )?bonus|ideal(?:ly)?)\b/i, NAMES = /\b(?:required|qualifications?|requirements?|skills?|education(?:al)?|knowledge|abilities|ability|attributes?|competenc\w+|credentials?|certifications?|licen[sc]\w*|traits|background|characteristics|criteria|experiences?|additional|other|minimum|special|technical|the|your|our|and|or|of|is|are|strongly|highly|also|what|we|what['’]s|it['’]s)\b|[^a-z]/gi;
+/** "Previous job experience preferred", "Bilingual a plus": something is named before the word, and no colon follows. Not "Qualifications preferred", and not "EXPERIENCE DESIRED". */
+const ownLine = (l) => { const m = ALONE.exec(l); if (!m || /\b(?:qualifications?|requirements?|skills|attributes|competencies|credentials|criteria|candidates?)\b/i.test(l.slice(m.index))) return false; const pre = l.slice(0, m.index); return /^\s*(?:\w+ )?experience\s*(?:is )?$/i.test(pre) && /^[a-z]/.test(m[0]) || !!pre.replace(NAMES, ''); };
+/** A line that says it itself: "RN license is required", "Must have a CDL", "Current NP license required". It stays required under any heading. Not "What is required for this role?", not "Education required". */
+const SAYS = /\b(?:is|are) (?:(?!not\b|never\b)\w+ )?(?:required|mandatory|a must)\b|\bmust (?:(?:have|hold|possess?|maintain)\s+\w|be (?:an? )?(?:licensed|certified|registered|board|currently)\b)/i, ENDS = /^(.*?)[\s(,-]*\b(?:required|mandatory)\W*$/i;
+const says = (s) => (SAYS.test(s) || !!(ENDS.exec(s) || ['', ''])[1].replace(NAMES, '')) && !/^\W*(?:what|who|how|here)\b|\?\s*$/i.test(s) && !/\b(?:no|not|n['’]t)\b[^.;]{0,60}\b(?:required|mandatory)\b/i.test(s) && !/\b(?:if|unless|when|where)\b[^.;]{0,40}\brequired\b/i.test(s);
+/** Such a line without a colon is no heading. One that only ends in "required" may be one ("Work experience required"), so there it has to name a license. */
+const saysAlone = (l) => !/:\s*$/.test(l) && says(l) && (SAYS.test(l) || LIC.some((x) => x[3].test(l)));
 /** Sentences of the posting that state a requirement. */
 function* said(posting) {
   let now = 'open';
   for (let l of unfold(tidy(String(posting || '').replace(/&#x[aA];|&#10;/g, '\n').replace(/&#39;|&rsquo;/g, '’'))).replace(/\b(or|and\/or)[ .:;,]*\n\s*(?:• ?)?(?=\S)/gi, '$1 ').split('\n')) {      // "3 years in retail or" goes on in the next line
     l = l.trim(); if (!l) continue;
-    const bullet = l.startsWith('• '), lead = /^(?:• )?([^:]{3,60}):\s*(\S.*)?$/.exec(l), head = lead ? lead[1] : !bullet && l.length < 75 && !/[.,;!]$/.test(l) && l.split(' ').length <= 9 ? l : '';
+    const bullet = l.startsWith('• '), lead = /^(?:• )?([^:]{3,60}):\s*(\S.*)?$/.exec(l), head = lead ? lead[1] : !bullet && !saysAlone(l) && !ownLine(l) && l.length < 75 && !/[.,;!]$/.test(l) && l.split(' ').length <= 9 ? l : '';
     if (head && !has(YEARS, head) && !(DEG.some(([, re]) => has(re, head)) && !/\beducation\b/i.test(head))) {
-      const to = /\bideal candidate (?:will |should |must )?(?:ha[vs]e?|be|is|possess\w*)\b/i.test(head) ? 'req' : /\bpreff?er+e?d\b(?!.*\brequired\b)/i.test(head) || H_PREF.test(head) && !/(?<!\bnot )\brequired\b/i.test(head) ? 'pref' : H_REQ.test(head) ? 'req' : H_OUT.test(head) ? 'out' : H_DUTY.test(head) ? 'duty' : null;
+      const to = /\bideal candidate (?:will |should |must )?(?:ha[vs]e?|be|is|possess\w*)\b/i.test(head) ? 'req' : wishes(head) ? 'pref' : H_REQ.test(head) ? 'req' : H_OUT.test(head) ? 'out' : H_DUTY.test(head) ? 'duty' : null;
       if (to && (!bullet || (lead && !lead[2]))) now = to;
       if (to && !(lead && lead[2])) continue;
       if (bullet && to === 'pref') continue;
     }
-    if (now === 'pref') continue;
-    for (const s of l.replace(/^• /, '').split(/(?<=[a-z0-9)%][.;!?])\s+(?=[A-Z•“"(]|(?<!;\s*)\d)|\s•\s/)) if (s.length < 4000) yield [now, s];
+    const firm = (x) => says(x) && !PREF.test(x) && !LATER.test(x); if (now === 'pref' && !l.split(/(?<=[.;])\s/).some(firm)) continue;      // what they only wish for stays out, also when "must be willing to obtain" stands beside it
+    for (const s of l.replace(/^• /, '').split(/(?<=[a-z0-9)%][.;!?])\s+(?=[A-Z•“"(]|(?<!;\s*)\d)|\s•\s/)) if (s.length < 4000 && (now !== 'pref' || firm(s))) yield [now === 'pref' ? 'req' : now, s];
   }
 }
 const marks = (s) => marksAll(s).filter((x) => { const t = s.slice(x.at, x.end), pre = s.slice(0, x.at); if (/\b(?:no|without (?:an?|the)|(?:not|n['’]t) (?:\w+ )?(?:require[sd]?|need(?:ed)?|have to have) (?:an?|the)|non)[- ]+(?:(?:college|formal|specific|advanced|university|4[- ]year|four[- ]year) ){0,2}$/i.test(pre) || /\b(?:in lieu of|instead of|in place of|substitut\w+ for|replace) (?:an?|the|your)?\s*(?:\w+ ){0,2}$/i.test(pre)) return false; if (/^(?:ms|bs|ba|ma)$/i.test(t)) { if (t !== t.toUpperCase()) return false; if (/^(?:MS|MA)$/.test(t) && /[a-z]\.?,\s*$/.test(pre) && !/(?:degree|bachelor\S*|associate\S*|master\S*),\s*$/i.test(pre)) return false; } return true; });      // "Jackson, MS" is a place
@@ -216,7 +228,7 @@ export function asksOf(title, posting) {
     if (/\bno (?:prior |previous |\w+ )?experience (?:is )?(?:required|necessary|needed)|\bno experience\b/i.test(raw)) noNeed = true;
     const instead = /\byears?\b[^.;]{0,80}\b(?:may|can|will) (?:be )?substitut\w*\b[^.;]{0,30}\b(?:degree|education)|(?:^\W*|\byears?\b[^.;]{0,60}\b)in lieu of (?:an? |the )?(?:\w+ )?(?:degree|education)/i.test(raw) && !marks(raw).some((x) => x.d > 1 && !/\blieu of\b[^.;]{0,20}$/i.test(raw.slice(0, x.at))); if (instead) { eq = true; continue; }      // years that stand in for a degree are no ask of their own
     if (steps.has(raw.trim())) continue;
-    const s = firmPart(raw); if (s !== raw) for (const l of LIC) if (l[3].test(raw) && !l[3].test(s)) soft.add(l[0]);
+    const s = firmPart(raw); if (s !== raw && !/\b(?:additional|other|multiple) states?\b/i.test(raw)) for (const l of LIC) if (l[3].test(raw) && !l[3].test(s)) soft.add(l[0]);      // "additional state licenses a plus" takes nothing from the one they ask for
     if (!s) continue;
     if ((sec !== 'out' || FIRM.test(s)) && !/\bin some states\b|\bonly if\b|\bsalary\b|\b(?:maximum of|may be (?:fulfilled|met|used|considered as))\b/i.test(s)) {
       const w = ways(s, sec); if (wish && w.some((x) => x[1] > 1)) w.forEach((x) => { x[1] = 0; }); if (/\bfor (?:candidates|applicants|those) with (?:less|fewer|no|out)/i.test(s)) w.loose = true; if (w.loose) { if (w.some((x) => x[0])) loose = true; else free = true; } if (w.kind) kind = true;
