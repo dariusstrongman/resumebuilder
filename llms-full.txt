@@ -10,7 +10,7 @@ Key facts that often come up in answers:
 - Pro: $15/month or $99/year for 50 tailored resumes a month, each with a cover letter and an ATS gap report, plus an application tracker with follow-up reminders. Cancel anytime.
 - Free, no sign-up: a resume grade out of 100 (up to 5 a day), a Resume-to-Job Check that compares a resume with one posting, and a bullet analyzer. The grade is ATSHack's own number. No employer sees it, and it is not a match score against a posting.
 - Resume builder, for someone with no resume yet: https://www.atshack.com/builder/ . The PDF is free in the ATSHack look with no watermark. A Word file or another look is $1. No subscription.
-- Refunds: single resumes and 10-pack codes are non-refundable once delivered. If something breaks on ATSHack's end, it is regenerated free or refunded. Annual Pro has a 10-day money-back guarantee. Past months of monthly Pro are not refunded.
+- Refunds: if something breaks on ATSHack's end, it is fixed free or refunded, on any plan. No refund for a change of mind once a single resume or 10-pack code is delivered. Annual Pro has a 10-day money-back guarantee. Past months of monthly Pro are not refunded.
 - Honesty: ATSHack rephrases and reorders what is on the resume. It does not add experience, certifications, dates, metrics or skills.
 - Speed: about 60 seconds for a typical order. Some take longer.
 - Privacy: on the $1 path the resume is kept for 7 days for re-download, then deleted. Resumes saved in an account stay until the person deletes them; without Pro, their PDF and Word files are deleted after 30 days. Resume text and job postings are never used to train an AI model.
@@ -1020,19 +1020,19 @@ Match the verb to your part. "Drafted with," "summarized with" and "set up" are 
 
 Before and after, made-up examples (swap in your own numbers or drop them)
 
-- Used ChatGPT for marketing.Drafted 12 email variants a month with ChatGPT, rewrote each in brand voice, and tested the top 3; the best raised click rate from 2.6% to 4.1%.
+- Used ChatGPT for marketing. Drafted 12 email variants a month with ChatGPT, rewrote each in brand voice, and tested the top 3; the best raised click rate from 2.6% to 4.1%.
 
-- Leveraged AI for prospecting.Researched 40 target accounts a week with ChatGPT summaries checked against company filings, then wrote outreach that booked 9 meetings in one quarter.
+- Leveraged AI for prospecting. Researched 40 target accounts a week with ChatGPT summaries checked against company filings, then wrote outreach that booked 9 meetings in one quarter.
 
-- Familiar with AI chatbots.Rewrote 30 help-center articles from Claude drafts, tested each against a live ticket, and cut repeat tickets on those topics by 18%.
+- Familiar with AI chatbots. Rewrote 30 help-center articles from Claude drafts, tested each against a live ticket, and cut repeat tickets on those topics by 18%.
 
-- Automated tasks with AI.Automated the weekly status report in Zapier with Microsoft Copilot summaries, saving about 3 hours a week for a team of 6.
+- Automated tasks with AI. Automated the weekly status report in Zapier with Microsoft Copilot summaries, saving about 3 hours a week for a team of 6.
 
-- Used AI for data analysis.Classified 5,000 survey comments with an LLM API script, hand-checked a 200-comment sample, and delivered the report 3 days early.
+- Used AI for data analysis. Classified 5,000 survey comments with an LLM API script, hand-checked a 200-comment sample, and delivered the report 3 days early.
 
-- Used AI tools for coding.Shipped a search feature using GitHub Copilot for scaffolding, wrote the tests by hand, and cut review time from 2 days to 1.
+- Used AI tools for coding. Shipped a search feature using GitHub Copilot for scaffolding, wrote the tests by hand, and cut review time from 2 days to 1.
 
-- Skilled in AI.Analyzed 3 case studies with ChatGPT as a brainstorming partner, verified every figure against the case packet, and presented the findings to a class of 30.
+- Skilled in AI. Analyzed 3 case studies with ChatGPT as a brainstorming partner, verified every figure against the case packet, and presented the findings to a class of 30.
 
 Every "after" line names the task, the check and the result. The tool is the smallest part of the sentence. For more verbs to open these bullets with, see action verbs for a resume, and paste your own bullets into the free bullet analyzer to see which ones still read as filler.
 
@@ -2236,17 +2236,17 @@ Start with an action verb, say what you did and for whom, then add a number or a
 
 Before and after, made-up examples (use your own details and numbers)
 
-- Helped with a food drive.Sorted and packed 60 boxes per shift at a campus food pantry, and wrote the weekly reminder email that raised shift sign-ups from 22 to 31.
+- Helped with a food drive. Sorted and packed 60 boxes per shift at a campus food pantry, and wrote the weekly reminder email that raised shift sign-ups from 22 to 31.
 
-- Did a group project for marketing class.Wrote 18 posts and a six-week content calendar for a local bakery in a Digital Marketing course, in a team of 4.
+- Did a group project for marketing class. Wrote 18 posts and a six-week content calendar for a local bakery in a Digital Marketing course, in a team of 4.
 
-- Member of the debate team.Researched and argued 14 rounds as a varsity debater, and trained 6 new members on how to build a case file.
+- Member of the debate team. Researched and argued 14 rounds as a varsity debater, and trained 6 new members on how to build a case file.
 
-- Babysat for neighbors.Cared for 3 children, ages 4 to 9, for 5 families over two summers, with repeat bookings from all 5.
+- Babysat for neighbors. Cared for 3 children, ages 4 to 9, for 5 families over two summers, with repeat bookings from all 5.
 
-- Ran the school store.Handled cash and card sales at the school store during 3 lunch periods a week, and balanced the till each day with no unexplained shortfall over a semester.
+- Ran the school store. Handled cash and card sales at the school store during 3 lunch periods a week, and balanced the till each day with no unexplained shortfall over a semester.
 
-- Made a website for fun.Built a 5-page site for a neighbor's dog-walking service in HTML and CSS, and set up the booking form that took 12 requests in its first month.
+- Made a website for fun. Built a 5-page site for a neighbor's dog-walking service in HTML and CSS, and set up the booking form that took 12 requests in its first month.
 
 Each "after" line answers three questions: what did you do, how much, and what happened. If you have no number, use scope (how many people, items or weeks) or a concrete outcome. Run your own lines through the free resume bullet analyzer, which scores action verbs, measurable results and filler in your browser.
 
@@ -2784,11 +2784,11 @@ We are a small operation in Dallas, Texas. There is no phone line and no ticket 
 
 One inbox, read by people
 
-- Within a dayA person replies
+- Within a day A person replies
 
-- Dallas, TexasWhere we work
+- Dallas, Texas Where we work
 
-- Free fixOr a refund, if it breaks
+- Free fix Or a refund, if it breaks
 
 ### What to send, so one reply fixes it.
 
@@ -2826,11 +2826,11 @@ Say what happened and which email you used when ordering. We prepare the draft; 
 
 #### What happens next
 
-- 1Your email lands in one inboxcontact@atshack.com, read by people in Dallas, Texas.
+- 1Your email lands in one inbox contact@atshack.com, read by people in Dallas, Texas.
 
-- 2A person replies within a dayTo the address you wrote from, and nowhere else.
+- 2A person replies within a day To the address you wrote from, and nowhere else.
 
-- 3If something broke on our sideWe regenerate the tailoring free or refund the charge, whatever your plan.
+- 3If something broke on our side We regenerate the tailoring free or refund the charge, whatever your plan.
 
 Pro cancellations do not need an email: cancel from your Account page in one click.
 
@@ -2838,11 +2838,11 @@ Pro cancellations do not need an email: cancel from your Account page in one cli
 
 The ten we hear most, from the help page. Anything else, write to us.
 
-- Where we areDallas, Texas. The Terms are governed by Texas law, with disputes heard in Dallas County (Terms, section 13).
+- Where we are Dallas, Texas. The Terms are governed by Texas law, with disputes heard in Dallas County (Terms, section 13).
 
-- How you payThrough Stripe. We never see your card.
+- How you pay Through Stripe. We never see your card.
 
-- Your dataWhat we keep and for how long. Read the Privacy Policy.
+- Your data What we keep and for how long. Read the Privacy Policy.
 
 #### Help and FAQ
 
@@ -2854,7 +2854,7 @@ What is kept, and for how long.
 
 ##### Can I get a refund?
 
-Annual Pro ($99 a year): 10-day money-back guarantee, no questions asked. Monthly Pro ($15 a month): cancel anytime and keep access through the period you paid for; past months are not refunded. Single tailorings ($1) and 10-pack codes ($5): non-refundable once delivered. If anything breaks on our end, we regenerate it free or refund the charge, whatever your plan.
+Annual Pro ($99 a year): 10-day money-back guarantee, no questions asked. Monthly Pro ($15 a month): cancel anytime and keep access through the period you paid for; past months are not refunded. On any plan, if it breaks, we fix it free or refund you. Single tailorings ($1) and 10-pack codes ($5): no refund for a change of mind once delivered.
 
 ##### Can I cancel Pro anytime?
 
@@ -3704,21 +3704,21 @@ Eight example bullets from made-up applicants. The right side only reorders and 
 
 Example applicants (made up), bullets as written and as reordered
 
-- Helped with patient intake and vitals for a 3-provider family practice, about 30 patients a day.About 30 patients a day roomed for a 3-provider family practice: intake and vitals.
+- Helped with patient intake and vitals for a 3-provider family practice, about 30 patients a day. About 30 patients a day roomed for a 3-provider family practice: intake and vitals.
 
-- Drew blood from inpatients and outpatients, around 40 draws per shift, and labeled specimens at the bedside.About 40 draws a shift, inpatient and outpatient, with specimens labeled at the bedside.
+- Drew blood from inpatients and outpatients, around 40 draws per shift, and labeled specimens at the bedside. About 40 draws a shift, inpatient and outpatient, with specimens labeled at the bedside.
 
-- Assisted 8 residents per shift with bathing, dressing and meals and told the charge nurse about any changes.8 residents a shift: bathing, dressing and meals, with changes reported to the charge nurse.
+- Assisted 8 residents per shift with bathing, dressing and meals and told the charge nurse about any changes. 8 residents a shift: bathing, dressing and meals, with changes reported to the charge nurse.
 
-- Submitted insurance claims and worked denials; first-pass acceptance went from 91% to 96% over a year.96% first-pass acceptance, up from 91% in one year, on submitted claims and worked denials.
+- Submitted insurance claims and worked denials; first-pass acceptance went from 91% to 96% over a year. 96% first-pass acceptance, up from 91% in one year, on submitted claims and worked denials.
 
-- Coded outpatient visits with ICD-10-CM and CPT and kept a 97% accuracy rate on the monthly audit.97% audit accuracy coding outpatient visits with ICD-10-CM and CPT.
+- Coded outpatient visits with ICD-10-CM and CPT and kept a 97% accuracy rate on the monthly audit. 97% audit accuracy coding outpatient visits with ICD-10-CM and CPT.
 
-- Filled and entered about 150 prescriptions a day, kept inventory and answered insurance rejections.About 150 prescriptions a day entered and filled, plus inventory and insurance rejections.
+- Filled and entered about 150 prescriptions a day, kept inventory and answered insurance rejections. About 150 prescriptions a day entered and filled, plus inventory and insurance rejections.
 
-- Checked in 60 patients a day, verified insurance and collected copays in the registration system.60 patients a day checked in, with insurance verified and copays collected.
+- Checked in 60 patients a day, verified insurance and collected copays in the registration system. 60 patients a day checked in, with insurance verified and copays collected.
 
-- Completed a 160-hour externship at a medical clinic, taking vitals and giving injections under supervision.160-hour externship at a medical clinic: vitals and injections under supervision.
+- Completed a 160-hour externship at a medical clinic, taking vitals and giving injections under supervision. 160-hour externship at a medical clinic: vitals and injections under supervision.
 
 Where it goes
 
@@ -3866,21 +3866,21 @@ No. We only use what you upload. We rephrase, reorganize and align with the post
 
 Signed out
 
-- ProcessedBy our AI writer, in about a minute.
+- Processed By our AI writer, in about a minute.
 
-- DeliveredA PDF and a Word file, emailed to you.
+- Delivered A PDF and a Word file, emailed to you.
 
-- After deliveryKept for 7 days so you can download it again, then deleted.
+- After delivery Kept for 7 days so you can download it again, then deleted.
 
 #### Pro, or signed in
 
 Your dashboard
 
-- SavedEach tailored resume goes to your dashboard.
+- Saved Each tailored resume goes to your dashboard.
 
-- Yours to manageRename it, download it or delete it.
+- Yours to manage Rename it, download it or delete it.
 
-- Account deletionEmail us with the subject “delete account”; everything is erased within 30 days.
+- Account deletion Email us with the subject “delete account”; everything is erased within 30 days.
 
 Either way, your resume text and the job posting are never used to train an AI model.
 
@@ -3924,7 +3924,7 @@ Yes. Cancel from your Account page in one click. You keep access through the per
 
 ##### Can I get a refund?
 
-Annual Pro ($99 a year): 10-day money-back guarantee, no questions asked. Monthly Pro ($15 a month): cancel anytime and keep access through the period you paid for; past months are not refunded. Single tailorings ($1) and 10-pack codes ($5): non-refundable once delivered. If anything breaks on our end, we regenerate it free or refund the charge, whatever your plan. Email contact@atshack.com.
+Annual Pro ($99 a year): 10-day money-back guarantee, no questions asked. Monthly Pro ($15 a month): cancel anytime and keep access through the period you paid for; past months are not refunded. On any plan, if it breaks, we fix it free or refund you. Single tailorings ($1) and 10-pack codes ($5): no refund for a change of mind once delivered. Email contact@atshack.com.
 
 ##### Does the 10-pack code expire?
 
@@ -4190,11 +4190,11 @@ Paste a job posting and your resume. You see which of its requirements your resu
 
 Example result, from the invented posting below
 
-Already on the resume✓ cash handling✓ inventory counts✓ bilingual, Spanish
+Already on the resume ✓ cash handling ✓ inventory counts ✓ bilingual, Spanish
 
-Not clear2+ years of retail
+Not clear 2+ years of retail
 
-Missingloss preventionMicrosoft Excelvisual merchandising
+Missing loss prevention Microsoft Excel visual merchandising
 
 Add a missing one only if you have done it.
 
@@ -4332,7 +4332,7 @@ The 60-second read
 
 The page’s own test: if any answer takes more than five seconds to find, the resume needs a rewrite. Where each answer sits on the sample, and a check for yours.
 
-- What is this person’s role today?For example, “Shift Supervisor, Corner Market, Nov 2021 – Present”
+- What is this person’s role today? For example, “Shift Supervisor, Corner Market, Nov 2021 – Present”
 
 - What is the strongest accomplishment?“Support loss prevention on a team that posted the district’s lowest shrink in 2023”
 
@@ -4692,19 +4692,19 @@ An Air Force flight line crew chief, written as a made-up example. The right sid
 
 Example applicant (made up), as the record words it and as a civilian posting reads it
 
-- Flight Line Crew Chief, Staff Sergeant, U.S. Air Force, Jun 2018 to Aug 2026.Maintenance Supervisor, U.S. Air Force (Staff Sergeant), Jun 2018 to Aug 2026.
+- Flight Line Crew Chief, Staff Sergeant, U.S. Air Force, Jun 2018 to Aug 2026. Maintenance Supervisor, U.S. Air Force (Staff Sergeant), Jun 2018 to Aug 2026.
 
-- NCOIC of a 12-person flight line crew responsible for 6 aircraft.Supervised 12 technicians on a crew responsible for the upkeep of 6 aircraft.
+- NCOIC of a 12-person flight line crew responsible for 6 aircraft. Supervised 12 technicians on a crew responsible for the upkeep of 6 aircraft.
 
-- Performed phase inspections and TCTO compliance, closing every item before the due date.Closed every inspection item before its due date, including scheduled inspections and required technical updates.
+- Performed phase inspections and TCTO compliance, closing every item before the due date. Closed every inspection item before its due date, including scheduled inspections and required technical updates.
 
-- Maintained accountability for $3.1M in tools and support equipment with every item on hand at the annual inventory.$3.1M in tools and equipment managed, with every item accounted for at the annual inventory.
+- Maintained accountability for $3.1M in tools and support equipment with every item on hand at the annual inventory. $3.1M in tools and equipment managed, with every item accounted for at the annual inventory.
 
-- Trained and certified 8 airmen on servicing tasks; all 8 passed their evaluations.Trained and certified 8 new team members on servicing tasks; all 8 passed their evaluations.
+- Trained and certified 8 airmen on servicing tasks; all 8 passed their evaluations. Trained and certified 8 new team members on servicing tasks; all 8 passed their evaluations.
 
-- Briefed the maintenance officer each morning on aircraft status and parts shortages.Daily status report to the department manager on equipment availability and parts shortages.
+- Briefed the maintenance officer each morning on aircraft status and parts shortages. Daily status report to the department manager on equipment availability and parts shortages.
 
-- Deployed 4 times for 90 to 120 days to support flying operations; zero safety mishaps.Zero safety mishaps across 4 deployments of 90 to 120 days supporting flying operations.
+- Deployed 4 times for 90 to 120 days to support flying operations; zero safety mishaps. Zero safety mishaps across 4 deployments of 90 to 120 days supporting flying operations.
 
 Look-up
 
@@ -4994,7 +4994,7 @@ Source: <https://www.atshack.com/pricing.html>
 
 Pay once: $1 for one tailored resume, $5 for ten. Nothing renews unless you choose Pro for a longer search.
 
-Paid through StripeNo account for $1 or the 10-pack codePDF + Word by email
+Paid through Stripe No account for $1 or the 10-pack code PDF + Word by email
 
 For one application
 
@@ -5002,7 +5002,7 @@ For one application
 
 For the job you are applying to today.
 
-$1per resume
+$1 per resume
 
 Paid once. No account, no subscription, no auto-renew.
 
@@ -5022,7 +5022,7 @@ Best value · $0.50 each
 
 For an active search with several applications.
 
-$5for 10 resumes
+$5 for 10 resumes
 
 Paid once, no auto-renew. A 10-use code by email.
 
@@ -5042,9 +5042,9 @@ For a longer search
 
 Up to 50 tailored resumes a month, with an application tracker.
 
-$15per month
+$15 per month
 
-Your files stay while you’re a member. Cancel anytime.Works out to $8.25/mo, $81 less than paying monthly (45% off). 10-day money-back guarantee. Cancel anytime.
+Your files stay while you’re a member. Cancel anytime. Works out to $8.25/mo, $81 less than paying monthly (45% off). 10-day money-back guarantee. Cancel anytime.
 
 - 50 tailored resumes a month, a cover letter with each
 
@@ -5054,7 +5054,7 @@ Your files stay while you’re a member. Cancel anytime.Works out to $8.25/mo, $
 
 - PDF and Word files kept while you’re a Pro member
 
-Paid through Stripe. We never see your card.If something breaks on our end, we regenerate it free or refund the charge.
+Paid through Stripe. We never see your card. If something breaks on our end, we regenerate it free or refund the charge.
 
 ### What they told us after.
 
@@ -5084,13 +5084,13 @@ $15 covers up to 50 a month, and adds a cover letter with each and the applicati
 
 This is the real checkout step on atshack.com, after you add your resume and the posting.
 
-- A cover letter, if you want one$0.50 more, with a job posting or without one. A 10-pack code and Pro include it.
+- A cover letter, if you want one $0.50 more, with a job posting or without one. A 10-pack code and Pro include it.
 
-- Where to send the filesYour email. A 10-pack code goes in here too.
+- Where to send the files Your email. A 10-pack code goes in here too.
 
-- One page or twoOne page is the default and suits most people. Two is there for a longer history.
+- One page or two One page is the default and suits most people. Two is there for a longer history.
 
-- Pay $1.00 through StripeA single charge. No recurring billing, no auto-renew.
+- Pay $1.00 through Stripe A single charge. No recurring billing, no auto-renew.
 
 ### What you get on each plan.
 
@@ -5124,7 +5124,7 @@ $1 and $5
 
 #### One resume and 10-pack codes
 
-One-time charges. Non-refundable once delivered.
+If it breaks, we fix it free or refund you. No refund for a change of mind once it is delivered.
 
 $99 a year
 
@@ -5186,7 +5186,7 @@ Source: <https://www.atshack.com/api>
 
 The engine behind atshack.com, as plain HTTPS calls. Every claim in the output points to a line in your resume, the job ad or the candidate's own answers, and a letter with a claim that has no line is refused (free).
 
-20 free calls per keyNo card to startFailed calls are free
+20 free calls per key No card to start Failed calls are free
 
 Tailor a resume
 
@@ -5194,7 +5194,7 @@ Tailor a resume
 
 A resume rewritten for one job posting.
 
-$0.50per successful call
+$0.50 per successful call
 
 Returns a PDF and a DOCX. Uses 2 credits.
 
@@ -5210,7 +5210,7 @@ Grade a resume
 
 A score and a list of what to fix.
 
-$0.25per successful call
+$0.25 per successful call
 
 Answers in the same request. Uses 1 credit.
 
@@ -5226,7 +5226,7 @@ Write a cover letter
 
 A letter for one posting, from the same source resume.
 
-$0.25per successful call
+$0.25 per successful call
 
 Returns a PDF and a DOCX. Uses 1 credit.
 
@@ -5236,15 +5236,15 @@ Returns a PDF and a DOCX. Uses 1 credit.
 
 - Same sourcing rule: no claim without a source
 
-20 free calls on every key, no card needed.A call that fails costs nothing.
+20 free calls on every key, no card needed. A call that fails costs nothing.
 
 #### After the free calls, buy credits once
 
-- $1040 credits
+- $10 40 credits
 
-- $25100 credits
+- $25 100 credits
 
-- $50200 credits
+- $50 200 credits
 
 1 credit is $0.25. Pay once through Stripe Checkout. No subscription. Credits are spent only on successful calls.
 
@@ -5326,7 +5326,7 @@ Pro is for a search that runs longer than a week: 50 tailored resumes a month, e
 
 Secure checkout by Stripe · Free fix or refund if it breaks · Questions? contact@atshack.com
 
-Cancel anytime10-day money-back on annualCover letters included
+Cancel anytime 10-day money-back on annual Cover letters included
 
 - Tailored resumeseach with a cover letter | 50 a month
 
@@ -5374,7 +5374,7 @@ For a longer search
 
 Up to 50 tailored resumes a month, with an application tracker.
 
-$15a month
+$15 a month
 
 Or $99 a year ($8.25 a month), with a 10-day money-back guarantee.
 
@@ -5476,7 +5476,7 @@ Source: <https://www.atshack.com/resume-examples/>
 
 Pick the resume example that matches the job you are applying for. Open a role guide for its keywords and where each one goes, or a field page when your work has rules of its own. The sample pictures show what a finished page looks like. Every person shown is made up.
 
-Every person is a sampleReal exported pages
+Every person is a sample Real exported pages
 
 ### 8 people, 8 postings, one clean format.
 
@@ -6086,23 +6086,23 @@ Each pair below starts with the vague line analysts often write and shows the sa
 
 Example bullets (made up), before and after
 
-- Wrote SQL queries for the sales team.Wrote 40 parameterized SQL queries in Snowflake that feed the weekly sales report, replacing a 3-hour manual export.
+- Wrote SQL queries for the sales team. Wrote 40 parameterized SQL queries in Snowflake that feed the weekly sales report, replacing a 3-hour manual export.
 
-- Made dashboards in Tableau.Built a Tableau dashboard of order delays by warehouse and carrier; 14 operations managers open it every Monday.
+- Made dashboards in Tableau. Built a Tableau dashboard of order delays by warehouse and carrier; 14 operations managers open it every Monday.
 
-- Cleaned data with Python.Cleaned a 1.2M-row orders file in pandas: removed 38,000 duplicate rows and standardized 6 date formats before the warehouse load.
+- Cleaned data with Python. Cleaned a 1.2M-row orders file in pandas: removed 38,000 duplicate rows and standardized 6 date formats before the warehouse load.
 
-- Used Excel for monthly reporting.Replaced a 12-tab Excel report with Power Query refreshes and pivot tables, cutting monthly prep from 6 hours to 40 minutes.
+- Used Excel for monthly reporting. Replaced a 12-tab Excel report with Power Query refreshes and pivot tables, cutting monthly prep from 6 hours to 40 minutes.
 
-- Ran A/B tests for marketing.Designed and read out 9 A/B tests on checkout copy; 2 winners shipped and conversion moved from 3.1% to 3.4%.
+- Ran A/B tests for marketing. Designed and read out 9 A/B tests on checkout copy; 2 winners shipped and conversion moved from 3.1% to 3.4%.
 
-- Worked on data quality.Added 15 data-quality checks (null rates, duplicate keys, row-count drift) to the nightly ETL job; they caught 4 broken feeds before month-end close.
+- Worked on data quality. Added 15 data-quality checks (null rates, duplicate keys, row-count drift) to the nightly ETL job; they caught 4 broken feeds before month-end close.
 
-- Presented findings to stakeholders.Presented a retention analysis to the VP of Product; the cohort split by signup month changed the day-7 email.
+- Presented findings to stakeholders. Presented a retention analysis to the VP of Product; the cohort split by signup month changed the day-7 email.
 
-- Worked with large datasets.Queried 4 TB of event data in BigQuery with partitioned tables, cutting a 9-minute report query to 40 seconds.
+- Worked with large datasets. Queried 4 TB of event data in BigQuery with partitioned tables, cutting a 9-minute report query to 40 seconds.
 
-- Kaggle project on city data.Analyzed 1.1M public 311 requests in SQL and Tableau; found complaints peak on Mondays and published the dashboard on Tableau Public.
+- Kaggle project on city data. Analyzed 1.1M public 311 requests in SQL and Tableau; found complaints peak on Mondays and published the dashboard on Tableau Public.
 
 Two habits sit under all nine pairs. The tool is named inside the sentence that uses it. The result has a baseline: "from 9 minutes to 40 seconds" tells a reader more than "faster".
 
@@ -6456,17 +6456,17 @@ Each pair below uses the same facts. Only the order and the wording change, and 
 
 Six made-up bullets, as written and then reordered
 
-- Responsible for managing paid social and search; the yearly budget was $1.8M and cost per lead fell 22%.Managed a $1.8M yearly paid social and search budget; cost per lead fell 22%.
+- Responsible for managing paid social and search; the yearly budget was $1.8M and cost per lead fell 22%. Managed a $1.8M yearly paid social and search budget; cost per lead fell 22%.
 
-- Worked on the company blog and helped traffic grow, going from 12k to 40k visits a month in a year.Blog traffic grew from 12k to 40k monthly visits in 12 months.
+- Worked on the company blog and helped traffic grow, going from 12k to 40k visits a month in a year. Blog traffic grew from 12k to 40k monthly visits in 12 months.
 
-- Involved in the email program; I wrote and sent 9 nurture emails in Mailchimp and open rate reached 38%.Wrote and sent 9 nurture emails in Mailchimp; open rate reached 38%.
+- Involved in the email program; I wrote and sent 9 nurture emails in Mailchimp and open rate reached 38%. Wrote and sent 9 nurture emails in Mailchimp; open rate reached 38%.
 
-- Helped with a product launch together with sales and design, and 300 signups came in the first week.300 signups in the first week of a product launch run with sales and design.
+- Helped with a product launch together with sales and design, and 300 signups came in the first week. 300 signups in the first week of a product launch run with sales and design.
 
-- Handled the agency relationship for the website redesign, a 4-month project.Managed the agency on a 4-month website redesign.
+- Handled the agency relationship for the website redesign, a 4-month project. Managed the agency on a 4-month website redesign.
 
-- Kept a monthly report in GA4 that went to leadership.Reported results to leadership every month from GA4.
+- Kept a monthly report in GA4 that went to leadership. Reported results to leadership every month from GA4.
 
 Neither version adds a fact. If a number is not on your resume, the fix is to find it, not to guess it.
 
@@ -6786,21 +6786,21 @@ Move the number that moved to the front of the bullet, then say what you did to 
 
 Made-up example bullets, as first written and as set for a screen
 
-- Responsible for the onboarding experience of the mobile app.Raised day-7 retention from 24% to 29% by owning mobile onboarding: three experiments over two quarters.
+- Responsible for the onboarding experience of the mobile app. Raised day-7 retention from 24% to 29% by owning mobile onboarding: three experiments over two quarters.
 
-- Worked with engineering to ship a new checkout.Cut checkout abandonment from 41% to 33% by shipping a one-page checkout with 5 engineers and 1 designer.
+- Worked with engineering to ship a new checkout. Cut checkout abandonment from 41% to 33% by shipping a one-page checkout with 5 engineers and 1 designer.
 
-- Did customer interviews to understand needs.18 customer interviews in one quarter; the pattern in 11 of them, manual CSV re-entry, became the import feature.
+- Did customer interviews to understand needs. 18 customer interviews in one quarter; the pattern in 11 of them, manual CSV re-entry, became the import feature.
 
-- Managed the product roadmap.Cut a 40-item backlog to a three-quarter roadmap with RICE scoring; shipped the top 6 items, each tied to a retention or revenue goal.
+- Managed the product roadmap. Cut a 40-item backlog to a three-quarter roadmap with RICE scoring; shipped the top 6 items, each tied to a retention or revenue goal.
 
-- Launched a new pricing model.Launched usage-based pricing with sales and finance; trial-to-paid conversion moved from 8% to 11% the next quarter.
+- Launched a new pricing model. Launched usage-based pricing with sales and finance; trial-to-paid conversion moved from 8% to 11% the next quarter.
 
-- Used data to make product decisions.Built the weekly metrics review in Amplitude around 4 funnels; it ended 2 features that stayed under 5% adoption among active accounts.
+- Used data to make product decisions. Built the weekly metrics review in Amplitude around 4 funnels; it ended 2 features that stayed under 5% adoption among active accounts.
 
-- Coordinated an API migration.Moved 120 customer integrations to a new API version in 3 releases with engineering and support; no accounts lost.
+- Coordinated an API migration. Moved 120 customer integrations to a new API version in 3 releases with engineering and support; no accounts lost.
 
-- Improved platform performance.Cut p95 API latency from 900 ms to 310 ms by ranking a caching project above 2 feature requests.
+- Improved platform performance. Cut p95 API latency from 900 ms to 310 ms by ranking a caching project above 2 feature requests.
 
 Every figure above belongs to a made-up applicant. Use only numbers from your own records. ATSHack rewords and reorders what is already on your resume and never adds a number or an experience. Hannah Lee's first bullet keeps the metric in the same sentence as the work: 14 features shipped, activation up 22%.
 
@@ -6830,17 +6830,17 @@ Mistakes
 
 Six habits turn a product resume into a changelog, a project plan or an engineering manager's page. Each has a short fix.
 
-- Every bullet is a shipped feature with no result.Name the metric the feature was meant to move and where it landed. “Shipped 14 features” becomes “shipped 14 features that lifted activation by 22%”.
+- Every bullet is a shipped feature with no result. Name the metric the feature was meant to move and where it landed. “Shipped 14 features” becomes “shipped 14 features that lifted activation by 22%”.
 
-- Meeting names stand in for outcomes: standups, grooming, sprint planning.Name Agile or Scrum once in Skills if the posting asks for it. Spend the bullets on what moved.
+- Meeting names stand in for outcomes: standups, grooming, sprint planning. Name Agile or Scrum once in Skills if the posting asks for it. Spend the bullets on what moved.
 
-- Project-manager terms on a product role: Gantt chart, critical path, risk register.A product posting asks what to build and why. Keep schedule language for postings that ask for it, such as the project manager example.
+- Project-manager terms on a product role: Gantt chart, critical path, risk register. A product posting asks what to build and why. Keep schedule language for postings that ask for it, such as the project manager example.
 
-- A tool sits in Skills and nowhere else.Pair it with one bullet that used it, or cut it. A named analytics tool with no bullet beside it is a claim with no proof.
+- A tool sits in Skills and nowhere else. Pair it with one bullet that used it, or cut it. A named analytics tool with no bullet beside it is a claim with no proof.
 
-- An internal codename for a launch.Use the public product or feature name. A recruiter cannot look up a codename.
+- An internal codename for a launch. Use the public product or feature name. A recruiter cannot look up a codename.
 
-- “Owned” for work you supported.Say owned, led, contributed or supported to match what you did. Interviewers ask what you personally decided.
+- “Owned” for work you supported. Say owned, led, contributed or supported to match what you did. Interviewers ask what you personally decided.
 
 Limits
 
@@ -7354,21 +7354,21 @@ Before and after
 
 Eight engineering bullets, weak and then strong (made-up example lines)
 
-- Worked on improving API performance for the orders service.Cut p95 latency from 640ms to 210ms on the orders API by adding a Redis cache and a missing Postgres index.
+- Worked on improving API performance for the orders service. Cut p95 latency from 640ms to 210ms on the orders API by adding a Redis cache and a missing Postgres index.
 
-- Responsible for the message queue consumers.Raised throughput from 1,800 to 7,500 messages a second on a Kafka consumer by batching writes and splitting one topic into 12 partitions.
+- Responsible for the message queue consumers. Raised throughput from 1,800 to 7,500 messages a second on a Kafka consumer by batching writes and splitting one topic into 12 partitions.
 
-- Wrote unit tests for the billing module.Raised test coverage from 41% to 78% on the billing module with pytest, and added a CI step that blocks merges below 75%.
+- Wrote unit tests for the billing module. Raised test coverage from 41% to 78% on the billing module with pytest, and added a CI step that blocks merges below 75%.
 
-- Helped with deployments.Replaced a weekly manual deploy with a GitHub Actions pipeline that ships every merge to main and rolls back on a failed health check.
+- Helped with deployments. Replaced a weekly manual deploy with a GitHub Actions pipeline that ships every merge to main and rolls back on a failed health check.
 
-- Participated in the on-call rotation.Cut pages from 14 to 5 a month on a 6-person on-call rotation by fixing the three noisiest alerts and writing runbooks for the rest.
+- Participated in the on-call rotation. Cut pages from 14 to 5 a month on a 6-person on-call rotation by fixing the three noisiest alerts and writing runbooks for the rest.
 
-- Fixed bugs in the checkout flow.Fixed a race condition in checkout that created duplicate orders on slow connections; duplicate-order reports dropped to zero the next quarter.
+- Fixed bugs in the checkout flow. Fixed a race condition in checkout that created duplicate orders on slow connections; duplicate-order reports dropped to zero the next quarter.
 
-- Used React and TypeScript to build the admin dashboard.React and TypeScript: rebuilt the admin dashboard with typed API clients and lazy-loaded routes, cutting first load from 4.1s to 1.6s.
+- Used React and TypeScript to build the admin dashboard. React and TypeScript: rebuilt the admin dashboard with typed API clients and lazy-loaded routes, cutting first load from 4.1s to 1.6s.
 
-- Mentored junior developers.Onboarded 3 new engineers with a written setup guide; each merged a first change in their first week.
+- Mentored junior developers. Onboarded 3 new engineers with a written setup guide; each merged a first change in their first week.
 
 The numbers above are invented to show the shape. Use your own. If you never measured the result, write the plain fact (what you built, in which stack) and leave the number out. Paste your bullets into the Bullet Analyzer to see which ones are weak.
 
@@ -7870,21 +7870,21 @@ Each line below is moved to the front of its bullet, using only the figures alre
 
 Derek Hollis, bullets as they sit in the source resume
 
-- Closed $1.2M in new ARR in 2024 against a $950K quota, the top result on a team of 8 (126% attainment).126% of quota: closed $1.2M in new ARR in 2024 against $950K, the top result on a team of 8.
+- Closed $1.2M in new ARR in 2024 against a $950K quota, the top result on a team of 8 (126% attainment). 126% of quota: closed $1.2M in new ARR in 2024 against $950K, the top result on a team of 8.
 
-- Sold mid-market SaaS to companies of 200 to 1,000 employees at a $38K average deal.$38K average deal across mid-market SaaS accounts of 200 to 1,000 employees.
+- Sold mid-market SaaS to companies of 200 to 1,000 employees at a $38K average deal. $38K average deal across mid-market SaaS accounts of 200 to 1,000 employees.
 
-- Held a sales cycle of 62 days from first meeting to signature.62-day sales cycle from first meeting to signature.
+- Held a sales cycle of 62 days from first meeting to signature. 62-day sales cycle from first meeting to signature.
 
-- Ran a pipeline of 60 open opportunities in Salesforce and kept forecast accuracy within 10%.60 open opportunities in Salesforce, forecast accuracy within 10%.
+- Ran a pipeline of 60 open opportunities in Salesforce and kept forecast accuracy within 10%. 60 open opportunities in Salesforce, forecast accuracy within 10%.
 
-- Mentored 2 new reps through their first quarter; both reached quota by month 5.Month 5: both new reps reached quota, mentored through their first quarter.
+- Mentored 2 new reps through their first quarter; both reached quota by month 5. Month 5: both new reps reached quota, mentored through their first quarter.
 
-- Ran pipeline and forecasts in Salesforce, with Outreach and Gong.Salesforce: pipeline, forecasts and outbound sequences, with Outreach and Gong alongside.
+- Ran pipeline and forecasts in Salesforce, with Outreach and Gong. Salesforce: pipeline, forecasts and outbound sequences, with Outreach and Gong alongside.
 
-- Qualified deals with MEDDIC and SPIN.MEDDIC and SPIN: the qualification methods used on every deal.
+- Qualified deals with MEDDIC and SPIN. MEDDIC and SPIN: the qualification methods used on every deal.
 
-- Account Executive, Mid-Market, at Larkfield Software.Account Executive, Mid-Market at Larkfield Software, the title the posting names.
+- Account Executive, Mid-Market, at Larkfield Software. Account Executive, Mid-Market at Larkfield Software, the title the posting names.
 
 Segment
 
@@ -8304,17 +8304,17 @@ The order and the words changed. These facts did not move. The eighth keyword, W
 
 Kayla Ramirez, her words and the tailored words
 
-- Stocking shelves and doing the weekly counts for my 6 aislesCompleted weekly cycle counts across 6 aisles as part of store inventory management
+- Stocking shelves and doing the weekly counts for my 6 aisles Completed weekly cycle counts across 6 aisles as part of store inventory management
 
-- Stocking shelves and doing the weekly counts for my 6 aislesHandled stock replenishment, keeping 6 aisles stocked
+- Stocking shelves and doing the weekly counts for my 6 aisles Handled stock replenishment, keeping 6 aisles stocked
 
-- Watched for shoplifters and told the managerWatched for theft and reported problems to the store manager
+- Watched for shoplifters and told the manager Watched for theft and reported problems to the store manager
 
-- Our store had the lowest shrink in the district in 2023.Support loss prevention as key holder on a team that posted the district’s lowest shrink in 2023
+- Our store had the lowest shrink in the district in 2023. Support loss prevention as key holder on a team that posted the district’s lowest shrink in 2023
 
-- Counted the drawers and did the night deposit, never came up shortCount drawers and prepare the nightly deposit, with no shortages
+- Counted the drawers and did the night deposit, never came up short Count drawers and prepare the nightly deposit, with no shortages
 
-- Word, ExcelMicrosoft Excel, in the skills line
+- Word, Excel Microsoft Excel, in the skills line
 
 Two tailored bullets come from one original line, "Stocking shelves and doing the weekly counts for my 6 aisles". It held two jobs, counting and restocking, and the posting names each one separately.
 
@@ -8474,21 +8474,21 @@ Certifications and awards
 
 Each keyword sits in a line her own experience supports. The eighth, P&L reporting, has no line to sit in, so it stays out.
 
-- store operationsCorner Market, first bullet
+- store operations Corner Market, first bullet
 
-- schedulingCorner Market, second bullet
+- scheduling Corner Market, second bullet
 
-- onboardingCorner Market, third bullet
+- onboarding Corner Market, third bullet
 
-- customer escalationsCorner Market, fourth bullet
+- customer escalations Corner Market, fourth bullet
 
-- cash reconciliationCorner Market, fifth bullet
+- cash reconciliation Corner Market, fifth bullet
 
-- inventory managementValley Grocery, first bullet
+- inventory management Valley Grocery, first bullet
 
-- loss preventionCorner Market, sixth bullet
+- loss prevention Corner Market, sixth bullet
 
-- P&L reportingIt is in the posting, not on her resume, so it is not added.
+- P&L reporting It is in the posting, not on her resume, so it is not added.
 
 ### Which lines changed the most?
 
@@ -8930,19 +8930,19 @@ Example applicant (made up): Rafael Medina, an engineer on an order-management p
 
 Rafael Medina, weak lines and stronger lines
 
-- Used AWS for hosting.S3 and CloudFront hosting for the marketing site, deployed from GitHub Actions on every merge.
+- Used AWS for hosting. S3 and CloudFront hosting for the marketing site, deployed from GitHub Actions on every merge.
 
-- Built serverless apps.Lambda functions behind API Gateway for order lookups, with DynamoDB tables keyed by customer.
+- Built serverless apps. Lambda functions behind API Gateway for order lookups, with DynamoDB tables keyed by customer.
 
-- Handled permissions.IAM: replaced 5 shared admin users with roles scoped to each team and removed access keys from the code repository.
+- Handled permissions. IAM: replaced 5 shared admin users with roles scoped to each team and removed access keys from the code repository.
 
-- Managed servers.EC2 fleet of 12 web servers in an Auto Scaling group, patched through a monthly image rebuild.
+- Managed servers. EC2 fleet of 12 web servers in an Auto Scaling group, patched through a monthly image rebuild.
 
-- Set up backups.RDS automated backups plus a quarterly restore test into a scratch database, with the steps written down.
+- Set up backups. RDS automated backups plus a quarterly restore test into a scratch database, with the steps written down.
 
-- Moved things to the cloud.Migrated a Rails app from 2 on-premises servers to ECS on Fargate, keeping the old servers as a fallback for 2 weeks.
+- Moved things to the cloud. Migrated a Rails app from 2 on-premises servers to ECS on Fargate, keeping the old servers as a fallback for 2 weeks.
 
-- Did infrastructure as code.Terraform modules for the VPC, subnets and security groups, reviewed in pull requests before any apply.
+- Did infrastructure as code. Terraform modules for the VPC, subnets and security groups, reviewed in pull requests before any apply.
 
 Free tool
 
@@ -9106,19 +9106,19 @@ Before and after
 
 Made-up Excel bullets, as written and as rewritten
 
-- Proficient in Excel.Used XLOOKUP to match 6,000 invoice lines to purchase orders each month, cutting manual checking from a day to 2 hours.
+- Proficient in Excel. Used XLOOKUP to match 6,000 invoice lines to purchase orders each month, cutting manual checking from a day to 2 hours.
 
-- Created reports in Excel.Built a PivotTable report from 40,000 sales rows that 5 regional managers open every Monday.
+- Created reports in Excel. Built a PivotTable report from 40,000 sales rows that 5 regional managers open every Monday.
 
-- Advanced Excel user.Replaced 4 weekly copy-and-paste steps with a Power Query refresh that combines 9 supplier files.
+- Advanced Excel user. Replaced 4 weekly copy-and-paste steps with a Power Query refresh that combines 9 supplier files.
 
-- Automated tasks with macros.Wrote 6 VBA macros that format and email the close package, saving the team about 5 hours each month.
+- Automated tasks with macros. Wrote 6 VBA macros that format and email the close package, saving the team about 5 hours each month.
 
-- Made financial models.Built a 10-tab budget model with scenario switches; the finance director used it to compare 3 hiring plans.
+- Made financial models. Built a 10-tab budget model with scenario switches; the finance director used it to compare 3 hiring plans.
 
-- Tracked data in spreadsheets.Replaced a shared tracker with data validation and conditional formatting, so late orders turn red without anyone checking.
+- Tracked data in spreadsheets. Replaced a shared tracker with data validation and conditional formatting, so late orders turn red without anyone checking.
 
-- Dashboards in Excel.Built a slicer-driven dashboard of attendance by site for 12 supervisors, replacing a printed weekly packet.
+- Dashboards in Excel. Built a slicer-driven dashboard of attendance by site for 12 supervisors, replacing a printed weekly packet.
 
 All of those figures are made up for illustration. A bullet is only as good as a number you can defend, so use your own.
 
@@ -9304,19 +9304,19 @@ Example applicant (made up): Tomas Reyes, a backend developer on a billing platf
 
 Tomas Reyes, weak lines and stronger lines
 
-- Developed backend services in Java.Spring Boot 3 on Java 17: built 6 REST services for loan applications, each with its own PostgreSQL schema.
+- Developed backend services in Java. Spring Boot 3 on Java 17: built 6 REST services for loan applications, each with its own PostgreSQL schema.
 
-- Upgraded the Java version.Java 8 to 17 upgrade of a 14-module Maven build: replaced removed APIs, fixed failing tests, and ran both versions in CI for 2 sprints before cutover.
+- Upgraded the Java version. Java 8 to 17 upgrade of a 14-module Maven build: replaced removed APIs, fixed failing tests, and ran both versions in CI for 2 sprints before cutover.
 
-- Wrote unit tests.JUnit 5 and Mockito tests for the billing rules, 200 cases, run on every pull request.
+- Wrote unit tests. JUnit 5 and Mockito tests for the billing rules, 200 cases, run on every pull request.
 
-- Improved slow queries.Hibernate: found an N+1 query on the order screen through SQL logging and fixed it with a fetch join, so the page runs 2 queries instead of 41.
+- Improved slow queries. Hibernate: found an N+1 query on the order screen through SQL logging and fixed it with a fetch join, so the page runs 2 queries instead of 41.
 
-- Worked with Kafka.Kafka consumers for payment events with retries and a dead-letter topic, so one bad message no longer blocks the queue.
+- Worked with Kafka. Kafka consumers for payment events with retries and a dead-letter topic, so one bad message no longer blocks the queue.
 
-- Fixed memory problems.JVM heap: traced a slow leak to an unbounded cache using a heap dump, added a size limit, and ended the nightly restarts.
+- Fixed memory problems. JVM heap: traced a slow leak to an unbounded cache using a heap dump, added a size limit, and ended the nightly restarts.
 
-- Handled application security.Spring Security with JWT: added role checks to 9 endpoints, with tests that confirm a user without the role gets a 403.
+- Handled application security. Spring Security with JWT: added role checks to 9 endpoints, with tests that confirm a user without the role gets a 403.
 
 Honest limits
 
@@ -9450,21 +9450,21 @@ Example applicant (made up): Marcus Bell, a frontend engineer who also writes No
 
 Marcus Bell, weak lines and stronger lines
 
-- Worked on the React front end for our web app.React 18 and TypeScript front end for a customer portal with 9 screens, built with 3 other engineers.
+- Worked on the React front end for our web app. React 18 and TypeScript front end for a customer portal with 9 screens, built with 3 other engineers.
 
-- Improved page speed.Largest contentful paint on the product page cut from 3.9 s to 2.1 s by lazy-loading images and splitting the bundle in Vite.
+- Improved page speed. Largest contentful paint on the product page cut from 3.9 s to 2.1 s by lazy-loading images and splitting the bundle in Vite.
 
-- Wrote tests.Playwright tests for checkout and sign-in, 14 flows, run on every pull request in GitHub Actions.
+- Wrote tests. Playwright tests for checkout and sign-in, 14 flows, run on every pull request in GitHub Actions.
 
-- Built REST APIs with Node.Node.js and Express: 11 REST endpoints for order tracking, backed by PostgreSQL, with request validation.
+- Built REST APIs with Node. Node.js and Express: 11 REST endpoints for order tracking, backed by PostgreSQL, with request validation.
 
-- Converted code to TypeScript.JavaScript to TypeScript in a 120-file React app, one folder at a time, with no release freeze.
+- Converted code to TypeScript. JavaScript to TypeScript in a 120-file React app, one folder at a time, with no release freeze.
 
-- Fixed bugs in old jQuery pages.jQuery to React: replaced 5 legacy pages with components, keeping each old page live behind a feature flag until the new one was checked.
+- Fixed bugs in old jQuery pages. jQuery to React: replaced 5 legacy pages with components, keeping each old page live behind a feature flag until the new one was checked.
 
-- Used Next.js.Next.js server rendering for the marketing site, so each page arrives with its content in the first response.
+- Used Next.js. Next.js server rendering for the marketing site, so each page arrives with its content in the first response.
 
-- Handled async code and APIs.fetch wrapper with a timeout and retries for 3 partner APIs, so one slow partner no longer stalls the page.
+- Handled async code and APIs. fetch wrapper with a timeout and retries for 3 partner APIs, so one slow partner no longer stalls the page.
 
 Keywords
 
@@ -9628,21 +9628,21 @@ The before lines are vague because the applicant left the facts out. The after l
 
 Example bullets from made-up applicants who never held the title Project Manager
 
-- Helped manage a CRM migration project and kept everyone updated.CRM migration across 4 departments and 1 vendor: ran the weekly status call, kept the risk log and moved cutover by one weekend after a failed test load.
+- Helped manage a CRM migration project and kept everyone updated. CRM migration across 4 departments and 1 vendor: ran the weekly status call, kept the risk log and moved cutover by one weekend after a failed test load.
 
-- Led a project to improve patient handoff.Handoff change across 3 shifts: led it from kickoff to go-live on the planned date and trained 28 nurses inside the existing training budget.
+- Led a project to improve patient handoff. Handoff change across 3 shifts: led it from kickoff to go-live on the planned date and trained 28 nurses inside the existing training budget.
 
-- Managed the product launch timeline.10-week launch calendar for 1 product across 5 channels: 14 of 15 deliverables shipped on the planned date, and the late one was a legal review flagged 2 weeks ahead.
+- Managed the product launch timeline. 10-week launch calendar for 1 product across 5 channels: 14 of 15 deliverables shipped on the planned date, and the late one was a legal review flagged 2 weeks ahead.
 
-- Project lead on a test lab build-out.6-station test lab for a team of 12 engineers: wrote the schedule, tracked spend weekly against the approved budget and finished 1 week early.
+- Project lead on a test lab build-out. 6-station test lab for a team of 12 engineers: wrote the schedule, tracked spend weekly against the approved budget and finished 1 week early.
 
-- Responsible for the budget and schedule on a warehouse move.Warehouse move over one weekend: sequenced 3 crews, checked spend weekly against the approved budget and shipped every customer order on time.
+- Responsible for the budget and schedule on a warehouse move. Warehouse move over one weekend: sequenced 3 crews, checked spend weekly against the approved budget and shipped every customer order on time.
 
-- Planned the annual conference.Annual conference for 400 attendees: owned the vendor contracts and a 9-month plan, and reconciled the budget with finance every week.
+- Planned the annual conference. Annual conference for 400 attendees: owned the vendor contracts and a 9-month plan, and reconciled the budget with finance every week.
 
-- Scrum master for a team.Scrum Master for a 7-person team on 2-week sprints: ran planning and retrospectives, cleared blockers and kept carry-over to 1 or 2 stories a sprint.
+- Scrum master for a team. Scrum Master for a 7-person team on 2-week sprints: ran planning and retrospectives, cleared blockers and kept carry-over to 1 or 2 stories a sprint.
 
-- Oversaw an office renovation.6-week office renovation with 3 contractors: kept the punch list, held weekly site walks and handed the space over on the agreed date.
+- Oversaw an office renovation. 6-week office renovation with 3 contractors: kept the punch list, held weekly site walks and handed the space over on the agreed date.
 
 ### Should I write Agile, waterfall or hybrid?
 
@@ -9800,19 +9800,19 @@ Before and after
 
 Made-up Python bullets, as written and as rewritten
 
-- Used Python for data analysis.Analyzed 2.3M support tickets in pandas and found that 3 issue types caused 41% of repeat contacts.
+- Used Python for data analysis. Analyzed 2.3M support tickets in pandas and found that 3 issue types caused 41% of repeat contacts.
 
-- Wrote Python scripts.Wrote a weekly script that pulls an API export and builds the sales summary, replacing a 2-hour manual download.
+- Wrote Python scripts. Wrote a weekly script that pulls an API export and builds the sales summary, replacing a 2-hour manual download.
 
-- Built web applications with Python.Built a FastAPI service for appointment booking that handles 120 requests a second, with 90% test coverage.
+- Built web applications with Python. Built a FastAPI service for appointment booking that handles 120 requests a second, with 90% test coverage.
 
-- Familiar with machine learning.Trained a scikit-learn model to flag late shipments; it caught 7 of every 10 late orders on a held-out month.
+- Familiar with machine learning. Trained a scikit-learn model to flag late shipments; it caught 7 of every 10 late orders on a held-out month.
 
-- Automated tasks.Automated invoice matching with a pandas script that flags 150 mismatches a week for review.
+- Automated tasks. Automated invoice matching with a pandas script that flags 150 mismatches a week for review.
 
-- Maintained Python code.Upgraded a 40,000-line Django codebase from Python 3.8 to 3.11 and fixed the 22 failing tests it exposed.
+- Maintained Python code. Upgraded a 40,000-line Django codebase from Python 3.8 to 3.11 and fixed the 22 failing tests it exposed.
 
-- Improved performance.Cut a nightly ETL job from 3 hours to 25 minutes by moving row loops to vectorized pandas operations.
+- Improved performance. Cut a nightly ETL job from 3 hours to 25 minutes by moving row loops to vectorized pandas operations.
 
 Placement
 
@@ -9940,21 +9940,21 @@ Each pair keeps the same facts and changes only the order and the wording. The l
 
 Example bullets from made-up applicants: before, then after
 
-- Used Salesforce every day to update opportunities within a day of each call and pulled the pipeline report for my manager's weekly forecast review.Sales Cloud user: updated every opportunity within a day of each call and pulled the pipeline report for the weekly forecast review.
+- Used Salesforce every day to update opportunities within a day of each call and pulled the pipeline report for my manager's weekly forecast review. Sales Cloud user: updated every opportunity within a day of each call and pulled the pipeline report for the weekly forecast review.
 
-- Worked about 40 cases a day in Salesforce, linked each to the account and flagged repeat problems in the weekly case report.Service Cloud: worked about 40 cases a day, linked each to the account record and flagged repeat problems in the weekly case report.
+- Worked about 40 cases a day in Salesforce, linked each to the account and flagged repeat problems in the weekly case report. Service Cloud: worked about 40 cases a day, linked each to the account record and flagged repeat problems in the weekly case report.
 
-- Built a dashboard in Salesforce showing pipeline by stage that the VP of Sales opened in the Monday meeting. It replaced a spreadsheet the team kept by hand.Pipeline-by-stage dashboard that the VP of Sales opened in the Monday meeting, built in Salesforce to replace a spreadsheet the team kept by hand.
+- Built a dashboard in Salesforce showing pipeline by stage that the VP of Sales opened in the Monday meeting. It replaced a spreadsheet the team kept by hand. Pipeline-by-stage dashboard that the VP of Sales opened in the Monday meeting, built in Salesforce to replace a spreadsheet the team kept by hand.
 
-- Salesforce administrator for a 45-person org. Added and deactivated users, kept profiles and permission sets current, and built 6 reports for sales managers.Salesforce administrator for a 45-user org: added and deactivated users, kept profiles and permission sets current, and built 6 reports for sales managers.
+- Salesforce administrator for a 45-person org. Added and deactivated users, kept profiles and permission sets current, and built 6 reports for sales managers. Salesforce administrator for a 45-user org: added and deactivated users, kept profiles and permission sets current, and built 6 reports for sales managers.
 
-- Replaced a manual lead hand-off with an automation that assigns new leads by region so the team stopped reassigning them by hand.Flow: built a record-triggered Flow that assigns new leads by region, ending the manual reassignment.
+- Replaced a manual lead hand-off with an automation that assigns new leads by region so the team stopped reassigning them by hand. Flow: built a record-triggered Flow that assigns new leads by region, ending the manual reassignment.
 
-- Wrote an Apex trigger and its test class for the order-approval rule so the change could be deployed from a sandbox to production.Apex: wrote the trigger and test class for the order-approval rule, then deployed it from a sandbox to production.
+- Wrote an Apex trigger and its test class for the order-approval rule so the change could be deployed from a sandbox to production. Apex: wrote the trigger and test class for the order-approval rule, then deployed it from a sandbox to production.
 
-- Built a Lightning component so support agents could see order history on the case page without opening a second tab.Lightning Web Component on the case page showing order history, so support agents no longer opened a second tab.
+- Built a Lightning component so support agents could see order history on the case page without opening a second tab. Lightning Web Component on the case page showing order history, so support agents no longer opened a second tab.
 
-- Merged duplicate account records, wrote the rules for who owns an account and set up a weekly report that lists new duplicates.Account data hygiene: merged duplicate records, wrote the account-ownership rules and added a weekly report that lists new duplicates.
+- Merged duplicate account records, wrote the rules for who owns an account and set up a weekly report that lists new duplicates. Account data hygiene: merged duplicate records, wrote the account-ownership rules and added a weekly report that lists new duplicates.
 
 The rep and support lines show that a user can write a strong Salesforce bullet without claiming admin work. A sales rep resume has more on this in the sales resume guide, and the customer service example covers case work.
 
@@ -10156,21 +10156,21 @@ The left line is how many resumes state SQL. The right line names the feature, t
 
 Made-up SQL bullets, as written and as rewritten
 
-- Used SQL to pull reports.Wrote 30 SQL queries a month in PostgreSQL for the finance team's month-end and variance reports.
+- Used SQL to pull reports. Wrote 30 SQL queries a month in PostgreSQL for the finance team's month-end and variance reports.
 
-- Strong SQL skills.Joined orders, customers and refunds across 4 tables with LEFT JOINs to build the weekly returns report.
+- Strong SQL skills. Joined orders, customers and refunds across 4 tables with LEFT JOINs to build the weekly returns report.
 
-- Experienced with SQL databases.Queried a Snowflake warehouse daily and split a 200-line query into 5 named CTEs a teammate could review.
+- Experienced with SQL databases. Queried a Snowflake warehouse daily and split a 200-line query into 5 named CTEs a teammate could review.
 
-- Optimized queries.Cut a dashboard's load query from 90 seconds to 6 by replacing a correlated subquery with a join and indexing the join key.
+- Optimized queries. Cut a dashboard's load query from 90 seconds to 6 by replacing a correlated subquery with a join and indexing the join key.
 
-- Worked with window functions.Ranked each rep's deals with ROW_NUMBER and tracked month-over-month change with LAG for the sales leadership report.
+- Worked with window functions. Ranked each rep's deals with ROW_NUMBER and tracked month-over-month change with LAG for the sales leadership report.
 
-- Responsible for database reporting.Moved 11 monthly Excel reports to scheduled SQL views, so nobody copies numbers by hand.
+- Responsible for database reporting. Moved 11 monthly Excel reports to scheduled SQL views, so nobody copies numbers by hand.
 
-- Built data models.Built 14 dbt models in BigQuery with unique and not-null tests; analysts query them instead of the raw tables.
+- Built data models. Built 14 dbt models in BigQuery with unique and not-null tests; analysts query them instead of the raw tables.
 
-- Used SQL for data cleaning.Found 3,100 duplicate customer rows with GROUP BY and HAVING and removed them with a documented DELETE script.
+- Used SQL for data cleaning. Found 3,100 duplicate customer rows with GROUP BY and HAVING and removed them with a documented DELETE script.
 
 Placement
 
@@ -10264,15 +10264,15 @@ What can be checked
 
 A dashboard is easy to claim and hard to confirm from a PDF. Write each bullet so that one of these questions has an answer on the page.
 
-- Can I open it?A public dashboard link in the header or a Projects entry. Work built for an employer usually cannot be shared, so make one from a public dataset.
+- Can I open it? A public dashboard link in the header or a Projects entry. Work built for an employer usually cannot be shared, so make one from a public dataset.
 
-- Who used it?For example, "read every Monday by 12 regional managers"
+- Who used it? For example, "read every Monday by 12 regional managers"
 
-- What was your part?Built, maintained or only edited. A verb that matches the truth is easy to confirm in an interview.
+- What was your part? Built, maintained or only edited. A verb that matches the truth is easy to confirm in an interview.
 
-- Where did the data come from?For example, "a SQL view of order data refreshed nightly"
+- Where did the data come from? For example, "a SQL view of order data refreshed nightly"
 
-- What did it change?A decision, a meeting or a manual step that stopped. Hours saved only count if the old task is named.
+- What did it change? A decision, a meeting or a manual step that stopped. Hours saved only count if the old task is named.
 
 The formula
 
@@ -10300,19 +10300,19 @@ The formula
 
 Made-up Tableau bullets, as written and as rewritten
 
-- Created Tableau dashboards for the marketing team.Built 4 Tableau dashboards on campaign spend and signups for a 9-person marketing team; budget reviews moved from monthly to weekly.
+- Created Tableau dashboards for the marketing team. Built 4 Tableau dashboards on campaign spend and signups for a 9-person marketing team; budget reviews moved from monthly to weekly.
 
-- Worked with Tableau.Built a Tableau Desktop dashboard on a SQL view of 3 years of orders; the finance team uses it in its Monday forecast meeting.
+- Worked with Tableau. Built a Tableau Desktop dashboard on a SQL view of 3 years of orders; the finance team uses it in its Monday forecast meeting.
 
-- Used LOD expressions.Wrote LOD expressions to compare each store's sales with its region's average, so managers could see which 6 stores trailed.
+- Used LOD expressions. Wrote LOD expressions to compare each store's sales with its region's average, so managers could see which 6 stores trailed.
 
-- Data visualization.Replaced a 40-slide monthly deck with a Tableau dashboard of 12 filtered views, saving the analyst about 10 hours a month.
+- Data visualization. Replaced a 40-slide monthly deck with a Tableau dashboard of 12 filtered views, saving the analyst about 10 hours a month.
 
-- Cleaned data in Tableau.Used Tableau Prep to join 3 weekly exports into one table, removing a manual spreadsheet step.
+- Cleaned data in Tableau. Used Tableau Prep to join 3 weekly exports into one table, removing a manual spreadsheet step.
 
-- Published dashboards.Published 6 dashboards to Tableau Server with row-level security, so each district manager sees only their own district.
+- Published dashboards. Published 6 dashboards to Tableau Server with row-level security, so each district manager sees only their own district.
 
-- Interactive dashboards.Added parameters and dashboard actions so executives could switch between revenue and margin and filter by product line.
+- Interactive dashboards. Added parameters and dashboard actions so executives could switch between revenue and margin and filter by product line.
 
 All of the figures above are made up. Use numbers from your own work, and leave a number out when you cannot back it up.
 
@@ -10426,17 +10426,17 @@ Before Keyword match Bullet order Skills alignment Phrasing
 
 Corner Market, Mesquite, TX
 
-- Before Dealt with upset customers, refunds and exchangesKeyword match Dealt with customer escalations, refunds and exchangesPhrasing Handled upset customers, refunds and exchanges
+- Before Dealt with upset customers, refunds and exchanges Keyword match Dealt with customer escalations, refunds and exchanges Phrasing Handled upset customers, refunds and exchanges
 
-- Before Responsible for setting shifts for 12 associates each weekKeyword match Responsible for scheduling for 12 associates each weekPhrasing Set shifts for 12 associates each week
+- Before Responsible for setting shifts for 12 associates each week Keyword match Responsible for scheduling for 12 associates each week Phrasing Set shifts for 12 associates each week
 
 - Helped train new hires on the register and store rules (about 15 people)
 
-- Before Counted the drawers and did the night deposit, never came up shortPhrasing Count drawers and prepare the nightly deposit, with no shortages
+- Before Counted the drawers and did the night deposit, never came up short Phrasing Count drawers and prepare the nightly deposit, with no shortages
 
 Skills
 
-Before Hard worker, team player, cash register, counting money, Word, Excel, bilingual (Spanish)Skills alignment Store Operations · Scheduling · Onboarding and Training · Cash Reconciliation · Inventory Management · Loss Prevention · Customer Escalations · POS Register · Microsoft Excel and Word · Bilingual: English and Spanish
+Before Hard worker, team player, cash register, counting money, Word, Excel, bilingual (Spanish) Skills alignment Store Operations · Scheduling · Onboarding and Training · Cash Reconciliation · Inventory Management · Loss Prevention · Customer Escalations · POS Register · Microsoft Excel and Word · Bilingual: English and Spanish
 
 - The line as the resume had it. The posting asks for scheduling, onboarding, customer escalations and cash reconciliation.
 
@@ -10804,19 +10804,19 @@ Use class-level numbers and counts. Never a student's name or anything that coul
 
 Example applicants (made up), bullets as written and as reordered
 
-- Taught 4th grade reading and math to 26 students; the class average on the district reading benchmark rose 12 points from fall to spring.12-point rise in the class average on the district reading benchmark, fall to spring, with 26 fourth graders.
+- Taught 4th grade reading and math to 26 students; the class average on the district reading benchmark rose 12 points from fall to spring. 12-point rise in the class average on the district reading benchmark, fall to spring, with 26 fourth graders.
 
-- Co-taught with a special education teacher for 5 students on IEPs in my 8th grade math class.5 students on IEPs supported in a co-taught 8th grade math class.
+- Co-taught with a special education teacher for 5 students on IEPs in my 8th grade math class. 5 students on IEPs supported in a co-taught 8th grade math class.
 
-- Ran small-group reading three days a week for the 6 students furthest behind; 5 of 6 reached grade level by May.5 of 6 students in a small reading group reached grade level by May; the group met three days a week.
+- Ran small-group reading three days a week for the 6 students furthest behind; 5 of 6 reached grade level by May. 5 of 6 students in a small reading group reached grade level by May; the group met three days a week.
 
-- Sent a weekly newsletter to 24 families and called families about concerns.Weekly newsletter to 24 families, plus calls home about concerns.
+- Sent a weekly newsletter to 24 families and called families about concerns. Weekly newsletter to 24 families, plus calls home about concerns.
 
-- Cut tardies in my first-period class from about 9 a week to 3 with a start-of-class routine.Tardies cut from about 9 a week to 3 in a first-period class, using a start-of-class routine.
+- Cut tardies in my first-period class from about 9 a week to 3 with a start-of-class routine. Tardies cut from about 9 a week to 3 in a first-period class, using a start-of-class routine.
 
-- Coached the debate team of 14 students; 4 advanced to the district tournament.4 of 14 debate students advanced to the district tournament under my coaching.
+- Coached the debate team of 14 students; 4 advanced to the district tournament. 4 of 14 debate students advanced to the district tournament under my coaching.
 
-- Taught chemistry to 112 students across 4 sections and wrote the lab safety checklist the department adopted.112 students in 4 chemistry sections; wrote the lab safety checklist the department adopted.
+- Taught chemistry to 112 students across 4 sections and wrote the lab safety checklist the department adopted. 112 students in 4 chemistry sections; wrote the lab safety checklist the department adopted.
 
 First year
 
@@ -10986,7 +10986,7 @@ No sign-up · six are free
 
 No sign-up for any of them. Six are free from start to finish; the Resume Builder gives you a free PDF in the ATSHack look, and Word or another look for $1. Use them in the order a search actually goes: check your resume, check the posting, then get ready for the conversation.
 
-No accountTwo run right in your browser
+No account Two run right in your browser
 
 ### Check your resume and the job
 
@@ -12142,15 +12142,15 @@ Teal’s bundle, item by item
 
 Each Teal feature is paired with ATSHack’s honest counterpart. Taken from the comparison below.
 
-- TealResume builderATSHack Bring your own resume. We tailor the one you have.free to bring
+- Teal Resume builderATSHack Bring your own resume. We tailor the one you have.free to bring
 
-- TealApplication tracker and Chrome extensionATSHack Pro includes an application tracker with reminders and linked resume versions.Pro
+- Teal Application tracker and Chrome extensionATSHack Pro includes an application tracker with reminders and linked resume versions.Pro
 
-- TealAI cover lettersATSHack A cover letter for $0.50 with a single resume, or included in a 10-pack or Pro.
+- Teal AI cover lettersATSHack A cover letter for $0.50 with a single resume, or included in a 10-pack or Pro.
 
-- TealLinkedIn analysisATSHack None. We do not analyze LinkedIn profiles.none
+- Teal LinkedIn analysisATSHack None. We do not analyze LinkedIn profiles.none
 
-- TealResume scoringATSHack The free grader: a 0 to 100 score.free
+- Teal Resume scoringATSHack The free grader: a 0 to 100 score.free
 
 ### Side-by-side
 
@@ -13152,17 +13152,17 @@ Sample resume. This person is invented. The college, her employers and every cou
 
 ### What each part of Renata’s resume is doing
 
-- Requisitions go firstCalendars feel like the heart of the job, but plenty of applicants keep a calendar. Fewer can match an invoice to a purchase order. The posting asks for both, so the rarer one leads.
+- Requisitions go first Calendars feel like the heart of the job, but plenty of applicants keep a calendar. Fewer can match an invoice to a purchase order. The posting asks for both, so the rarer one leads.
 
-- Munis stays MunisThe college runs Workday. She has never used it. The resume names Munis, the finance system she does use, and lets the task show that she knows the steps. Writing Workday would fall apart at the first question.
+- Munis stays Munis The college runs Workday. She has never used it. The resume names Munis, the finance system she does use, and lets the task show that she knows the steps. Writing Workday would fall apart at the first question.
 
-- Three managers, 26 staffSupport jobs are sized by headcount. “Supports 3 managers” in the summary lets a director of 26 people judge the jump.
+- Three managers, 26 staff Support jobs are sized by headcount. “Supports 3 managers” in the summary lets a director of 26 people judge the jump.
 
-- Minutes have a deadlineAnyone can say they took notes. Two business days tells the committee chair that the notes arrive while people still remember the meeting.
+- Minutes have a deadline Anyone can say they took notes. Two business days tells the committee chair that the notes arrive while people still remember the meeting.
 
-- The basement lineShe has no percentage for the SharePoint project, so she says what changed: nobody walks downstairs for a contract. A plain result beats a made-up number.
+- The basement line She has no percentage for the SharePoint project, so she says what changed: nobody walks downstairs for a contract. A plain result beats a made-up number.
 
-- Notary and typing have datesA commission runs out and a typing score goes stale. The expiration month and test month answer that before anyone asks.
+- Notary and typing have dates A commission runs out and a typing score goes stale. The expiration month and test month answer that before anyone asks.
 
 ### Eight office support bullets, weak and strong
 
@@ -13360,51 +13360,51 @@ If the form asks for a file, upload the one-page version as a PDF. If it asks fo
 
 The numbers here are examples. Swap in yours.
 
-WeakResponsible for cash register.
+Weak Responsible for cash register.
 
-BetterRan a full-service lane 5 shifts a week and closed the drawer within $3 on every count last quarter.
+Better Ran a full-service lane 5 shifts a week and closed the drawer within $3 on every count last quarter.
 
 Says which lane, how often, and whether the money was right.
 
-WeakProcessed payments.
+Weak Processed payments.
 
-BetterTook cash, checks, coupons, EBT and WIC, and split WIC and other groceries into separate sales when the order needed it.
+Better Took cash, checks, coupons, EBT and WIC, and split WIC and other groceries into separate sales when the order needed it.
 
 WIC knowledge shows up in how you describe the order.
 
-WeakFast and accurate.
+Weak Fast and accurate.
 
-BetterAveraged 24 items a minute on the weekly scan report; the store goal was 20.
+Better Averaged 24 items a minute on the weekly scan report; the store goal was 20.
 
 Only use a scan rate if your store tracks one and showed it to you.
 
-WeakHelped at self-checkout.
+Weak Helped at self-checkout.
 
-BetterCovered 8 self-checkouts alone on weeknights, clearing weight errors and ID stops while watching for missed scans.
+Better Covered 8 self-checkouts alone on weeknights, clearing weight errors and ID stops while watching for missed scans.
 
 Self-checkout is part help, part loss prevention. Say both.
 
-WeakFollowed alcohol policy.
+Weak Followed alcohol policy.
 
-BetterChecked ID on every beer and wine sale and turned down sales when the ID was expired or did not match.
+Better Checked ID on every beer and wine sale and turned down sales when the ID was expired or did not match.
 
 Refusing a sale is the hard part, so say you did it.
 
-WeakDealt with angry customers.
+Weak Dealt with angry customers.
 
-BetterFixed price disputes at the lane by checking the shelf tag, and called a lead only when a refund went over my limit.
+Better Fixed price disputes at the lane by checking the shelf tag, and called a lead only when a refund went over my limit.
 
 Shows you know what you can settle and what you cannot.
 
-WeakOpened and closed.
+Weak Opened and closed.
 
-BetterClosed the front end 3 nights a week: counted out 4 drawers with the lead, made the drop, and shut down the lanes.
+Better Closed the front end 3 nights a week: counted out 4 drawers with the lead, made the drop, and shut down the lanes.
 
 Closing means the store trusted you around the safe.
 
-WeakKept area clean.
+Weak Kept area clean.
 
-BetterBetween customers, wiped the belt, faced the candy rack, refilled bags and brought in carts.
+Better Between customers, wiped the belt, faced the candy rack, refilled bags and brought in carts.
 
 Eight of the 11 postings below list cleaning or stocking as part of the job.
 
@@ -13610,23 +13610,23 @@ Bullets
 
 Example bullets, invented
 
-- SOCMonitored SIEM for threats.Worked a queue of 50 Splunk alerts a shift and closed 9 in 10 with a written reason, so the next analyst could check the call.
+- SOC Monitored SIEM for threats. Worked a queue of 50 Splunk alerts a shift and closed 9 in 10 with a written reason, so the next analyst could check the call.
 
-- SOCResponded to malware.Isolated 3 laptops within 12 minutes of the first EDR alert, pulled the loader for analysis and found the same file on a file share.
+- SOC Responded to malware. Isolated 3 laptops within 12 minutes of the first EDR alert, pulled the loader for analysis and found the same file on a file share.
 
-- SOCCreated detection rules.Wrote a rule for new inbox forwarding after a payroll fraud case; it caught 2 more accounts in its first month.
+- SOC Created detection rules. Wrote a rule for new inbox forwarding after a payroll fraud case; it caught 2 more accounts in its first month.
 
-- VulnerabilityPerformed vulnerability scans.Raised scan coverage from 71% to 96% of servers by matching scanner results to the asset list.
+- Vulnerability Performed vulnerability scans. Raised scan coverage from 71% to 96% of servers by matching scanner results to the asset list.
 
-- VulnerabilityWorked with IT to patch systems.Ranked findings by exploit activity and internet exposure, not score alone; the 14 that mattered were patched in 6 days.
+- Vulnerability Worked with IT to patch systems. Ranked findings by exploit activity and internet exposure, not score alone; the 14 that mattered were patched in 6 days.
 
-- ComplianceHelped with SOC 2 audit.Collected evidence for 62 controls for a SOC 2 Type II audit and closed 5 access review gaps before the auditor arrived.
+- Compliance Helped with SOC 2 audit. Collected evidence for 62 controls for a SOC 2 Type II audit and closed 5 access review gaps before the auditor arrived.
 
-- ComplianceReviewed vendors.Reviewed 40 vendors a quarter, read the exceptions in their SOC 2 reports and sent 6 back for fixes before contract.
+- Compliance Reviewed vendors. Reviewed 40 vendors a quarter, read the exceptions in their SOC 2 reports and sent 6 back for fixes before contract.
 
-- AnyDid security awareness training.Ran quarterly phishing tests for 900 staff; reports rose from 11% to 38%, which gave the SOC earlier warning.
+- Any Did security awareness training. Ran quarterly phishing tests for 900 staff; reports rose from 11% to 38%, which gave the SOC earlier warning.
 
-- EntryBuilt a home lab.Home lab: sent logs from 4 virtual machines to Elastic, ran 6 ATT&CK techniques against them and wrote up which 2 went unseen.
+- Entry Built a home lab. Home lab: sent logs from 4 virtual machines to Elastic, ran 6 ATT&CK techniques against them and wrote up which 2 went unseen.
 
 What you can say
 
@@ -13832,23 +13832,23 @@ These are not Ruben's. They show how the same line changes by background.
 
 Example bullets, invented
 
-- Data hallRacked servers.Racked and cabled 40 GPU servers in 10 cabinets over 2 weeks, using a server lift and a second person on every install.
+- Data hall Racked servers. Racked and cabled 40 GPU servers in 10 cabinets over 2 weeks, using a server lift and a second person on every install.
 
-- Data hallFixed hardware problems.Swapped about 60 drives, DIMMs and power supplies a month, checking the ticket against the chassis serial before pulling a part.
+- Data hall Fixed hardware problems. Swapped about 60 drives, DIMMs and power supplies a month, checking the ticket against the chassis serial before pulling a part.
 
-- Data hallHelped with network issues.Traced 2 dark links to reversed MPO polarity, swapped the cassette and corrected the rack drawing on the same shift.
+- Data hall Helped with network issues. Traced 2 dark links to reversed MPO polarity, swapped the cassette and corrected the rack drawing on the same shift.
 
-- ElectricianDid electrical work in data centers.Landed 64 rack whips on 2 remote power panels, checked voltage and phase rotation at each receptacle and updated the panel schedule.
+- Electrician Did electrical work in data centers. Landed 64 rack whips on 2 remote power panels, checked voltage and phase rotation at each receptacle and updated the panel schedule.
 
-- HVACMaintained AC units.Ran weekly rounds on 14 CRAH units, logged supply air temperature and filter pressure, and reported a worn fan bearing before the unit failed.
+- HVAC Maintained AC units. Ran weekly rounds on 14 CRAH units, logged supply air temperature and filter pressure, and reported a worn fan bearing before the unit failed.
 
-- Military25B, responsible for comms equipment.Kept 48 servers and switches running at a field site as an Army IT specialist (25B), with a written handover every 12 hours.
+- Military 25B, responsible for comms equipment. Kept 48 servers and switches running at a field site as an Army IT specialist (25B), with a written handover every 12 hours.
 
-- MilitaryStood engineering watch.Stood watch on 3 diesel generators, logged readings every hour and ran weekly transfer tests from the written procedure.
+- Military Stood engineering watch. Stood watch on 3 diesel generators, logged readings every hour and ran weekly transfer tests from the written procedure.
 
-- IT supportFixed computers and servers.Replaced drives, memory and power supplies in 30 branch-office servers and checked firmware in iDRAC after each swap.
+- IT support Fixed computers and servers. Replaced drives, memory and power supplies in 30 branch-office servers and checked firmware in iDRAC after each swap.
 
-- IT supportAnswered help desk tickets.Worked 15 hardware tickets a day against a 4-hour response target and wrote the part and serial number into every one.
+- IT support Answered help desk tickets. Worked 15 hardware tickets a day against a 4-hour response target and wrote the part and serial number into every one.
 
 What employers ask for
 
@@ -14244,21 +14244,21 @@ Bullets
 
 Example bullets, invented
 
-- Prepared monthly reports.Cut the monthly package from 34 pages to 6 after asking 5 directors which pages they used; it now goes out on day 4.
+- Prepared monthly reports. Cut the monthly package from 34 pages to 6 after asking 5 directors which pages they used; it now goes out on day 4.
 
-- Performed variance analysis.Split a $1.2M revenue miss into price, volume and mix, and showed that one customer's delayed order explained 70% of it.
+- Performed variance analysis. Split a $1.2M revenue miss into price, volume and mix, and showed that one customer's delayed order explained 70% of it.
 
-- Built financial models.Built a three-statement model with 3 cases for a $9M plant expansion; the board approved the smaller, $6M version.
+- Built financial models. Built a three-statement model with 3 cases for a $9M plant expansion; the board approved the smaller, $6M version.
 
-- Assisted with annual budget.Ran the budget calendar for 11 cost centers, caught $480K entered twice, and locked the budget 5 days early.
+- Assisted with annual budget. Ran the budget calendar for 11 cost centers, caught $480K entered twice, and locked the budget 5 days early.
 
-- Analyzed headcount.Compared the payroll file with the hiring plan each month and found 7 open roles still in the forecast after they were canceled.
+- Analyzed headcount. Compared the payroll file with the hiring plan each month and found 7 open roles still in the forecast after they were canceled.
 
-- Used SQL and Tableau.Wrote 12 SQL queries that tie sales orders to the general ledger, with a check that flags any gap over $500.
+- Used SQL and Tableau. Wrote 12 SQL queries that tie sales orders to the general ledger, with a check that flags any gap over $500.
 
-- Supported pricing decisions.Modeled a 3% price increase by customer group, flagged 14 accounts likely to leave, and tracked the real loss: 11.
+- Supported pricing decisions. Modeled a 3% price increase by customer group, flagged 14 accounts likely to leave, and tracked the real loss: 11.
 
-- Evaluated investments.Compared 4 lease and buy options for 22 trucks on net present value; the lease saved $190K over 5 years.
+- Evaluated investments. Compared 4 lease and buy options for 22 trucks on net present value; the lease saved $190K over 5 years.
 
 Look at how they end: a decision, a cause, a recovered amount or a check that catches errors. That is what separates analysis from reporting.
 
@@ -14458,21 +14458,21 @@ Bullets
 
 Example bullets, invented
 
-- Provided technical support to end users.Supported 220 staff on two floors as the only on-site technician, with a 15-minute walk-up target.
+- Provided technical support to end users. Supported 220 staff on two floors as the only on-site technician, with a 15-minute walk-up target.
 
-- Reset passwords.Handled about 30 lockouts a week, checked identity by callback before every reset, and reported 2 fake requests to security.
+- Reset passwords. Handled about 30 lockouts a week, checked identity by callback before every reset, and reported 2 fake requests to security.
 
-- Troubleshot network issues.Traced a clinic's dropped calls to a full DHCP scope, sent the network team the evidence and confirmed the fix with users.
+- Troubleshot network issues. Traced a clinic's dropped calls to a full DHCP scope, sent the network team the evidence and confirmed the fix with users.
 
-- Fixed printers.Moved 38 printers to one print server and removed old drivers; printer tickets fell from 12 a week to 4.
+- Fixed printers. Moved 38 printers to one print server and removed old drivers; printer tickets fell from 12 a week to 4.
 
-- Escalated tickets to tier 2.Escalated with steps tried, exact error and a screenshot; tier 2 sent back fewer than 1 in 20 for missing detail.
+- Escalated tickets to tier 2. Escalated with steps tried, exact error and a screenshot; tier 2 sent back fewer than 1 in 20 for missing detail.
 
-- Managed inventory.Matched 410 laptops to owners in the asset list and recovered 23 that former staff still had.
+- Managed inventory. Matched 410 laptops to owners in the asset list and recovered 23 that former staff still had.
 
-- Supported executives.Tested the board room 30 minutes before every meeting and kept a spare laptop ready; no meeting started late over equipment in 2026.
+- Supported executives. Tested the board room 30 minutes before every meeting and kept a spare laptop ready; no meeting started late over equipment in 2026.
 
-- Helped with Windows upgrade.Moved 160 PCs to Windows 11 in 5 weekends, starting with a 10-person pilot that caught a broken label printer.
+- Helped with Windows upgrade. Moved 160 PCs to Windows 11 in 5 weekends, starting with a 10-person pilot that caught a broken label printer.
 
 Your numbers
 
@@ -14634,17 +14634,17 @@ Sample resume. This person is invented. The clinics, the school and the patient 
 
 ### Why a clinic manager can read Danielle’s resume quickly
 
-- Certificates sit above jobsThe posting will not move ahead without them. The full credential, CMA (AAMA), says who issued it, so the clinic can check it.
+- Certificates sit above jobs The posting will not move ahead without them. The full credential, CMA (AAMA), says who issued it, so the clinic can check it.
 
-- 20 to 24 patients, one physicianThat is the pace of the room. The new job has two providers and about 40 patients, so the manager can see what the step up looks like.
+- 20 to 24 patients, one physician That is the pace of the room. The new job has two providers and about 40 patients, so the manager can see what the step up looks like.
 
-- Lot number and expiration dateAnyone can write “gave vaccines.” The checks are what a nurse supervisor listens for in the interview.
+- Lot number and expiration date Anyone can write “gave vaccines.” The checks are what a nurse supervisor listens for in the interview.
 
 - Epic is marked “externship”She used it for 180 hours, not two years. One word keeps that clear and still gives the clinic the system name it wants.
 
-- Refills are sent, not approvedShe gathers the facts and the physician decides. The wording keeps her inside her role.
+- Refills are sent, not approved She gathers the facts and the physician decides. The wording keeps her inside her role.
 
-- The grocery job staysIt covers three years and shows she can run a shift. Two bullets, no attempt to make cashiering sound clinical.
+- The grocery job stays It covers three years and shows she can run a shift. Two bullets, no attempt to make cashiering sound clinical.
 
 ### Tasks to claim, and tasks to leave to someone else
 
@@ -15032,51 +15032,51 @@ The rules change by state, and sometimes by county. Write the exact card, then i
 
 Every number below is made up to show the shape of a good line.
 
-WeakTook orders and served food.
+Weak Took orders and served food.
 
-BetterRan a 6-table patio section with about 55 guests on a Saturday lunch, from greeting to check.
+Better Ran a 6-table patio section with about 55 guests on a Saturday lunch, from greeting to check.
 
 Section, volume, shift.
 
-WeakGreat at upselling.
+Weak Great at upselling.
 
-BetterSold a dessert or after-dinner drink to about 1 in 3 tables by offering it before clearing the mains.
+Better Sold a dessert or after-dinner drink to about 1 in 3 tables by offering it before clearing the mains.
 
 Shows how you sell, not just that you do.
 
-WeakKnowledge of wine.
+Weak Knowledge of wine.
 
-BetterPoured and described a 24-bottle list, and paired by-the-glass wines with the chef's specials each night.
+Better Poured and described a 24-bottle list, and paired by-the-glass wines with the chef's specials each night.
 
 A size and a habit beat "knowledge."
 
-WeakHandled complaints.
+Weak Handled complaints.
 
-BetterBrought wrong or cold plates back within a minute, told the manager, and checked the table again before the next course.
+Better Brought wrong or cold plates back within a minute, told the manager, and checked the table again before the next course.
 
 Managers want the fix and the heads-up.
 
-WeakTeam player.
+Weak Team player.
 
-BetterRan food and pre-bussed for other sections when mine was between courses.
+Better Ran food and pre-bussed for other sections when mine was between courses.
 
 "Full hands in, full hands out," in your own words.
 
-WeakUsed POS system.
+Weak Used POS system.
 
-BetterEntered orders by seat number in Toast, coursed them, and split checks up to 8 ways.
+Better Entered orders by seat number in Toast, coursed them, and split checks up to 8 ways.
 
 Seat numbers and coursing show real floor skill.
 
-WeakHandled cash.
+Weak Handled cash.
 
-BetterClosed out each night with card slips, cash and tip report matching the POS checkout.
+Better Closed out each night with card slips, cash and tip report matching the POS checkout.
 
 Cash-out is where trust gets tested.
 
-WeakTrained staff.
+Weak Trained staff.
 
-BetterTrained 4 servers over 5 shadow shifts each, covering the menu test, table numbers and side work.
+Better Trained 4 servers over 5 shadow shifts each, covering the menu test, table numbers and side work.
 
 Say how many and what you covered.
 
@@ -15272,51 +15272,51 @@ Your resume can stop at the jobs that matter. The application cannot. If you lea
 
 Pick the ones that match your freight. The figures are invented.
 
-WeakDrove truck and made deliveries.
+Weak Drove truck and made deliveries.
 
-BetterRan 9 to 11 grocery store stops a night with a 53-foot reefer and liftgate, home every morning.
+Better Ran 9 to 11 grocery store stops a night with a 53-foot reefer and liftgate, home every morning.
 
 Stops, trailer, schedule.
 
-WeakOver the road experience.
+Weak Over the road experience.
 
-BetterRan 48 states solo in a sleeper with dry van, 2,500 to 2,800 miles a week, home every third weekend.
+Better Ran 48 states solo in a sleeper with dry van, 2,500 to 2,800 miles a week, home every third weekend.
 
 Tells dispatch what life you already know.
 
-WeakSafe driver.
+Weak Safe driver.
 
-BetterDrove 310,000 miles since 2022 with no preventable accidents or moving violations.
+Better Drove 310,000 miles since 2022 with no preventable accidents or moving violations.
 
 Miles make a safety claim mean something.
 
-WeakDid inspections.
+Weak Did inspections.
 
-BetterDid a full pre-trip and post-trip each shift and wrote up air leaks, tires and lights before they became roadside problems.
+Better Did a full pre-trip and post-trip each shift and wrote up air leaks, tires and lights before they became roadside problems.
 
 Name what you look for.
 
-WeakKept logs.
+Weak Kept logs.
 
-BetterKept ELD hours legal through dock delays by calling dispatch early and moving the appointment.
+Better Kept ELD hours legal through dock delays by calling dispatch early and moving the appointment.
 
 Shows judgment, not just a device.
 
-WeakHauled flatbed.
+Weak Hauled flatbed.
 
-BetterHauled steel coils and lumber on a 48-foot flatbed; chained, strapped and tarped, and rechecked the load on the road.
+Better Hauled steel coils and lumber on a 48-foot flatbed; chained, strapped and tarped, and rechecked the load on the road.
 
 Securement is the job.
 
-WeakHazmat experience.
+Weak Hazmat experience.
 
-BetterDelivered gasoline to 4 to 6 stations a shift in a 5-compartment tanker, with no spills or product mixes in 3 years.
+Better Delivered gasoline to 4 to 6 stations a shift in a 5-compartment tanker, with no spills or product mixes in 3 years.
 
 Product, compartments, result.
 
-WeakGood with customers.
+Weak Good with customers.
 
-BetterKept keys and alarm codes for 11 stores and made night drops with no staff on site.
+Better Kept keys and alarm codes for 11 stores and made night drops with no staff on site.
 
 Unattended delivery is a trust job.
 
@@ -15498,57 +15498,57 @@ You also need to be 18 to run a forklift. Federal child labor rules keep 16 and 
 
 Weak lines name a task anyone could claim. Better ones carry a rate, a machine or a check. All numbers are examples.
 
-WeakPicked orders.
+Weak Picked orders.
 
-BetterPicked 1,100 to 1,300 cases a night by RF scanner in a 34-degree cooler.
+Better Picked 1,100 to 1,300 cases a night by RF scanner in a 34-degree cooler.
 
 Volume, tool and conditions in one line.
 
-WeakFast worker, exceeded quotas.
+Weak Fast worker, exceeded quotas.
 
-BetterAveraged 112% of the engineered standard over the last 6 months.
+Better Averaged 112% of the engineered standard over the last 6 months.
 
 Use the percent on your own scorecard.
 
-WeakUnloaded trucks.
+Weak Unloaded trucks.
 
-BetterBroke down 2 floor-loaded 53-foot containers a shift with a partner and sorted cases to pallets by SKU.
+Better Broke down 2 floor-loaded 53-foot containers a shift with a partner and sorted cases to pallets by SKU.
 
 Floor-loaded tells a dock lead how hard it was.
 
-WeakResponsible for receiving.
+Weak Responsible for receiving.
 
-BetterChecked inbound pallets against the PO, logged shorts and damage, and held bad product off the shelf.
+Better Checked inbound pallets against the PO, logged shorts and damage, and held bad product off the shelf.
 
 Receiving is checking, not just lifting.
 
-WeakDrove forklift.
+Weak Drove forklift.
 
-BetterLoaded 8 to 10 outbound trailers a shift on a sit-down forklift, 24 to 26 pallets each.
+Better Loaded 8 to 10 outbound trailers a shift on a sit-down forklift, 24 to 26 pallets each.
 
 Truck type, trailers, pallets.
 
-WeakDid inventory.
+Weak Did inventory.
 
-BetterCounted 60 bin locations a day and found the cause of repeat misses with the inventory clerk.
+Better Counted 60 bin locations a day and found the cause of repeat misses with the inventory clerk.
 
 The second half is what gets you off the dock.
 
-WeakPacked boxes.
+Weak Packed boxes.
 
-BetterPacked 45 to 55 parcel orders an hour with the right box size and void fill, scanning each item before sealing.
+Better Packed 45 to 55 parcel orders an hour with the right box size and void fill, scanning each item before sealing.
 
 Scan before seal shows how you prevent errors.
 
-WeakSafety minded.
+Weak Safety minded.
 
-BetterChecked the forks, horn, brakes and battery before each shift and tagged out 3 trucks that failed.
+Better Checked the forks, horn, brakes and battery before each shift and tagged out 3 trucks that failed.
 
 Name the check. Anyone can say safe.
 
-WeakTeam player.
+Weak Team player.
 
-BetterMoved to loading twice a week when picks ran out, and learned the stretch wrapper to cover breaks.
+Better Moved to loading twice a week when picks ran out, and learned the stretch wrapper to cover breaks.
 
 Cross-training is what "flexible" means here.
 

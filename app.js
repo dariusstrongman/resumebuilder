@@ -818,7 +818,7 @@ function resetGraderBtn() {
     var btn = document.getElementById('graderBtn');
     if (!btn) return;
     btn.disabled = false;
-    btn.innerHTML = '<span class="submit-btn__label">Grade my resume</span><span class="submit-btn__price">FREE</span>';
+    btn.innerHTML = '<span class="submit-btn__label">Grade my resume</span> <span class="submit-btn__price">FREE</span>';
     // The button was disabled (and its panel hidden) while grading: give focus back so keyboard users are not dropped on the page.
     if (btn.offsetParent !== null && (!document.activeElement || document.activeElement === document.body)) btn.focus({ preventScroll: true });
 }

@@ -44,7 +44,8 @@
         var uu = tk && (tk.user || (tk.currentSession && tk.currentSession.user));
         if (uu) localStorage.setItem('atsPlan', JSON.stringify({ uid: uu.id, pro: !!p.pro, proLeft: p.proLeft, packCredits: p.packCredits || 0 }));
       } catch (e) {}
-      // 12-29 (Darius): one label on every page, whatever the plan; the page itself says what an order costs.
+      // One label on every page, whatever the plan (12-29). 01-01: with the price, "$1", but not for Pro and not for somebody with a 10-pack (the bar's own first script does it before the first paint).
+      document.documentElement.toggleAttribute('data-covered', !!(p.pro || p.packCredits > 0));
     }
     document.addEventListener('atshack:plan', function (e) { setCta(e.detail); });
     if (window.__atsPlan) setCta(window.__atsPlan);

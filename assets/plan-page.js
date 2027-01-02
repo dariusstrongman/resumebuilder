@@ -29,8 +29,8 @@
       // no plan or a 10-pack: the two things to buy
       + '<div class="pl-offers" id="buys" hidden><section class="pl-offer pl-offer--pro g-card" id="planCard" aria-labelledby="planCardH"><h2 class="g-h2" id="planCardH">Pro</h2><p class="pl-lead" id="proLead"></p>'
       + '<div class="pl-seg" role="group" aria-label="How you pay"><button type="button" data-plan="pro_monthly" aria-pressed="true">Monthly</button><button type="button" data-plan="pro_yearly" aria-pressed="false">Yearly, save $81</button></div>'
-      + '<p class="pl-usd"><strong id="proUsd">$15</strong><span id="proPer">a month</span></p><button type="button" class="g-btn g-btn--go" id="planCta">Go Pro</button><p class="pl-fine">Cancel any time</p><ul id="proList"></ul></section>'
-      + '<section class="pl-offer g-card" id="packCard" aria-labelledby="packCardH"><h2 class="g-h2" id="packCardH">10-pack</h2><p class="pl-lead" id="packLead"></p><div id="packSell"><p class="buy__price pl-usd"><strong>$5</strong><span>once</span></p></div>'
+      + '<p class="pl-usd"><strong id="proUsd">$15</strong> <span id="proPer">a month</span></p><button type="button" class="g-btn g-btn--go" id="planCta">Go Pro</button><p class="pl-fine">Cancel any time</p><ul id="proList"></ul></section>'
+      + '<section class="pl-offer g-card" id="packCard" aria-labelledby="packCardH"><h2 class="g-h2" id="packCardH">10-pack</h2><p class="pl-lead" id="packLead"></p><div id="packSell"><p class="buy__price pl-usd"><strong>$5</strong> <span>once</span></p></div>'
       + '<button type="button" class="g-btn" id="buyPackBtn" data-pay="covered">Get 10 resumes</button><div class="pl-code" id="codePart"><div class="pl-code__do"><button type="button" class="pl-link" id="packCreditsView" hidden>Show my code</button><button type="button" class="pl-link" id="codeOpen" aria-expanded="false" aria-controls="settingsClaimForm">I have a code</button></div>'
       + '<form id="settingsClaimForm" hidden><label class="visually-hidden" for="claimCode">10-pack code</label><div class="pl-code__row"><input type="text" id="claimCode" class="g-field" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PACK-XXXX-XXXX" aria-describedby="claimMsg"><button type="submit" class="g-btn" id="claimPackBtn">Add</button></div><p class="pl-code__say" id="claimMsg" aria-live="polite">It is in your receipt email. The resumes then belong to this account.</p></form></div>'
       + '<p class="pl-what" id="packDetail">10 tailored resumes, each with a cover letter. They never expire.</p></section></div>'
@@ -260,7 +260,7 @@
                 + '<button type="button" class="pack-list__copy" data-code="' + esc(p.code) + '">Copy code</button>'
                 + '</div>';
         }).join('');
-        modalBody.innerHTML = '<p class="pack-sum"><strong>' + totalCredits + ' of ' + packTotalUses + ' uses remaining</strong><span class="pack-sum__tag">Never expire</span></p>'
+        modalBody.innerHTML = '<p class="pack-sum"><strong>' + totalCredits + ' of ' + packTotalUses + ' uses remaining</strong> <span class="pack-sum__tag">Never expire</span></p>'
             + '<p class="modal__hint">To use a credit, paste a code into the promo field on the tailoring form. Each tailoring uses one credit.</p>'
             + '<div class="pack-list">' + rows + '</div>';
         modalBody.querySelectorAll('.pack-list__copy').forEach(function(b) {

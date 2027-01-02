@@ -122,6 +122,7 @@ def page_words(source):
     """Words a reader sees in <main>. The stamped date line is left out, so restamping it is not a change."""
     from gen_llms import VisibleText  # gen_llms imports this module
     source = re.sub(r'<p class="page-updated">.*?</p>', "", source, flags=re.S)
+    source = re.sub(r"(</\w+>)(?=<\w)", r"\1 ", source)  # a space put between two tags is not a new word (01-01)
     return Counter(re.findall(r"[a-z0-9$%]+", VisibleText(source).plain_text().lower()))
 
 
