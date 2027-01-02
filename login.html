@@ -63,7 +63,9 @@
             <button class="auth-tab" data-mode="signup" role="tab">Create account</button>
         </div>
 
-        <form id="signinForm" class="auth-form" novalidate>
+        <script>/* A press before the scripts below are ready: never let the browser send the form itself (it would put the password in the address bar). Keep the press and do it once they are. */
+        window.ATSEarly={on:function(e,f){if(f.dataset.ready)return;e.preventDefault();if(f.dataset.early)return;f.dataset.early='1';var l=f.querySelector('.submit-btn__label');f.dataset.label=l.textContent;l.textContent='One moment...';setTimeout(function(){if(f.dataset.early)ATSEarly.back(f)},15000)},back:function(f){delete f.dataset.early;f.querySelector('.submit-btn__label').textContent=f.dataset.label},ready:function(f){f.dataset.ready='1';if(f.dataset.early){ATSEarly.back(f);f.requestSubmit()}}};</script>
+        <form id="signinForm" class="auth-form" method="post" onsubmit="ATSEarly.on(event,this)" novalidate>
             <h1 class="auth-h">Welcome back.</h1>
             <p class="auth-sub">Manage your resumes, applications and subscription.</p>
 
@@ -84,7 +86,7 @@
 
         </form>
 
-        <!-- autocomplete off on Name and Email: Brave 159 closes itself when its alias hint joins a saved-name or saved-address list here (brave-browser #63176). Back to name/email once Brave 1.102 is out. --><form id="signupForm" class="auth-form" novalidate hidden>
+        <!-- autocomplete off on Name and Email: Brave 159 closes itself when its alias hint joins a saved-name or saved-address list here (brave-browser #63176). Back to name/email once Brave 1.102 is out. --><form id="signupForm" class="auth-form" method="post" onsubmit="ATSEarly.on(event,this)" novalidate hidden>
             <h1 class="auth-h">Create your account.</h1>
             <p class="auth-sub">Manage your resumes and plan in one place.</p>
 
@@ -216,6 +218,7 @@
         else ATSNeed.say(forgot, 'Reset link sent. Check your email.', { tone: 'ok', stay: true });
     }
     forgot.addEventListener('click', sendLink);
+    [document.getElementById('signinForm'),document.getElementById('signupForm')].forEach(ATSEarly.ready);
 })();
 </script>
 <script src="/assets/menubar.js" defer></script>
