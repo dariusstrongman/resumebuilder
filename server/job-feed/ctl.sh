@@ -20,7 +20,7 @@ secret() { [ -s "$ETC/$1.pass" ] || (umask 077; head -c 32 /dev/urandom | base64
 install_() {
   local from; from=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd); [ "$from" != $HERE/app ] || die "run install from a checkout of the repo"
   room; local new=$HERE/app.new f; rm -rf $new; install -d $new
-  for f in server/job-feed scripts/job_feed supabase/functions/_shared/job-feed supabase/seed/us_places.csv assets/posting-match.js migrations/job_feed.sql; do install -d "$new/$(dirname $f)"; cp -r "$from/$f" "$new/$(dirname $f)/"; done
+  for f in server/job-feed scripts/job_feed supabase/functions/_shared/job-feed supabase/seed/us_places.csv assets/posting-match.js assets/job-care.js migrations/job_feed.sql; do install -d "$new/$(dirname $f)"; cp -r "$from/$f" "$new/$(dirname $f)/"; done
   if [ ! -d $new/server/job-feed/node_modules ]; then docker run --rm --cpus 1 --memory 1g -v $new/server/job-feed:/w -w /w "$NODE_IMAGE" npm ci --omit=dev --ignore-scripts --no-audit --no-fund; fi
   chown -R root:root $new; chmod -R u=rwX,go=rX $new; rm -rf $HERE/app.old; [ ! -d $HERE/app ] || mv $HERE/app $HERE/app.old; mv $new $HERE/app; rm -rf $HERE/app.old
   install -m 755 $HERE/app/server/job-feed/ctl.sh $HERE/ctl.sh; install -d -m 700 $ETC

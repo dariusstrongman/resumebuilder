@@ -193,7 +193,7 @@
       if (deleted.length) {
         s.rows = s.rows.filter(function (r) { return deleted.indexOf(r.id) < 0; });
         s.total = Math.max(0, s.total - deleted.length);
-        emit();
+        emit(); try { window.ATSResumesGone = (window.ATSResumesGone || []).concat(deleted); document.dispatchEvent(new Event('atshack:resumes-gone')); } catch (e) {}      // Autopilot may work with one of them. They wait in the list until assets/flow/apply.js is there and takes them
         try { await s.refresh(); } catch (e) { stale = true; }
       }
       return { error: error, stale: stale, deleted: deleted,

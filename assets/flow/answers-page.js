@@ -167,6 +167,15 @@
       var c = host.querySelector('.an-ready'); if (!c || !ready()) return; var all = S.items(f), left = all.filter(function (i) { return !i.done; }).length, ring = c.querySelector('.an-ring'), b = c.querySelector('.g-btn');
       ring.textContent = all.length - left + '/' + all.length; ring.style.setProperty('--p', (all.length - left) / all.length * 100); ring.setAttribute('aria-label', all.length - left + ' of ' + all.length + ' answers'); c.querySelector('h2').textContent = left ? n(left, 'answer') + ' missing' : 'Everything is filled in'; b.hidden = !left; tell();
     }
+    // Start date, pay, address and work permit get old. After a time our server asks for them here, once, and never in the middle of an application. One tap for all that is as it was
+    var KINDS = { start: ['When you can start', ['start']], pay: ['The pay you want', ['pay']], address: ['Where you live', ['address']], permit: ['Your work permit', ['workUS', 'sponsor', 'status']] };
+    function stillRight() {
+      var list = (now.still || []).filter(function (x) { return KINDS[x.id]; }); if (!list.length || !ready()) return null;
+      var c = el('div', 'st-card g-card an-still'), dl = el('dl', 'ap__sent');
+      list.forEach(function (x) { var k = KINDS[x.id], v = k[1].map(function (r) { return value(r) ? (k[1].length > 1 ? LABEL[r] + ': ' : '') + value(r) : ''; }).filter(Boolean).join(', '); dl.append(add(el('div'), el('dt', '', k[0]), el('dd', '', v || 'Not answered yet'))); });
+      return add(c, el('h2', 'g-h2', 'Still right?'), el('p', '', 'You told us this a while ago, and companies get it from us.'), dl, add(el('div', 'gone__do'), button('g-btn g-btn--main', 'Yes, all still right', async function (b) { b.disabled = true; try { var a = await o.calls.still(list.map(function (x) { return x.id; })); if (!a.ok) throw 0; now.still = []; paint(); o.say('Thanks. We keep using these answers.'); } catch (e) { b.disabled = false; o.say('That was not saved. Check your connection and try again.', null, true); } }),
+        button('g-btn', 'Change something', function () { var r = find(KINDS[list[0].id][1][0]); if (!r) return; if (!r.querySelector('.an-edit')) toggle(r, true); r.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); })));
+    }
     function paint() {
       var out = [], card = el('div', 'an-ready g-card'), ring = el('div', 'an-ring'), y = root.scrollY, was = openKey; ring.setAttribute('role', 'img');
       if (!ready()) {
@@ -177,7 +186,7 @@
         GROUPS.forEach(function (g) {
           var rows = g[1].filter(function (k) { if (k === 'yes') return !!now.yesWords; if (k === 'work') return got.jobs.length > 0; if (S.SHORT[k] === undefined && !D.SETUP.some(function (q) { return q.id === k; })) return true; if (asks.indexOf(k) < 0) return false; if (done(k) === null && !value(k)) { rare.push(k); return false; } return true; });
           if (rows.length) out.push(rows.reduce(function (c, k) { c.append(row(k, LABEL[k])); return c; }, add(el('div', 'an-grp g-card'), el('h2', 'g-h2', g[0]))));
-        });
+        }); var old_ = stillRight(); if (old_) out.splice(1, 0, old_);
         if (rare.length) { var box = el('div', 'an-grp an-more g-card'), inside = el('div'), b = button('', 'Asked less often (' + rare.length + ')', function () { var on = inside.hidden; glides(box, function () { inside.hidden = !on; }); b.setAttribute('aria-expanded', String(on)); }); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'); inside.hidden = rare.indexOf(was) < 0; b.setAttribute('aria-expanded', String(!inside.hidden)); rare.forEach(function (k) { inside.append(row(k, LABEL[k])); }); out.push(add(box, b, inside)); }
       }
       if (now.kept.length) out.push(now.kept.reduce(function (c, k, i) { c.append(row('kept' + i, k.ask, k)); return c; }, add(el('div', 'an-grp g-card'), el('h2', 'g-h2', 'Answers you gave before'))));

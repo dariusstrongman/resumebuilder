@@ -35,9 +35,9 @@
     <script>
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
-      'apply-calls.js': '1231dash', 'apply.js': '1231dash', 'better-wording.js': '0101ai', 'answers-page.js': '0101s', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
+      'job-care.js': '0101care', 'apply-calls.js': '0101mem', 'apply.js': '1231dash', 'better-wording.js': '0101ai', 'answers-page.js': '0101mem', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
       'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '0101sort', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '1231rest', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231rest', 'settings-page.js': '1231rest', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'plan-page.js': '1231rest', 'email-switch.js': '0101mail', 'settings-page.js': '0101mail', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '1231dash', 'reply-address.css': '1231dash', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -63,7 +63,7 @@
       };
     })();
     window.ATS_FLOW_FILES = { 'apply-known.js': 1, 'answers-page.js': 1, 'apply.js': 1, 'apply.css': 1, 'apply-plan.js': 1, 'apply-plan.css': 1, 'apply-calls.js': 1, 'apply-setup.js': 1, 'apply-setup.css': 1, 'jobs-page.js': 1, 'app-panel.js': 1, 'app-panel.css': 1, 'apps-board.js': 1, 'apps-board.css': 1, 'account.css': 1, 'jump.js': 1, 'read-link.js': 1, 'dash-view.js': 1 };      // this page's own copies, in assets/flow/. Everything else is the file of today's page
-    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101li' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
+    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0101mem3' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
@@ -479,11 +479,11 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
 <script src="/assets/file-names.js?v=20261230pdf"></script><script src="/assets/file-reader.js?v=1231read"></script><script src="/assets/paper.js?v=1231read"></script><script src="/assets/fail.js?v=1231read"></script>
-<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=0101free"></script>
+<script src="/assets/resume-pictures.js?v=1231pic2"></script><script src="/assets/saved-resumes.js?v=0101mem"></script>
 <script src="/assets/flow/jobs.js?v=0101li"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/flow/apps-board.js?v=0101tr"></script>
-<script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0101free"></script>
+<script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0101mail"></script>
 <script src="/assets/flow/read-link.js?v=0101gp"></script>
 <script src="/assets/flow/add-job.js?v=0101li"></script>
 <script src="/assets/flow/jobs-page.js?v=0101tr"></script>
@@ -510,7 +510,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         return;
     }
     if (!user) {
-        window.location.href = '/login.html' + (wantsApi || wantsCancel ? '?next=' + encodeURIComponent('/account.html?view=' + (wantsApi ? 'api' : 'cancel')) : '');
+        // a link in one of our emails keeps its place through the sign-in: a part of this page (#jobs, #answers) and ?to=, never anything else that stands in the address
+        var spot = /^#(?:jobs|answers|settings|autopilot|resumes)$/.test(window.location.hash) ? '/account.html' + (viewParams.get('to') === 'emails' ? '?to=emails' : '') + window.location.hash : '';
+        var back = wantsApi || wantsCancel ? '/account.html?view=' + (wantsApi ? 'api' : 'cancel') : spot;
+        window.location.href = '/login.html' + (back ? '?next=' + encodeURIComponent(back) : '');
         return;
     }
     var apiPaid = wantsApi && viewParams.get('paid') === '1';
@@ -992,7 +995,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         await jobStore.reload().catch(function() {}); var j = jobStore.get(x.job); if (j && x.again && j.resumeId && j.resumeId !== x.from && store.find(j.resumeId) && (!x.letter || letters[j.resumeId])) { stepOf(x.job, 'saved'); return j.resumeId; }      // a reload or a lost answer in between: it is made already
         var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.posting);
         var inPro = isPro && proLeft > 0, pack = !inPro && packsR.packs.filter(function(p) { return p.uses_remaining > 0; })[0];      // Pro first, then the pack they bought. It never opens a checkout
-        var body = flow.buildTailorBody({ resume: text.slice(0, 50000), job: x.posting, cover: !!x.letter, pages: '1', email: user.email, promo: pack ? pack.code : undefined }); Object.assign(body, { user_id: user.id, job_id: x.job, access_token: await packToken() });
+        var body = flow.buildTailorBody({ resume: text.slice(0, 50000), job: x.posting, cover: !!x.letter, pages: '1', email: user.email, promo: pack ? pack.code : undefined }); Object.assign(body, { user_id: user.id, job_id: x.job, access_token: await packToken() }); if (!x.byHand) body.no_email = true;      // made by Apply or Autopilot: it stands on the job's card and sends no email (the server keeps the email when it could not be saved). byHand: "Write it" in a job's panel, for a form we can't fill in. They send it themselves, so it also comes by email
         window.WEBHOOK_URL = WEBHOOK; window.isProUnderCap = function() { return inPro; }; if (!inPro && !pack) throw new Error('none left');
         stepOf(x.job, 'tailor'); var r = await flow.requestTailoring(body); if (!r || !r.resume_text) throw new Error(r && r.payment_url ? 'none left' : 'tailor');
         if (pack) { pack.uses_remaining--; totalCredits = Math.max(0, totalCredits - 1); } else proLeft = Math.max(0, proLeft - 1); document.dispatchEvent(new CustomEvent('atshack:made'));
@@ -1071,7 +1074,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one' }; },
             fills: function(j) { return !!applying && applying.takes(j.url); }, waits: function() { return applySoon; }, read: function(url) { return window.ATSReadLink && ATSReadLink.read ? ATSReadLink.read(url) : null; },
             look: function(url) { asked_ = asked_ || {}; return asked_[url] = asked_[url] || applyCalls.look(url); },
-            write: tailorQuietly, buy: buyForJob, writing: function(id) { var v = readPaid(); return v && v.job === id && v.session ? { letter: v.letter } : null; }, no: function(id) { return paidNo[id] || ''; },
+            write: function(x) { return tailorQuietly(Object.assign({}, x, { byHand: true })); }, buy: buyForJob, writing: function(id) { var v = readPaid(); return v && v.job === id && v.session ? { letter: v.letter } : null; }, no: function(id) { return paidNo[id] || ''; },
             apply: function(x) { return applying.press(packOf(x)); }, go: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: '', pay: '', url: j.url, posting: j.posting, decide: true }); }      // go: pressed before anything was chosen, apply.js asks decide() on the way
         },
         applyOn: applyOn, noFit: function() { return jobFeed && jobFeed.none ? jobFeed.none() : null; }, spent: function() { return applying && applying.spent ? applying.spent() : ''; },
@@ -1096,8 +1099,8 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     if (applyOn) (async function() {
         function part(tag, at) { return new Promise(function(yes, no) { var x = document.createElement(tag); if (tag === 'link') { x.rel = 'stylesheet'; x.href = at; } else x.src = at; x.onload = yes; x.onerror = no; document.head.append(x); }); }
         try {
-            await when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true);      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
-            await part('script', ATSFile('apply-known.js')); await Promise.all([part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('answers-page.js')), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
+            await Promise.race([when(['feed', 'jobs', 'job', 'autopilot', 'settings'], true), new Promise(function(yes) { document.addEventListener('atshack:resumes-gone', yes, { once: true }); })]);      // a deleted resume may be the one Autopilot works with, so that is told from the Resumes tab too.      // Settings leads into both ("Change my search"): late code would redraw over its form. true: also with data saver on, or nobody hears that a job needs them
+            await part('script', ATSFile('apply-known.js')); await Promise.all([part('script', ATSFile('job-care.js')), part('script', ATSFile('apply-calls.js')), part('script', ATSFile('apply.js')), part('script', ATSFile('answers-page.js')), part('link', ATSFile('apply.css')), document.querySelector('link[rel="stylesheet"][href*="job-feed.css"]') ? null : part('link', ATSFile('job-feed.css'))]);
             var calls = applyCalls = ATSApplyCalls.make({ base: window.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } });
             var on = await calls.status(); if (!on || !on.on || on.autopilot !== true) autoTab(false); if (!on || !on.on) return jobsPage.live(null);
             // The one-time setup (assets/apply-setup.js), fetched at the first press on Apply only. If it can't load, Apply goes on without it.

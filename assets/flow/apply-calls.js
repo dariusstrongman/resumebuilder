@@ -35,6 +35,7 @@
       unconsent: function (id) { return call('DELETE', id ? one(id, 'consent') : 'consent'); },
       consentAll: function (said) { return call('PUT', 'consent', said); },
       again: function (id) { return call('POST', one(id, 'again'), {}); },
+      told: function (id, sent) { return call('POST', one(id, 'told'), { sent: sent === true }); },      // one that nobody could tell: it went through, or send it again
       later: function (id) { return call('POST', one(id, 'later')); },
       remove: async function (id) { var a = await call('DELETE', one(id)); if (!a || a.ok !== true) throw new Error(a && a.reason === 'closing' ? 'closing' : 'server'); return a; },
       resume: async function (id) { var file = await call('GET', one(id, 'resume')), text = '', b; if (!(file instanceof Blob)) throw new Error('no file'); if (!/pdf/.test(file.type)) return { file: file }; b = new Uint8Array(await file.arrayBuffer()); for (var i = 0; i < b.length; i += 8192) text += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return { pdf: root.btoa(text) }; },      // the resume and the letter as our server will send them
@@ -45,6 +46,8 @@
       effort: function (id, spent) { return call('POST', one(id, 'effort'), spent); },
       me: function () { return call('GET', 'me'); },
       saveMe: function (me) { return call('PUT', 'me', { me: me }); },
+      still: function (ids) { return call('POST', 'me/still', { ids: ids }); },      // "Still right?": yes, as it was
+      choices: function (x) { return call('PUT', 'choices', x); },      // { first: show me each one before it goes, mails: the two emails about their applications, on or off }, for every device of theirs
       dropMe: function () { return sure(call('DELETE', 'me')); },
       stop: function () { return call('POST', 'stop'); },
       answers: function () { return call('GET', 'answers'); },
@@ -54,7 +57,7 @@
         first: function (out) { return call('POST', 'autopilot/first', { out: out }, 60000); }, start: function (x) { return call('POST', 'autopilot/start', x); }, pause: function () { return call('POST', 'autopilot/pause'); },
         yes: function (ids) { return call('POST', 'autopilot/yes', { ids: ids }); }, no: function (ids) { return call('POST', 'autopilot/no', { ids: ids }); },
         one: function (id) { return call('GET', yours(id)); }, open: function (id) { return call('POST', yours(id, 'open')); }, done: function (id, said) { return call('POST', yours(id, 'done'), said, 60000); }, mine: function (id) { return call('POST', yours(id, 'sent')); }, drop: function (id) { return call('DELETE', yours(id)); },
-        resume: function () { return call('POST', 'autopilot/resume'); }, withdraw: function () { return call('POST', 'autopilot/withdraw'); }, log: function (before) { return call('GET', 'autopilot/log' + (before ? '?before=' + encodeURIComponent(before) : '')); }
+        resume: function () { return call('POST', 'autopilot/resume'); }, resumeGone: function (id) { return call('POST', 'autopilot/resume-gone', { id: id }); }, withdraw: function () { return call('POST', 'autopilot/withdraw'); }, log: function (before) { return call('GET', 'autopilot/log' + (before ? '?before=' + encodeURIComponent(before) : '')); }
       },
       replies: function () { return call('GET', 'replies'); },
       // the person's address for applications (apply-runner/MAIL-CALLS.md). Only assets/reply-mail.js uses these, and only when status() says mail: true

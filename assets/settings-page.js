@@ -13,7 +13,7 @@
     var view = document.getElementById('settingsView'), old, body; if (!view || view.querySelector('.st')) return; old = document.getElementById('apiBody'); body = old ? old.innerHTML : '';
     view.innerHTML = '<header class="page-h g-head"><h1>Settings</h1><p>Changes save by themselves.</p></header><div class="st"><nav class="st-nav g-card" id="setMenu" aria-label="Parts of Settings">'
       + Object.keys(PARTS).map(function(k) { return '<a href="#' + k + '" data-to="' + k + '"' + (k === 'answers' ? ' id="toAnswers" hidden' : '') + '>' + PARTS[k] + '</a>'; }).join('') + '</nav><div>'
-      + '<section class="st-part" data-part="answers" id="setAnswers" aria-label="My answers" hidden><div id="replyHost" hidden></div><div id="answersHost"><div class="an-wait g-card">Loading your answers.</div></div></section>'
+      + '<section class="st-part" data-part="answers" id="setAnswers" aria-label="My answers" hidden><div id="replyHost" hidden></div><div id="answersHost"><div class="an-wait g-card">Loading your answers.</div></div><div id="mailsHost"></div></section>'
       + '<section class="st-part" data-part="search" aria-label="Job search" hidden><div class="st-card st-search g-card" id="setJobs" hidden><h2 class="g-h2">Your job search</h2><p id="setFeedWhat">Your Jobs tab uses this.</p><div id="setFeed"><div class="st-rows" id="setRows" hidden></div><p id="setFeedSay" role="status">Loading your search.</p></div><button type="button" class="g-btn g-btn--main" id="setFeedGo">Change search</button></div>'
       + '<div class="st-card g-card" id="setRole"><h2 class="g-h2">Job you want</h2><div class="st-ln st-ln--in"><label for="settingsRoleInput" class="visually-hidden">Job you want</label><input type="text" id="settingsRoleInput" class="g-field" maxlength="80" autocomplete="off" placeholder="Senior Backend Engineer" aria-describedby="settingsRoleHint"></div><div class="st-say"><span class="saved g-say" id="settingsRoleSaved" role="status"></span><p id="settingsRoleHint">We start your job searches with it.</p></div></div></section>'
       + '<section class="st-part" data-part="settings" aria-label="Account" hidden><div class="st-card g-card"><h2 class="g-h2">You</h2><div class="st-ln"><div class="st-who"><span class="profile-avatar" id="settingsAvatar" aria-hidden="true">?</span><div><b>Picture</b><p>Only you see it</p></div></div><button type="button" class="g-btn" id="settingsAvatarBtn">Change</button></div>'
@@ -268,7 +268,7 @@
         var marks = user.app_metadata || {}, feedOn = !!window.ATS_JOB_FEED && marks.job_feed === true, applyOn = !!window.ATS_APPLY && marks.apply === true;
         document.getElementById('setJobs').hidden = !feedOn; document.getElementById('setApply').hidden = document.getElementById('toAnswers').hidden = !applyOn; has.answers = applyOn; if (root.ATSDashTabs && ATSDashTabs.name() === 'settings') openPart();
         if (document.documentElement.hasAttribute('data-auto')) document.getElementById('setFeedWhat').textContent = 'Your Jobs tab uses this. Autopilot has its own rules.';
-        if (applyOn) waitForAnswers();
+        if (applyOn) { waitForAnswers(); emailSwitch(sb, user); }
         var extra = [feedOn && 'job search', applyOn && 'answers for applications'].filter(Boolean).join(' and ');
         // Delete my account: what goes, then the email. People do it by hand, so nothing here deletes anything.
         var open = document.getElementById('goneOpen'), part = document.getElementById('gonePart');
@@ -302,6 +302,17 @@
             done.append(again);
         }
     })();
+  }
+  // the switch for our two application emails (assets/email-switch.js), under My answers, whatever their plan is
+  function emailSwitch(sb, user) {
+    function file(name) { return new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile(name); x.onload = yes; x.onerror = function() { x.remove(); no(new Error(name)); }; document.head.append(x); }); }
+    function look() {
+      var host = document.getElementById('mailsHost'); if (part() !== 'answers' || ATSDashTabs.name() !== 'settings' || host.dataset.on) return;
+      Promise.all([root.ATSApplyCalls || file('apply-calls.js'), root.ATSEmailSwitch || file('email-switch.js')]).then(function() {
+        ATSEmailSwitch.open({ host: host, calls: ATSApplyCalls.make({ base: root.ATS_APPLY, who: user.id, token: async function() { var s = await sb.auth.getSession(); return s.data && s.data.session && s.data.session.access_token || ''; } }) });
+      }).catch(function() {});      // the next visit to this part tries again
+    }
+    root.addEventListener('hashchange', look); document.addEventListener('atshack:up', look);
   }
   // My answers come with the apply files (account.html). Someone without Pro has none there, and a server that does not answer is said, never waited for in silence.
   function waitForAnswers() {
