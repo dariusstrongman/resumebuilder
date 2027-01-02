@@ -74,8 +74,9 @@ def main():
                     if at == 3: bad += 1; print("NO BAR", *r[:3])
                     continue
                 d = {k: v for k, v in off(want, r[at]).items() if not (r[0] == '/success.html' and k.startswith('link '))}
+                if r[1] == 'pro' and 'tailor words' in d and r[at]['tailor words'] == want['tailor words'].replace(' \u00b7 $1', ''): d.pop('tailor words')   # 01-01: no price for who has Pro or a 10-pack, as soon as the bar knows. Their very first page in a new browser learns it after the first frame; nothing moves
                 if d: bad += 1; print("OFF", width, name, r[0], r[1], str({k: v for k, v in list(d.items())[:4]})[:420])
-                elif at == 3 and r[4] and off(r[3], r[4]): bad += 1; print("MOVES AFTER THE FIRST FRAME", width, r[0], r[1], str(off(r[3], r[4]))[:300])
+                elif at == 3 and r[4] and {k: v for k, v in off(r[3], r[4]).items() if not (k == 'tailor words' and r[1] == 'pro' and r[4][k].replace(' \u00b7 $1', '') == r[3][k])}: bad += 1; print("MOVES AFTER THE FIRST FRAME", width, r[0], r[1], str(off(r[3], r[4]))[:300])
                 gone = [k for k in ("logo", "tailor", "menu", "account") if isinstance(r[at].get(k), list) and (r[at][k][0] < 0 or r[at][k][0] + r[at][k][2] > width)]   # signed in on a phone, "Account" pushed the menu button off the page (12-29)
                 if gone or (width <= 1100 and "menu" not in r[at] and r[0] != "/success.html"): bad += 1; print("OUT OF REACH", width, name, r[0], r[1], gone or "no menu button")
                 if r[at].get("wide"): bad += 1; print("SIDE SCROLL", width, r[0], r[1])

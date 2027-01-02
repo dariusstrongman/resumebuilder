@@ -20,7 +20,7 @@
     box.setAttribute('aria-labelledby', 'dealTitle');
     box.innerHTML = '<div><h2 id="dealTitle">That’s 1 job. Do your next 9 for $0.44 each.</h2>'
       + '<p class="offer__lead">' + (offer.letter ? 'We also write the matching letter for this job. ' : '') + 'One code for 9 more resumes. It never expires.</p>' + spots(1) + '</div>'
-      + '<div class="offer__buy"><p class="offer__price"><b>$4</b><span><strong>9 more resumes</strong>letters included</span></p>'
+      + '<div class="offer__buy"><p class="offer__price"><b>$4</b> <span><strong>9 more resumes</strong>letters included</span></p>'
       + '<button type="button" class="offer__btn" data-pay>Get 9 more for $4</button>'
       + '<p class="offer__err" role="alert" hidden></p><p class="offer__end">Ends ' + when(offer.until) + '. After that a 10-pack is $5.</p>'
       + '<p class="offer__pay">Pay once. Nothing renews. Free fix or refund if it breaks.</p></div>';
@@ -43,7 +43,7 @@
     box.className = 'offer'; box.dataset.sell = 'third'; box.setAttribute('aria-labelledby', 'thirdTitle');
     box.innerHTML = '<div><h2 id="thirdTitle">You’ve bought ' + Number(offer.bought) + ' this week.</h2>'
       + '<p class="offer__lead">Pro is 50 tailored resumes a month, letters included, plus every job email.</p></div>'
-      + '<div class="offer__buy"><p class="offer__price"><b>$15</b><span><strong>a month</strong>$0.30 each</span></p>'
+      + '<div class="offer__buy"><p class="offer__price"><b>$15</b> <span><strong>a month</strong>$0.30 each</span></p>'
       + '<button type="button" class="offer__btn" data-pay>Get Pro for $15 a month</button>'
       + '<button type="button" class="offer__btn offer__btn--line" data-pay>Or 10 resumes, $5 once</button>'
       + '<p class="offer__err" role="alert" hidden></p><p class="offer__pay">Pro renews each month. Cancel anytime. The 10-pack never renews.</p></div>';

@@ -37,7 +37,7 @@
     window.ATS_V = {
       'job-care.js': '0101care', 'apply-calls.js': '0101mem', 'apply.js': '1231dash', 'better-wording.js': '0101ai', 'answers-page.js': '0101mem', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
       'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '0102two', 'job-feed.css': '0102two', 'skills-said.js': '0102two', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0102tn', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
-      'plan-page.js': '1231rest', 'email-switch.js': '0101mail', 'settings-page.js': '0102tn', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '0102en', 'reply-address.css': '0102tn', 'reply-mail.js': '0102tn', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
+      'plan-page.js': '0102small', 'email-switch.js': '0101mail', 'settings-page.js': '0102tn', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '0102small', 'reply-address.css': '0102tn', 'reply-mail.js': '0102tn', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
      *   ATSGlide.height(node, change)    runs change() and lets node glide from the height it had to the one it has now. Gives back what change() gives back. Pressed again on the way: it goes on from where it stands.
@@ -274,7 +274,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 </section>
                 <section class="pick g-card" id="pickPart" aria-labelledby="pickH" hidden>
                     <h2 class="g-h2" id="pickH"><label for="pickN">How many resumes will you tailor this month?</label></h2>
-                    <div class="pick__row"><div class="pick__set"><output id="pickOut" for="pickN">10</output><div class="pick__line"><input type="range" id="pickN" min="1" max="50" step="1" value="10"><div class="pick__marks" aria-hidden="true"><span style="--at:0">1</span><span style="--at:.1837">10</span><span style="--at:1">50</span></div></div></div><p class="pick__say" id="pickSay" aria-live="polite"></p></div>
+                    <div class="pick__row"><div class="pick__set"><output id="pickOut" for="pickN">10</output><div class="pick__line"><input type="range" id="pickN" min="1" max="50" step="1" value="10"><div class="pick__marks" aria-hidden="true"><span style="--at:0">1</span> <span style="--at:.1837">10</span> <span style="--at:1">50</span></div></div></div><p class="pick__say" id="pickSay" aria-live="polite"></p></div>
                 </section>
                 <div class="buys" id="buys">
                     <section class="incl g-card" id="inclCard" aria-labelledby="inclH" hidden>
@@ -298,7 +298,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                     </section>
                     <section class="buy g-card" id="packCard" aria-labelledby="packCardH">
                         <div class="buy__top"><h2 class="g-h2" id="packCardH">10-pack</h2><span class="buy__tag" id="packBest" hidden>Costs least</span></div>
-                        <p class="buy__price" id="packHave" hidden><strong id="packCredits">0</strong><span id="packOf">of <span id="packTotal">10</span> credits left</span></p>
+                        <p class="buy__price" id="packHave" hidden><strong id="packCredits">0</strong> <span id="packOf">of <span id="packTotal">10</span> credits left</span></p>
                         <div id="packSell">
                             <p class="buy__price"><strong>$5</strong>once, 50¢ a resume</p>
                             <ul class="buy__list"><li>10 tailored resumes, with a cover letter for each</li><li>PDF and Word, sent to your email</li><li>Credits never expire, and you can share the code</li></ul>
@@ -403,7 +403,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                     <input type="radio" name="planChoice" value="pro_yearly">
                     <span class="plan-opt__radio" aria-hidden="true"></span>
                     <span class="plan-opt__body">
-                        <span class="plan-opt__top"><span class="plan-opt__label">Annual</span><span class="plan-picker__badge">Save 45%</span></span>
+                        <span class="plan-opt__top"><span class="plan-opt__label">Annual</span> <span class="plan-picker__badge">Save 45%</span></span>
                         <span class="plan-opt__price">$99<small> billed annually</small></span>
                         <span class="plan-opt__sub">$8.25/month&nbsp;&middot; 10-day money-back guarantee</span>
                     </span>
@@ -474,7 +474,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<footer class="dash-foot is-away"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack&nbsp;&middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a><a href="/pricing.html">Pricing</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer><script>/* the foot comes when the page above it has its size: never seen moving on a load or a change of tab */(function(){var f=document.querySelector('.dash-foot'),t=0,tall=0,same=0,n=0;function busy(){return document.querySelector('.account-dashboard.is-loading')||n++<60&&[].some.call(document.querySelectorAll('.acc-body [aria-busy="true"],.acc-body .resumes-wait,.acc-body .is-wait'),function(x){return x.getClientRects().length;});}function look(){var h=document.body.offsetHeight;same=h===tall&&!busy()?same+1:0;tall=h;if(same<3)return void(t=setTimeout(look,110));n=0;f.classList.remove('is-away');}function away(){clearTimeout(t);same=n=0;f.classList.add('is-away');t=setTimeout(look,110);}/* another tab whose page is already there: the foot stays, and only its place is looked at again */document.addEventListener('atshack:tab',function(){if(f.classList.contains('is-away'))return away();setTimeout(function(){n=0;if(busy())away();});});away();})();</script>
+<footer class="dash-foot is-away"><div class="dash-wrap dash-foot__in"><span>&copy; ATSHack&nbsp;&middot; Dallas, Texas</span><nav aria-label="Footer"><a href="/help.html">Help</a> <a href="/pricing.html">Pricing</a> <a href="/privacy.html">Privacy</a> <a href="/terms.html">Terms</a> <a href="mailto:contact@atshack.com">contact@atshack.com</a></nav></div></footer><script>/* the foot comes when the page above it has its size: never seen moving on a load or a change of tab */(function(){var f=document.querySelector('.dash-foot'),t=0,tall=0,same=0,n=0;function busy(){return document.querySelector('.account-dashboard.is-loading')||n++<60&&[].some.call(document.querySelectorAll('.acc-body [aria-busy="true"],.acc-body .resumes-wait,.acc-body .is-wait'),function(x){return x.getClientRects().length;});}function look(){var h=document.body.offsetHeight;same=h===tall&&!busy()?same+1:0;tall=h;if(same<3)return void(t=setTimeout(look,110));n=0;f.classList.remove('is-away');}function away(){clearTimeout(t);same=n=0;f.classList.add('is-away');t=setTimeout(look,110);}/* another tab whose page is already there: the foot stays, and only its place is looked at again */document.addEventListener('atshack:tab',function(){if(f.classList.contains('is-away'))return away();setTimeout(function(){n=0;if(busy())away();});});away();})();</script>
 <script src="/assets/dates.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/friendly-error.js?v=20261230zz5"></script><script src="/assets/other-devices.js?v=20261231a"></script>
@@ -483,7 +483,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/flow/jobs.js?v=0102tn"></script>
 <script src="/assets/tile.js?v=1231dash"></script>
 <script src="/assets/flow/apps-board.js?v=0102tn"></script>
-<script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0102tn"></script>
+<script src="/assets/plan-page.js?v=0102small"></script><script src="/assets/settings-page.js?v=0102tn"></script>
 <script src="/assets/flow/read-link.js?v=0102tn"></script>
 <script src="/assets/flow/add-job.js?v=0102tn"></script>
 <script src="/assets/flow/jobs-page.js?v=0102two"></script>
@@ -1295,5 +1295,5 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 
 })();
 </script>
-<script src="/assets/account-menu.js?v=0101in" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
+<script src="/assets/account-menu.js?v=0102small" defer></script><script src="/assets/resting.js?v=20261230a" defer></script></body>
 </html>

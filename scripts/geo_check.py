@@ -36,7 +36,7 @@ KEY_PAGES = ("ats.html", "workday-ats.html", "greenhouse-ats.html", "lever-ats.h
              "best-jobscan-alternatives.html", "tailor-resume-to-job-description.html", "ats-resume-checker-no-sign-up.html",
              "resume-grader.html", "blog/how-ats-systems-work.html", "blog/ai-skills-on-resume.html", "vs-jobscan.html")
 LLMS_FACTS = ("One resume: $1", "$0.50 more", "$5 for 10 resumes", "$15/month or $99/year", "10-day money-back",
-              "non-refundable once delivered", "7 days", "https://api.atshack.com/v1/openapi.json", "not a match score")
+              "No refund for a change of mind once", "7 days", "https://api.atshack.com/v1/openapi.json", "not a match score")
 BANNED = (
     (r"match score against any posting", "the free grader never sees a posting"),
     (r"paste your resume and the job posting\. get your ats match score", "the free grader never sees a posting"),
