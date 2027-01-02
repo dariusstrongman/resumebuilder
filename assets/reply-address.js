@@ -161,7 +161,7 @@
       if (t.id === 'rpCode') { t.value = t.value.replace(/\D/g, '').slice(0, 6); host.querySelector('[data-ml=confirm]').disabled = t.value.length < 6; } if (t.id === 'rpYes') { yes = t.checked; if (yes) { err = ''; host.querySelector('#rpBad').hidden = true; } }
     };
     host.onkeydown = function (e) {
-      if (e.key === 'Enter' && e.target.id === 'rpCode') { e.preventDefault(); host.querySelector('[data-ml=confirm]').click(); } if (e.key === 'Enter' && e.target.id === 'rpTo') { e.preventDefault(); host.querySelector('[data-ml=sendto]').click(); } if (e.key === 'Enter' && e.target.id === 'rpGmail') { e.preventDefault(); host.querySelector('[data-ml=go]').click(); }
+      if (e.key === 'Enter' && e.target.id === 'rpCode') { e.preventDefault(); host.querySelector('[data-ml=confirm]').click(); } if (e.key === 'Enter' && e.target.id === 'rpTo') { e.preventDefault(); host.querySelector('[data-ml=sendto]').click(); } if (e.key === 'Enter' && e.target.id === 'rpGmail') { e.preventDefault(); host.querySelector('[data-ml=go], [data-ml=tgo]').click(); }
       if (/^Arrow/.test(e.key) && e.target.getAttribute('role') === 'radio') { e.preventDefault(); pick = pick === 'own' ? 'gmail' : 'own'; err = ''; put('[data-ml=' + pick + ']'); }
     };
     if (o.mails) Promise.resolve(o.mails()).then(function (m) { known = m; if (at === 't0') { var h_ = host.querySelector('#rpHint'); if (h_) h_.innerHTML = hint(); } else if (at === 't4' || at === 'ton') put(); }, function () {});
