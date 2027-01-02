@@ -36,7 +36,7 @@
     // The one list of versions for files that come after the first paint. The early part below and every loader take the address from here, so a file is never fetched in two versions.
     window.ATS_V = {
       'job-care.js': '0101care', 'apply-calls.js': '0101mem', 'apply.js': '1231dash', 'better-wording.js': '0101ai', 'answers-page.js': '0101mem', 'apply.css': '1231dash', 'apply-setup.js': '1231dash', 'apply-setup.css': '1231dash', '/extension/src-apply/apply/questions-data.js': '1231dash', '/extension/src-apply/apply/person.js': '1231dash',
-      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '1231stay', 'job-feed.css': '0101sort', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0102tn', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
+      'job-search.js': '1231live', 'job-search.css': '1231dash', 'job-feed.js': '0102two', 'job-feed.css': '0102two', 'skills-said.js': '0102two', 'autopilot-early.js': '1231dash', 'autopilot-page.js': '0102tn', 'autopilot-page.css': '1231dash', 'account-api.js': '1231rest', 'sell-facts.js': '20261230b',
       'plan-page.js': '1231rest', 'email-switch.js': '0101mail', 'settings-page.js': '0102tn', 'jump.js': '1231dash', 'jump.css': '1231dash', 'reply-address.js': '0102en', 'reply-address.css': '0102tn', 'reply-mail.js': '0102tn', 'good-news.js': '1231dash', 'app-panel.js': '1231dash', 'app-panel.css': '1231dash', 'job-page.css': '1231dash'      // the first two are also named in the script tags below: change both. The others are not loaded by anything yet
     };      // not in the list: the files of assets/jobs-page.js, all with one version
     /* The one way a part of the dashboard changes its height (12-31, lane 1). The class .g-glides and the two numbers are in assets/glide.css.
@@ -63,7 +63,7 @@
       };
     })();
     window.ATS_FLOW_FILES = { 'apply-known.js': 1, 'answers-page.js': 1, 'apply.js': 1, 'apply.css': 1, 'apply-plan.js': 1, 'apply-plan.css': 1, 'apply-calls.js': 1, 'apply-setup.js': 1, 'apply-setup.css': 1, 'jobs-page.js': 1, 'app-panel.js': 1, 'app-panel.css': 1, 'apps-board.js': 1, 'apps-board.css': 1, 'account.css': 1, 'jump.js': 1, 'read-link.js': 1, 'dash-view.js': 1 };      // this page's own copies, in assets/flow/. Everything else is the file of today's page
-    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0102tn' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
+    window.ATSFile = function (n) { return ATS_FLOW_FILES[n] ? '/assets/flow/' + n + '?v=0102two' : (n.charAt(0) === '/' ? n : '/assets/' + n) + '?v=' + (ATS_V[n] || '20261230pdf'); };
     // Before first paint: the tab from the address, and the shape of this account's page last time, so the outline has the same size.
     (function () {
       var d = document.documentElement, h = location.hash.slice(1), api = h === 'api' || new URLSearchParams(location.search).get('view') === 'api';
@@ -486,7 +486,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
 <script src="/assets/plan-page.js?v=0101free"></script><script src="/assets/settings-page.js?v=0102tn"></script>
 <script src="/assets/flow/read-link.js?v=0102tn"></script>
 <script src="/assets/flow/add-job.js?v=0102tn"></script>
-<script src="/assets/flow/jobs-page.js?v=0102tn"></script>
+<script src="/assets/flow/jobs-page.js?v=0102two"></script>
 <script src="/assets/handoff-store.js?v=1231clean"></script><script src="/assets/flow/dash-view.js?v=0102tn"></script>
 <script src="/auth-config.js"></script><script>if (!window.ATSFlow()) { try { sessionStorage.setItem('atsFlowNo', '1'); } catch (e) {} window.location.replace('/account.html' + window.location.search + window.location.hash); }</script><script src="/assets/member-fetch.js?v=20261230t"></script>
 <script>
@@ -895,6 +895,14 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var ORDERS = 'atsJobOrders', ORDER_DAYS = 14;
     function readOrders() { try { var v = JSON.parse(localStorage.getItem(ORDERS) || 'null'); return v && v.user === user.id && Array.isArray(v.list) ? v.list.filter(function(x) { return Date.now() - x.at < ORDER_DAYS * 86400000; }) : []; } catch (e) { return []; } }
     function writeOrders(list) { try { if (list.length) localStorage.setItem(ORDERS, JSON.stringify({ user: user.id, list: list.slice(-20) })); else localStorage.removeItem(ORDERS); } catch (e) {} }
+    // "HAVE YOU DONE THIS?" (assets/skills-said.js): answered once on a job, counted for every job, and put into the resume we make
+    var skills = null, skillsAsk = null;
+    function loadSkills() { return skillsAsk = skillsAsk || new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('skills-said.js'); x.onload = yes; x.onerror = no; document.head.append(x); }).then(function() { skills = ATSSkills.make({ me: user.id, calls: function() { return applyCalls; }, soon: function() { return applySoon; } }); skills.start(); return skills; }, function(e) { skillsAsk = null; throw e; }); }
+    async function saidNow() { try { return (await loadSkills()).yes(); } catch (e) { return []; } }
+    async function factsFor(text, posting, url) {      // what goes on the resume for this job: they said it, this posting asks for it, the resume does not show it, and they did not leave it out
+        try { if (!(await loadSkills()).yes().length) return []; if (!window.ATSPosting) await new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('posting-match.js'); x.onload = yes; x.onerror = no; document.head.append(x); }); return skills.facts(ATSPosting.check, posting, text, ATSJobs.model.webLink(url) || ''); } catch (e) { return []; }
+    }
+    async function withSaid(text, posting, url) { var f = await factsFor(text, posting, url); return f.length ? ATSSkills.put(text, f) : text; }
     async function startTailor(x) {
         if (rests()) return;
         try {
@@ -904,6 +912,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             if (x.resume && !text) return ATSFail.box('This saved resume has no text in it. Open it with Edit, or start from a file on the Tailor page.', 'There is nothing to carry over.');
             if (posting.length < 50) posting = '';
             if (x.job) writeOrders(readOrders().filter(function(o) { return o.job !== x.job.id; }).concat({ job: x.job.id, at: Date.now(), had: x.job.resumeId || '' }));
+            if (text && posting) text = await withSaid(text, posting, x.url || (x.job && x.job.url));
             if (text || posting) await ATSHandoff.putTailor({ source: 'account', mode: 'tailor', resumeText: text, job: posting, jobId: posting && x.job ? x.job.id : '', at: Date.now() });
             window.location.href = '/tailor/';
         } catch (e) { ATSFail.box(ATSFriendlyError(e, 'openResume')); }
@@ -981,15 +990,12 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     var canUse = ATSJobs.canUse(isPro) && !(planFailed && !isPro && !ATSJobs.canUse(false));
     var jobStore = ATSJobs.createStore({ sb: sb, user: user, rows: jobsR && jobsR.rows, error: jobsR && jobsR.error });
     function lastResume() { return store.rows[0] || null; }
-    // Not in this release: a resume of their own (assets/own-resume.js) and "I have done this" (assets/did-this.js) of the demo. The code below asks these two and hears that there is none
-    var own = { ok: false, row: function() { return null; }, is: function() { return false; }, text: async function() { return ''; }, add: async function() { window.location.href = '/tailor/'; return false; }, onChange: function() {} }, did = { all: function() { return []; } };
+    // Not in this release: a resume of their own (assets/own-resume.js) of the demo. The code below asks it and hears that there is none
+    var own = { ok: false, row: function() { return null; }, is: function() { return false; }, text: async function() { return ''; }, add: async function() { window.location.href = '/tailor/'; return false; }, onChange: function() {} };
     // APPLY: which resume goes along when nobody chose one. The one they brought counts like the ones we made (12-31)
     function toSend() { return own.ok && own.row() ? own.row().id : lastResume() ? lastResume().id : ''; }
     function sendable() { return (own.ok && own.row() ? [{ id: own.row().id, name: 'Your resume' }] : []).concat(store.rows.map(function(r) { return { id: r.id, name: resumeName(r).main }; })); }
     // "Tailor and apply" (assets/apply.js): the tailoring runs in this page while they look at other jobs. Only when it is included in their plan: it never opens a checkout. -> Promise of the id of the new resume
-    async function withSaid(text, posting) {      // what they told us they have done, where this posting asks for it. The matcher comes only for somebody who told us something
-        if (!did.all().length) return text; if (!window.ATSPosting) await new Promise(function(yes, no) { var x = document.createElement('script'); x.src = ATSFile('posting-match.js'); x.onload = yes; x.onerror = no; document.head.append(x); }); return ATSDidThis.put(text, ATSDidThis.asked(ATSPosting.check, posting, did.all(), text));
-    }
     async function isKept(id) {
         for (var end = Date.now() + 90000; Date.now() < end;) { var a = await quietly(sb.from('resumes').select('id').eq('id', id).eq('user_id', user.id).maybeSingle()); if (a && a.data) return true; await new Promise(function(ok) { setTimeout(ok, 1200); }); }
         return false;
@@ -998,7 +1004,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     function stepOf(id, step) { document.dispatchEvent(new CustomEvent('atshack:step', { detail: { id: id, step: step } })); }
     async function tailorQuietly(x) {      // x: { job: id in My jobs, from: id of the resume it starts from, posting, letter: write the cover letter too }
         await jobStore.reload().catch(function() {}); var j = jobStore.get(x.job); if (j && x.again && j.resumeId && j.resumeId !== x.from && store.find(j.resumeId) && (!x.letter || letters[j.resumeId])) { stepOf(x.job, 'saved'); return j.resumeId; }      // a reload or a lost answer in between: it is made already
-        var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.posting);
+        var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.posting, j && j.url);
         var inPro = isPro && proLeft > 0, pack = !inPro && packsR.packs.filter(function(p) { return p.uses_remaining > 0; })[0];      // Pro first, then the pack they bought. It never opens a checkout
         var body = flow.buildTailorBody({ resume: text.slice(0, 50000), job: x.posting, cover: !!x.letter, pages: '1', email: user.email, promo: pack ? pack.code : undefined }); Object.assign(body, { user_id: user.id, job_id: x.job, access_token: await packToken() }); if (!x.byHand) body.no_email = true;      // made by Apply or Autopilot: it stands on the job's card and sends no email (the server keeps the email when it could not be saved). byHand: "Write it" in a job's panel, for a form we can't fill in. They send it themselves, so it also comes by email
         window.WEBHOOK_URL = WEBHOOK; window.isProUnderCap = function() { return inPro; }; if (!inPro && !pack) throw new Error('none left');
@@ -1013,7 +1019,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
     function readPaid() { try { var v = JSON.parse(localStorage.getItem(PAID) || 'null'); return v && v.user === user.id && Date.now() - v.at < 3 * 86400000 ? v : null; } catch (e) { return null; } }
     function notePaid(v) { try { if (v) localStorage.setItem(PAID, JSON.stringify(v)); else localStorage.removeItem(PAID); } catch (e) {} }
     async function buyForJob(x) {      // x: { job, from, letter }
-        var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.job.posting);
+        var text = (own.is(x.from) ? await own.text() : (await readTexts([x.from]), words[x.from]) || '').trim(), flow = await import('/assets/tailor-flow.js?v=1231read'); text = await withSaid(text, x.job.posting, x.job.url);
         var body = flow.buildTailorBody({ resume: text.slice(0, 50000), job: x.job.posting, cover: !!x.letter, pages: '1', email: user.email }); Object.assign(body, { user_id: user.id, job_id: x.job.id, access_token: await packToken(), return_to: 'job', site_url: location.origin });
         window.WEBHOOK_URL = WEBHOOK; window.isProUnderCap = function() { return false; }; var r = await flow.requestTailoring(body); if (!r || !r.payment_url) throw new Error('order');
         paidNo[x.job.id] = ''; notePaid({ user: user.id, job: x.job.id, letter: !!x.letter, at: Date.now(), session: '' }); window.location.href = r.payment_url; await new Promise(function(ok) { setTimeout(ok, 8000); });
@@ -1050,10 +1056,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         try { return await (await fetch(window.ATS_JOB_FEED || 'https://api.atshack.com/job-feed', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal })).json(); } finally { clearTimeout(clock); }
     }
     async function matchFor(j) {
-        var key = [j.url, j.title, j.posting.length, sendable().map(function(r) { return r.id; }).join(), nameNow].join('|');
-        if (!counts_[key]) { counts_[key] = askPasted({ action: 'match_posting', job: { title: j.title, company: j.company || '', text: j.posting } }).then(function(r) {
-            if (!r || !r.ok) throw new Error('no count'); var seen = jobFeed && jobFeed.numbers && jobFeed.numbers(j.url) || {};      // what stands on the card of this job on the Jobs page wins, so it is the same number there and here
-            return { matches: r.scores.filter(function(s) { return typeof s.pct === 'number'; }).map(function(s) { return Object.assign({ resume: s.resume, pct: s.pct }, seen[s.resume]); }) };
+        var told_ = await saidNow(), full = jobFeed && jobFeed.posting && jobFeed.posting(j.url) || j.posting, key = [j.url, j.title, full.length, sendable().map(function(r) { return r.id; }).join(), nameNow, told_.join()].join('|');
+        if (!counts_[key]) { counts_[key] = askPasted({ action: 'match_posting', job: { title: j.title, company: j.company || '', text: full.slice(0, 12000) }, said: told_ }).then(function(r) {
+            if (!r || !r.ok) throw new Error('no count'); 
+            return { matches: r.scores.filter(function(s) { return typeof s.pct === 'number'; }).map(function(s) { return { resume: s.resume, pct: s.pct }; }) };
         }); counts_[key].catch(function() { delete counts_[key]; }); } return counts_[key];
     }
     function befores() { try { var v = JSON.parse(localStorage.getItem('atsBefore') || 'null'); return v && v.user === user.id && v.jobs || {}; } catch (e) { return {}; } }      // the percent of the resume a new one was made from: a number for each job, nothing else
@@ -1078,6 +1084,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
             text: async function(id) { if (own.is(id)) return own.text(); await readTexts([id]); return words[id] || ''; }, mine: isMine, matcher: null, paper: function(node, x) { return ATSPaper.pages(node, x); }, saveLetter: saveLetter, addResume: function() { return own.add(); },
             offer: function() { return planFailed ? null : isPro && proLeft > 0 ? { kind: 'pro', left: proLeft } : totalCredits > 0 ? { kind: 'pack', left: totalCredits } : { kind: 'one' }; },
             fills: function(j) { return !!applying && applying.takes(j.url); }, waits: function() { return applySoon; }, read: function(url) { return window.ATSReadLink && ATSReadLink.read ? ATSReadLink.read(url) : null; },
+            adds: async function(j) { var id = toSend(); if (!id || !(await saidNow()).length) return false; await readTexts([id]).catch(function() {}); return (await factsFor(words[id] || '', j.posting, j.url)).length > 0; },
             look: function(url) { asked_ = asked_ || {}; return asked_[url] = asked_[url] || applyCalls.look(url); },
             write: function(x) { return tailorQuietly(Object.assign({}, x, { byHand: true })); }, buy: buyForJob, writing: function(id) { var v = readPaid(); return v && v.job === id && v.session ? { letter: v.letter } : null; }, no: function(id) { return paidNo[id] || ''; },
             apply: function(x) { return applying.press(packOf(x)); }, go: function(j) { return applying.press({ id: j.id, title: j.title, company: j.company, place: '', pay: '', url: j.url, posting: j.posting, decide: true }); }      // go: pressed before anything was chosen, apply.js asks decide() on the way
@@ -1125,7 +1132,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
                 return ATSReplyMailStart({ calls: calls, user: user.id, email: user.email || '', mails: async function() { var ids = store.rows.slice(0, 10).map(function(r) { return r.id; }); await readTexts(ids); return ids.map(function(id) { return (String(words[id] || '').split('\n').filter(function(l) { return l.trim(); }).slice(0, 8).join('\n').match(/[^\s|<>,;:()]+@[^\s|<>,;:()@]+\.[a-z]{2,}/i) || [''])[0]; }).filter(Boolean); }, name: function() { return profile.display_name || ''; }, store: jobStore, say: say, host: document.getElementById('replyHost'), autopilot: function() { return on.autopilot === true; }, draw: function() { if (applying) jobsPage.draw(); } });
             }).catch(function() {})]);
             applying = ATSApply.mount({ back: function(id) { if (jobFeed && jobFeed.back) jobFeed.back(id); }, quiet: function(re) { if (re.test(toast.textContent)) quiet(); }, only: on.only || null, setup: window.ATSApplySetup.open, view: document.getElementById('applyHost'), calls: calls, store: jobStore, say: say, paint: function() { if (jobFeed && jobFeed.paint) jobFeed.paint(); if (applying) jobsPage.draw(); }, tick: function() { jobsPage.draw(); },
-                me: user.id, resumes: function() { return sendable().map(function(r) { return Object.assign(r, { own: own.is(r.id) }); }); }, best: toSend, tailor: tailorQuietly, files: getFiles, edit: editResume, gain: gainOf, draft: draftFor, decide: async function(id) { var j = jobStore.get(id), x = j && await jobsPage.decide(j); return x ? packOf(x) : null; },
+                me: user.id, resumes: function() { return sendable().map(function(r) { return Object.assign(r, { own: own.is(r.id) }); }); }, best: toSend, tailor: tailorQuietly, files: getFiles, edit: editResume, gain: gainOf, draft: draftFor, skills: loadSkills, decide: async function(id, want) { var j = jobStore.get(id), x = j && await jobsPage.decide(j, want); return x ? packOf(x) : null; },
                 letterFile: async function(id, contact) { var d = await getFiles(id, contact || undefined); if (!d.cover_pdf_base64) delete filesOf[id]; return d.cover_pdf_base64 ? { name: ATSFileNames.forOrder(d).cover_letter.pdf, type: 'application/pdf', base64: d.cover_pdf_base64 } : null; },
                 file: async function(id) { return fileOf(await getFiles(id)); }, copy: async function(id, contact) { var d = await getFiles(id, contact); return { file: fileOf(d), text: d.resume_text || d.tailored_resume_text || '' }; },
                 text: function(id) { return own.is(id) ? own.text() : readTexts([id]).then(function() { return words[id] || ''; }); }, who: function() { return { name: profile.display_name || '', email: user.email || '' }; }, paper: function(node, x) { return ATSPaper.pages(node, x); } });
@@ -1159,6 +1166,7 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         async function ask(body) {
             var s = await sb.auth.getSession(), token = s.data && s.data.session && s.data.session.access_token;
             var stop = new AbortController(), late = false, clock = setTimeout(function() { late = true; stop.abort(); }, body.action === 'status' ? 8000 : 30000), res, r;
+            if (/^(list|job|check)$/.test(body.action)) { var told_ = await saidNow(); if (told_.length) body = Object.assign({}, body, { said: told_ }); }
             try { res = await fetch(window.ATS_JOB_FEED, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body), signal: stop.signal }); try { r = await res.json(); } catch (e) { if (late || res.status !== 503) throw e; r = { ok: false, why: 'busy' }; } if (!res.ok && r) r.after = +res.headers.get('Retry-After') || 0; return r; }      // refused: after = how many seconds our server asks us to wait
             catch (e) { throw late ? Object.assign(new Error('slow'), { why: 'slow' }) : e; } finally { clearTimeout(clock); }
         }
@@ -1178,9 +1186,10 @@ if(s&&(other||document.querySelector('.jump[open]')||t.closest&&t.closest('input
         await when(['feed', 'settings']);
         // the looks first, then the search form, then the list that uses it
         function file(tag, n) { return new Promise(function(yes, no) { var has = tag === 'link' && document.querySelector('link[rel="stylesheet"][href*="' + n + '"]'), x = has || document.createElement(tag); if (has && has.sheet) return yes(); x.addEventListener('load', yes); x.addEventListener('error', no); if (has) return; if (tag === 'link') { x.rel = 'stylesheet'; x.href = ATSFile(n); } else x.src = ATSFile(n); document.head.append(x); }); }
-        try { await Promise.all([Promise.all([file('link', 'job-feed.css'), file('link', 'job-search.css')]), file('script', 'job-search.js')]); await file('script', 'job-feed.js'); } catch (e) { return on(false); }
+        try { await Promise.all([Promise.all([file('link', 'job-feed.css'), file('link', 'job-search.css')]), file('script', 'job-search.js')]); await Promise.all([file('script', 'job-feed.js'), loadSkills()]); } catch (e) { return on(false); }
         feed = ATSJobFeed.mount({
-            host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; },
+            host: document.getElementById('feedView'), me: user.id, ask: ask, on: on, resumes: function() { return store.rows; }, nameOf: function(r) { return resumeName(r).main; }, skills: function() { return skills; },
+            prepare: function(id, words, from) { return jobsPage.prepare(id, words, from); },
             text: function(id) { return readTexts([id]).then(function() { return words[id] || ''; }); },
             store: canUse && !jobStore.failed ? jobStore : null,
             price: function() { return planFailed || (isPro && proLeft > 0) ? '' : totalCredits > 0 ? ', 1 credit' : ' for $1'; },

@@ -45,6 +45,7 @@ const LIC = [
   ['hvac', 'an HVAC license', 40, /\bhvac(?:\/?r)?(?: \w+)? (?:licen[sc]e|certif\w+)/i, null],
   ['epa608', 'the EPA 608 certificate', 50, /\bepa\b(?=.{0,40}(?:608|certif|licen|universal|type|card))|\b608\b.{0,20}(?:certif|licen)|(?:certif\w+|licen\w+).{0,30}\bepa\b|\buniversal epa\b|\bepa universal\b/i, null],
   ['cpa', 'a CPA license', 40, /\bcpa\b(?! (?:firms?|group|exam|candidate|track|practice|office|network))|certified public accountant/i, null],
+  ['pe', 'a PE license', 35, /(?<!\b(?:eit|e\.i\.t\.|engineer[- ]in[- ]training)\b[^.;]{0,60})\b(?:(?:licensed|registered) professional engineers?\b|professional engineer(?:ing|['’]?s)? ?(?:\(? ?p\.?e\.? ?\)?)? ?(?:licen[sc]\w*|registration|certif\w+)|licen[sc]ed? (?:as )?(?:an? )?professional engineers?\b|p\.?e\.? (?:licen[sc]\w*|registration|stamp)|licen[sc]ed p\.?e\.?\b)(?![^.;]{0,60}\b(?:eit|e\.i\.t|engineer[- ]in[- ]training)\b)(?!\w*\W{0,3}or\b[^.;]{0,40}\b(?:certif|licen|pmp|registered|similar|equivalent))/i, /\b(?:licensed|registered) (?:(?:professional|senior|electrical|civil|mechanical|structural|environmental|geotechnical|transportation|fire protection|water resources) ){1,2}engineer\b|\bengineer\b[^a-z]{1,4}P\.?E\.?(?:\b|$)(?! ?(?:teacher|or))/i],
   ['attorney', 'a law license', 10, /\b(bar (?:admission|membership|license)|admitted to (?:the )?(?:practice|\w+ (?:state )?bar)|member of the \w* ?bar|licensed attorney)\b/i, /\battorney\b(?!.*\b(assistant|paralegal|secretary)\b)/i],
   ['dental', 'a dental hygienist license', 15, /\b(rdh|dental hygien\w+)\b/i, /\bdental hygienist\b/i],
   ['rehab', 'a therapy license', 15, /\b(physical therap\w+|occupational therap\w+|speech[- ]language patholog\w+|cota|pta|respiratory therap\w+)\b/i, /\b(physical|occupational|respiratory) therap(?:ist|y assistant)\b|speech[- ]language pathologist|\b(cota|pta)\b/i],
@@ -65,7 +66,7 @@ function* said(posting) {
     l = l.trim(); if (!l) continue;
     const bullet = l.startsWith('• '), lead = /^(?:• )?([^:]{3,60}):\s*(\S.*)?$/.exec(l), head = lead ? lead[1] : !bullet && l.length < 75 && !/[.,;!]$/.test(l) && l.split(' ').length <= 9 ? l : '';
     if (head && !has(YEARS, head) && !(DEG.some(([, re]) => has(re, head)) && !/\beducation\b/i.test(head))) {
-      const to = /\bideal candidate (?:will |should |must )?(?:ha[vs]e?|be|is|possess\w*)\b/i.test(head) ? 'req' : H_PREF.test(head) && !/\brequired\b/i.test(head) ? 'pref' : H_REQ.test(head) ? 'req' : H_OUT.test(head) ? 'out' : H_DUTY.test(head) ? 'duty' : null;
+      const to = /\bideal candidate (?:will |should |must )?(?:ha[vs]e?|be|is|possess\w*)\b/i.test(head) ? 'req' : /\bpreff?er+e?d\b(?!.*\brequired\b)/i.test(head) || H_PREF.test(head) && !/(?<!\bnot )\brequired\b/i.test(head) ? 'pref' : H_REQ.test(head) ? 'req' : H_OUT.test(head) ? 'out' : H_DUTY.test(head) ? 'duty' : null;
       if (to && (!bullet || (lead && !lead[2]))) now = to;
       if (to && !(lead && lead[2])) continue;
       if (bullet && to === 'pref') continue;
@@ -169,7 +170,7 @@ export function rung(title) {
   if (/ (senior|sr|snr) (?!\d|living|care|center|citizen|home|housing|services|community|adult|helper|companion|dining|meal|resident)/.test(t) && !/ senior (living|care)/.test(t)) return Math.max(3, n.length ? Math.min(...n) + 1 : 3);
   return n.length ? Math.min(...n) : null;
 }
-const KIN_TITLE = { rn: /\bnurse\b/i, lpn: /\bnurse\b/i, np: /\bnurse\b/i, electrician: /\belectrician\b/i, plumber: /\bplumber\b/i, attorney: /\b(?:lawyer|counsel)\b/i, teacher: /\bteacher\b/i };      // the title names the trade, the text its license
+const KIN_TITLE = { pe: /\bengineer\b/i, rn: /\bnurse\b/i, lpn: /\bnurse\b/i, np: /\bnurse\b/i, electrician: /\belectrician\b/i, plumber: /\bplumber\b/i, attorney: /\b(?:lawyer|counsel)\b/i, teacher: /\bteacher\b/i };      // the title names the trade, the text its license
 const RUNG_YEARS = [0, 0, 1.5, 4, 6, 8];                                   // what such a title usually means when the posting names no years. Only ever a soft gap
 
 /** The posting calls this very role senior though the title does not: "We are hiring a Senior AI Engineer", "you will serve as a senior technical resource", "this is a senior-level role".
@@ -349,6 +350,7 @@ export function judge(job, count, p) {
   const raw_ = job.hard && typeof job.hard === 'object' ? job.hard : {}, h = { ...raw_, opt: Array.isArray(raw_.opt) ? raw_.opt.filter((o) => Array.isArray(o) && o.every((x) => typeof x === 'number' && x >= 0) && o[1] < 6) : [], lic: Array.isArray(raw_.lic) ? raw_.lic.filter((x) => typeof x === 'string') : [], fld: Array.isArray(raw_.fld) ? raw_.fld.filter((x) => FIELD.some((f) => f[0] === x)) : [], lvl: Math.max(+raw_.lvl || 0, raw_.sr ? 3 : 0) }; if (!h.opt.length) h.opt = null; if (!h.fld.length) h.fld = null;      // one odd row must not break a list
   // Every text speaks of the POSTING only, never of the person: a resume we read wrongly must not put a false sentence on the screen.
   // hard: a miss both sides state plainly, it caps the number. mild: a miss that is less clear, it lowers the number a little (never under 40). unsure: cannot be told; limit keeps the number down where a lot is asked.
+  let lack = '', lent = '';      // the license the posting plainly asks for and the resume does not name
   const gaps = [], unsure = [], facts = [], at = yearsFor(p, job), skill = (+count.whole || 0) >= 3 && count.part / count.whole >= .6; let limit = 100;
   if (h.opt) {
     const best = h.opt.map(([y, d]) => {
@@ -382,7 +384,7 @@ export function judge(job, count, p) {
   }
   for (const l of h.lic) {      // a license that stands only in the text lowers the number, it does not sink it
     const any = l.split('|').filter((x) => LIC_OF[x]), has = (x, s = p.lic) => s.has(x) || [...s].some((m) => (COVERS[m] || []).includes(x)); if (!any.length) continue; const name = any.map((x) => LIC_OF[x][1]).join(' or '), text = `From the posting: ${name}.`;
-    if (any.some((x) => has(x))) facts.push(['have', name]); else if (any.some((x) => has(x, p.half))) { unsure.push(text); facts.push(['near', name]); } else { gaps.push({ kind: 'license', text, ...(Array.isArray(h.text) && h.text.includes(l) ? { down: .65 } : { cap: Math.max(...any.map((x) => LIC_OF[x][2])) }) }); facts.push(['miss', name]); }
+    if (any.some((x) => has(x))) { facts.push(['have', name]); if (!lent && p.told && !any.some((x) => has(x, p.before)) && any.some((x) => has(x, p.told))) lent = name; } else if (any.some((x) => has(x, p.half))) { unsure.push(text); facts.push(['near', name]); } else { gaps.push({ kind: 'license', text, ...(Array.isArray(h.text) && h.text.includes(l) ? { down: .65 } : { cap: Math.max(...any.map((x) => LIC_OF[x][2])) }) }); facts.push(['miss', name]); if (!lack && !(Array.isArray(h.text) && h.text.includes(l))) lack = name; }
   }
   if (h.clear) { const name = 'an active security clearance', text = `From the posting: ${name}.`; if (p.clear) facts.push(['have', name]); else if (p.clear === null) { unsure.push(text); facts.push(['near', name]); } else { gaps.push({ kind: 'clearance', text, cap: 25 }); facts.push(['miss', name]); } }
   // the level in the title: a senior title for a clear beginner is a plain miss, the rest is mild
@@ -398,5 +400,7 @@ export function judge(job, count, p) {
   raw = Math.min(raw, limit); const down = gaps.reduce((x, g) => x * (g.down || 1), 1); if (down < 1) raw = Math.max(Math.min(raw, 40), raw * down);
   const plain = gaps.filter((g) => g.cap).sort((a, b) => a.cap - b.cap); let cap = 100; plain.forEach((g, i) => { cap = i ? cap * (.5 + g.cap / 200) : g.cap; });
   const over = !gaps.length && p.years !== null && p.years >= 10 && (p.level ?? 1) >= 2 && (levelOf(job.title) ?? 1) <= 1 && !(h.opt || []).some((o) => o[0] >= 3);
-  return { pct: Math.max(1, Math.min(99, Math.round(plain.length ? Math.min(raw, cap * (.6 + .4 * raw / 100)) : raw * (over ? .9 : 1)))), gaps: plain.concat(gaps.filter((g) => !g.cap)).filter((g) => g.text).map(({ kind, text }) => ({ kind, text })), unsure, over, low: plain.length > 0 || limit <= 50, facts };
+  return { pct: Math.max(1, Math.min(99, Math.round(plain.length ? Math.min(raw, cap * (.6 + .4 * raw / 100)) : raw * (over ? .9 : 1)))), gaps: plain.concat(gaps.filter((g) => !g.cap)).filter((g) => g.text).map(({ kind, text }) => ({ kind, text })), unsure, over, low: plain.length > 0 || limit <= 50, lack: lack || undefined, lent: lent || undefined, facts };
 }
+/** What they told us they have (core.mjs, said): the licenses in it, as if they stood on the resume. */
+export const licIn = (said) => LIC.filter((l) => said.some((t) => t.toLowerCase() === l[1].toLowerCase().replace(/^an? /, '') || l[3].test(t))).map((l) => l[0]);

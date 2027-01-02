@@ -45,6 +45,7 @@
     }
     function fresh() { f = S.make(now.me, got, o.who ? o.who() : {}, now.yesWords); }
     function ready() { return !!(now.me && (now.me.approved || now.me.picked)); }      // picked: they answered on the way to their first application (01-01)
+    var said = null; if (o.skills) o.skills().then(function (s) { said = s; s.onChange(function () { if (now.view === 'answers' && f && !openKey) paint(); }); if (now.view === 'answers' && f && !openKey) paint(); }, function () {});      // assets/skills-said.js
     function tell() { if (!ready() || !now.me.approved || !S) return; var all = S.items(f), m = all.filter(function (i) { return !i.done; }).length; document.dispatchEvent(new CustomEvent('atshack:answers', { detail: { missing: m, all: all.length } })); }
     function peek() { if (root.ATSDashTabs && ATSDashTabs.name() === 'settings' && now.view !== 'answers' && !f) read().then(tell, function () {}); }
     document.addEventListener('atshack:tab', peek); setTimeout(peek);
@@ -190,6 +191,7 @@
         if (rare.length) { var box = el('div', 'an-grp an-more g-card'), inside = el('div'), b = button('', 'Asked less often (' + rare.length + ')', function () { var on = inside.hidden; glides(box, function () { inside.hidden = !on; }); b.setAttribute('aria-expanded', String(on)); }); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'); inside.hidden = rare.indexOf(was) < 0; b.setAttribute('aria-expanded', String(!inside.hidden)); rare.forEach(function (k) { inside.append(row(k, LABEL[k])); }); out.push(add(box, b, inside)); }
       }
       if (now.kept.length) out.push(now.kept.reduce(function (c, k, i) { c.append(row('kept' + i, k.ask, k)); return c; }, add(el('div', 'an-grp g-card'), el('h2', 'g-h2', 'Answers you gave before'))));
+      if (said && said.all().length) out.push(add(el('div', 'an-grp an-did g-card'), el('h2', 'g-h2', 'What you have done'), el('p', 'an-did__w', 'From the Jobs page. A yes counts for every job that asks for it.'), said.all().reduce(function (u, x) { var b = button('st-link', 'Remove', function () { said.forget(x.label); o.say('Removed.'); paint(); }); b.setAttribute('aria-label', 'Remove ' + x.label); u.append(add(el('li'), add(el('span'), el('b', '', x.label), el('small', '', x.yes ? x.at || 'Yes' : 'No')), b)); return u; }, el('ul'))));
       if (now.allow && now.allow.all) out.push(add(el('div', 'st-card g-card'), el('h2', 'g-h2', 'Sending without asking you'), add(el('div', 'st-ln st-ln--stack'), add(el('div'), el('p', '', 'On for all your jobs since ' + new Date(now.allow.all).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '. Jobs with a question we cannot answer still wait for you.')), button('g-btn', 'Turn it off', off))));
       if (now.me || now.kept.length) out.push(forget());
       host.replaceChildren.apply(host, out); top(); if (was) { var r = find(was); if (r) toggle(r, true); } root.scrollTo(0, y);

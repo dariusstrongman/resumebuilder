@@ -13,6 +13,7 @@
  * Every text from the server, a form or a job goes in as text, never as HTML. */
 (function (root) {
   'use strict';
+  var SKILLS = 'What I have done, from the Jobs page';      // that record of the answers belongs to assets/skills-said.js: no form is ever filled in from it
   var EVERY = 3000, html = document.documentElement, MOVING = ['queued', 'working', 'sending', 'checking'];
   var WORDS = { queued: ['In line', 'run'], working: ['Filling in', 'run'], check: ['Ready for you', 'you'], sending: ['Sending', 'run'], checking: ['Checking the code', 'run'], code: ['Code needed', 'you'], sent: ['Sent', 'sent'], 'confirm with employer': ['Needs you', 'you'], 'not confirmed': ['Not confirmed', 'ask'], 'needs you': ['Needs you', 'you'], failed: ['Not sent', 'bad'] };
   var NO = { link: 'You were signed out. Sign in again, then try once more.', limit: 'That is all for today. You can apply again tomorrow.', daily: 'That is all for today. You can apply again tomorrow.', 'company-limit': 'You already have two applications at this company in 30 days. That is the most.', duplicate: 'You already applied to this job.', twin: 'You already applied to this job.', closed: 'This job has closed.', busy: 'We already have this one.',
@@ -130,7 +131,7 @@
     // ================================================================ Apply
     function readMe() {
       if (meAsk) return meAsk; meState = 'wait';
-      return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string'; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
+      return meAsk = Promise.all([o.calls.me(), o.calls.answers()]).then(function (a) { me = a[0].me || null; yesWords = String(a[0].yesWords || ''); kept = (a[1].answers || []).filter(function (k) { return k && k.ask && typeof k.answer === 'string' && k.ask !== SKILLS; }); meState = 'ok'; }, function (e) { meState = 'bad'; throw e; }).finally(function () { meAsk = null; });
     }
     async function press(job) {
       if (signedOut) return o.say(NO.link, null, true);
