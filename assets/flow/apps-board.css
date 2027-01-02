@@ -118,3 +118,4 @@ html[data-view][data-tab]:not(#x) .account-main:has(.is-loading.is-stuck){displa
 .aj-will{min-height:44px;margin-top:12px!important;color:var(--g-soft);font-size:15px;line-height:1.45}.aj-will[hidden]{display:none}.aj-pick{margin-top:18px}.aj-pick[hidden]{display:none}.aj-pick+.aj-go{margin-top:16px}
 /* Live tracked: only when we really read the company's mail for this job */
 .bc__track.is-live{color:#17694a;font-weight:600}.bc__track.is-live::before{width:8px;height:8px;margin:0 3px;border-radius:50%;background:#1f8a5f;-webkit-mask:none;mask:none;box-shadow:0 0 0 3px rgba(31,138,95,.18)}.pn-track{flex-wrap:wrap}.pn .pn-track .pn-track__live{flex:1 0 100%}.pn-track .pn-track__live b{color:#17694a}
+.pn .pn-track .pn-track__live.is-not b{color:var(--ink)}
