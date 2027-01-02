@@ -53,7 +53,7 @@
       put('email', flat(m.email), { email: m.email }, from); if (!m.phone && m.farPhone) m.phone = m.farPhone;      // from abroad: the whole number with its country, for them to check
       put('phone', String(m.phone || '').replace(/\D/g, '').slice(-10), { phone: m.phone }, from);
       if (m.city && m.state) { put('place', flat(m.city + ',' + m.state), { city: m.city, state: m.state }, from); var z = /,\s*[A-Z][A-Za-z ]+?\s(\d{5})(?:-\d{4})?\b/.exec(text.replace(/\*\*/g, '').split('\n').slice(0, 12).join('\n')); if (z) put('zip', z[1], { zip: z[1], at: flat(m.city + ',' + m.state) }, from); }
-      if (!m.linkedin) { var li = /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i.exec(text); if (li) m.linkedin = li[0]; }      // also inside a link: [LinkedIn](https://...)
+      if (!m.linkedin) { var li = /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[\w%-]+/i.exec(text); if (li) m.linkedin = li[0]; } if (m.linkedin && root.ATSApplyKnown && root.ATSApplyKnown.link) m.linkedin = root.ATSApplyKnown.link(m.linkedin).url || '';      // also inside a link: [LinkedIn](https://...)
       put('linkedin', flat(m.linkedin).replace(/^https?:\/\/(www\.)?/, ''), { linkedin: m.linkedin }, from);
       var top = -1, maybe = -1; (m.schools || []).forEach(function (s) { if (s.unsure) { maybe = Math.max(maybe, RANK.indexOf(DEGREES[s.kind])); return; } var now = new Date(), end = s.end && new Date(s.end.year, s.end.month ? s.end.month - 1 : 0) > now; if (!s.open && !end) top = Math.max(top, RANK.indexOf(DEGREES[s.kind])); });
       if (top >= 0 && maybe <= top) put('education', RANK[top], { education: RANK[top] }, from);

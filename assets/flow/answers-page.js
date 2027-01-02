@@ -108,7 +108,7 @@
     function field(label, key, type, more) {
       var l = el('label', more && more.wide ? 'is-wide' : '', label), i = el(type === 'state' ? 'select' : 'input'); if (type === 'state') { i.append(new Option('Choose', '')); Object.keys(root.applyPerson.STATES).sort().forEach(function (s) { i.append(new Option(root.applyPerson.STATES[s], s)); }); } else { i.type = type; if (key === 'zip') i.inputMode = 'numeric'; }
       i.autocomplete = { firstName: 'given-name', lastName: 'family-name', email: 'email', phone: 'tel', street: 'street-address', city: 'address-level2', state: 'address-level1', zip: 'postal-code', linkedin: 'url' }[key]; i.value = f.profile[key] || ''; l.append(i);
-      i.addEventListener(type === 'state' ? 'change' : 'input', function () { f.profile[key] = i.value.trim(); if (key === 'state' && i.value) delete f.profile.abroad; (more.row === 'address' ? ['place', 'zip'] : [more.row]).forEach(function (k) { delete f.two[k]; }); touched(more.row); }); return l;
+      i.addEventListener(type === 'state' ? 'change' : 'input', function () { f.profile[key] = i.value.trim(); if (key === 'state' && i.value) delete f.profile.abroad; (more.row === 'address' ? ['place', 'zip'] : [more.row]).forEach(function (k) { delete f.two[k]; }); touched(more.row); }); if (key === 'linkedin') i.addEventListener('change', function () { var a = root.ATSApplyKnown && root.ATSApplyKnown.link && root.ATSApplyKnown.link(i.value); if (a && a.url) { f.profile.linkedin = i.value = a.url; touched(more.row); } }); return l;
     }
     function fieldsOf(r) {
       var key = r.dataset.r, box, q, tell_ = function () { touched(key); };
@@ -136,7 +136,7 @@
     // ---------------------------------------------------------------- saving: a moment after the last change, one after the other. The row says how it went
     function say(key, cls, words, retry) { var r = find(key), s = r && r.querySelector('.an-said'); if (!s) { if (cls === 'is-err') o.say(words, null, true); return; } s.className = 'an-said ' + cls; s.textContent = words; if (retry) s.append(button('linky', 'Try again', function () { save(key); })); }
     function wrong(key) {
-      var p = f.profile; if (key === 'email' && p.email && !/^\S+@\S+\.\S{2,}$/.test(p.email)) return 'That email looks incomplete.'; if (key === 'phone' && p.phone && p.phone.replace(/\D/g, '').length < 10) return 'That phone number looks incomplete.';
+      var p = f.profile; if (key === 'email' && p.email && !/^\S+@\S+\.\S{2,}$/.test(p.email)) return 'That email looks incomplete.'; if (key === 'phone' && p.phone && p.phone.replace(/\D/g, '').length < 10) return 'That phone number looks incomplete.'; if (key === 'linkedin' && p.linkedin && root.ATSApplyKnown && root.ATSApplyKnown.link) { var l_ = root.ATSApplyKnown.link(p.linkedin); if (!l_.url) return l_.none ? 'Leave it empty if you have none.' : l_.why || 'The end of the link is missing, after /in/.'; p.linkedin = l_.url; }
       if (key === 'languages' && f.languages.some(function (l) { return !l.level; })) return 'Say how well for each language, then we save it.'; var r = find(key); return r && r.kept && r.typed === '' ? 'Type an answer, or delete it.' : '';
     }
     function touched(key) { var r = find(key); if (r && !r.kept) line(r); top(); due = key; clearTimeout(timer); say(key, '', ''); timer = setTimeout(function () { save(key); }, 600); }

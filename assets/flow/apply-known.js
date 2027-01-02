@@ -4,6 +4,7 @@
  *   topic(ask)                    what a question is about, or ''. Strict: a question that also asks something else is ''
  *   prefill(q, known)             -> { value, from, topic } or null. known: { me, kept, profile, town, townFrom, worked, pay }
  *   learn(what)                   an answer, kept as what it means: { facts, profile } (either may be missing)
+ *   link(text), guess(first, last)   the LinkedIn link, written one way, and a guess to tap. Words only, nothing is looked up
  *   private_(ask)                 gender, race, veteran and disability questions: never filled in from anything but their own choice
  * LEGAL (18 or older, permit, sponsor) is never guessed: only an answer they gave before is shown again. */
 (function (root) {
@@ -35,10 +36,27 @@
   }
 
   // ---- what a question is about ----
+  // ---- the LinkedIn link. Only the words of it: nobody opens or looks it up here ----
+  var START = 'https://www.linkedin.com/in/';
+  /* link(what they typed or pasted) -> { url } the one way we write it, or { why } what to say. why '' : nothing was typed after the start */
+  function link(t) {
+    var s = String(t || '').replace(/[\u200b-\u200f\ufeff]/g, '').trim().replace(/^[<("'\u201c]+|[>)"'\u201d,;]+$/g, ''), OURS = /^(?:https?:\/*)?(?:[a-z]{1,3}\.)?linkedin\.com\/in(?:\/+|$)/i, was;
+    do { was = s; s = s.replace(OURS, '').replace(/^\s+/, ''); } while (s !== was);      // the start, also pasted twice
+    s = s.replace(/^\/+/, '').replace(/^in\/+/i, '').replace(/^@+/, ''); if (!s) return { why: '' }; if (/^(n\.?\/?a\.?|none|no|nope|nothing|-+)$/i.test(s)) return { none: 'N/A', why: '' };      // they have none: said so to this one form, never kept
+    if (/^(?:https?:\/*)?(?:[a-z]{1,3}\.)?linkedin\.com\b/i.test(s)) { var p = s.replace(/^.*?linkedin\.com\/?/i, ''); return { why: /^(company|school|showcase)\//i.test(p) ? 'That is the page of a company or school. We need your own profile, it has /in/ in it.' : 'That is LinkedIn, but not your profile. Open your profile there and copy its link, it has /in/ in it.' }; }
+    if (/^(?:https?:\/*)?lnkd\.in\b/i.test(s)) return { why: 'That is a short link. Open your profile on LinkedIn and copy the long one, it has /in/ in it.' };
+    if (/^[a-z][a-z+.-]*:\/|^www\.|@|^[\w-]+(\.[\w-]+)*\.(com|org|net|io|me|dev|co|ai|app|us|uk|in|edu|gov|info|biz)(\/|$)/i.test(s)) return { why: 'That is not a LinkedIn link. Yours starts with linkedin.com/in/.' };
+    s = s.split(/[\/?#]/)[0]; if (/\s/.test(s)) return { why: 'There is a space in it. The end of the link is one piece, like first-last.' };
+    try { s = decodeURIComponent(s); } catch (e) { /* as it is */ } if (!/^[\p{L}\p{M}\p{N}\p{Extended_Pictographic}_\u2019'.~-]{2,120}$/u.test(s)) return { why: s.length < 2 ? 'The end of the link looks too short.' : 'The end of the link looks wrong. Copy it from your profile once more.' };
+    return { url: START + encodeURIComponent(s) };
+  }
+  /* a guess from their name, to look at and to tap. Never an answer by itself */
+  function guess(first, last) { var s = [first, last].join(' ').replace(/\u00df/g, 'ss').replace(/[\u00f8\u00d8]/g, 'o').replace(/[\u0142\u0141]/g, 'l').replace(/[\u00e6\u00c6]/g, 'ae').replace(/[\u0111\u0110]/g, 'd').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[\u2018\u2019'.]/g, ''); if (!String(first || '').trim() || !String(last || '').trim() || /[^\x00-\x7f]/.test(s)) return ''; s = s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return s.length > 2 ? START + s : ''; }
   function topic(ask) {
     var t = flat(ask); if (!t || t.length > 400 || PRIVATE.test(t)) return '';
     if (/^(if (yes|so)\b|if you (answered|said|selected) yes)/.test(t)) return 'follow'; if (/^if\b/.test(t)) return '';
     if (/^(your )?(preferred (first )?name|preferred name)$/.test(t)) return 'preferred';
+    if (/^(your |my )?linked ?in(( |\/)(profile|url|link|page|address|account))*$/.test(t) || /^(please )?(share|provide|add|include|paste|enter|post|what is) (a |the |your )?((link|url)( to| of| for)? )?(your )?linked ?in( profile| page| account)?( url| link| address)?( here| below)?$/.test(t)) return 'linkedin';
     if (/^(your )?(current )?(location|city|city and state|city, ?state|location city|home city|city of residence)$/.test(t) || /^(where|what city|which city|what city and state) (do|are) you (currently |presently )?(live|living|located|based|reside|residing)( in)?$/.test(t)) return /\b(state|location|where)\b/.test(t) ? 'place' : 'city';
     if (/^(your )?(home |current )?state( of residence)?$/.test(t)) return 'state'; if (/^(your )?(home )?(zip|zip code|postal code)$/.test(t)) return 'zip';
     if (/\b(18|eighteen)\b/.test(t) && /\b(age|old|older|years?)\b/.test(t) && !/\b(21|19|16|experience|employ\w*|permit|drive|licen[sc]e|under 18|younger)\b/.test(t)) return 'adult';
@@ -57,7 +75,8 @@
     var t = topic(q.ask), me = known.me || {}, f = me.facts || {}, p = Object.assign({}, known.profile), own = me.profile || {}, v = '', from = '', o = q.options || [], num = q.input === 'number'; if (!t || t === 'follow' || q.kind === 'many') return null;
     function kept() { var hits = (known.kept || []).filter(function (k) { return topic(k.ask) === t && (!o.length || o.indexOf(k.answer) >= 0); }), all = hits.filter(function (k, i) { return hits.findIndex(function (z) { return z.answer === k.answer; }) === i; }); return all.length === 1 ? all[0].answer : ''; }      // two different ones: neither
     function yesno(yes) { return choice(q, yes); }
-    if (t === 'preferred') { v = own.preferredName || p.preferredName; from = LAST; if (!v) { v = own.firstName || p.firstName || ''; from = 'Your first name'; } }
+    if (t === 'linkedin') { if (q.refused) return null; v = link(own.linkedin || p.linkedin).url || ''; from = own.linkedin ? LAST : RESUME; }      // refused: their form did not take it, so the person says how
+    else if (t === 'preferred') { v = own.preferredName || p.preferredName; from = LAST; if (!v) { v = own.firstName || p.firstName || ''; from = 'Your first name'; } }
     else if (t === 'place' || t === 'city' || t === 'state' || t === 'zip') {
       var at = p.city ? p : own.city ? own : known.town || {}; from = own.city && own.city === at.city ? LAST : known.townFrom || RESUME;
       if (t === 'zip') v = at.zip || ''; else if (t === 'state') { v = at.state || ''; if (o.length && v) v = o.filter(function (x) { return stateOf(x) === v; })[0] || ''; } else v = !at.city ? '' : t === 'city' || !at.state ? at.city : at.city + ', ' + at.state;
@@ -82,6 +101,7 @@
   function learn(what) {
     var t = topic(what.ask), a = String(what.answer === undefined ? '' : what.answer).trim(), yes = /^yes\b/i.test(a), no = /^no\b/i.test(a), m; if (!a || Array.isArray(what.answer)) return null;
     if (t === 'pay') { m = payIn(a); return { facts: m ? { pay: m } : { payWords: a.slice(0, 100) } }; }
+    if (t === 'linkedin') return !what.refused && link(a).url ? { profile: { linkedin: link(a).url } } : null;
     if (t === 'preferred') return { profile: { preferredName: a.slice(0, 100) } };
     if (t === 'workUS' && (yes || no)) return { facts: { workUS: yes ? 'yes' : 'no' } };
     if (t === 'sponsor' && no && /\bfuture\b/i.test(what.ask)) return { facts: { sponsor: 'never' } };      // a yes does not say if it is now or later: kept as their answer
@@ -100,5 +120,5 @@
       l.append(w, s); box.append(l);
     }); return box;
   }
-  root.ATSApplyKnown = { FOUR: FOUR, privateBox: privateBox,  town: town, worked: worked, topic: topic, prefill: prefill, learn: learn, payIn: payIn, stateOf: stateOf, LEGAL: LEGAL, private_: function (ask) { return PRIVATE.test(String(ask)); } };
+  root.ATSApplyKnown = { START: START, link: link, guess: guess, FOUR: FOUR, privateBox: privateBox,  town: town, worked: worked, topic: topic, prefill: prefill, learn: learn, payIn: payIn, stateOf: stateOf, LEGAL: LEGAL, private_: function (ask) { return PRIVATE.test(String(ask)); } };
 })(typeof window === 'undefined' ? globalThis : window);
