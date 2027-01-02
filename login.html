@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="expect" href="#first" blocking="render"><script src="/assets/so-attrib.js"></script>
+<head><link rel="expect" href="#first" blocking="render"><script>if(/[?&](password|confirm)=/.test(location.search))history.replaceState(null,"",location.pathname)</script><script src="/assets/so-attrib.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RW4Z3ETF5P"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -64,7 +64,7 @@
         </div>
 
         <script>/* A press before the scripts below are ready: never let the browser send the form itself (it would put the password in the address bar). Keep the press and do it once they are. */
-        window.ATSEarly={on:function(e,f){if(f.dataset.ready)return;e.preventDefault();if(f.dataset.early)return;f.dataset.early='1';var l=f.querySelector('.submit-btn__label');f.dataset.label=l.textContent;l.textContent='One moment...';setTimeout(function(){if(f.dataset.early)ATSEarly.back(f)},15000)},back:function(f){delete f.dataset.early;f.querySelector('.submit-btn__label').textContent=f.dataset.label},ready:function(f){f.dataset.ready='1';if(f.dataset.early){ATSEarly.back(f);f.requestSubmit()}}};</script>
+        window.ATSEarly={on:function(e,f){if(f.dataset.ready)return;e.preventDefault();if(f.dataset.early)return;f.dataset.early='1';var l=f.querySelector('.submit-btn__label');f.dataset.label=l.textContent;l.textContent='One moment...';setTimeout(function(){if(!f.dataset.early)return;ATSEarly.back(f);if(f.querySelector('.auth-slow'))return;var n=document.createElement('p');n.className='auth-sub auth-slow';n.setAttribute('role','alert');n.textContent='The page did not finish loading. Reload it and try again.';f.querySelector('button[type=submit]').after(n)},15000)},back:function(f){delete f.dataset.early;f.querySelector('.submit-btn__label').textContent=f.dataset.label},ready:function(f){f.dataset.ready='1';var n=f.querySelector('.auth-slow');if(n)n.remove();if(f.dataset.early){ATSEarly.back(f);f.requestSubmit?f.requestSubmit():f.querySelector('[type=submit]').click()}}};</script>
         <form id="signinForm" class="auth-form" method="post" onsubmit="ATSEarly.on(event,this)" novalidate>
             <h1 class="auth-h">Welcome back.</h1>
             <p class="auth-sub">Manage your resumes, applications and subscription.</p>
